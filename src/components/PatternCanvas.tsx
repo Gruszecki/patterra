@@ -541,6 +541,21 @@ export function PatternCanvas({
             Click to paste · Esc to cancel
           </div>
         )}
+
+        {!pasteMode && (
+          <div
+            aria-live="polite"
+            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-medium transition-all duration-500 ${
+              spaceDown
+                ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)] opacity-100"
+                : hasZoomed
+                  ? "bg-card/70 text-muted-foreground opacity-50 hover:opacity-90"
+                  : "bg-card/85 text-muted-foreground opacity-80 shadow-[var(--shadow-soft)]"
+            }`}
+          >
+            {spaceDown ? "Pan mode — drag to move" : "Hold Spacebar to move canvas"}
+          </div>
+        )}
       </div>
     </main>
   );

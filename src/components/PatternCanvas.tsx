@@ -3,9 +3,11 @@ import type { CanvasConfig } from "./CanvasConfigPanel";
 
 interface Props {
   config: CanvasConfig;
+  grid: (string | null)[][];
+  onPaintCell: (row: number, col: number) => void;
 }
 
-export function PatternCanvas({ config }: Props) {
+export function PatternCanvas({ config, grid, onPaintCell }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 
   // Real stitch dimensions in cm
@@ -73,15 +75,16 @@ export function PatternCanvas({ config }: Props) {
               {Array.from({ length: rows * cols }, (_, i) => {
                 const r = Math.floor(i / cols);
                 const c = i % cols;
+                const fill = grid[r]?.[c] ?? null;
                 return (
                   <button
                     key={i}
                     type="button"
                     role="gridcell"
                     aria-label={`Stitch row ${r + 1} column ${c + 1}`}
-                    data-row={r}
-                    data-col={c}
-                    className="border border-border/50 bg-card transition-colors hover:bg-accent/50 focus:z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    onClick={() => onPaintCell(r, c)}
+                    className="border border-border/50 transition-colors hover:brightness-95 focus:z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    style={{ background: fill ?? "var(--card)" }}
                   />
                 );
               })}

@@ -269,6 +269,35 @@ export function PatternCanvas({
                     <Copy className="h-3.5 w-3.5" />
                     Copy
                   </button>
+                  <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+                  <button
+                    type="button"
+                    onClick={() => onTransformSelection("flipH")}
+                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                    title="Flip horizontal"
+                    aria-label="Flip selection horizontally"
+                  >
+                    <FlipHorizontal className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onTransformSelection("flipV")}
+                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                    title="Flip vertical"
+                    aria-label="Flip selection vertically"
+                  >
+                    <FlipVertical className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onTransformSelection("rotateCW")}
+                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                    title="Rotate 90° clockwise"
+                    aria-label="Rotate selection 90 degrees clockwise"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
                   <button
                     type="button"
                     onClick={onDeleteSelection}

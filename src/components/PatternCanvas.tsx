@@ -30,6 +30,7 @@ export function PatternCanvas({
   onSelectionChange,
   onDeleteSelection,
   onCopySelection,
+  onTransformSelection,
   pasteMode,
   pasteStampSize,
   onPasteHover,

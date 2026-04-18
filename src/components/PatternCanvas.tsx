@@ -88,8 +88,57 @@ export function PatternCanvas({
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const zoomIn = () => setZoom((z) => clampZoom(z * ZOOM_STEP));
-  const zoomOut = () => setZoom((z) => clampZoom(z / ZOOM_STEP));
+  // Pan mode (hold Space).
+  const [spaceDown, setSpaceDown] = useState(false);
+  const [isPanning, setIsPanning] = useState(false);
+  const panStartRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const [hasZoomed, setHasZoomed] = useState(false);
+
+  useEffect(() => {
+    const isEditable = (t: EventTarget | null) => {
+      const el = t as HTMLElement | null;
+      return (
+        !!el &&
+        (el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.isContentEditable)
+      );
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat) return;
+      if (isEditable(e.target)) return;
+      e.preventDefault();
+      setSpaceDown(true);
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      setSpaceDown(false);
+      setIsPanning(false);
+      panStartRef.current = null;
+    };
+    const blur = () => {
+      setSpaceDown(false);
+      setIsPanning(false);
+      panStartRef.current = null;
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
+    };
+  }, []);
+
+  const zoomIn = () => {
+    setHasZoomed(true);
+    setZoom((z) => clampZoom(z * ZOOM_STEP));
+  };
+  const zoomOut = () => {
+    setHasZoomed(true);
+    setZoom((z) => clampZoom(z / ZOOM_STEP));
+  };
   const zoomReset = () => setZoom(1);
 
   // Ctrl/Cmd + wheel to zoom around the cursor.
@@ -99,6 +148,7 @@ export function PatternCanvas({
     const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
+      setHasZoomed(true);
       const rect = el.getBoundingClientRect();
       const px = e.clientX - rect.left + el.scrollLeft;
       const py = e.clientY - rect.top + el.scrollTop;
@@ -209,8 +259,42 @@ export function PatternCanvas({
       >
         <div
           ref={scrollRef}
-          className="flex h-full w-full items-center justify-center overflow-auto rounded-2xl"
-          style={{ overscrollBehavior: "contain" }}
+          className={`h-full w-full overflow-auto rounded-2xl ${
+            isPanning ? "cursor-grabbing" : spaceDown ? "cursor-grab" : ""
+          }`}
+          style={{
+            overscrollBehavior: "contain",
+            display: "grid",
+            placeContent: "safe center",
+          }}
+          onPointerDownCapture={(e) => {
+            if (!spaceDown) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const el = scrollRef.current;
+            if (!el) return;
+            setIsPanning(true);
+            panStartRef.current = {
+              x: e.clientX,
+              y: e.clientY,
+              left: el.scrollLeft,
+              top: el.scrollTop,
+            };
+            (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+          }}
+          onPointerMoveCapture={(e) => {
+            if (!isPanning || !panStartRef.current) return;
+            const el = scrollRef.current;
+            if (!el) return;
+            el.scrollLeft = panStartRef.current.left - (e.clientX - panStartRef.current.x);
+            el.scrollTop = panStartRef.current.top - (e.clientY - panStartRef.current.y);
+          }}
+          onPointerUpCapture={(e) => {
+            if (!isPanning) return;
+            setIsPanning(false);
+            panStartRef.current = null;
+            (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+          }}
         >
         {gridW > 0 && gridH > 0 && (
           <div
@@ -242,6 +326,7 @@ export function PatternCanvas({
                     role="gridcell"
                     aria-label={`Stitch row ${r + 1} column ${c + 1}`}
                     onPointerDown={(e) => {
+                      if (spaceDown) return; // pan mode owns the gesture
                       (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
                       if (pasteMode) {
                         onPasteCommit(r, c);
@@ -454,6 +539,21 @@ export function PatternCanvas({
         {pasteMode && (
           <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[11px] font-medium text-primary-foreground shadow-[var(--shadow-soft)]">
             Click to paste · Esc to cancel
+          </div>
+        )}
+
+        {!pasteMode && (
+          <div
+            aria-live="polite"
+            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-medium transition-all duration-500 ${
+              spaceDown
+                ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)] opacity-100"
+                : hasZoomed
+                  ? "bg-card/70 text-muted-foreground opacity-50 hover:opacity-90"
+                  : "bg-card/85 text-muted-foreground opacity-80 shadow-[var(--shadow-soft)]"
+            }`}
+          >
+            {spaceDown ? "Pan mode — drag to move" : "Hold Spacebar to move canvas"}
           </div>
         )}
       </div>

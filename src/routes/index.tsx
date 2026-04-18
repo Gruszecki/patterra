@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { TopBar } from "@/components/TopBar";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
@@ -6,12 +6,13 @@ import { PatternCanvas } from "@/components/PatternCanvas";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { YARN_PALETTE } from "@/lib/palette";
 import { floodFill, type Tool } from "@/lib/tools";
+import { useHistory } from "@/hooks/use-history";
 
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Loop & Stitch — Knitting Pattern Studio" },
+      { title: "Stitchly — Knitting Pattern Studio" },
       {
         name: "description",
         content: "Design cozy, beautiful knitting patterns in a warm, handmade-inspired studio.",
@@ -39,41 +40,95 @@ function Index() {
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const [selectedColor, setSelectedColor] = useState<string>(YARN_PALETTE[1]);
   const [tool, setTool] = useState<Tool>("brush");
-  const [grid, setGrid] = useState<CellColor[][]>(() =>
-    makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols),
-  );
 
+  const history = useHistory<CellColor[][]>(makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+  const grid = history.state;
+
+  // Resize grid on config changes without polluting undo history.
   useEffect(() => {
-    setGrid((prev) => {
-      if (prev.length === config.rows && prev[0]?.length === config.cols) return prev;
-      return makeGrid(config.rows, config.cols, prev);
-    });
+    if (grid.length === config.rows && grid[0]?.length === config.cols) return;
+    history.reset(makeGrid(config.rows, config.cols, grid));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.rows, config.cols]);
 
-  // Single entry point for cell interactions. The canvas calls this on
-  // initial click and on drag-over while the mouse is held down.
+  // Track an in-progress brush/eraser stroke so it collapses to one history step.
+  const strokeActiveRef = useRef(false);
+
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
-    setGrid((prev) => {
-      if (!prev[row]) return prev;
+    if (tool === "fill") {
+      if (isDrag) return;
+      history.commit((prev) => floodFill(prev, row, col, selectedColor));
+      return;
+    }
 
-      if (tool === "fill") {
-        // Flood fill only applies on the initial click, not on drag.
-        if (isDrag) return prev;
-        return floodFill(prev, row, col, selectedColor);
+    const nextValue: CellColor = tool === "eraser" ? null : selectedColor;
+
+    if (!isDrag) {
+      // Stroke start: snapshot once, then mutate without recording per-cell history.
+      if (grid[row]?.[col] === nextValue) {
+        // Still open the stroke so subsequent drag cells share one step.
+        strokeActiveRef.current = true;
+        history.beginStep();
+        return;
       }
+      history.beginStep();
+      strokeActiveRef.current = true;
+      history.setWithoutHistory((prev) => {
+        if (!prev[row] || prev[row][col] === nextValue) return prev;
+        const next = prev.map((r) => r.slice());
+        next[row][col] = nextValue;
+        return next;
+      });
+      return;
+    }
 
-      const nextValue: CellColor = tool === "eraser" ? null : selectedColor;
-      if (prev[row][col] === nextValue) return prev;
-
+    // Drag: keep updating present without new history entries.
+    history.setWithoutHistory((prev) => {
+      if (!prev[row] || prev[row][col] === nextValue) return prev;
       const next = prev.map((r) => r.slice());
       next[row][col] = nextValue;
       return next;
     });
   };
 
+  // End of stroke (pointer up anywhere).
+  useEffect(() => {
+    const stop = () => {
+      strokeActiveRef.current = false;
+    };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+  }, []);
+
+  const undo = useCallback(() => history.undo(), [history]);
+  const redo = useCallback(() => history.redo(), [history]);
+
+  // Keyboard shortcuts: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z redo.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+      const key = e.key.toLowerCase();
+      if (key === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      } else if (key === "y") {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
+
   return (
     <div className="flex h-screen flex-col">
-      <TopBar />
+      <TopBar onUndo={undo} onRedo={redo} canUndo={history.canUndo} canRedo={history.canRedo} />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar
           config={config}

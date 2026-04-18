@@ -46,6 +46,8 @@ function Index() {
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const [selectedColor, setSelectedColor] = useState<string>(YARN_PALETTE[1]);
   const [tool, setTool] = useState<Tool>("brush");
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const clipboardRef = useRef<CellColor[][] | null>(null);
 
   const history = useHistory<CellColor[][]>(makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const grid = history.state;

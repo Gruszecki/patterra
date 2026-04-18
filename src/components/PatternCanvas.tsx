@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
 
 interface Props {
@@ -6,33 +7,90 @@ interface Props {
 
 export function PatternCanvas({ config }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
+
+  // Real stitch dimensions in cm
   const stitchW = 10 / stitchGauge;
   const stitchH = 10 / rowGauge;
 
+  // Aspect ratio of one cell (width / height)
+  const cellAspect = stitchW / stitchH;
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setSize({ w: width, h: height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Compute the largest cell size that fits the available area while
+  // preserving the stitch aspect ratio.
+  const PADDING = 32;
+  const availW = Math.max(0, size.w - PADDING * 2);
+  const availH = Math.max(0, size.h - PADDING * 2);
+
+  // From width constraint: cellW <= availW / cols, cellH = cellW / cellAspect
+  // From height constraint: cellH <= availH / rows
+  const cellWFromWidth = availW / cols;
+  const cellWFromHeight = (availH / rows) * cellAspect;
+  const cellW = Math.max(2, Math.min(cellWFromWidth, cellWFromHeight));
+  const cellH = cellW / cellAspect;
+
+  const gridW = cellW * cols;
+  const gridH = cellH * rows;
+
   return (
-    <main className="flex flex-1 items-center justify-center overflow-auto p-8">
+    <main className="flex flex-1 items-center justify-center overflow-hidden p-6">
       <div
-        className="relative flex h-full w-full max-w-5xl items-center justify-center overflow-hidden rounded-3xl border border-border/60 bg-card/70 shadow-[var(--shadow-cozy)] backdrop-blur-sm"
+        ref={containerRef}
+        className="relative flex h-full w-full max-w-6xl items-center justify-center overflow-hidden rounded-3xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-cozy)] backdrop-blur-sm"
         style={{
           backgroundImage:
-            "linear-gradient(oklch(0.9 0.018 70 / 0.5) 1px, transparent 1px), linear-gradient(90deg, oklch(0.9 0.018 70 / 0.5) 1px, transparent 1px)",
+            "linear-gradient(oklch(0.9 0.018 70 / 0.35) 1px, transparent 1px), linear-gradient(90deg, oklch(0.9 0.018 70 / 0.35) 1px, transparent 1px)",
           backgroundSize: "28px 28px",
         }}
       >
-        <div className="text-center">
+        {gridW > 0 && gridH > 0 && (
           <div
-            className="mx-auto flex h-20 w-20 items-center justify-center rounded-full shadow-[var(--shadow-soft)]"
-            style={{ background: "var(--gradient-warm)" }}
+            className="rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
+            style={{ width: gridW, height: gridH, padding: 0 }}
           >
-            <span className="text-3xl">🧶</span>
+            <div
+              role="grid"
+              aria-label={`${cols} columns by ${rows} rows knitting canvas`}
+              className="grid h-full w-full overflow-hidden rounded-lg"
+              style={{
+                gridTemplateColumns: `repeat(${cols}, ${cellW}px)`,
+                gridTemplateRows: `repeat(${rows}, ${cellH}px)`,
+              }}
+            >
+              {Array.from({ length: rows * cols }, (_, i) => {
+                const r = Math.floor(i / cols);
+                const c = i % cols;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    role="gridcell"
+                    aria-label={`Stitch row ${r + 1} column ${c + 1}`}
+                    data-row={r}
+                    data-col={c}
+                    className="border border-border/50 bg-card transition-colors hover:bg-accent/50 focus:z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  />
+                );
+              })}
+            </div>
           </div>
-          <h2 className="mt-5 font-display text-2xl font-semibold text-foreground">
-            {cols} × {rows} canvas
-          </h2>
-          <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-            ≈ {(cols * stitchW).toFixed(1)} cm wide · {(rows * stitchH).toFixed(1)} cm tall.
-            Pick a tool to begin weaving.
-          </p>
+        )}
+
+        <div className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-card/85 px-3 py-1 font-mono text-[11px] text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm">
+          {cols} × {rows} · {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
         </div>
       </div>
     </main>

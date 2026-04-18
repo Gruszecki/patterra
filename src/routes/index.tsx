@@ -9,6 +9,7 @@ import {
   clearSelection as clearSelectionCells,
   copySelection,
   floodFill,
+  pasteStamp,
   type Selection,
   type Tool,
 } from "@/lib/tools";
@@ -47,7 +48,9 @@ function Index() {
   const [selectedColor, setSelectedColor] = useState<string>(YARN_PALETTE[1]);
   const [tool, setTool] = useState<Tool>("brush");
   const [selection, setSelection] = useState<Selection | null>(null);
-  const clipboardRef = useRef<CellColor[][] | null>(null);
+  const [clipboard, setClipboard] = useState<CellColor[][] | null>(null);
+  const [pasteMode, setPasteMode] = useState(false);
+  const [pasteHover, setPasteHover] = useState<{ row: number; col: number } | null>(null);
 
   const history = useHistory<CellColor[][]>(makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const grid = history.state;
@@ -127,13 +130,48 @@ function Index() {
 
   const handleCopySelection = useCallback(() => {
     if (!selection) return;
-    clipboardRef.current = copySelection(grid, selection);
+    setClipboard(copySelection(grid, selection));
   }, [selection, grid]);
 
   const handleDeleteSelection = useCallback(() => {
     if (!selection) return;
     history.commit((prev) => clearSelectionCells(prev, selection));
   }, [selection, history]);
+
+  const startPaste = useCallback(() => {
+    if (!clipboard) return;
+    setPasteMode(true);
+    setSelection(null);
+    setPasteHover(null);
+  }, [clipboard]);
+
+  const cancelPaste = useCallback(() => {
+    setPasteMode(false);
+    setPasteHover(null);
+  }, []);
+
+  const handlePasteHover = useCallback((row: number | null, col: number | null) => {
+    if (row == null || col == null) setPasteHover(null);
+    else setPasteHover({ row, col });
+  }, []);
+
+  const handlePasteCommit = useCallback(
+    (row: number, col: number) => {
+      if (!clipboard) return;
+      history.commit((prev) => pasteStamp(prev, clipboard, row, col));
+      setPasteMode(false);
+      setPasteHover(null);
+    },
+    [clipboard, history],
+  );
+
+  // Exit paste mode if clipboard becomes empty or grid resizes.
+  useEffect(() => {
+    if (!clipboard) cancelPaste();
+  }, [clipboard, cancelPaste]);
+  useEffect(() => {
+    cancelPaste();
+  }, [config.rows, config.cols, cancelPaste]);
 
   // Keyboard shortcuts: undo/redo, Delete clears selection cells, Ctrl/Cmd+C copies.
   useEffect(() => {

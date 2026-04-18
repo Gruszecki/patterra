@@ -1,0 +1,84 @@
+import { useCallback, useRef, useState } from "react";
+
+const MAX_HISTORY = 50;
+
+export function useHistory<T>(initial: T) {
+  const [present, setPresent] = useState<T>(initial);
+  const pastRef = useRef<T[]>([]);
+  const futureRef = useRef<T[]>([]);
+  const [, force] = useState(0);
+  const tick = () => force((n) => n + 1);
+
+  // Commit a new state as a single undoable step.
+  const commit = useCallback((next: T | ((prev: T) => T)) => {
+    setPresent((prev) => {
+      const value = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+      if (Object.is(value, prev)) return prev;
+      pastRef.current = [...pastRef.current, prev].slice(-MAX_HISTORY);
+      futureRef.current = [];
+      tick();
+      return value;
+    });
+  }, []);
+
+  // Replace present without recording history (used for in-progress strokes).
+  const setWithoutHistory = useCallback((next: T | ((prev: T) => T)) => {
+    setPresent((prev) =>
+      typeof next === "function" ? (next as (p: T) => T)(prev) : next,
+    );
+  }, []);
+
+  // Snapshot current state into past (call at the start of a stroke).
+  const beginStep = useCallback(() => {
+    setPresent((prev) => {
+      pastRef.current = [...pastRef.current, prev].slice(-MAX_HISTORY);
+      futureRef.current = [];
+      tick();
+      return prev;
+    });
+  }, []);
+
+  const undo = useCallback(() => {
+    setPresent((prev) => {
+      const past = pastRef.current;
+      if (past.length === 0) return prev;
+      const previous = past[past.length - 1];
+      pastRef.current = past.slice(0, -1);
+      futureRef.current = [...futureRef.current, prev];
+      tick();
+      return previous;
+    });
+  }, []);
+
+  const redo = useCallback(() => {
+    setPresent((prev) => {
+      const future = futureRef.current;
+      if (future.length === 0) return prev;
+      const next = future[future.length - 1];
+      futureRef.current = future.slice(0, -1);
+      pastRef.current = [...pastRef.current, prev].slice(-MAX_HISTORY);
+      tick();
+      return next;
+    });
+  }, []);
+
+  // Reset history with a new baseline (no undo across reset).
+  const reset = useCallback((value: T) => {
+    pastRef.current = [];
+    futureRef.current = [];
+    setPresent(value);
+    tick();
+  }, []);
+
+  return {
+    state: present,
+    commit,
+    setWithoutHistory,
+    beginStep,
+    undo,
+    redo,
+    reset,
+    canUndo: pastRef.current.length > 0,
+    canRedo: futureRef.current.length > 0,
+  };
+}

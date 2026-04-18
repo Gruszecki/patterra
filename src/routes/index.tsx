@@ -115,24 +115,63 @@ function Index() {
   const undo = useCallback(() => history.undo(), [history]);
   const redo = useCallback(() => history.redo(), [history]);
 
-  // Keyboard shortcuts: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z redo.
+  // Clear selection when switching away from the select tool.
+  useEffect(() => {
+    if (tool !== "select") setSelection(null);
+  }, [tool]);
+
+  // Reset selection if grid is resized.
+  useEffect(() => {
+    setSelection(null);
+  }, [config.rows, config.cols]);
+
+  const handleCopySelection = useCallback(() => {
+    if (!selection) return;
+    clipboardRef.current = copySelection(grid, selection);
+  }, [selection, grid]);
+
+  const handleDeleteSelection = useCallback(() => {
+    if (!selection) return;
+    history.commit((prev) => clearSelectionCells(prev, selection));
+  }, [selection, history]);
+
+  // Keyboard shortcuts: undo/redo, Delete clears selection cells, Ctrl/Cmd+C copies.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
-      if (!mod) return;
-      const key = e.key.toLowerCase();
-      if (key === "z") {
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        !!target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+
+      if (mod) {
+        const key = e.key.toLowerCase();
+        if (key === "z") {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+        } else if (key === "y") {
+          e.preventDefault();
+          redo();
+        } else if (key === "c" && selection && !isEditable) {
+          e.preventDefault();
+          handleCopySelection();
+        }
+        return;
+      }
+
+      if ((e.key === "Delete" || e.key === "Backspace") && selection && !isEditable) {
         e.preventDefault();
-        if (e.shiftKey) redo();
-        else undo();
-      } else if (key === "y") {
-        e.preventDefault();
-        redo();
+        handleDeleteSelection();
+      } else if (e.key === "Escape" && selection) {
+        setSelection(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo]);
+  }, [undo, redo, selection, handleCopySelection, handleDeleteSelection]);
 
   return (
     <div className="flex h-screen flex-col">
@@ -151,6 +190,10 @@ function Index() {
           grid={grid}
           tool={tool}
           onCellInteract={handleCellInteract}
+          selection={selection}
+          onSelectionChange={setSelection}
+          onCopySelection={handleCopySelection}
+          onDeleteSelection={handleDeleteSelection}
         />
       </div>
     </div>

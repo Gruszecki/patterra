@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { TopBar } from "@/components/TopBar";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
+import { PatternsDialog } from "@/components/PatternsDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
+import type { SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
 import {
   clearSelection as clearSelectionCells,
@@ -52,6 +55,10 @@ function Index() {
   const [clipboard, setClipboard] = useState<CellColor[][] | null>(null);
   const [pasteMode, setPasteMode] = useState(false);
   const [pasteHover, setPasteHover] = useState<{ row: number; col: number } | null>(null);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [currentName, setCurrentName] = useState<string | null>(null);
+  const [patternsOpen, setPatternsOpen] = useState(false);
+  const [patternsMode, setPatternsMode] = useState<"save" | "load">("save");
 
   const history = useHistory<CellColor[][]>(makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const grid = history.state;
@@ -249,6 +256,48 @@ function Index() {
     ? { rows: clipboard.length, cols: clipboard[0]?.length ?? 0 }
     : null;
 
+  const openSave = useCallback(() => {
+    setPatternsMode("save");
+    setPatternsOpen(true);
+  }, []);
+  const openLoad = useCallback(() => {
+    setPatternsMode("load");
+    setPatternsOpen(true);
+  }, []);
+
+  const handleSaved = useCallback((p: SavedPattern) => {
+    setCurrentId(p.id);
+    setCurrentName(p.name);
+    toast.success(`Saved "${p.name}"`);
+  }, []);
+
+  const handleLoad = useCallback(
+    (p: SavedPattern) => {
+      setConfig(p.config);
+      setSelection(null);
+      setPasteMode(false);
+      setPasteHover(null);
+      const cloned = p.grid.map((row) => row.slice());
+      history.reset(cloned);
+      setCurrentId(p.id);
+      setCurrentName(p.name);
+      toast.success(`Loaded "${p.name}"`);
+    },
+    [history],
+  );
+
+  // Ctrl/Cmd+S to open save dialog.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        openSave();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openSave]);
+
   return (
     <div className="flex h-screen flex-col">
       <TopBar
@@ -259,6 +308,9 @@ function Index() {
         canPaste={!!clipboard}
         pasteActive={pasteMode}
         onPaste={pasteMode ? cancelPaste : startPaste}
+        onSave={openSave}
+        onOpenLoad={openLoad}
+        currentName={currentName}
       />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar
@@ -287,6 +339,17 @@ function Index() {
           pastePreview={clipboard}
         />
       </div>
+      <PatternsDialog
+        open={patternsOpen}
+        mode={patternsMode}
+        onOpenChange={setPatternsOpen}
+        currentConfig={config}
+        currentGrid={grid}
+        currentId={currentId}
+        currentName={currentName ?? ""}
+        onSaved={handleSaved}
+        onLoad={handleLoad}
+      />
     </div>
   );
 }

@@ -326,6 +326,7 @@ export function PatternCanvas({
                     role="gridcell"
                     aria-label={`Stitch row ${r + 1} column ${c + 1}`}
                     onPointerDown={(e) => {
+                      if (spaceDown) return; // pan mode owns the gesture
                       (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
                       if (pasteMode) {
                         onPasteCommit(r, c);

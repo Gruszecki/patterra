@@ -1,20 +1,19 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
+import type { Tool } from "@/lib/tools";
 
 interface Props {
   config: CanvasConfig;
   grid: (string | null)[][];
-  onPaintCell: (row: number, col: number) => void;
+  tool: Tool;
+  onCellInteract: (row: number, col: number, isDrag: boolean) => void;
 }
 
-export function PatternCanvas({ config, grid, onPaintCell }: Props) {
+export function PatternCanvas({ config, grid, tool, onCellInteract }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 
-  // Real stitch dimensions in cm
   const stitchW = 10 / stitchGauge;
   const stitchH = 10 / rowGauge;
-
-  // Aspect ratio of one cell (width / height)
   const cellAspect = stitchW / stitchH;
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -31,21 +30,49 @@ export function PatternCanvas({ config, grid, onPaintCell }: Props) {
     return () => ro.disconnect();
   }, []);
 
-  // Compute the largest cell size that fits the available area while
-  // preserving the stitch aspect ratio.
   const PADDING = 32;
   const availW = Math.max(0, size.w - PADDING * 2);
   const availH = Math.max(0, size.h - PADDING * 2);
-
-  // From width constraint: cellW <= availW / cols, cellH = cellW / cellAspect
-  // From height constraint: cellH <= availH / rows
   const cellWFromWidth = availW / cols;
   const cellWFromHeight = (availH / rows) * cellAspect;
   const cellW = Math.max(2, Math.min(cellWFromWidth, cellWFromHeight));
   const cellH = cellW / cellAspect;
-
   const gridW = cellW * cols;
   const gridH = cellH * rows;
+
+  // Drag-paint state. We track whether the pointer is down and the last cell
+  // we painted to avoid redundant state updates while moving within one cell.
+  const isPaintingRef = useRef(false);
+  const lastCellRef = useRef<string | null>(null);
+
+  // Release drag on global pointerup so dragging out of the grid still ends.
+  useEffect(() => {
+    const stop = () => {
+      isPaintingRef.current = false;
+      lastCellRef.current = null;
+    };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+  }, []);
+
+  const cursorClass =
+    tool === "eraser" ? "cursor-cell" : tool === "fill" ? "cursor-crosshair" : "cursor-crosshair";
+
+  const paintFromEvent = (
+    e: React.PointerEvent<HTMLButtonElement>,
+    r: number,
+    c: number,
+    isDrag: boolean,
+  ) => {
+    const key = `${r}:${c}`;
+    if (isDrag && lastCellRef.current === key) return;
+    lastCellRef.current = key;
+    onCellInteract(r, c, isDrag);
+  };
 
   return (
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">
@@ -66,10 +93,11 @@ export function PatternCanvas({ config, grid, onPaintCell }: Props) {
             <div
               role="grid"
               aria-label={`${cols} columns by ${rows} rows knitting canvas`}
-              className="grid h-full w-full overflow-hidden rounded-lg"
+              className="grid h-full w-full overflow-hidden rounded-lg select-none"
               style={{
                 gridTemplateColumns: `repeat(${cols}, ${cellW}px)`,
                 gridTemplateRows: `repeat(${rows}, ${cellH}px)`,
+                touchAction: "none",
               }}
             >
               {Array.from({ length: rows * cols }, (_, i) => {
@@ -82,8 +110,19 @@ export function PatternCanvas({ config, grid, onPaintCell }: Props) {
                     type="button"
                     role="gridcell"
                     aria-label={`Stitch row ${r + 1} column ${c + 1}`}
-                    onClick={() => onPaintCell(r, c)}
-                    className="border border-border/50 transition-colors hover:brightness-95 focus:z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    onPointerDown={(e) => {
+                      (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
+                      isPaintingRef.current = true;
+                      lastCellRef.current = null;
+                      paintFromEvent(e, r, c, false);
+                    }}
+                    onPointerEnter={(e) => {
+                      if (!isPaintingRef.current) return;
+                      // Fill tool is single-shot; no drag behavior.
+                      if (tool === "fill") return;
+                      paintFromEvent(e, r, c, true);
+                    }}
+                    className={`border border-border/50 transition-colors hover:brightness-95 focus:z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${cursorClass}`}
                     style={{ background: fill ?? "var(--card)" }}
                   />
                 );

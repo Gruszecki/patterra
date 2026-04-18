@@ -1,26 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { TopBar } from "@/components/TopBar";
+import { ToolsSidebar } from "@/components/ToolsSidebar";
+import { PatternCanvas } from "@/components/PatternCanvas";
 
 export const Route = createFileRoute("/")({
   component: Index,
+  head: () => ({
+    meta: [
+      { title: "Loop & Stitch — Knitting Pattern Studio" },
+      {
+        name: "description",
+        content: "Design cozy, beautiful knitting patterns in a warm, handmade-inspired studio.",
+      },
+    ],
+  }),
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="flex h-screen flex-col">
+      <TopBar />
+      <div className="flex flex-1 overflow-hidden">
+        <ToolsSidebar />
+        <PatternCanvas />
+      </div>
     </div>
   );
-}
-
-function Index() {
-  return <PlaceholderIndex />;
 }

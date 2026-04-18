@@ -5,7 +5,13 @@ import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { YARN_PALETTE } from "@/lib/palette";
-import { floodFill, type Tool } from "@/lib/tools";
+import {
+  clearSelection as clearSelectionCells,
+  copySelection,
+  floodFill,
+  type Selection,
+  type Tool,
+} from "@/lib/tools";
 import { useHistory } from "@/hooks/use-history";
 
 export const Route = createFileRoute("/")({
@@ -40,6 +46,8 @@ function Index() {
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const [selectedColor, setSelectedColor] = useState<string>(YARN_PALETTE[1]);
   const [tool, setTool] = useState<Tool>("brush");
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const clipboardRef = useRef<CellColor[][] | null>(null);
 
   const history = useHistory<CellColor[][]>(makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const grid = history.state;
@@ -107,24 +115,63 @@ function Index() {
   const undo = useCallback(() => history.undo(), [history]);
   const redo = useCallback(() => history.redo(), [history]);
 
-  // Keyboard shortcuts: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z redo.
+  // Clear selection when switching away from the select tool.
+  useEffect(() => {
+    if (tool !== "select") setSelection(null);
+  }, [tool]);
+
+  // Reset selection if grid is resized.
+  useEffect(() => {
+    setSelection(null);
+  }, [config.rows, config.cols]);
+
+  const handleCopySelection = useCallback(() => {
+    if (!selection) return;
+    clipboardRef.current = copySelection(grid, selection);
+  }, [selection, grid]);
+
+  const handleDeleteSelection = useCallback(() => {
+    if (!selection) return;
+    history.commit((prev) => clearSelectionCells(prev, selection));
+  }, [selection, history]);
+
+  // Keyboard shortcuts: undo/redo, Delete clears selection cells, Ctrl/Cmd+C copies.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
-      if (!mod) return;
-      const key = e.key.toLowerCase();
-      if (key === "z") {
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        !!target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+
+      if (mod) {
+        const key = e.key.toLowerCase();
+        if (key === "z") {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+        } else if (key === "y") {
+          e.preventDefault();
+          redo();
+        } else if (key === "c" && selection && !isEditable) {
+          e.preventDefault();
+          handleCopySelection();
+        }
+        return;
+      }
+
+      if ((e.key === "Delete" || e.key === "Backspace") && selection && !isEditable) {
         e.preventDefault();
-        if (e.shiftKey) redo();
-        else undo();
-      } else if (key === "y") {
-        e.preventDefault();
-        redo();
+        handleDeleteSelection();
+      } else if (e.key === "Escape" && selection) {
+        setSelection(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo]);
+  }, [undo, redo, selection, handleCopySelection, handleDeleteSelection]);
 
   return (
     <div className="flex h-screen flex-col">
@@ -143,6 +190,10 @@ function Index() {
           grid={grid}
           tool={tool}
           onCellInteract={handleCellInteract}
+          selection={selection}
+          onSelectionChange={setSelection}
+          onCopySelection={handleCopySelection}
+          onDeleteSelection={handleDeleteSelection}
         />
       </div>
     </div>

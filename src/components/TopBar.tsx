@@ -1,4 +1,4 @@
-import { Save, Sparkles, Undo2, Redo2 } from "lucide-react";
+import { Save, Sparkles, Undo2, Redo2, Clipboard, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Props {
@@ -6,9 +6,20 @@ interface Props {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  canPaste: boolean;
+  pasteActive: boolean;
+  onPaste: () => void;
 }
 
-export function TopBar({ onUndo, onRedo, canUndo, canRedo }: Props) {
+export function TopBar({
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
+  canPaste,
+  pasteActive,
+  onPaste,
+}: Props) {
   return (
     <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
       <div className="flex items-center gap-3">
@@ -46,6 +57,30 @@ export function TopBar({ onUndo, onRedo, canUndo, canRedo }: Props) {
           className="rounded-full border-border/60 bg-card/60 shadow-[var(--shadow-soft)] hover:bg-card disabled:opacity-40"
         >
           <Redo2 className="h-4 w-4" />
+        </Button>
+        <Button
+          variant={pasteActive ? "default" : "outline"}
+          onClick={onPaste}
+          disabled={!canPaste}
+          aria-label={pasteActive ? "Cancel paste" : "Paste"}
+          title={pasteActive ? "Cancel paste (Esc)" : "Paste (Ctrl/Cmd+V)"}
+          className={
+            pasteActive
+              ? "rounded-full bg-primary px-4 text-primary-foreground shadow-[var(--shadow-soft)] hover:bg-primary/90"
+              : "rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card disabled:opacity-40"
+          }
+        >
+          {pasteActive ? (
+            <>
+              <X className="mr-1.5 h-4 w-4" />
+              Cancel
+            </>
+          ) : (
+            <>
+              <Clipboard className="mr-1.5 h-4 w-4" />
+              Paste
+            </>
+          )}
         </Button>
         <Button className="ml-1 rounded-full bg-primary px-5 text-primary-foreground shadow-[var(--shadow-soft)] hover:bg-primary/90">
           <Save className="mr-2 h-4 w-4" />

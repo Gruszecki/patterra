@@ -5,7 +5,13 @@ import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { YARN_PALETTE } from "@/lib/palette";
-import { floodFill, type Tool } from "@/lib/tools";
+import {
+  clearSelection as clearSelectionCells,
+  copySelection,
+  floodFill,
+  type Selection,
+  type Tool,
+} from "@/lib/tools";
 import { useHistory } from "@/hooks/use-history";
 
 export const Route = createFileRoute("/")({

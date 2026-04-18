@@ -1,14 +1,12 @@
-import { Brush, Eraser, Grid3x3, Palette, Scissors, Layers } from "lucide-react";
+import { Brush, Eraser, PaintBucket } from "lucide-react";
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { YarnPalette } from "./YarnPalette";
+import type { Tool } from "@/lib/tools";
 
-const tools = [
-  { icon: Brush, label: "Stitch" },
-  { icon: Eraser, label: "Erase" },
-  { icon: Grid3x3, label: "Grid" },
-  { icon: Palette, label: "Colors" },
-  { icon: Layers, label: "Layers" },
-  { icon: Scissors, label: "Trim" },
+const tools: { id: Tool; icon: typeof Brush; label: string }[] = [
+  { id: "brush", icon: Brush, label: "Brush" },
+  { id: "eraser", icon: Eraser, label: "Eraser" },
+  { id: "fill", icon: PaintBucket, label: "Fill" },
 ];
 
 interface Props {
@@ -16,9 +14,18 @@ interface Props {
   onConfigChange: (next: CanvasConfig) => void;
   selectedColor: string;
   onSelectColor: (color: string) => void;
+  tool: Tool;
+  onSelectTool: (tool: Tool) => void;
 }
 
-export function ToolsSidebar({ config, onConfigChange, selectedColor, onSelectColor }: Props) {
+export function ToolsSidebar({
+  config,
+  onConfigChange,
+  selectedColor,
+  onSelectColor,
+  tool,
+  onSelectTool,
+}: Props) {
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
       <div>
@@ -29,15 +36,29 @@ export function ToolsSidebar({ config, onConfigChange, selectedColor, onSelectCo
       </div>
 
       <div className="grid grid-cols-3 gap-2.5">
-        {tools.map(({ icon: Icon, label }) => (
-          <button
-            key={label}
-            className="group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/60 bg-card/60 p-2 text-card-foreground shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-[var(--shadow-cozy)]"
-          >
-            <Icon className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
-            <span className="text-[10px] font-medium">{label}</span>
-          </button>
-        ))}
+        {tools.map(({ id, icon: Icon, label }) => {
+          const active = tool === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelectTool(id)}
+              className={`group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border p-2 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
+                active
+                  ? "border-primary/60 bg-primary/15 text-primary"
+                  : "border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card"
+              }`}
+            >
+              <Icon
+                className={`h-4 w-4 transition-colors ${
+                  active ? "text-primary" : "text-muted-foreground group-hover:text-primary"
+                }`}
+              />
+              <span className="text-[10px] font-medium">{label}</span>
+            </button>
+          );
+        })}
       </div>
 
       <CanvasConfigPanel config={config} onChange={onConfigChange} />

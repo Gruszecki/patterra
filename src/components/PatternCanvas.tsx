@@ -148,6 +148,7 @@ export function PatternCanvas({
     const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
+      setHasZoomed(true);
       const rect = el.getBoundingClientRect();
       const px = e.clientX - rect.left + el.scrollLeft;
       const py = e.clientY - rect.top + el.scrollTop;

@@ -88,6 +88,49 @@ export function PatternCanvas({
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // Pan mode (hold Space).
+  const [spaceDown, setSpaceDown] = useState(false);
+  const [isPanning, setIsPanning] = useState(false);
+  const panStartRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const [hasZoomed, setHasZoomed] = useState(false);
+
+  useEffect(() => {
+    const isEditable = (t: EventTarget | null) => {
+      const el = t as HTMLElement | null;
+      return (
+        !!el &&
+        (el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.isContentEditable)
+      );
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat) return;
+      if (isEditable(e.target)) return;
+      e.preventDefault();
+      setSpaceDown(true);
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      setSpaceDown(false);
+      setIsPanning(false);
+      panStartRef.current = null;
+    };
+    const blur = () => {
+      setSpaceDown(false);
+      setIsPanning(false);
+      panStartRef.current = null;
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
+    };
+  }, []);
+
   const zoomIn = () => setZoom((z) => clampZoom(z * ZOOM_STEP));
   const zoomOut = () => setZoom((z) => clampZoom(z / ZOOM_STEP));
   const zoomReset = () => setZoom(1);

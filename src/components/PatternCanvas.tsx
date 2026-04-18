@@ -209,8 +209,42 @@ export function PatternCanvas({
       >
         <div
           ref={scrollRef}
-          className="flex h-full w-full items-center justify-center overflow-auto rounded-2xl"
-          style={{ overscrollBehavior: "contain" }}
+          className={`h-full w-full overflow-auto rounded-2xl ${
+            isPanning ? "cursor-grabbing" : spaceDown ? "cursor-grab" : ""
+          }`}
+          style={{
+            overscrollBehavior: "contain",
+            display: "grid",
+            placeContent: "safe center",
+          }}
+          onPointerDownCapture={(e) => {
+            if (!spaceDown) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const el = scrollRef.current;
+            if (!el) return;
+            setIsPanning(true);
+            panStartRef.current = {
+              x: e.clientX,
+              y: e.clientY,
+              left: el.scrollLeft,
+              top: el.scrollTop,
+            };
+            (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+          }}
+          onPointerMoveCapture={(e) => {
+            if (!isPanning || !panStartRef.current) return;
+            const el = scrollRef.current;
+            if (!el) return;
+            el.scrollLeft = panStartRef.current.left - (e.clientX - panStartRef.current.x);
+            el.scrollTop = panStartRef.current.top - (e.clientY - panStartRef.current.y);
+          }}
+          onPointerUpCapture={(e) => {
+            if (!isPanning) return;
+            setIsPanning(false);
+            panStartRef.current = null;
+            (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+          }}
         >
         {gridW > 0 && gridH > 0 && (
           <div

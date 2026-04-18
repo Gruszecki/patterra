@@ -1,7 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Copy, FlipHorizontal, FlipVertical, RotateCw, Trash2 } from "lucide-react";
+import {
+  Copy,
+  FlipHorizontal,
+  FlipVertical,
+  Maximize2,
+  Minus,
+  Plus,
+  RotateCw,
+  Trash2,
+} from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
 import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
+
+const ZOOM_MIN = 0.25;
+const ZOOM_MAX = 6;
+const ZOOM_STEP = 1.2;
+const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
 
 interface Props {
   config: CanvasConfig;
@@ -63,10 +77,71 @@ export function PatternCanvas({
   const availH = Math.max(0, size.h - PADDING * 2);
   const cellWFromWidth = availW / cols;
   const cellWFromHeight = (availH / rows) * cellAspect;
-  const cellW = Math.max(2, Math.min(cellWFromWidth, cellWFromHeight));
+  const fitCellW = Math.max(2, Math.min(cellWFromWidth, cellWFromHeight));
+
+  // Zoom: 1 = fit-to-container. >1 zooms in (scrollable), <1 zooms out.
+  const [zoom, setZoom] = useState(1);
+  const cellW = Math.max(1, fitCellW * zoom);
   const cellH = cellW / cellAspect;
   const gridW = cellW * cols;
   const gridH = cellH * rows;
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const zoomIn = () => setZoom((z) => clampZoom(z * ZOOM_STEP));
+  const zoomOut = () => setZoom((z) => clampZoom(z / ZOOM_STEP));
+  const zoomReset = () => setZoom(1);
+
+  // Ctrl/Cmd + wheel to zoom around the cursor.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const px = e.clientX - rect.left + el.scrollLeft;
+      const py = e.clientY - rect.top + el.scrollTop;
+      setZoom((prev) => {
+        const next = clampZoom(prev * (e.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP));
+        if (next === prev) return prev;
+        const ratio = next / prev;
+        requestAnimationFrame(() => {
+          el.scrollLeft = px * ratio - (e.clientX - rect.left);
+          el.scrollTop = py * ratio - (e.clientY - rect.top);
+        });
+        return next;
+      });
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  // Keyboard shortcuts: Ctrl/Cmd + / - / 0
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const target = e.target as HTMLElement | null;
+      const editable =
+        !!target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+      if (editable) return;
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        zoomIn();
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        zoomOut();
+      } else if (e.key === "0") {
+        e.preventDefault();
+        zoomReset();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Drag-paint state.
   const isPaintingRef = useRef(false);
@@ -132,9 +207,14 @@ export function PatternCanvas({
           backgroundSize: "28px 28px",
         }}
       >
+        <div
+          ref={scrollRef}
+          className="flex h-full w-full items-center justify-center overflow-auto rounded-2xl"
+          style={{ overscrollBehavior: "contain" }}
+        >
         {gridW > 0 && gridH > 0 && (
           <div
-            className="relative rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
+            className="relative m-auto shrink-0 rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
             style={{ width: gridW, height: gridH, padding: 0 }}
             onPointerLeave={() => {
               if (pasteMode) onPasteHover(null, null);
@@ -320,6 +400,7 @@ export function PatternCanvas({
             )}
           </div>
         )}
+        </div>
 
         <div className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-card/85 px-3 py-1 font-mono text-[11px] text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm">
           {cols} × {rows} · {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
@@ -335,6 +416,39 @@ export function PatternCanvas({
               {pasteStampSize.cols}×{pasteStampSize.rows}
             </>
           )}
+        </div>
+
+        <div className="absolute bottom-3 left-4 flex items-center gap-1 rounded-full border border-border/60 bg-card/90 p-1 shadow-[var(--shadow-soft)] backdrop-blur-sm">
+          <button
+            type="button"
+            onClick={zoomOut}
+            disabled={zoom <= ZOOM_MIN + 1e-3}
+            aria-label="Zoom out"
+            title="Zoom out (Ctrl/Cmd+-)"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-card-foreground hover:bg-muted disabled:opacity-40"
+          >
+            <Minus className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={zoomReset}
+            aria-label="Reset zoom"
+            title="Fit to view (Ctrl/Cmd+0)"
+            className="flex min-w-12 items-center justify-center gap-1 rounded-full px-2 py-1 font-mono text-[11px] text-card-foreground hover:bg-muted"
+          >
+            <Maximize2 className="h-3 w-3" />
+            {Math.round(zoom * 100)}%
+          </button>
+          <button
+            type="button"
+            onClick={zoomIn}
+            disabled={zoom >= ZOOM_MAX - 1e-3}
+            aria-label="Zoom in"
+            title="Zoom in (Ctrl/Cmd++)"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-card-foreground hover:bg-muted disabled:opacity-40"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
         </div>
 
         {pasteMode && (

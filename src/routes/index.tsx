@@ -196,24 +196,55 @@ function Index() {
         } else if (key === "c" && selection && !isEditable) {
           e.preventDefault();
           handleCopySelection();
+        } else if (key === "v" && clipboard && !isEditable) {
+          e.preventDefault();
+          startPaste();
         }
         return;
       }
 
+      if (e.key === "Escape") {
+        if (pasteMode) {
+          cancelPaste();
+          return;
+        }
+        if (selection) setSelection(null);
+        return;
+      }
       if ((e.key === "Delete" || e.key === "Backspace") && selection && !isEditable) {
         e.preventDefault();
         handleDeleteSelection();
-      } else if (e.key === "Escape" && selection) {
-        setSelection(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo, selection, handleCopySelection, handleDeleteSelection]);
+  }, [
+    undo,
+    redo,
+    selection,
+    clipboard,
+    pasteMode,
+    handleCopySelection,
+    handleDeleteSelection,
+    startPaste,
+    cancelPaste,
+  ]);
+
+  const stampSize = clipboard
+    ? { rows: clipboard.length, cols: clipboard[0]?.length ?? 0 }
+    : null;
 
   return (
     <div className="flex h-screen flex-col">
-      <TopBar onUndo={undo} onRedo={redo} canUndo={history.canUndo} canRedo={history.canRedo} />
+      <TopBar
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={history.canUndo}
+        canRedo={history.canRedo}
+        canPaste={!!clipboard}
+        pasteActive={pasteMode}
+        onPaste={pasteMode ? cancelPaste : startPaste}
+      />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar
           config={config}
@@ -232,6 +263,12 @@ function Index() {
           onSelectionChange={setSelection}
           onCopySelection={handleCopySelection}
           onDeleteSelection={handleDeleteSelection}
+          pasteMode={pasteMode}
+          pasteStampSize={stampSize}
+          onPasteHover={handlePasteHover}
+          onPasteCommit={handlePasteCommit}
+          pasteHover={pasteHover}
+          pastePreview={clipboard}
         />
       </div>
     </div>

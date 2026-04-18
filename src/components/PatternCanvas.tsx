@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Copy, Trash2 } from "lucide-react";
+import { Copy, FlipHorizontal, FlipVertical, RotateCw, Trash2 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
 import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
 
@@ -12,6 +12,7 @@ interface Props {
   onSelectionChange: (sel: Selection | null) => void;
   onDeleteSelection: () => void;
   onCopySelection: () => void;
+  onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;

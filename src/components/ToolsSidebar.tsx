@@ -1,5 +1,6 @@
 import { Brush, Eraser, Grid3x3, Palette, Scissors, Layers } from "lucide-react";
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
+import { YarnPalette } from "./YarnPalette";
 
 const tools = [
   { icon: Brush, label: "Stitch" },
@@ -13,9 +14,11 @@ const tools = [
 interface Props {
   config: CanvasConfig;
   onConfigChange: (next: CanvasConfig) => void;
+  selectedColor: string;
+  onSelectColor: (color: string) => void;
 }
 
-export function ToolsSidebar({ config, onConfigChange }: Props) {
+export function ToolsSidebar({ config, onConfigChange, selectedColor, onSelectColor }: Props) {
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
       <div>
@@ -39,18 +42,7 @@ export function ToolsSidebar({ config, onConfigChange }: Props) {
 
       <CanvasConfigPanel config={config} onChange={onConfigChange} />
 
-      <div className="rounded-2xl border border-border/60 bg-accent/40 p-4 shadow-[var(--shadow-soft)]">
-        <p className="font-display text-sm font-semibold text-accent-foreground">Yarn palette</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"].map((c) => (
-            <span
-              key={c}
-              className="h-7 w-7 rounded-full border-2 border-card shadow-[var(--shadow-soft)]"
-              style={{ background: c }}
-            />
-          ))}
-        </div>
-      </div>
+      <YarnPalette selected={selectedColor} onSelect={onSelectColor} />
     </aside>
   );
 }

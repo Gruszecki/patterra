@@ -131,8 +131,14 @@ export function PatternCanvas({
     };
   }, []);
 
-  const zoomIn = () => setZoom((z) => clampZoom(z * ZOOM_STEP));
-  const zoomOut = () => setZoom((z) => clampZoom(z / ZOOM_STEP));
+  const zoomIn = () => {
+    setHasZoomed(true);
+    setZoom((z) => clampZoom(z * ZOOM_STEP));
+  };
+  const zoomOut = () => {
+    setHasZoomed(true);
+    setZoom((z) => clampZoom(z / ZOOM_STEP));
+  };
   const zoomReset = () => setZoom(1);
 
   // Ctrl/Cmd + wheel to zoom around the cursor.

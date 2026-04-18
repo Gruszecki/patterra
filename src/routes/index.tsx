@@ -55,6 +55,10 @@ function Index() {
   const [clipboard, setClipboard] = useState<CellColor[][] | null>(null);
   const [pasteMode, setPasteMode] = useState(false);
   const [pasteHover, setPasteHover] = useState<{ row: number; col: number } | null>(null);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [currentName, setCurrentName] = useState<string | null>(null);
+  const [patternsOpen, setPatternsOpen] = useState(false);
+  const [patternsMode, setPatternsMode] = useState<"save" | "load">("save");
 
   const history = useHistory<CellColor[][]>(makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const grid = history.state;

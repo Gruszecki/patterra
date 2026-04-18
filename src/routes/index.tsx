@@ -10,6 +10,7 @@ import {
   copySelection,
   floodFill,
   pasteStamp,
+  transformSelection,
   type Selection,
   type Tool,
 } from "@/lib/tools";
@@ -137,6 +138,20 @@ function Index() {
     if (!selection) return;
     history.commit((prev) => clearSelectionCells(prev, selection));
   }, [selection, history]);
+
+  const handleTransformSelection = useCallback(
+    (kind: "flipH" | "flipV" | "rotateCW") => {
+      if (!selection) return;
+      const { grid: nextGrid, selection: nextSel } = transformSelection(
+        history.state,
+        selection,
+        kind,
+      );
+      history.commit(() => nextGrid);
+      setSelection(nextSel);
+    },
+    [selection, history],
+  );
 
   const startPaste = useCallback(() => {
     if (!clipboard) return;

@@ -12,6 +12,12 @@ interface Props {
   onSelectionChange: (sel: Selection | null) => void;
   onDeleteSelection: () => void;
   onCopySelection: () => void;
+  pasteMode: boolean;
+  pasteStampSize: { rows: number; cols: number } | null;
+  onPasteHover: (row: number | null, col: number | null) => void;
+  onPasteCommit: (row: number, col: number) => void;
+  pasteHover: { row: number; col: number } | null;
+  pastePreview: (string | null)[][] | null;
 }
 
 export function PatternCanvas({
@@ -23,6 +29,12 @@ export function PatternCanvas({
   onSelectionChange,
   onDeleteSelection,
   onCopySelection,
+  pasteMode,
+  pasteStampSize,
+  onPasteHover,
+  onPasteCommit,
+  pasteHover,
+  pastePreview,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 
@@ -77,8 +89,9 @@ export function PatternCanvas({
     };
   }, []);
 
-  const cursorClass =
-    tool === "eraser"
+  const cursorClass = pasteMode
+    ? "cursor-copy"
+    : tool === "eraser"
       ? "cursor-cell"
       : tool === "select"
         ? "cursor-crosshair"
@@ -92,6 +105,19 @@ export function PatternCanvas({
   };
 
   const norm = selection ? normalizeSelection(selection) : null;
+
+  // Compute clipped paste preview rectangle (bounded to grid).
+  const pasteRect =
+    pasteMode && pasteHover && pasteStampSize
+      ? (() => {
+          const r0 = Math.max(0, pasteHover.row);
+          const c0 = Math.max(0, pasteHover.col);
+          const r1 = Math.min(rows - 1, pasteHover.row + pasteStampSize.rows - 1);
+          const c1 = Math.min(cols - 1, pasteHover.col + pasteStampSize.cols - 1);
+          if (r1 < r0 || c1 < c0) return null;
+          return { r0, c0, r1, c1 };
+        })()
+      : null;
 
   return (
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">
@@ -108,6 +134,9 @@ export function PatternCanvas({
           <div
             className="relative rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
             style={{ width: gridW, height: gridH, padding: 0 }}
+            onPointerLeave={() => {
+              if (pasteMode) onPasteHover(null, null);
+            }}
           >
             <div
               role="grid"
@@ -132,6 +161,10 @@ export function PatternCanvas({
                     aria-label={`Stitch row ${r + 1} column ${c + 1}`}
                     onPointerDown={(e) => {
                       (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
+                      if (pasteMode) {
+                        onPasteCommit(r, c);
+                        return;
+                      }
                       if (tool === "select") {
                         isSelectingRef.current = true;
                         selectAnchorRef.current = { r, c };
@@ -143,6 +176,10 @@ export function PatternCanvas({
                       paintFromEvent(r, c, false);
                     }}
                     onPointerEnter={() => {
+                      if (pasteMode) {
+                        onPasteHover(r, c);
+                        return;
+                      }
                       if (tool === "select") {
                         if (!isSelectingRef.current || !selectAnchorRef.current) return;
                         const a = selectAnchorRef.current;
@@ -162,7 +199,48 @@ export function PatternCanvas({
               })}
             </div>
 
-            {norm && (
+            {/* Paste preview overlay (ghost stamp) */}
+            {pasteRect && pastePreview && pasteHover && (
+              <div
+                className="pointer-events-none absolute"
+                style={{
+                  left: pasteRect.c0 * cellW,
+                  top: pasteRect.r0 * cellH,
+                  width: (pasteRect.c1 - pasteRect.c0 + 1) * cellW,
+                  height: (pasteRect.r1 - pasteRect.r0 + 1) * cellH,
+                }}
+              >
+                <div
+                  className="grid h-full w-full rounded-[2px] opacity-75 ring-2 ring-dashed ring-primary"
+                  style={{
+                    gridTemplateColumns: `repeat(${pasteRect.c1 - pasteRect.c0 + 1}, ${cellW}px)`,
+                    gridTemplateRows: `repeat(${pasteRect.r1 - pasteRect.r0 + 1}, ${cellH}px)`,
+                  }}
+                >
+                  {Array.from(
+                    { length: (pasteRect.r1 - pasteRect.r0 + 1) * (pasteRect.c1 - pasteRect.c0 + 1) },
+                    (_, i) => {
+                      const w = pasteRect.c1 - pasteRect.c0 + 1;
+                      const dr = Math.floor(i / w);
+                      const dc = i % w;
+                      // Stamp index = visible position relative to anchor.
+                      const sr = pasteRect.r0 - pasteHover.row + dr;
+                      const sc = pasteRect.c0 - pasteHover.col + dc;
+                      const v = pastePreview[sr]?.[sc] ?? null;
+                      return (
+                        <div
+                          key={i}
+                          className="border border-primary/30"
+                          style={{ background: v ?? "transparent" }}
+                        />
+                      );
+                    },
+                  )}
+                </div>
+              </div>
+            )}
+
+            {norm && !pasteMode && (
               <>
                 <div
                   className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary bg-primary/10 shadow-[0_0_0_1px_var(--card)]"
@@ -184,7 +262,7 @@ export function PatternCanvas({
                     type="button"
                     onClick={onCopySelection}
                     className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-card-foreground hover:bg-muted"
-                    title="Copy selection"
+                    title="Copy selection (Ctrl/Cmd+C)"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     Copy
@@ -214,13 +292,25 @@ export function PatternCanvas({
 
         <div className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-card/85 px-3 py-1 font-mono text-[11px] text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm">
           {cols} × {rows} · {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
-          {norm && (
+          {norm && !pasteMode && (
             <>
               {" · sel "}
               {norm.c1 - norm.c0 + 1}×{norm.r1 - norm.r0 + 1}
             </>
           )}
+          {pasteMode && pasteStampSize && (
+            <>
+              {" · paste "}
+              {pasteStampSize.cols}×{pasteStampSize.rows}
+            </>
+          )}
         </div>
+
+        {pasteMode && (
+          <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[11px] font-medium text-primary-foreground shadow-[var(--shadow-soft)]">
+            Click to paste · Esc to cancel
+          </div>
+        )}
       </div>
     </main>
   );

@@ -9,6 +9,7 @@ import {
   clearSelection as clearSelectionCells,
   copySelection,
   floodFill,
+  pasteStamp,
   type Selection,
   type Tool,
 } from "@/lib/tools";
@@ -47,7 +48,9 @@ function Index() {
   const [selectedColor, setSelectedColor] = useState<string>(YARN_PALETTE[1]);
   const [tool, setTool] = useState<Tool>("brush");
   const [selection, setSelection] = useState<Selection | null>(null);
-  const clipboardRef = useRef<CellColor[][] | null>(null);
+  const [clipboard, setClipboard] = useState<CellColor[][] | null>(null);
+  const [pasteMode, setPasteMode] = useState(false);
+  const [pasteHover, setPasteHover] = useState<{ row: number; col: number } | null>(null);
 
   const history = useHistory<CellColor[][]>(makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const grid = history.state;
@@ -127,13 +130,48 @@ function Index() {
 
   const handleCopySelection = useCallback(() => {
     if (!selection) return;
-    clipboardRef.current = copySelection(grid, selection);
+    setClipboard(copySelection(grid, selection));
   }, [selection, grid]);
 
   const handleDeleteSelection = useCallback(() => {
     if (!selection) return;
     history.commit((prev) => clearSelectionCells(prev, selection));
   }, [selection, history]);
+
+  const startPaste = useCallback(() => {
+    if (!clipboard) return;
+    setPasteMode(true);
+    setSelection(null);
+    setPasteHover(null);
+  }, [clipboard]);
+
+  const cancelPaste = useCallback(() => {
+    setPasteMode(false);
+    setPasteHover(null);
+  }, []);
+
+  const handlePasteHover = useCallback((row: number | null, col: number | null) => {
+    if (row == null || col == null) setPasteHover(null);
+    else setPasteHover({ row, col });
+  }, []);
+
+  const handlePasteCommit = useCallback(
+    (row: number, col: number) => {
+      if (!clipboard) return;
+      history.commit((prev) => pasteStamp(prev, clipboard, row, col));
+      setPasteMode(false);
+      setPasteHover(null);
+    },
+    [clipboard, history],
+  );
+
+  // Exit paste mode if clipboard becomes empty or grid resizes.
+  useEffect(() => {
+    if (!clipboard) cancelPaste();
+  }, [clipboard, cancelPaste]);
+  useEffect(() => {
+    cancelPaste();
+  }, [config.rows, config.cols, cancelPaste]);
 
   // Keyboard shortcuts: undo/redo, Delete clears selection cells, Ctrl/Cmd+C copies.
   useEffect(() => {
@@ -158,24 +196,55 @@ function Index() {
         } else if (key === "c" && selection && !isEditable) {
           e.preventDefault();
           handleCopySelection();
+        } else if (key === "v" && clipboard && !isEditable) {
+          e.preventDefault();
+          startPaste();
         }
         return;
       }
 
+      if (e.key === "Escape") {
+        if (pasteMode) {
+          cancelPaste();
+          return;
+        }
+        if (selection) setSelection(null);
+        return;
+      }
       if ((e.key === "Delete" || e.key === "Backspace") && selection && !isEditable) {
         e.preventDefault();
         handleDeleteSelection();
-      } else if (e.key === "Escape" && selection) {
-        setSelection(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo, selection, handleCopySelection, handleDeleteSelection]);
+  }, [
+    undo,
+    redo,
+    selection,
+    clipboard,
+    pasteMode,
+    handleCopySelection,
+    handleDeleteSelection,
+    startPaste,
+    cancelPaste,
+  ]);
+
+  const stampSize = clipboard
+    ? { rows: clipboard.length, cols: clipboard[0]?.length ?? 0 }
+    : null;
 
   return (
     <div className="flex h-screen flex-col">
-      <TopBar onUndo={undo} onRedo={redo} canUndo={history.canUndo} canRedo={history.canRedo} />
+      <TopBar
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={history.canUndo}
+        canRedo={history.canRedo}
+        canPaste={!!clipboard}
+        pasteActive={pasteMode}
+        onPaste={pasteMode ? cancelPaste : startPaste}
+      />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar
           config={config}
@@ -194,6 +263,12 @@ function Index() {
           onSelectionChange={setSelection}
           onCopySelection={handleCopySelection}
           onDeleteSelection={handleDeleteSelection}
+          pasteMode={pasteMode}
+          pasteStampSize={stampSize}
+          onPasteHover={handlePasteHover}
+          onPasteCommit={handlePasteCommit}
+          pasteHover={pasteHover}
+          pastePreview={clipboard}
         />
       </div>
     </div>

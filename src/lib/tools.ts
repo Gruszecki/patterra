@@ -55,6 +55,37 @@ export function copySelection(
   return out;
 }
 
+// Stamp a clipboard sub-grid onto the canvas at (anchorRow, anchorCol).
+// Cells outside the canvas bounds are clipped (no overflow).
+// Empty (null) cells in the stamp are skipped so paste doesn't erase
+// existing pixels — change `overwrite` to true to paste nulls too.
+export function pasteStamp(
+  grid: (string | null)[][],
+  stamp: (string | null)[][],
+  anchorRow: number,
+  anchorCol: number,
+  overwrite = false,
+): (string | null)[][] {
+  const rows = grid.length;
+  if (rows === 0 || stamp.length === 0) return grid;
+  const cols = grid[0].length;
+
+  const next = grid.map((r) => r.slice());
+  for (let dr = 0; dr < stamp.length; dr++) {
+    const r = anchorRow + dr;
+    if (r < 0 || r >= rows) continue;
+    const stampRow = stamp[dr];
+    for (let dc = 0; dc < stampRow.length; dc++) {
+      const c = anchorCol + dc;
+      if (c < 0 || c >= cols) continue;
+      const v = stampRow[dc];
+      if (!overwrite && v == null) continue;
+      next[r][c] = v;
+    }
+  }
+  return next;
+}
+
 // 4-directional flood fill. Returns a new grid with the connected region
 // of cells matching the target color (at row, col) replaced with `replacement`.
 // No-op if target equals replacement.

@@ -400,6 +400,7 @@ export function PatternCanvas({
             )}
           </div>
         )}
+        </div>
 
         <div className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-card/85 px-3 py-1 font-mono text-[11px] text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm">
           {cols} × {rows} · {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
@@ -415,6 +416,39 @@ export function PatternCanvas({
               {pasteStampSize.cols}×{pasteStampSize.rows}
             </>
           )}
+        </div>
+
+        <div className="absolute bottom-3 left-4 flex items-center gap-1 rounded-full border border-border/60 bg-card/90 p-1 shadow-[var(--shadow-soft)] backdrop-blur-sm">
+          <button
+            type="button"
+            onClick={zoomOut}
+            disabled={zoom <= ZOOM_MIN + 1e-3}
+            aria-label="Zoom out"
+            title="Zoom out (Ctrl/Cmd+-)"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-card-foreground hover:bg-muted disabled:opacity-40"
+          >
+            <Minus className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={zoomReset}
+            aria-label="Reset zoom"
+            title="Fit to view (Ctrl/Cmd+0)"
+            className="flex min-w-12 items-center justify-center gap-1 rounded-full px-2 py-1 font-mono text-[11px] text-card-foreground hover:bg-muted"
+          >
+            <Maximize2 className="h-3 w-3" />
+            {Math.round(zoom * 100)}%
+          </button>
+          <button
+            type="button"
+            onClick={zoomIn}
+            disabled={zoom >= ZOOM_MAX - 1e-3}
+            aria-label="Zoom in"
+            title="Zoom in (Ctrl/Cmd++)"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-card-foreground hover:bg-muted disabled:opacity-40"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
         </div>
 
         {pasteMode && (

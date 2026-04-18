@@ -207,9 +207,14 @@ export function PatternCanvas({
           backgroundSize: "28px 28px",
         }}
       >
+        <div
+          ref={scrollRef}
+          className="flex h-full w-full items-center justify-center overflow-auto rounded-2xl"
+          style={{ overscrollBehavior: "contain" }}
+        >
         {gridW > 0 && gridH > 0 && (
           <div
-            className="relative rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
+            className="relative m-auto shrink-0 rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
             style={{ width: gridW, height: gridH, padding: 0 }}
             onPointerLeave={() => {
               if (pasteMode) onPasteHover(null, null);

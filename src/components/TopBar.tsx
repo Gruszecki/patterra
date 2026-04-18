@@ -1,4 +1,4 @@
-import { Save, Sparkles, Undo2, Redo2, Clipboard, X } from "lucide-react";
+import { FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Props {
@@ -9,6 +9,9 @@ interface Props {
   canPaste: boolean;
   pasteActive: boolean;
   onPaste: () => void;
+  onSave: () => void;
+  onOpenLoad: () => void;
+  currentName: string | null;
 }
 
 export function TopBar({
@@ -19,6 +22,9 @@ export function TopBar({
   canPaste,
   pasteActive,
   onPaste,
+  onSave,
+  onOpenLoad,
+  currentName,
 }: Props) {
   return (
     <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
@@ -31,7 +37,9 @@ export function TopBar({
         </div>
         <div className="leading-tight">
           <h1 className="font-display text-xl font-semibold text-foreground">Stitchly</h1>
-          <p className="text-xs text-muted-foreground">Knitting pattern studio</p>
+          <p className="text-xs text-muted-foreground">
+            {currentName ? currentName : "Knitting pattern studio"}
+          </p>
         </div>
       </div>
 
@@ -82,7 +90,21 @@ export function TopBar({
             </>
           )}
         </Button>
-        <Button className="ml-1 rounded-full bg-primary px-5 text-primary-foreground shadow-[var(--shadow-soft)] hover:bg-primary/90">
+        <Button
+          variant="outline"
+          onClick={onOpenLoad}
+          aria-label="Open patterns"
+          title="Open saved patterns"
+          className="rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
+        >
+          <FolderOpen className="mr-1.5 h-4 w-4" />
+          Patterns
+        </Button>
+        <Button
+          onClick={onSave}
+          title="Save pattern (Ctrl/Cmd+S)"
+          className="ml-1 rounded-full bg-primary px-5 text-primary-foreground shadow-[var(--shadow-soft)] hover:bg-primary/90"
+        >
           <Save className="mr-2 h-4 w-4" />
           Save pattern
         </Button>

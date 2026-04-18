@@ -278,6 +278,7 @@ function Index() {
           onSelectionChange={setSelection}
           onCopySelection={handleCopySelection}
           onDeleteSelection={handleDeleteSelection}
+          onTransformSelection={handleTransformSelection}
           pasteMode={pasteMode}
           pasteStampSize={stampSize}
           onPasteHover={handlePasteHover}

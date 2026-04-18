@@ -86,6 +86,75 @@ export function pasteStamp(
   return next;
 }
 
+// --- Stamp transforms (pure) ---
+
+export function flipStampHorizontal(stamp: (string | null)[][]): (string | null)[][] {
+  return stamp.map((row) => row.slice().reverse());
+}
+
+export function flipStampVertical(stamp: (string | null)[][]): (string | null)[][] {
+  return stamp
+    .slice()
+    .reverse()
+    .map((row) => row.slice());
+}
+
+// Rotate 90° clockwise. Output dimensions are [origCols][origRows].
+export function rotateStampCW(stamp: (string | null)[][]): (string | null)[][] {
+  const h = stamp.length;
+  if (h === 0) return stamp;
+  const w = stamp[0].length;
+  const out: (string | null)[][] = Array.from({ length: w }, () =>
+    Array.from({ length: h }, () => null),
+  );
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      out[c][h - 1 - r] = stamp[r][c];
+    }
+  }
+  return out;
+}
+
+// Apply a transform to the cells inside `sel`. The transformed sub-grid
+// fully replaces the original selection rectangle (including nulls), and
+// for rotation may extend the selection (clipped to grid bounds).
+export function transformSelection(
+  grid: (string | null)[][],
+  sel: Selection,
+  kind: "flipH" | "flipV" | "rotateCW",
+): { grid: (string | null)[][]; selection: Selection } {
+  const rows = grid.length;
+  if (rows === 0) return { grid, selection: sel };
+  const cols = grid[0].length;
+  const n = normalizeSelection(sel);
+
+  const original = copySelection(grid, n);
+  const transformed =
+    kind === "flipH"
+      ? flipStampHorizontal(original)
+      : kind === "flipV"
+        ? flipStampVertical(original)
+        : rotateStampCW(original);
+
+  // Clear the original selection so rotation doesn't leave residue when
+  // the new bounding box differs from the old one.
+  let next = clearSelection(grid, n);
+  // Write the transformed stamp anchored at the selection's top-left,
+  // overwriting nulls so the result fully replaces the selected cells.
+  next = pasteStamp(next, transformed, n.r0, n.c0, true);
+
+  const newH = transformed.length;
+  const newW = transformed[0]?.length ?? 0;
+  const newSel: Selection = {
+    r0: n.r0,
+    c0: n.c0,
+    r1: Math.min(rows - 1, n.r0 + newH - 1),
+    c1: Math.min(cols - 1, n.c0 + newW - 1),
+  };
+
+  return { grid: next, selection: newSel };
+}
+
 // 4-directional flood fill. Returns a new grid with the connected region
 // of cells matching the target color (at row, col) replaced with `replacement`.
 // No-op if target equals replacement.

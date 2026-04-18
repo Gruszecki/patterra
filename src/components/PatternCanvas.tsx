@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Copy, Trash2 } from "lucide-react";
+import { Copy, FlipHorizontal, FlipVertical, RotateCw, Trash2 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
 import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
 
@@ -12,6 +12,7 @@ interface Props {
   onSelectionChange: (sel: Selection | null) => void;
   onDeleteSelection: () => void;
   onCopySelection: () => void;
+  onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;
@@ -29,6 +30,7 @@ export function PatternCanvas({
   onSelectionChange,
   onDeleteSelection,
   onCopySelection,
+  onTransformSelection,
   pasteMode,
   pasteStampSize,
   onPasteHover,
@@ -267,6 +269,35 @@ export function PatternCanvas({
                     <Copy className="h-3.5 w-3.5" />
                     Copy
                   </button>
+                  <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+                  <button
+                    type="button"
+                    onClick={() => onTransformSelection("flipH")}
+                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                    title="Flip horizontal"
+                    aria-label="Flip selection horizontally"
+                  >
+                    <FlipHorizontal className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onTransformSelection("flipV")}
+                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                    title="Flip vertical"
+                    aria-label="Flip selection vertically"
+                  >
+                    <FlipVertical className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onTransformSelection("rotateCW")}
+                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                    title="Rotate 90° clockwise"
+                    aria-label="Rotate selection 90 degrees clockwise"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
                   <button
                     type="button"
                     onClick={onDeleteSelection}

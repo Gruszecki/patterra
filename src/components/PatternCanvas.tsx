@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Copy,
   FlipHorizontal,
@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
-import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
+import { normalizeSelection, type Selection, type Tool } from "@/lib/tools";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 
@@ -213,12 +213,26 @@ export function PatternCanvas({
   const isSelectingRef = useRef(false);
   const selectAnchorRef = useRef<{ r: number; c: number } | null>(null);
 
+  // Track the last hovered cell so we don't fire duplicate enter events
+  // (the canvas-based interaction layer derives cell from pointer position).
+  const lastHoverRef = useRef<string | null>(null);
+
+  // rAF coalescing for pointer move during drag/select/paint.
+  const pendingMoveRef = useRef<{ r: number; c: number } | null>(null);
+  const rafIdRef = useRef<number | null>(null);
+
   useEffect(() => {
     const stop = () => {
       isPaintingRef.current = false;
       lastCellRef.current = null;
       isSelectingRef.current = false;
       selectAnchorRef.current = null;
+      lastHoverRef.current = null;
+      pendingMoveRef.current = null;
+      if (rafIdRef.current != null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
     };
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
@@ -257,6 +271,178 @@ export function PatternCanvas({
           return { r0, c0, r1, c1 };
         })()
       : null;
+
+  // ---- Canvas-based grid rendering ----
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const prevGridRef = useRef<(string | null)[][] | null>(null);
+  const dprRef = useRef<number>(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
+
+  // Resolve the CSS variable --card once per render so we can fill empty cells
+  // with the actual themed background instead of leaving them transparent.
+  const emptyFill = useMemo(() => {
+    if (typeof window === "undefined") return "#ffffff";
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--card").trim();
+    return v ? `oklch(${v})` : "#ffffff";
+  }, []);
+
+  // Full redraw — used on size/zoom/grid-shape changes.
+  const drawAll = useCallback(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const dpr = dprRef.current;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = emptyFill;
+    ctx.fillRect(0, 0, gridW, gridH);
+    for (let r = 0; r < rows; r++) {
+      const row = grid[r];
+      if (!row) continue;
+      for (let c = 0; c < cols; c++) {
+        const v = row[c];
+        if (!v) continue;
+        ctx.fillStyle = v;
+        ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+      }
+    }
+    // Subtle grid lines (only when cells are big enough to be readable).
+    if (cellW >= 6) {
+      ctx.strokeStyle = "oklch(0.9 0.018 70 / 0.45)";
+      ctx.lineWidth = 1 / dpr;
+      ctx.beginPath();
+      for (let c = 0; c <= cols; c++) {
+        const x = Math.round(c * cellW) + 0.5 / dpr;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, gridH);
+      }
+      for (let r = 0; r <= rows; r++) {
+        const y = Math.round(r * cellH) + 0.5 / dpr;
+        ctx.moveTo(0, y);
+        ctx.lineTo(gridW, y);
+      }
+      ctx.stroke();
+    }
+    prevGridRef.current = grid;
+  }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill]);
+
+  // Resize the backing buffer to match CSS size * DPR, then redraw fully.
+  useLayoutEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const dpr = window.devicePixelRatio || 1;
+    dprRef.current = dpr;
+    cv.width = Math.max(1, Math.round(gridW * dpr));
+    cv.height = Math.max(1, Math.round(gridH * dpr));
+    drawAll();
+  }, [gridW, gridH, drawAll]);
+
+  // Incremental redraw: only repaint cells whose color changed.
+  useEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const prev = prevGridRef.current;
+    // First paint or shape mismatch → full redraw.
+    if (
+      !prev ||
+      prev.length !== grid.length ||
+      (prev[0]?.length ?? 0) !== (grid[0]?.length ?? 0)
+    ) {
+      drawAll();
+      return;
+    }
+    const dpr = dprRef.current;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let changed = 0;
+    for (let r = 0; r < rows; r++) {
+      const row = grid[r];
+      const pRow = prev[r];
+      if (!row || !pRow) continue;
+      for (let c = 0; c < cols; c++) {
+        if (row[c] === pRow[c]) continue;
+        const v = row[c];
+        ctx.fillStyle = v ?? emptyFill;
+        ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+        changed++;
+      }
+    }
+    // Re-stroke gridlines only over the dirty area would be complex; if many
+    // cells changed (e.g. fill/paste) just redo them across the whole canvas.
+    if (changed > 0 && cellW >= 6) {
+      ctx.strokeStyle = "oklch(0.9 0.018 70 / 0.45)";
+      ctx.lineWidth = 1 / dpr;
+      ctx.beginPath();
+      for (let c = 0; c <= cols; c++) {
+        const x = Math.round(c * cellW) + 0.5 / dpr;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, gridH);
+      }
+      for (let r = 0; r <= rows; r++) {
+        const y = Math.round(r * cellH) + 0.5 / dpr;
+        ctx.moveTo(0, y);
+        ctx.lineTo(gridW, y);
+      }
+      ctx.stroke();
+    }
+    prevGridRef.current = grid;
+  }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill, drawAll]);
+
+  // Convert a pointer event on the interaction layer into a (row, col) pair.
+  const cellFromEvent = useCallback(
+    (e: { clientX: number; clientY: number; currentTarget: EventTarget & Element }) => {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const c = Math.floor(x / cellW);
+      const r = Math.floor(y / cellH);
+      if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
+      return { r, c };
+    },
+    [cellW, cellH, rows, cols],
+  );
+
+  // Flush a pending pointer-move to the appropriate handler.
+  const flushPendingMove = useCallback(() => {
+    rafIdRef.current = null;
+    const m = pendingMoveRef.current;
+    if (!m) return;
+    pendingMoveRef.current = null;
+    const key = `${m.r}:${m.c}`;
+    if (lastHoverRef.current === key && !isPaintingRef.current && !isSelectingRef.current) {
+      return;
+    }
+    lastHoverRef.current = key;
+    if (pasteMode) {
+      onPasteHover(m.r, m.c);
+      return;
+    }
+    if (tool === "select") {
+      if (!isSelectingRef.current || !selectAnchorRef.current) return;
+      const a = selectAnchorRef.current;
+      onSelectionChange({ r0: a.r, c0: a.c, r1: m.r, c1: m.c });
+      return;
+    }
+    if (!isPaintingRef.current) return;
+    if (tool === "fill") return;
+    paintFromEvent(m.r, m.c, true);
+  }, [pasteMode, tool, onPasteHover, onSelectionChange]);
+
+  const queueMove = useCallback(
+    (r: number, c: number) => {
+      pendingMoveRef.current = { r, c };
+      if (rafIdRef.current == null) {
+        rafIdRef.current = requestAnimationFrame(flushPendingMove);
+      }
+    },
+    [flushPendingMove],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current != null) cancelAnimationFrame(rafIdRef.current);
+    };
+  }, []);
 
   return (
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">
@@ -316,73 +502,64 @@ export function PatternCanvas({
               if (pasteMode) onPasteHover(null, null);
             }}
           >
-            <div
-              role="grid"
+            <canvas
+              ref={canvasRef}
               aria-label={`${cols} columns by ${rows} rows knitting canvas`}
-              className="grid h-full w-full overflow-hidden rounded-lg select-none"
+              role="img"
+              className="block h-full w-full select-none rounded-lg"
               style={{
-                gridTemplateColumns: `repeat(${cols}, ${cellW}px)`,
-                gridTemplateRows: `repeat(${rows}, ${cellH}px)`,
-                touchAction: "none",
+                width: gridW,
+                height: gridH,
+                imageRendering: "pixelated",
               }}
-            >
-              {Array.from({ length: rows * cols }, (_, i) => {
-                const r = Math.floor(i / cols);
-                const c = i % cols;
-                const fill = grid[r]?.[c] ?? null;
-                const selected = isCellSelected(norm, r, c);
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    role="gridcell"
-                    aria-label={`Stitch row ${r + 1} column ${c + 1}`}
-                    onPointerDown={(e) => {
-                      if (spaceDown) return; // pan mode owns the gesture
-                      (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
-                      if (pasteMode) {
-                        onPasteCommit(r, c);
-                        return;
-                      }
-                      if (tool === "text") {
-                        if (textObject) return; // overlay handles its own gestures
-                        // Place text centered on the clicked cell.
-                        onTextPlace(c + 0.5, r + 0.5);
-                        return;
-                      }
-                      if (tool === "select") {
-                        isSelectingRef.current = true;
-                        selectAnchorRef.current = { r, c };
-                        onSelectionChange({ r0: r, c0: c, r1: r, c1: c });
-                        return;
-                      }
-                      isPaintingRef.current = true;
-                      lastCellRef.current = null;
-                      paintFromEvent(r, c, false);
-                    }}
-                    onPointerEnter={() => {
-                      if (pasteMode) {
-                        onPasteHover(r, c);
-                        return;
-                      }
-                      if (tool === "select") {
-                        if (!isSelectingRef.current || !selectAnchorRef.current) return;
-                        const a = selectAnchorRef.current;
-                        onSelectionChange({ r0: a.r, c0: a.c, r1: r, c1: c });
-                        return;
-                      }
-                      if (!isPaintingRef.current) return;
-                      if (tool === "fill") return;
-                      paintFromEvent(r, c, true);
-                    }}
-                    className={`border border-border/50 transition-colors hover:brightness-95 focus:z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${cursorClass} ${
-                      selected ? "ring-1 ring-inset ring-primary/60" : ""
-                    }`}
-                    style={{ background: fill ?? "var(--card)" }}
-                  />
-                );
-              })}
-            </div>
+            />
+            <div
+              className={`absolute inset-0 select-none ${cursorClass}`}
+              style={{ touchAction: "none" }}
+              onPointerDown={(e) => {
+                if (spaceDown) return; // pan mode owns the gesture
+                const cell = cellFromEvent(e);
+                if (!cell) return;
+                (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
+                const { r, c } = cell;
+                if (pasteMode) {
+                  onPasteCommit(r, c);
+                  return;
+                }
+                if (tool === "text") {
+                  if (textObject) return;
+                  onTextPlace(c + 0.5, r + 0.5);
+                  return;
+                }
+                if (tool === "select") {
+                  isSelectingRef.current = true;
+                  selectAnchorRef.current = { r, c };
+                  onSelectionChange({ r0: r, c0: c, r1: r, c1: c });
+                  return;
+                }
+                isPaintingRef.current = true;
+                lastCellRef.current = null;
+                lastHoverRef.current = `${r}:${c}`;
+                paintFromEvent(r, c, false);
+              }}
+              onPointerMove={(e) => {
+                // Only do work if some interaction is in flight or paste hover is active.
+                if (
+                  !isPaintingRef.current &&
+                  !isSelectingRef.current &&
+                  !pasteMode
+                ) {
+                  return;
+                }
+                const cell = cellFromEvent(e);
+                if (!cell) return;
+                queueMove(cell.r, cell.c);
+              }}
+              onPointerLeave={() => {
+                if (pasteMode) onPasteHover(null, null);
+                lastHoverRef.current = null;
+              }}
+            />
 
             {/* Paste preview overlay (ghost stamp) */}
             {pasteRect && pastePreview && pasteHover && (

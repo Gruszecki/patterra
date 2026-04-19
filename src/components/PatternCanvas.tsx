@@ -102,9 +102,11 @@ export function PatternCanvas({
 
   // Pan mode (hold Space).
   const [spaceDown, setSpaceDown] = useState(false);
+  const [ctrlDown, setCtrlDown] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const panStartRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const [hasZoomed, setHasZoomed] = useState(false);
+  const [hoverCell, setHoverCell] = useState<{ r: number; c: number } | null>(null);
 
   useEffect(() => {
     const isEditable = (t: EventTarget | null) => {

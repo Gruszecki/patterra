@@ -502,73 +502,64 @@ export function PatternCanvas({
               if (pasteMode) onPasteHover(null, null);
             }}
           >
-            <div
-              role="grid"
+            <canvas
+              ref={canvasRef}
               aria-label={`${cols} columns by ${rows} rows knitting canvas`}
-              className="grid h-full w-full overflow-hidden rounded-lg select-none"
+              role="img"
+              className="block h-full w-full select-none rounded-lg"
               style={{
-                gridTemplateColumns: `repeat(${cols}, ${cellW}px)`,
-                gridTemplateRows: `repeat(${rows}, ${cellH}px)`,
-                touchAction: "none",
+                width: gridW,
+                height: gridH,
+                imageRendering: "pixelated",
               }}
-            >
-              {Array.from({ length: rows * cols }, (_, i) => {
-                const r = Math.floor(i / cols);
-                const c = i % cols;
-                const fill = grid[r]?.[c] ?? null;
-                const selected = isCellSelected(norm, r, c);
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    role="gridcell"
-                    aria-label={`Stitch row ${r + 1} column ${c + 1}`}
-                    onPointerDown={(e) => {
-                      if (spaceDown) return; // pan mode owns the gesture
-                      (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
-                      if (pasteMode) {
-                        onPasteCommit(r, c);
-                        return;
-                      }
-                      if (tool === "text") {
-                        if (textObject) return; // overlay handles its own gestures
-                        // Place text centered on the clicked cell.
-                        onTextPlace(c + 0.5, r + 0.5);
-                        return;
-                      }
-                      if (tool === "select") {
-                        isSelectingRef.current = true;
-                        selectAnchorRef.current = { r, c };
-                        onSelectionChange({ r0: r, c0: c, r1: r, c1: c });
-                        return;
-                      }
-                      isPaintingRef.current = true;
-                      lastCellRef.current = null;
-                      paintFromEvent(r, c, false);
-                    }}
-                    onPointerEnter={() => {
-                      if (pasteMode) {
-                        onPasteHover(r, c);
-                        return;
-                      }
-                      if (tool === "select") {
-                        if (!isSelectingRef.current || !selectAnchorRef.current) return;
-                        const a = selectAnchorRef.current;
-                        onSelectionChange({ r0: a.r, c0: a.c, r1: r, c1: c });
-                        return;
-                      }
-                      if (!isPaintingRef.current) return;
-                      if (tool === "fill") return;
-                      paintFromEvent(r, c, true);
-                    }}
-                    className={`border border-border/50 transition-colors hover:brightness-95 focus:z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${cursorClass} ${
-                      selected ? "ring-1 ring-inset ring-primary/60" : ""
-                    }`}
-                    style={{ background: fill ?? "var(--card)" }}
-                  />
-                );
-              })}
-            </div>
+            />
+            <div
+              className={`absolute inset-0 select-none ${cursorClass}`}
+              style={{ touchAction: "none" }}
+              onPointerDown={(e) => {
+                if (spaceDown) return; // pan mode owns the gesture
+                const cell = cellFromEvent(e);
+                if (!cell) return;
+                (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
+                const { r, c } = cell;
+                if (pasteMode) {
+                  onPasteCommit(r, c);
+                  return;
+                }
+                if (tool === "text") {
+                  if (textObject) return;
+                  onTextPlace(c + 0.5, r + 0.5);
+                  return;
+                }
+                if (tool === "select") {
+                  isSelectingRef.current = true;
+                  selectAnchorRef.current = { r, c };
+                  onSelectionChange({ r0: r, c0: c, r1: r, c1: c });
+                  return;
+                }
+                isPaintingRef.current = true;
+                lastCellRef.current = null;
+                lastHoverRef.current = `${r}:${c}`;
+                paintFromEvent(r, c, false);
+              }}
+              onPointerMove={(e) => {
+                // Only do work if some interaction is in flight or paste hover is active.
+                if (
+                  !isPaintingRef.current &&
+                  !isSelectingRef.current &&
+                  !pasteMode
+                ) {
+                  return;
+                }
+                const cell = cellFromEvent(e);
+                if (!cell) return;
+                queueMove(cell.r, cell.c);
+              }}
+              onPointerLeave={() => {
+                if (pasteMode) onPasteHover(null, null);
+                lastHoverRef.current = null;
+              }}
+            />
 
             {/* Paste preview overlay (ghost stamp) */}
             {pasteRect && pastePreview && pasteHover && (

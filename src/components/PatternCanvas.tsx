@@ -809,3 +809,35 @@ export function PatternCanvas({
     </main>
   );
 }
+
+function HintPill({
+  active,
+  dim,
+  children,
+}: {
+  active?: boolean;
+  dim?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-all duration-300 ${
+        active
+          ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)] opacity-100"
+          : dim
+            ? "bg-card/70 text-muted-foreground opacity-50"
+            : "bg-card/85 text-muted-foreground opacity-80 shadow-[var(--shadow-soft)]"
+      }`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Kbd({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd className="rounded border border-current/40 bg-background/30 px-1 font-mono text-[10px] leading-none">
+      {children}
+    </kbd>
+  );
+}

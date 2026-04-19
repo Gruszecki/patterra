@@ -272,6 +272,178 @@ export function PatternCanvas({
         })()
       : null;
 
+  // ---- Canvas-based grid rendering ----
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const prevGridRef = useRef<(string | null)[][] | null>(null);
+  const dprRef = useRef<number>(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
+
+  // Resolve the CSS variable --card once per render so we can fill empty cells
+  // with the actual themed background instead of leaving them transparent.
+  const emptyFill = useMemo(() => {
+    if (typeof window === "undefined") return "#ffffff";
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--card").trim();
+    return v ? `oklch(${v})` : "#ffffff";
+  }, []);
+
+  // Full redraw — used on size/zoom/grid-shape changes.
+  const drawAll = useCallback(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const dpr = dprRef.current;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = emptyFill;
+    ctx.fillRect(0, 0, gridW, gridH);
+    for (let r = 0; r < rows; r++) {
+      const row = grid[r];
+      if (!row) continue;
+      for (let c = 0; c < cols; c++) {
+        const v = row[c];
+        if (!v) continue;
+        ctx.fillStyle = v;
+        ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+      }
+    }
+    // Subtle grid lines (only when cells are big enough to be readable).
+    if (cellW >= 6) {
+      ctx.strokeStyle = "oklch(0.9 0.018 70 / 0.45)";
+      ctx.lineWidth = 1 / dpr;
+      ctx.beginPath();
+      for (let c = 0; c <= cols; c++) {
+        const x = Math.round(c * cellW) + 0.5 / dpr;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, gridH);
+      }
+      for (let r = 0; r <= rows; r++) {
+        const y = Math.round(r * cellH) + 0.5 / dpr;
+        ctx.moveTo(0, y);
+        ctx.lineTo(gridW, y);
+      }
+      ctx.stroke();
+    }
+    prevGridRef.current = grid;
+  }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill]);
+
+  // Resize the backing buffer to match CSS size * DPR, then redraw fully.
+  useLayoutEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const dpr = window.devicePixelRatio || 1;
+    dprRef.current = dpr;
+    cv.width = Math.max(1, Math.round(gridW * dpr));
+    cv.height = Math.max(1, Math.round(gridH * dpr));
+    drawAll();
+  }, [gridW, gridH, drawAll]);
+
+  // Incremental redraw: only repaint cells whose color changed.
+  useEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const prev = prevGridRef.current;
+    // First paint or shape mismatch → full redraw.
+    if (
+      !prev ||
+      prev.length !== grid.length ||
+      (prev[0]?.length ?? 0) !== (grid[0]?.length ?? 0)
+    ) {
+      drawAll();
+      return;
+    }
+    const dpr = dprRef.current;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let changed = 0;
+    for (let r = 0; r < rows; r++) {
+      const row = grid[r];
+      const pRow = prev[r];
+      if (!row || !pRow) continue;
+      for (let c = 0; c < cols; c++) {
+        if (row[c] === pRow[c]) continue;
+        const v = row[c];
+        ctx.fillStyle = v ?? emptyFill;
+        ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+        changed++;
+      }
+    }
+    // Re-stroke gridlines only over the dirty area would be complex; if many
+    // cells changed (e.g. fill/paste) just redo them across the whole canvas.
+    if (changed > 0 && cellW >= 6) {
+      ctx.strokeStyle = "oklch(0.9 0.018 70 / 0.45)";
+      ctx.lineWidth = 1 / dpr;
+      ctx.beginPath();
+      for (let c = 0; c <= cols; c++) {
+        const x = Math.round(c * cellW) + 0.5 / dpr;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, gridH);
+      }
+      for (let r = 0; r <= rows; r++) {
+        const y = Math.round(r * cellH) + 0.5 / dpr;
+        ctx.moveTo(0, y);
+        ctx.lineTo(gridW, y);
+      }
+      ctx.stroke();
+    }
+    prevGridRef.current = grid;
+  }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill, drawAll]);
+
+  // Convert a pointer event on the interaction layer into a (row, col) pair.
+  const cellFromEvent = useCallback(
+    (e: { clientX: number; clientY: number; currentTarget: EventTarget & Element }) => {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const c = Math.floor(x / cellW);
+      const r = Math.floor(y / cellH);
+      if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
+      return { r, c };
+    },
+    [cellW, cellH, rows, cols],
+  );
+
+  // Flush a pending pointer-move to the appropriate handler.
+  const flushPendingMove = useCallback(() => {
+    rafIdRef.current = null;
+    const m = pendingMoveRef.current;
+    if (!m) return;
+    pendingMoveRef.current = null;
+    const key = `${m.r}:${m.c}`;
+    if (lastHoverRef.current === key && !isPaintingRef.current && !isSelectingRef.current) {
+      return;
+    }
+    lastHoverRef.current = key;
+    if (pasteMode) {
+      onPasteHover(m.r, m.c);
+      return;
+    }
+    if (tool === "select") {
+      if (!isSelectingRef.current || !selectAnchorRef.current) return;
+      const a = selectAnchorRef.current;
+      onSelectionChange({ r0: a.r, c0: a.c, r1: m.r, c1: m.c });
+      return;
+    }
+    if (!isPaintingRef.current) return;
+    if (tool === "fill") return;
+    paintFromEvent(m.r, m.c, true);
+  }, [pasteMode, tool, onPasteHover, onSelectionChange]);
+
+  const queueMove = useCallback(
+    (r: number, c: number) => {
+      pendingMoveRef.current = { r, c };
+      if (rafIdRef.current == null) {
+        rafIdRef.current = requestAnimationFrame(flushPendingMove);
+      }
+    },
+    [flushPendingMove],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current != null) cancelAnimationFrame(rafIdRef.current);
+    };
+  }, []);
+
   return (
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">
       <div

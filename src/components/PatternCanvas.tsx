@@ -344,6 +344,12 @@ export function PatternCanvas({
                         onPasteCommit(r, c);
                         return;
                       }
+                      if (tool === "text") {
+                        if (textObject) return; // overlay handles its own gestures
+                        // Place text centered on the clicked cell.
+                        onTextPlace(c + 0.5, r + 0.5);
+                        return;
+                      }
                       if (tool === "select") {
                         isSelectingRef.current = true;
                         selectAnchorRef.current = { r, c };

@@ -277,13 +277,9 @@ export function PatternCanvas({
   const prevGridRef = useRef<(string | null)[][] | null>(null);
   const dprRef = useRef<number>(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
 
-  // Resolve the CSS variable --card once per render so we can fill empty cells
-  // with the actual themed background instead of leaving them transparent.
-  const emptyFill = useMemo(() => {
-    if (typeof window === "undefined") return "#ffffff";
-    const v = getComputedStyle(document.documentElement).getPropertyValue("--card").trim();
-    return v ? `oklch(${v})` : "#ffffff";
-  }, []);
+  // Empty cells are pure white — keeps the canvas reading like fresh paper
+  // regardless of theme tinting.
+  const emptyFill = "#ffffff";
 
   // Full redraw — used on size/zoom/grid-shape changes.
   const drawAll = useCallback(() => {

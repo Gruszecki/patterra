@@ -213,12 +213,26 @@ export function PatternCanvas({
   const isSelectingRef = useRef(false);
   const selectAnchorRef = useRef<{ r: number; c: number } | null>(null);
 
+  // Track the last hovered cell so we don't fire duplicate enter events
+  // (the canvas-based interaction layer derives cell from pointer position).
+  const lastHoverRef = useRef<string | null>(null);
+
+  // rAF coalescing for pointer move during drag/select/paint.
+  const pendingMoveRef = useRef<{ r: number; c: number } | null>(null);
+  const rafIdRef = useRef<number | null>(null);
+
   useEffect(() => {
     const stop = () => {
       isPaintingRef.current = false;
       lastCellRef.current = null;
       isSelectingRef.current = false;
       selectAnchorRef.current = null;
+      lastHoverRef.current = null;
+      pendingMoveRef.current = null;
+      if (rafIdRef.current != null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
     };
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);

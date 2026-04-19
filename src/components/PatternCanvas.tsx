@@ -554,6 +554,15 @@ export function PatternCanvas({
                 paintFromEvent(r, c, false);
               }}
               onPointerMove={(e) => {
+                const cell = cellFromEvent(e);
+                // Always update hover indicator (cheap state — single object).
+                if (cell) {
+                  setHoverCell((prev) =>
+                    prev && prev.r === cell.r && prev.c === cell.c ? prev : cell,
+                  );
+                } else if (hoverCell) {
+                  setHoverCell(null);
+                }
                 // Only do work if some interaction is in flight or paste hover is active.
                 if (
                   !isPaintingRef.current &&
@@ -562,15 +571,28 @@ export function PatternCanvas({
                 ) {
                   return;
                 }
-                const cell = cellFromEvent(e);
                 if (!cell) return;
                 queueMove(cell.r, cell.c);
               }}
               onPointerLeave={() => {
                 if (pasteMode) onPasteHover(null, null);
                 lastHoverRef.current = null;
+                setHoverCell(null);
               }}
             />
+
+            {/* Hover indicator — light tint over the cell under the cursor */}
+            {hoverCell && !pasteMode && !spaceDown && tool !== "text" && (
+              <div
+                className="pointer-events-none absolute rounded-[1px] bg-foreground/10 ring-1 ring-foreground/20"
+                style={{
+                  left: hoverCell.c * cellW,
+                  top: hoverCell.r * cellH,
+                  width: cellW,
+                  height: cellH,
+                }}
+              />
+            )}
 
             {/* Paste preview overlay (ghost stamp) */}
             {pasteRect && pastePreview && pasteHover && (

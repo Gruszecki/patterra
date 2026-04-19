@@ -17,6 +17,7 @@ import {
   type Selection,
   type Tool,
 } from "@/lib/tools";
+import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
 import { useHistory } from "@/hooks/use-history";
 
 export const Route = createFileRoute("/")({
@@ -59,6 +60,7 @@ function Index() {
   const [currentName, setCurrentName] = useState<string | null>(null);
   const [patternsOpen, setPatternsOpen] = useState(false);
   const [patternsMode, setPatternsMode] = useState<"save" | "load">("save");
+  const [textObject, setTextObject] = useState<TextObject | null>(null);
 
   const history = useHistory<CellColor[][]>(makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const grid = history.state;

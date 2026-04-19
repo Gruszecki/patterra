@@ -1,4 +1,4 @@
-import { Brush, Eraser, PaintBucket, BoxSelect } from "lucide-react";
+import { Brush, Eraser, PaintBucket, BoxSelect, Type } from "lucide-react";
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { YarnPalette } from "./YarnPalette";
 import type { Tool } from "@/lib/tools";
@@ -8,6 +8,7 @@ const tools: { id: Tool; icon: typeof Brush; label: string }[] = [
   { id: "eraser", icon: Eraser, label: "Eraser" },
   { id: "fill", icon: PaintBucket, label: "Fill" },
   { id: "select", icon: BoxSelect, label: "Select" },
+  { id: "text", icon: Type, label: "Text" },
 ];
 
 interface Props {
@@ -36,7 +37,7 @@ export function ToolsSidebar({
         <p className="mt-1 text-xs text-muted-foreground/80">Pick something to start stitching</p>
       </div>
 
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-5 gap-2">
         {tools.map(({ id, icon: Icon, label }) => {
           const active = tool === id;
           return (

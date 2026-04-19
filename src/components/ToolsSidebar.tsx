@@ -37,7 +37,7 @@ export function ToolsSidebar({
         <p className="mt-1 text-xs text-muted-foreground/80">Pick something to start stitching</p>
       </div>
 
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-5 gap-2">
         {tools.map(({ id, icon: Icon, label }) => {
           const active = tool === id;
           return (

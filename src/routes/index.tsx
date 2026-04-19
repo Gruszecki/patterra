@@ -133,10 +133,61 @@ function Index() {
     if (tool !== "select") setSelection(null);
   }, [tool]);
 
+  // Discard pending text object when switching away from the text tool.
+  useEffect(() => {
+    if (tool !== "text") setTextObject(null);
+  }, [tool]);
+
   // Reset selection if grid is resized.
   useEffect(() => {
     setSelection(null);
+    setTextObject(null);
   }, [config.rows, config.cols]);
+
+  // Place a new text object centered at (cx, cy) in cell coordinates.
+  const handleTextPlace = useCallback(
+    (cx: number, cy: number) => {
+      const widthCells = Math.min(config.cols, Math.max(6, Math.round(config.cols * 0.4)));
+      const heightCells = Math.min(config.rows, Math.max(4, Math.round(config.rows * 0.18)));
+      setTextObject({
+        id: `${Date.now()}`,
+        text: "Hello",
+        fontId: "sans",
+        color: selectedColor,
+        cx,
+        cy,
+        widthCells,
+        heightCells,
+        rotation: 0,
+      });
+    },
+    [config.cols, config.rows, selectedColor],
+  );
+
+  // Keep the text object's color in sync with the selected yarn color.
+  useEffect(() => {
+    if (!textObject) return;
+    if (textObject.color === selectedColor) return;
+    setTextObject({ ...textObject, color: selectedColor });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedColor]);
+
+  const handleTextConfirm = useCallback(() => {
+    if (!textObject) return;
+    const result = rasterizeText(textObject, config.rows, config.cols);
+    if (!result || result.stamp.length === 0) {
+      toast.error("Nothing to apply — text is empty or off-canvas");
+      setTextObject(null);
+      return;
+    }
+    history.commit((prev) => pasteStamp(prev, result.stamp, result.anchorRow, result.anchorCol));
+    setTextObject(null);
+    toast.success("Text applied");
+  }, [textObject, config.rows, config.cols, history]);
+
+  const handleTextCancel = useCallback(() => {
+    setTextObject(null);
+  }, []);
 
   const handleCopySelection = useCallback(() => {
     if (!selection) return;
@@ -339,6 +390,11 @@ function Index() {
           onPasteCommit={handlePasteCommit}
           pasteHover={pasteHover}
           pastePreview={clipboard}
+          textObject={textObject}
+          onTextObjectChange={setTextObject}
+          onTextPlace={handleTextPlace}
+          onTextConfirm={handleTextConfirm}
+          onTextCancel={handleTextCancel}
         />
       </div>
       <PatternsDialog

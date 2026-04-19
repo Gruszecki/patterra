@@ -128,22 +128,32 @@ export function PatternCanvas({
       setSpaceDown(true);
     };
     const up = (e: KeyboardEvent) => {
-      if (e.code !== "Space") return;
-      setSpaceDown(false);
-      setIsPanning(false);
-      panStartRef.current = null;
+      if (e.code === "Space") {
+        setSpaceDown(false);
+        setIsPanning(false);
+        panStartRef.current = null;
+      }
+      if (!e.ctrlKey && !e.metaKey) setCtrlDown(false);
+    };
+    const trackCtrl = (e: KeyboardEvent) => {
+      setCtrlDown(e.ctrlKey || e.metaKey);
     };
     const blur = () => {
       setSpaceDown(false);
+      setCtrlDown(false);
       setIsPanning(false);
       panStartRef.current = null;
     };
     window.addEventListener("keydown", down);
+    window.addEventListener("keydown", trackCtrl);
     window.addEventListener("keyup", up);
+    window.addEventListener("keyup", trackCtrl);
     window.addEventListener("blur", blur);
     return () => {
       window.removeEventListener("keydown", down);
+      window.removeEventListener("keydown", trackCtrl);
       window.removeEventListener("keyup", up);
+      window.removeEventListener("keyup", trackCtrl);
       window.removeEventListener("blur", blur);
     };
   }, []);

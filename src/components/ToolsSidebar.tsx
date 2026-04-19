@@ -1,4 +1,4 @@
-import { Brush, Eraser, PaintBucket, BoxSelect } from "lucide-react";
+import { Brush, Eraser, PaintBucket, BoxSelect, Type } from "lucide-react";
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { YarnPalette } from "./YarnPalette";
 import type { Tool } from "@/lib/tools";
@@ -8,6 +8,7 @@ const tools: { id: Tool; icon: typeof Brush; label: string }[] = [
   { id: "eraser", icon: Eraser, label: "Eraser" },
   { id: "fill", icon: PaintBucket, label: "Fill" },
   { id: "select", icon: BoxSelect, label: "Select" },
+  { id: "text", icon: Type, label: "Text" },
 ];
 
 interface Props {

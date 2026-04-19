@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
-import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
+import { normalizeSelection, type Selection, type Tool } from "@/lib/tools";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 

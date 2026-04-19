@@ -136,7 +136,21 @@ export function TextOverlay({
   };
 
   const preset = getFontPreset(object.fontId);
-  const fontSizePx = h * 0.85;
+  // Match the rasterizer's font-fit: start at h*0.9, then shrink uniformly to
+  // fit text width inside w. Keeps the overlay in sync with what gets pasted
+  // (otherwise text appears taller in the overlay than after applying).
+  const measureRef = useRef<HTMLSpanElement>(null);
+  const [fontSizePx, setFontSizePx] = useState(() => h * 0.9);
+  useEffect(() => {
+    const span = measureRef.current;
+    if (!span) return;
+    const base = h * 0.9;
+    span.style.font = `${preset.weight} ${base}px ${preset.family}`;
+    span.textContent = object.text || " ";
+    const tw = Math.max(1, span.getBoundingClientRect().width);
+    const ratio = Math.min(w / tw, 1);
+    setFontSizePx(Math.max(4, Math.floor(base * ratio)));
+  }, [object.text, object.fontId, w, h, preset.family, preset.weight]);
 
   return (
     <>

@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
 import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
+import { TextOverlay } from "./TextOverlay";
+import type { TextObject } from "@/lib/text-rasterize";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 6;
@@ -33,6 +35,11 @@ interface Props {
   onPasteCommit: (row: number, col: number) => void;
   pasteHover: { row: number; col: number } | null;
   pastePreview: (string | null)[][] | null;
+  textObject: TextObject | null;
+  onTextObjectChange: (next: TextObject | null) => void;
+  onTextPlace: (cx: number, cy: number) => void;
+  onTextConfirm: () => void;
+  onTextCancel: () => void;
 }
 
 export function PatternCanvas({
@@ -51,6 +58,11 @@ export function PatternCanvas({
   onPasteCommit,
   pasteHover,
   pastePreview,
+  textObject,
+  onTextObjectChange,
+  onTextPlace,
+  onTextConfirm,
+  onTextCancel,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 

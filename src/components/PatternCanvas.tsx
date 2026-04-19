@@ -425,6 +425,19 @@ export function PatternCanvas({
               </div>
             )}
 
+            {textObject && tool === "text" && (
+              <TextOverlay
+                object={textObject}
+                cellW={cellW}
+                cellH={cellH}
+                gridRows={rows}
+                gridCols={cols}
+                onChange={onTextObjectChange}
+                onConfirm={onTextConfirm}
+                onCancel={onTextCancel}
+              />
+            )}
+
             {norm && !pasteMode && (
               <>
                 <div

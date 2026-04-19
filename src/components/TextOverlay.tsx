@@ -75,7 +75,12 @@ export function TextOverlay({
         const ox = rect.left + rect.width / 2;
         const oy = rect.top + rect.height / 2;
         const angle = Math.atan2(e.clientY - oy, e.clientX - ox);
-        onChange({ ...object, rotation: d.baseRotation + (angle - d.startAngle) });
+        let nextRotation = d.baseRotation + (angle - d.startAngle);
+        if (e.ctrlKey || e.metaKey) {
+          const step = Math.PI / 4; // 45°
+          nextRotation = Math.round(nextRotation / step) * step;
+        }
+        onChange({ ...object, rotation: nextRotation });
       }
     };
     const up = () => {

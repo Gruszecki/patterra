@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Copy,
   FlipHorizontal,
@@ -102,9 +102,11 @@ export function PatternCanvas({
 
   // Pan mode (hold Space).
   const [spaceDown, setSpaceDown] = useState(false);
+  const [ctrlDown, setCtrlDown] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const panStartRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const [hasZoomed, setHasZoomed] = useState(false);
+  const [hoverCell, setHoverCell] = useState<{ r: number; c: number } | null>(null);
 
   useEffect(() => {
     const isEditable = (t: EventTarget | null) => {
@@ -117,28 +119,41 @@ export function PatternCanvas({
       );
     };
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat) return;
+      if (e.code !== "Space") return;
       if (isEditable(e.target)) return;
+      // Always prevent default — including key repeats — so the page/scroll
+      // container does not auto-scroll downward while Space is held.
       e.preventDefault();
+      if (e.repeat) return;
       setSpaceDown(true);
     };
     const up = (e: KeyboardEvent) => {
-      if (e.code !== "Space") return;
-      setSpaceDown(false);
-      setIsPanning(false);
-      panStartRef.current = null;
+      if (e.code === "Space") {
+        setSpaceDown(false);
+        setIsPanning(false);
+        panStartRef.current = null;
+      }
+      if (!e.ctrlKey && !e.metaKey) setCtrlDown(false);
+    };
+    const trackCtrl = (e: KeyboardEvent) => {
+      setCtrlDown(e.ctrlKey || e.metaKey);
     };
     const blur = () => {
       setSpaceDown(false);
+      setCtrlDown(false);
       setIsPanning(false);
       panStartRef.current = null;
     };
     window.addEventListener("keydown", down);
+    window.addEventListener("keydown", trackCtrl);
     window.addEventListener("keyup", up);
+    window.addEventListener("keyup", trackCtrl);
     window.addEventListener("blur", blur);
     return () => {
       window.removeEventListener("keydown", down);
+      window.removeEventListener("keydown", trackCtrl);
       window.removeEventListener("keyup", up);
+      window.removeEventListener("keyup", trackCtrl);
       window.removeEventListener("blur", blur);
     };
   }, []);
@@ -277,13 +292,9 @@ export function PatternCanvas({
   const prevGridRef = useRef<(string | null)[][] | null>(null);
   const dprRef = useRef<number>(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
 
-  // Resolve the CSS variable --card once per render so we can fill empty cells
-  // with the actual themed background instead of leaving them transparent.
-  const emptyFill = useMemo(() => {
-    if (typeof window === "undefined") return "#ffffff";
-    const v = getComputedStyle(document.documentElement).getPropertyValue("--card").trim();
-    return v ? `oklch(${v})` : "#ffffff";
-  }, []);
+  // Empty cells are pure white — keeps the canvas reading like fresh paper
+  // regardless of theme tinting.
+  const emptyFill = "#ffffff";
 
   // Full redraw — used on size/zoom/grid-shape changes.
   const drawAll = useCallback(() => {
@@ -543,6 +554,15 @@ export function PatternCanvas({
                 paintFromEvent(r, c, false);
               }}
               onPointerMove={(e) => {
+                const cell = cellFromEvent(e);
+                // Always update hover indicator (cheap state — single object).
+                if (cell) {
+                  setHoverCell((prev) =>
+                    prev && prev.r === cell.r && prev.c === cell.c ? prev : cell,
+                  );
+                } else if (hoverCell) {
+                  setHoverCell(null);
+                }
                 // Only do work if some interaction is in flight or paste hover is active.
                 if (
                   !isPaintingRef.current &&
@@ -551,15 +571,28 @@ export function PatternCanvas({
                 ) {
                   return;
                 }
-                const cell = cellFromEvent(e);
                 if (!cell) return;
                 queueMove(cell.r, cell.c);
               }}
               onPointerLeave={() => {
                 if (pasteMode) onPasteHover(null, null);
                 lastHoverRef.current = null;
+                setHoverCell(null);
               }}
             />
+
+            {/* Hover indicator — light tint over the cell under the cursor */}
+            {hoverCell && !pasteMode && !spaceDown && tool !== "text" && (
+              <div
+                className="pointer-events-none absolute rounded-[1px] bg-foreground/10 ring-1 ring-foreground/20"
+                style={{
+                  left: hoverCell.c * cellW,
+                  top: hoverCell.r * cellH,
+                  width: cellW,
+                  height: cellH,
+                }}
+              />
+            )}
 
             {/* Paste preview overlay (ghost stamp) */}
             {pasteRect && pastePreview && pasteHover && (
@@ -753,24 +786,58 @@ export function PatternCanvas({
         {!pasteMode && (
           <div
             aria-live="polite"
-            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-medium transition-all duration-500 ${
-              spaceDown || tool === "text"
-                ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)] opacity-100"
-                : hasZoomed
-                  ? "bg-card/70 text-muted-foreground opacity-50 hover:opacity-90"
-                  : "bg-card/85 text-muted-foreground opacity-80 shadow-[var(--shadow-soft)]"
-            }`}
+            className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5"
           >
-            {spaceDown
-              ? "Pan mode — drag to move"
-              : tool === "text"
-                ? textObject
-                  ? "Drag to move · corners to resize · top handle to rotate (hold Ctrl to snap 45°) · Enter to apply"
-                  : "Click on the canvas to place text"
-                : "Hold Spacebar to move canvas"}
+            <HintPill active={spaceDown} dim={hasZoomed && !spaceDown}>
+              <Kbd>Space</Kbd>
+              <span>to move canvas</span>
+            </HintPill>
+            {tool === "text" && textObject && (
+              <HintPill active={ctrlDown}>
+                <Kbd>Ctrl</Kbd>
+                <span>to snap rotation 45°</span>
+              </HintPill>
+            )}
+            {tool === "text" && !textObject && (
+              <HintPill>
+                <span>Click on the canvas to place text</span>
+              </HintPill>
+            )}
           </div>
         )}
       </div>
     </main>
+  );
+}
+
+function HintPill({
+  active,
+  dim,
+  children,
+}: {
+  active?: boolean;
+  dim?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-all duration-300 ${
+        active
+          ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)] opacity-100"
+          : dim
+            ? "bg-card/70 text-muted-foreground opacity-50"
+            : "bg-card/85 text-muted-foreground opacity-80 shadow-[var(--shadow-soft)]"
+      }`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Kbd({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd className="rounded border border-current/40 bg-background/30 px-1 font-mono text-[10px] leading-none">
+      {children}
+    </kbd>
   );
 }

@@ -786,21 +786,23 @@ export function PatternCanvas({
         {!pasteMode && (
           <div
             aria-live="polite"
-            className={`pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-medium transition-all duration-500 ${
-              spaceDown || tool === "text"
-                ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)] opacity-100"
-                : hasZoomed
-                  ? "bg-card/70 text-muted-foreground opacity-50 hover:opacity-90"
-                  : "bg-card/85 text-muted-foreground opacity-80 shadow-[var(--shadow-soft)]"
-            }`}
+            className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5"
           >
-            {spaceDown
-              ? "Pan mode — drag to move"
-              : tool === "text"
-                ? textObject
-                  ? "Drag to move · corners to resize · top handle to rotate (hold Ctrl to snap 45°) · Enter to apply"
-                  : "Click on the canvas to place text"
-                : "Hold Spacebar to move canvas"}
+            <HintPill active={spaceDown} dim={hasZoomed && !spaceDown}>
+              <Kbd>Space</Kbd>
+              <span>to move canvas</span>
+            </HintPill>
+            {tool === "text" && textObject && (
+              <HintPill active={ctrlDown}>
+                <Kbd>Ctrl</Kbd>
+                <span>to snap rotation 45°</span>
+              </HintPill>
+            )}
+            {tool === "text" && !textObject && (
+              <HintPill>
+                <span>Click on the canvas to place text</span>
+              </HintPill>
+            )}
           </div>
         )}
       </div>

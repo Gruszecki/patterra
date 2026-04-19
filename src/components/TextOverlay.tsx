@@ -154,6 +154,18 @@ export function TextOverlay({
 
   return (
     <>
+      {/* Hidden measurement node — keeps overlay font-size in sync with rasterizer. */}
+      <span
+        ref={measureRef}
+        aria-hidden
+        style={{
+          position: "absolute",
+          visibility: "hidden",
+          whiteSpace: "pre",
+          left: -99999,
+          top: -99999,
+        }}
+      />
       {/* Bounding box overlay */}
       <div
         ref={containerRef}

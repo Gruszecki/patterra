@@ -117,9 +117,12 @@ export function PatternCanvas({
       );
     };
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat) return;
+      if (e.code !== "Space") return;
       if (isEditable(e.target)) return;
+      // Always prevent default — including key repeats — so the page/scroll
+      // container does not auto-scroll downward while Space is held.
       e.preventDefault();
+      if (e.repeat) return;
       setSpaceDown(true);
     };
     const up = (e: KeyboardEvent) => {

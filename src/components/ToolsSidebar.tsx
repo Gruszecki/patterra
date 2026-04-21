@@ -3,6 +3,14 @@ import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { YarnPalette } from "./YarnPalette";
 import type { Tool } from "@/lib/tools";
 
+interface PaletteApi {
+  palette: string[];
+  addColor: (color: string) => boolean;
+  removeColor: (color: string) => void;
+  updateColor: (index: number, color: string) => void;
+  resetPalette: () => void;
+}
+
 const tools: { id: Tool; icon: typeof Brush; label: string }[] = [
   { id: "brush", icon: Brush, label: "Brush" },
   { id: "eraser", icon: Eraser, label: "Eraser" },
@@ -18,6 +26,7 @@ interface Props {
   onSelectColor: (color: string) => void;
   tool: Tool;
   onSelectTool: (tool: Tool) => void;
+  paletteApi: PaletteApi;
 }
 
 export function ToolsSidebar({
@@ -27,6 +36,7 @@ export function ToolsSidebar({
   onSelectColor,
   tool,
   onSelectTool,
+  paletteApi,
 }: Props) {
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
@@ -65,7 +75,15 @@ export function ToolsSidebar({
 
       <CanvasConfigPanel config={config} onChange={onConfigChange} />
 
-      <YarnPalette selected={selectedColor} onSelect={onSelectColor} />
+      <YarnPalette
+        palette={paletteApi.palette}
+        selected={selectedColor}
+        onSelect={onSelectColor}
+        onAddColor={paletteApi.addColor}
+        onRemoveColor={paletteApi.removeColor}
+        onUpdateColor={paletteApi.updateColor}
+        onReset={paletteApi.resetPalette}
+      />
     </aside>
   );
 }

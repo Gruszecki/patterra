@@ -425,6 +425,7 @@ function Index() {
         />
         <PatternCanvas
           config={config}
+          onConfigChange={setConfig}
           grid={grid}
           tool={tool}
           selectedColor={selectedColor}

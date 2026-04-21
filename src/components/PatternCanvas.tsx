@@ -588,7 +588,14 @@ export function PatternCanvas({
         nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startRows - stepsY));
         dRow = nextRows - r.startRows;
       }
-      setResizePreview({ rows: nextRows, cols: nextCols, dRow, dCol });
+      setResizePreview((prev) => ({
+        rows: nextRows,
+        cols: nextCols,
+        dRow,
+        dCol,
+        anchorRight: prev?.anchorRight ?? false,
+        anchorBottom: prev?.anchorBottom ?? false,
+      }));
     },
     [cellW, cellH],
   );

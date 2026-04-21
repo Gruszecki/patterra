@@ -174,7 +174,8 @@ function Index() {
 
   const handleTextConfirm = useCallback(() => {
     if (!textObject) return;
-    const result = rasterizeText(textObject, config.rows, config.cols);
+    const cellAspect = config.rowGauge / config.stitchGauge;
+    const result = rasterizeText(textObject, config.rows, config.cols, cellAspect);
     if (!result || result.stamp.length === 0) {
       toast.error("Nothing to apply — text is empty or off-canvas");
       setTextObject(null);
@@ -183,7 +184,7 @@ function Index() {
     history.commit((prev) => pasteStamp(prev, result.stamp, result.anchorRow, result.anchorCol));
     setTextObject(null);
     toast.success("Text applied");
-  }, [textObject, config.rows, config.cols, history]);
+  }, [textObject, config.rows, config.cols, config.rowGauge, config.stitchGauge, history]);
 
   const handleTextCancel = useCallback(() => {
     setTextObject(null);

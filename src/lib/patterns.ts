@@ -7,6 +7,8 @@ export interface SavedPattern {
   updatedAt: number;
   config: CanvasConfig;
   grid: (string | null)[][];
+  // Optional: older saves don't include the symbols layer.
+  symbols?: (string | null)[][];
 }
 
 const STORAGE_KEY = "stitchly:patterns:v1";
@@ -41,6 +43,7 @@ export function savePattern(input: {
   name: string;
   config: CanvasConfig;
   grid: (string | null)[][];
+  symbols?: (string | null)[][];
 }): SavedPattern {
   const all = listPatterns();
   const now = Date.now();
@@ -52,6 +55,7 @@ export function savePattern(input: {
         name: input.name,
         config: input.config,
         grid: input.grid,
+        symbols: input.symbols,
         updatedAt: now,
       };
       all[idx] = updated;
@@ -69,6 +73,7 @@ export function savePattern(input: {
     updatedAt: now,
     config: input.config,
     grid: input.grid,
+    symbols: input.symbols,
   };
   writeAll([created, ...all]);
   return created;

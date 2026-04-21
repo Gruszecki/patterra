@@ -286,6 +286,18 @@ export function PatternCanvas({
   const pendingMoveRef = useRef<{ r: number; c: number } | null>(null);
   const rafIdRef = useRef<number | null>(null);
 
+  // Ruler tool: ephemeral measurement between two cells.
+  const [ruler, setRuler] = useState<{ start: { r: number; c: number }; end: { r: number; c: number } } | null>(null);
+  const isRulingRef = useRef(false);
+
+  // Reset ruler when switching away from the ruler tool.
+  useEffect(() => {
+    if (tool !== "ruler") {
+      setRuler(null);
+      isRulingRef.current = false;
+    }
+  }, [tool]);
+
   useEffect(() => {
     const stop = () => {
       isPaintingRef.current = false;

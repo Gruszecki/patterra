@@ -1,5 +1,6 @@
-import { FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X } from "lucide-react";
+import { FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTheme } from "@/hooks/use-theme";
 
 interface Props {
   onUndo: () => void;
@@ -26,6 +27,7 @@ export function TopBar({
   onOpenLoad,
   currentName,
 }: Props) {
+  const { theme, toggle } = useTheme();
   return (
     <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
       <div className="flex items-center gap-3">
@@ -44,6 +46,16 @@ export function TopBar({
       </div>
 
       <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={toggle}
+          aria-label="Toggle theme"
+          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          className="rounded-full border-border/60 bg-card/60 shadow-[var(--shadow-soft)] hover:bg-card"
+        >
+          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </Button>
         <Button
           variant="outline"
           size="icon"

@@ -302,12 +302,20 @@ export function PatternCanvas({
     };
   }, []);
 
+  const overSelected =
+    tool === "select" && selection && hoverCell
+      ? isCellSelected(selection, hoverCell.r, hoverCell.c)
+      : false;
   const cursorClass = pasteMode
     ? "cursor-copy"
     : tool === "eraser"
       ? "cursor-cell"
       : tool === "select"
-        ? "cursor-crosshair"
+        ? isMovingRef.current
+          ? "cursor-grabbing"
+          : overSelected
+            ? "cursor-move"
+            : "cursor-crosshair"
         : "cursor-crosshair";
 
   const paintFromEvent = useCallback(

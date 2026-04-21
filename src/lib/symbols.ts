@@ -15,6 +15,27 @@ export interface StitchSymbol {
 // instead of painting a glyph. It always renders as a blank cell.
 export const EMPTY_SYMBOL_ID = "empty";
 
+// Custom text symbols are stored in the symbol layer as `custom:<text>` so
+// each cell can carry its own up-to-3-character annotation. The palette also
+// uses a special selection id `custom` to mean "the custom symbol tile is
+// active" — the actual text comes from a separate input.
+export const CUSTOM_SYMBOL_ID = "custom";
+export const CUSTOM_SYMBOL_PREFIX = "custom:";
+export const CUSTOM_SYMBOL_MAX_LEN = 3;
+
+export function isCustomSymbol(id: string | null | undefined): id is string {
+  return !!id && id.startsWith(CUSTOM_SYMBOL_PREFIX);
+}
+
+export function customSymbolText(id: string | null | undefined): string {
+  if (!isCustomSymbol(id)) return "";
+  return id.slice(CUSTOM_SYMBOL_PREFIX.length);
+}
+
+export function makeCustomSymbol(text: string): string {
+  return CUSTOM_SYMBOL_PREFIX + text.slice(0, CUSTOM_SYMBOL_MAX_LEN);
+}
+
 export const STITCH_SYMBOLS: StitchSymbol[] = [
   { id: EMPTY_SYMBOL_ID, label: "empty", name: "Empty (erase symbol)", glyph: "" },
   { id: "k", label: "k", name: "Knit", glyph: "·" },
@@ -26,6 +47,10 @@ export const STITCH_SYMBOLS: StitchSymbol[] = [
 
 export function getSymbol(id: string | null | undefined): StitchSymbol | null {
   if (!id) return null;
+  if (isCustomSymbol(id)) {
+    const text = customSymbolText(id);
+    return { id, label: text || "abc", name: "Custom symbol", glyph: text };
+  }
   return STITCH_SYMBOLS.find((s) => s.id === id) ?? null;
 }
 

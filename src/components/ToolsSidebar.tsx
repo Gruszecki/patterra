@@ -63,7 +63,7 @@ export function ToolsSidebar({
                 active
                   ? "border-primary/60 bg-primary/15 text-primary"
                   : "border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card"
-              } rounded-xl`}
+              } rounded-lg`}
             >
               <span
                 className={`absolute right-1 top-1 text-[8px] font-semibold leading-none ${

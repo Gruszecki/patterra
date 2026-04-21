@@ -1,4 +1,4 @@
-import { Brush, Eraser, PaintBucket, BoxSelect, Type } from "lucide-react";
+import { Brush, Eraser, PaintBucket, BoxSelect, Type, Ruler } from "lucide-react";
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
@@ -21,6 +21,7 @@ const tools: { id: Tool; icon: typeof Brush; label: string; shortcut: string }[]
   { id: "fill", icon: PaintBucket, label: "Fill", shortcut: "F" },
   { id: "select", icon: BoxSelect, label: "Select", shortcut: "S" },
   { id: "text", icon: Type, label: "Text", shortcut: "T" },
+  { id: "ruler", icon: Ruler, label: "Ruler", shortcut: "R" },
 ];
 
 interface Props {
@@ -61,7 +62,7 @@ export function ToolsSidebar({
 
       
 
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-6 gap-2">
         {tools.map(({ id, icon: Icon, label, shortcut }) => {
           const active = tool === id;
           // Text tool only paints colors, hide it in symbol mode for clarity.

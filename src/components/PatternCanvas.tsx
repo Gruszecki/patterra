@@ -286,6 +286,18 @@ export function PatternCanvas({
   const pendingMoveRef = useRef<{ r: number; c: number } | null>(null);
   const rafIdRef = useRef<number | null>(null);
 
+  // Ruler tool: ephemeral measurement between two cells.
+  const [ruler, setRuler] = useState<{ start: { r: number; c: number }; end: { r: number; c: number } } | null>(null);
+  const isRulingRef = useRef(false);
+
+  // Reset ruler when switching away from the ruler tool.
+  useEffect(() => {
+    if (tool !== "ruler") {
+      setRuler(null);
+      isRulingRef.current = false;
+    }
+  }, [tool]);
+
   useEffect(() => {
     const stop = () => {
       isPaintingRef.current = false;
@@ -297,6 +309,10 @@ export function PatternCanvas({
       setMoveOffset(null);
       lastHoverRef.current = null;
       pendingMoveRef.current = null;
+      if (isRulingRef.current) {
+        isRulingRef.current = false;
+        setRuler(null);
+      }
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
@@ -318,13 +334,15 @@ export function PatternCanvas({
     ? "cursor-copy"
     : tool === "eraser"
       ? "cursor-cell"
-      : tool === "select"
-        ? isMovingRef.current
-          ? "cursor-grabbing"
-          : overSelected
-            ? "cursor-move"
-            : "cursor-crosshair"
-        : "cursor-crosshair";
+      : tool === "ruler"
+        ? "cursor-crosshair"
+        : tool === "select"
+          ? isMovingRef.current
+            ? "cursor-grabbing"
+            : overSelected
+              ? "cursor-move"
+              : "cursor-crosshair"
+          : "cursor-crosshair";
 
   const paintFromEvent = useCallback(
     (r: number, c: number, isDrag: boolean) => {
@@ -518,12 +536,17 @@ export function PatternCanvas({
     if (!m) return;
     pendingMoveRef.current = null;
     const key = `${m.r}:${m.c}`;
-    if (lastHoverRef.current === key && !isPaintingRef.current && !isSelectingRef.current) {
+    if (lastHoverRef.current === key && !isPaintingRef.current && !isSelectingRef.current && !isRulingRef.current) {
       return;
     }
     lastHoverRef.current = key;
     if (pasteMode) {
       onPasteHover(m.r, m.c);
+      return;
+    }
+    if (tool === "ruler") {
+      if (!isRulingRef.current) return;
+      setRuler((prev) => (prev ? { start: prev.start, end: { r: m.r, c: m.c } } : prev));
       return;
     }
     if (tool === "select") {
@@ -762,6 +785,12 @@ export function PatternCanvas({
                   onTextPlace(c + 0.5, r + 0.5);
                   return;
                 }
+                if (tool === "ruler") {
+                  isRulingRef.current = true;
+                  setRuler({ start: { r, c }, end: { r, c } });
+                  lastHoverRef.current = `${r}:${c}`;
+                  return;
+                }
                 if (tool === "select") {
                   // If clicking inside an existing selection, start a move drag.
                   if (selection && isCellSelected(selection, r, c)) {
@@ -795,6 +824,7 @@ export function PatternCanvas({
                   !isPaintingRef.current &&
                   !isSelectingRef.current &&
                   !isMovingRef.current &&
+                  !isRulingRef.current &&
                   !pasteMode
                 ) {
                   return;
@@ -845,6 +875,7 @@ export function PatternCanvas({
                       !pasteMode &&
                       !spaceDown &&
                       tool !== "text" &&
+                      tool !== "ruler" &&
                       !isMovingRef.current &&
                       !overSelected
                         ? 1
@@ -856,6 +887,58 @@ export function PatternCanvas({
               );
             })()}
 
+
+            {/* Ruler overlay — line + cell-count label (ephemeral) */}
+            {ruler && (() => {
+              const x1 = (ruler.start.c + 0.5) * cellW;
+              const y1 = (ruler.start.r + 0.5) * cellH;
+              const x2 = (ruler.end.c + 0.5) * cellW;
+              const y2 = (ruler.end.r + 0.5) * cellH;
+              const dCols = Math.abs(ruler.end.c - ruler.start.c) + 1;
+              const dRows = Math.abs(ruler.end.r - ruler.start.r) + 1;
+              const midX = (x1 + x2) / 2;
+              const midY = (y1 + y2) / 2;
+              return (
+                <>
+                  <svg
+                    className="pointer-events-none absolute inset-0"
+                    width={gridW}
+                    height={gridH}
+                    style={{ overflow: "visible" }}
+                    aria-hidden
+                  >
+                    <line
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
+                      stroke="white"
+                      strokeOpacity={0.7}
+                      strokeWidth={3}
+                      strokeLinecap="round"
+                    />
+                    <line
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
+                      stroke="oklch(0.45 0.18 28)"
+                      strokeWidth={1.5}
+                      strokeLinecap="round"
+                      strokeDasharray="4 3"
+                    />
+                    <circle cx={x1} cy={y1} r={3.5} fill="oklch(0.45 0.18 28)" stroke="white" strokeWidth={1.5} />
+                    <circle cx={x2} cy={y2} r={3.5} fill="oklch(0.45 0.18 28)" stroke="white" strokeWidth={1.5} />
+                  </svg>
+                  <div
+                    className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-border/60 bg-card/95 px-2 py-0.5 font-mono text-[11px] font-semibold text-card-foreground shadow-[var(--shadow-soft)]"
+                    style={{ left: midX, top: midY }}
+                  >
+                    {dCols} × {dRows}
+                  </div>
+                </>
+              );
+            })()}
 
             {/* Paste preview overlay (ghost stamp) */}
             {pasteRect && pastePreview && pasteHover && (

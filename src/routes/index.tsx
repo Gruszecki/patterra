@@ -538,6 +538,8 @@ function Index() {
           onTextPlace={handleTextPlace}
           onTextConfirm={handleTextConfirm}
           onTextCancel={handleTextCancel}
+          segmentMode={segmentMode}
+          segmentFlip={segmentFlip}
         />
       </div>
       <PatternsDialog

@@ -2,7 +2,10 @@ import { Brush, Eraser, PaintBucket, BoxSelect, Type } from "lucide-react";
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
+import { SymbolPalette } from "./SymbolPalette";
+import { ModeToggle } from "./ModeToggle";
 import type { Tool } from "@/lib/tools";
+import type { LayerMode } from "@/lib/layers";
 
 interface PaletteApi {
   palette: string[];
@@ -25,6 +28,10 @@ interface Props {
   onConfigChange: (next: CanvasConfig) => void;
   selectedColor: string;
   onSelectColor: (color: string) => void;
+  selectedSymbol: string;
+  onSelectSymbol: (id: string) => void;
+  mode: LayerMode;
+  onModeChange: (mode: LayerMode) => void;
   tool: Tool;
   onSelectTool: (tool: Tool) => void;
   paletteApi: PaletteApi;
@@ -35,6 +42,10 @@ export function ToolsSidebar({
   onConfigChange,
   selectedColor,
   onSelectColor,
+  selectedSymbol,
+  onSelectSymbol,
+  mode,
+  onModeChange,
   tool,
   onSelectTool,
   paletteApi,
@@ -48,22 +59,27 @@ export function ToolsSidebar({
         <p className="mt-1 text-xs text-muted-foreground/80">Pick something to start stitching</p>
       </div>
 
+      <ModeToggle mode={mode} onChange={onModeChange} />
+
       <div className="grid grid-cols-5 gap-2">
         {tools.map(({ id, icon: Icon, label, shortcut }) => {
           const active = tool === id;
+          // Text tool only paints colors, hide it in symbol mode for clarity.
+          const disabled = mode === "symbol" && id === "text";
           return (
             <button
               key={id}
               type="button"
               aria-pressed={active}
+              disabled={disabled}
               onClick={() => onSelectTool(id)}
-              title={`${label} (${shortcut})`}
+              title={disabled ? `${label} — color mode only` : `${label} (${shortcut})`}
               aria-keyshortcuts={shortcut}
               className={`group relative flex aspect-square flex-col items-center justify-center gap-1.5 border p-2 px-[8px] shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
                 active
                   ? "border-primary/60 bg-primary/15 text-primary"
                   : "border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card"
-              } rounded-lg`}
+              } rounded-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0`}
             >
               <span
                 className={`absolute right-1 top-1 text-[8px] font-semibold leading-none ${
@@ -90,15 +106,19 @@ export function ToolsSidebar({
         onChange={(c) => onConfigChange({ ...config, backgroundColor: c })}
       />
 
-      <YarnPalette
-        palette={paletteApi.palette}
-        selected={selectedColor}
-        onSelect={onSelectColor}
-        onAddColor={paletteApi.addColor}
-        onRemoveColor={paletteApi.removeColor}
-        onUpdateColor={paletteApi.updateColor}
-        onReset={paletteApi.resetPalette}
-      />
+      {mode === "color" ? (
+        <YarnPalette
+          palette={paletteApi.palette}
+          selected={selectedColor}
+          onSelect={onSelectColor}
+          onAddColor={paletteApi.addColor}
+          onRemoveColor={paletteApi.removeColor}
+          onUpdateColor={paletteApi.updateColor}
+          onReset={paletteApi.resetPalette}
+        />
+      ) : (
+        <SymbolPalette selected={selectedSymbol} onSelect={onSelectSymbol} />
+      )}
     </aside>
   );
 }

@@ -23,6 +23,7 @@ interface Props {
   config: CanvasConfig;
   grid: (string | null)[][];
   tool: Tool;
+  selectedColor: string;
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;
   selection: Selection | null;
   onSelectionChange: (sel: Selection | null) => void;

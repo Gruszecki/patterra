@@ -346,7 +346,7 @@ function Index() {
 
   const handleLoad = useCallback(
     (p: SavedPattern) => {
-      setConfig({ backgroundColor: "#ffffff", ...p.config });
+      setConfig({ ...p.config, backgroundColor: p.config.backgroundColor ?? "#ffffff" });
       setSelection(null);
       setPasteMode(false);
       setPasteHover(null);

@@ -309,6 +309,10 @@ export function PatternCanvas({
       setMoveOffset(null);
       lastHoverRef.current = null;
       pendingMoveRef.current = null;
+      if (isRulingRef.current) {
+        isRulingRef.current = false;
+        setRuler(null);
+      }
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;

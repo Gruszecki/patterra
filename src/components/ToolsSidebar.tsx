@@ -165,6 +165,13 @@ export function ToolsSidebar({
           <SymbolPalette selected={selectedSymbol} onSelect={onSelectSymbol} />
         )}
       </section>
+
+      <SegmentCountsPanel
+        mode={segmentMode}
+        onModeChange={onSegmentModeChange}
+        flip={segmentFlip}
+        onFlip={onSegmentFlip}
+      />
     </aside>
   );
 }

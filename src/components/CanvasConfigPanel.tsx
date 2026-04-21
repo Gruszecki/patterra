@@ -134,6 +134,8 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
           </div>
         </dl>
       </div>
+      </>
+      )}
     </section>
   );
 }

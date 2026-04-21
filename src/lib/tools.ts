@@ -155,6 +155,35 @@ export function transformSelection(
   return { grid: next, selection: newSel };
 }
 
+// Move the selected cells by (dRow, dCol). The original cells are cleared
+// (set to null) and the lifted stamp is pasted at the new location with
+// `overwrite = true` so empty cells in the moved region also clear the
+// destination. Returns the new grid and the translated (clipped) selection.
+export function moveSelection(
+  grid: (string | null)[][],
+  sel: Selection,
+  dRow: number,
+  dCol: number,
+): { grid: (string | null)[][]; selection: Selection } {
+  const rows = grid.length;
+  if (rows === 0) return { grid, selection: sel };
+  const cols = grid[0].length;
+  const n = normalizeSelection(sel);
+  if (dRow === 0 && dCol === 0) return { grid, selection: n };
+
+  const lifted = copySelection(grid, n);
+  let next = clearSelection(grid, n);
+  next = pasteStamp(next, lifted, n.r0 + dRow, n.c0 + dCol, true);
+
+  const newSel: Selection = {
+    r0: Math.max(0, Math.min(rows - 1, n.r0 + dRow)),
+    c0: Math.max(0, Math.min(cols - 1, n.c0 + dCol)),
+    r1: Math.max(0, Math.min(rows - 1, n.r1 + dRow)),
+    c1: Math.max(0, Math.min(cols - 1, n.c1 + dCol)),
+  };
+  return { grid: next, selection: newSel };
+}
+
 // 4-directional flood fill. Returns a new grid with the connected region
 // of cells matching the target color (at row, col) replaced with `replacement`.
 // No-op if target equals replacement.

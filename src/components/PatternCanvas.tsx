@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
-import { normalizeSelection, type Selection, type Tool } from "@/lib/tools";
+import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 
@@ -63,6 +63,7 @@ interface Props {
   onDeleteSelection: () => void;
   onCopySelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
+  onMoveSelection: (dRow: number, dCol: number) => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;
@@ -87,6 +88,7 @@ export function PatternCanvas({
   onDeleteSelection,
   onCopySelection,
   onTransformSelection,
+  onMoveSelection,
   pasteMode,
   pasteStampSize,
   onPasteHover,
@@ -263,6 +265,11 @@ export function PatternCanvas({
   const isSelectingRef = useRef(false);
   const selectAnchorRef = useRef<{ r: number; c: number } | null>(null);
 
+  // Selection-move drag state.
+  const isMovingRef = useRef(false);
+  const moveAnchorRef = useRef<{ r: number; c: number } | null>(null);
+  const [moveOffset, setMoveOffset] = useState<{ dr: number; dc: number } | null>(null);
+
   // Track the last hovered cell so we don't fire duplicate enter events
   // (the canvas-based interaction layer derives cell from pointer position).
   const lastHoverRef = useRef<string | null>(null);
@@ -277,6 +284,9 @@ export function PatternCanvas({
       lastCellRef.current = null;
       isSelectingRef.current = false;
       selectAnchorRef.current = null;
+      isMovingRef.current = false;
+      moveAnchorRef.current = null;
+      setMoveOffset(null);
       lastHoverRef.current = null;
       pendingMoveRef.current = null;
       if (rafIdRef.current != null) {
@@ -292,12 +302,20 @@ export function PatternCanvas({
     };
   }, []);
 
+  const overSelected =
+    tool === "select" && selection && hoverCell
+      ? isCellSelected(selection, hoverCell.r, hoverCell.c)
+      : false;
   const cursorClass = pasteMode
     ? "cursor-copy"
     : tool === "eraser"
       ? "cursor-cell"
       : tool === "select"
-        ? "cursor-crosshair"
+        ? isMovingRef.current
+          ? "cursor-grabbing"
+          : overSelected
+            ? "cursor-move"
+            : "cursor-crosshair"
         : "cursor-crosshair";
 
   const paintFromEvent = useCallback(
@@ -467,6 +485,11 @@ export function PatternCanvas({
       return;
     }
     if (tool === "select") {
+      if (isMovingRef.current && moveAnchorRef.current) {
+        const a = moveAnchorRef.current;
+        setMoveOffset({ dr: m.r - a.r, dc: m.c - a.c });
+        return;
+      }
       if (!isSelectingRef.current || !selectAnchorRef.current) return;
       const a = selectAnchorRef.current;
       onSelectionChange({ r0: a.r, c0: a.c, r1: m.r, c1: m.c });
@@ -581,6 +604,13 @@ export function PatternCanvas({
                   return;
                 }
                 if (tool === "select") {
+                  // If clicking inside an existing selection, start a move drag.
+                  if (selection && isCellSelected(selection, r, c)) {
+                    isMovingRef.current = true;
+                    moveAnchorRef.current = { r, c };
+                    setMoveOffset({ dr: 0, dc: 0 });
+                    return;
+                  }
                   isSelectingRef.current = true;
                   selectAnchorRef.current = { r, c };
                   onSelectionChange({ r0: r, c0: c, r1: r, c1: c });
@@ -605,12 +635,24 @@ export function PatternCanvas({
                 if (
                   !isPaintingRef.current &&
                   !isSelectingRef.current &&
+                  !isMovingRef.current &&
                   !pasteMode
                 ) {
                   return;
                 }
                 if (!cell) return;
                 queueMove(cell.r, cell.c);
+              }}
+              onPointerUp={() => {
+                if (isMovingRef.current) {
+                  const off = moveOffset;
+                  isMovingRef.current = false;
+                  moveAnchorRef.current = null;
+                  setMoveOffset(null);
+                  if (off && (off.dr !== 0 || off.dc !== 0)) {
+                    onMoveSelection(off.dr, off.dc);
+                  }
+                }
               }}
               onPointerLeave={() => {
                 if (pasteMode) onPasteHover(null, null);
@@ -640,7 +682,12 @@ export function PatternCanvas({
                     backgroundColor: tint.bg,
                     boxShadow: `inset 0 0 0 1px ${tint.ring}`,
                     opacity:
-                      hoverCell && !pasteMode && !spaceDown && tool !== "text"
+                      hoverCell &&
+                      !pasteMode &&
+                      !spaceDown &&
+                      tool !== "text" &&
+                      !isMovingRef.current &&
+                      !overSelected
                         ? 1
                         : 0,
                     transition:
@@ -705,82 +752,137 @@ export function PatternCanvas({
               />
             )}
 
-            {norm && !pasteMode && (
-              <>
-                <div
-                  className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary bg-primary/10 shadow-[0_0_0_1px_var(--card)]"
-                  style={{
-                    left: norm.c0 * cellW,
-                    top: norm.r0 * cellH,
-                    width: (norm.c1 - norm.c0 + 1) * cellW,
-                    height: (norm.r1 - norm.r0 + 1) * cellH,
-                  }}
-                />
-                <div
-                  className="absolute z-10 flex -translate-y-full items-center gap-1 rounded-full border border-border/60 bg-card/95 p-1 shadow-[var(--shadow-cozy)] backdrop-blur-sm"
-                  style={{
-                    left: norm.c0 * cellW,
-                    top: norm.r0 * cellH - 8,
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={onCopySelection}
-                    className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-card-foreground hover:bg-muted"
-                    title="Copy selection (Ctrl/Cmd+C)"
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                    Copy
-                  </button>
-                  <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
-                  <button
-                    type="button"
-                    onClick={() => onTransformSelection("flipH")}
-                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
-                    title="Flip horizontal"
-                    aria-label="Flip selection horizontally"
-                  >
-                    <FlipHorizontal className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onTransformSelection("flipV")}
-                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
-                    title="Flip vertical"
-                    aria-label="Flip selection vertically"
-                  >
-                    <FlipVertical className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onTransformSelection("rotateCW")}
-                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
-                    title="Rotate 90° clockwise"
-                    aria-label="Rotate selection 90 degrees clockwise"
-                  >
-                    <RotateCw className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
-                  <button
-                    type="button"
-                    onClick={onDeleteSelection}
-                    className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
-                    title="Delete selection"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectionChange(null)}
-                    className="rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
-                    title="Clear selection"
-                  >
-                    Clear
-                  </button>
-                </div>
-              </>
-            )}
+            {norm && !pasteMode && (() => {
+              const moving = moveOffset != null;
+              const dr = moveOffset?.dr ?? 0;
+              const dc = moveOffset?.dc ?? 0;
+              const selW = (norm.c1 - norm.c0 + 1) * cellW;
+              const selH = (norm.r1 - norm.r0 + 1) * cellH;
+              return (
+                <>
+                  {/* Original-position outline (dimmed) shown while moving */}
+                  {moving && (
+                    <div
+                      className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary/40"
+                      style={{
+                        left: norm.c0 * cellW,
+                        top: norm.r0 * cellH,
+                        width: selW,
+                        height: selH,
+                      }}
+                    />
+                  )}
+                  {/* Selection rectangle — translates with drag while moving */}
+                  <div
+                    className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary bg-primary/10 shadow-[0_0_0_1px_var(--card)]"
+                    style={{
+                      left: norm.c0 * cellW,
+                      top: norm.r0 * cellH,
+                      width: selW,
+                      height: selH,
+                      transform: moving ? `translate(${dc * cellW}px, ${dr * cellH}px)` : undefined,
+                    }}
+                  />
+                  {/* Ghost preview of moved cells */}
+                  {moving && (
+                    <div
+                      className="pointer-events-none absolute opacity-80"
+                      style={{
+                        left: norm.c0 * cellW,
+                        top: norm.r0 * cellH,
+                        width: selW,
+                        height: selH,
+                        transform: `translate(${dc * cellW}px, ${dr * cellH}px)`,
+                        display: "grid",
+                        gridTemplateColumns: `repeat(${norm.c1 - norm.c0 + 1}, ${cellW}px)`,
+                        gridTemplateRows: `repeat(${norm.r1 - norm.r0 + 1}, ${cellH}px)`,
+                      }}
+                    >
+                      {Array.from(
+                        { length: (norm.r1 - norm.r0 + 1) * (norm.c1 - norm.c0 + 1) },
+                        (_, i) => {
+                          const w = norm.c1 - norm.c0 + 1;
+                          const drr = Math.floor(i / w);
+                          const dcc = i % w;
+                          const v = grid[norm.r0 + drr]?.[norm.c0 + dcc] ?? null;
+                          return (
+                            <div
+                              key={i}
+                              style={{ background: v ?? "transparent" }}
+                            />
+                          );
+                        },
+                      )}
+                    </div>
+                  )}
+                  {!moving && (
+                    <div
+                      className="absolute z-10 flex -translate-y-full items-center gap-1 rounded-full border border-border/60 bg-card/95 p-1 shadow-[var(--shadow-cozy)] backdrop-blur-sm"
+                      style={{
+                        left: norm.c0 * cellW,
+                        top: norm.r0 * cellH - 8,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={onCopySelection}
+                        className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-card-foreground hover:bg-muted"
+                        title="Copy selection (Ctrl/Cmd+C)"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy
+                      </button>
+                      <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection("flipH")}
+                        className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                        title="Flip horizontal"
+                        aria-label="Flip selection horizontally"
+                      >
+                        <FlipHorizontal className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection("flipV")}
+                        className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                        title="Flip vertical"
+                        aria-label="Flip selection vertically"
+                      >
+                        <FlipVertical className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection("rotateCW")}
+                        className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                        title="Rotate 90° clockwise"
+                        aria-label="Rotate selection 90 degrees clockwise"
+                      >
+                        <RotateCw className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+                      <button
+                        type="button"
+                        onClick={onDeleteSelection}
+                        className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
+                        title="Delete selection"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSelectionChange(null)}
+                        className="rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
+                        title="Clear selection"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
         )}
         </div>

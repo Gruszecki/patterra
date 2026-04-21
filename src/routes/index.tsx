@@ -12,6 +12,7 @@ import {
   clearSelection as clearSelectionCells,
   copySelection,
   floodFill,
+  moveSelection,
   pasteStamp,
   transformSelection,
   type Selection,
@@ -214,6 +215,21 @@ function Index() {
     [selection, history],
   );
 
+  const handleMoveSelection = useCallback(
+    (dRow: number, dCol: number) => {
+      if (!selection) return;
+      const { grid: nextGrid, selection: nextSel } = moveSelection(
+        history.state,
+        selection,
+        dRow,
+        dCol,
+      );
+      history.commit(() => nextGrid);
+      setSelection(nextSel);
+    },
+    [selection, history],
+  );
+
   const startPaste = useCallback(() => {
     if (!clipboard) return;
     setPasteMode(true);
@@ -386,6 +402,7 @@ function Index() {
           onCopySelection={handleCopySelection}
           onDeleteSelection={handleDeleteSelection}
           onTransformSelection={handleTransformSelection}
+          onMoveSelection={handleMoveSelection}
           pasteMode={pasteMode}
           pasteStampSize={stampSize}
           onPasteHover={handlePasteHover}

@@ -54,6 +54,7 @@ function hoverTintFromColor(color: string): { bg: string; ring: string } {
 
 interface Props {
   config: CanvasConfig;
+  onConfigChange: (next: CanvasConfig) => void;
   grid: (string | null)[][];
   tool: Tool;
   selectedColor: string;
@@ -79,6 +80,7 @@ interface Props {
 
 export function PatternCanvas({
   config,
+  onConfigChange,
   grid,
   tool,
   selectedColor,
@@ -515,6 +517,73 @@ export function PatternCanvas({
     };
   }, []);
 
+  // ---- Edge-drag resize: expand/shrink rows & cols by dragging canvas edges ----
+  const MIN_DIM = 4;
+  const MAX_DIM = 400;
+  const resizeRef = useRef<{
+    mode: "right" | "bottom" | "corner";
+    startX: number;
+    startY: number;
+    startCols: number;
+    startRows: number;
+  } | null>(null);
+  const [resizePreview, setResizePreview] = useState<{ rows: number; cols: number } | null>(null);
+
+  const beginResize = useCallback(
+    (mode: "right" | "bottom" | "corner") => (e: React.PointerEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      resizeRef.current = {
+        mode,
+        startX: e.clientX,
+        startY: e.clientY,
+        startCols: cols,
+        startRows: rows,
+      };
+      setResizePreview({ rows, cols });
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    },
+    [cols, rows],
+  );
+
+  const onResizeMove = useCallback(
+    (e: React.PointerEvent) => {
+      const r = resizeRef.current;
+      if (!r) return;
+      const dx = e.clientX - r.startX;
+      const dy = e.clientY - r.startY;
+      let nextCols = r.startCols;
+      let nextRows = r.startRows;
+      if (r.mode === "right" || r.mode === "corner") {
+        nextCols = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startCols + Math.round(dx / cellW)));
+      }
+      if (r.mode === "bottom" || r.mode === "corner") {
+        nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startRows + Math.round(dy / cellH)));
+      }
+      setResizePreview({ rows: nextRows, cols: nextCols });
+    },
+    [cellW, cellH],
+  );
+
+  const endResize = useCallback(
+    (e: React.PointerEvent) => {
+      const r = resizeRef.current;
+      const preview = resizePreview;
+      resizeRef.current = null;
+      (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+      setResizePreview(null);
+      if (!r || !preview) return;
+      if (preview.rows === r.startRows && preview.cols === r.startCols) return;
+      onConfigChange({ ...config, rows: preview.rows, cols: preview.cols });
+    },
+    [resizePreview, onConfigChange, config],
+  );
+
+  const previewCols = resizePreview?.cols ?? cols;
+  const previewRows = resizePreview?.rows ?? rows;
+  const previewW = cellW * previewCols;
+  const previewH = cellH * previewRows;
+
   return (
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">
       <div
@@ -882,6 +951,57 @@ export function PatternCanvas({
                 </>
               );
             })()}
+
+            {/* Resize handles — drag edges/corner to expand or shrink the canvas */}
+            <div
+              role="separator"
+              aria-label="Resize canvas width"
+              title="Drag to resize columns"
+              onPointerDown={beginResize("right")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="group absolute top-0 z-20 flex h-full w-3 cursor-ew-resize items-center justify-center"
+              style={{ left: gridW - 1, touchAction: "none" }}
+            >
+              <div className="h-12 w-1 rounded-full bg-primary/70 opacity-0 shadow-sm transition-opacity group-hover:opacity-100" />
+            </div>
+            <div
+              role="separator"
+              aria-label="Resize canvas height"
+              title="Drag to resize rows"
+              onPointerDown={beginResize("bottom")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="group absolute left-0 z-20 flex h-3 w-full cursor-ns-resize items-center justify-center"
+              style={{ top: gridH - 1, touchAction: "none" }}
+            >
+              <div className="h-1 w-12 rounded-full bg-primary/70 opacity-0 shadow-sm transition-opacity group-hover:opacity-100" />
+            </div>
+            <div
+              role="separator"
+              aria-label="Resize canvas"
+              title="Drag to resize"
+              onPointerDown={beginResize("corner")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="absolute z-20 h-4 w-4 cursor-nwse-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
+              style={{ left: gridW - 6, top: gridH - 6, touchAction: "none" }}
+            />
+
+            {/* Resize preview outline */}
+            {resizePreview && (
+              <div
+                className="pointer-events-none absolute left-0 top-0 z-30 rounded-md border-2 border-dashed border-primary bg-primary/5"
+                style={{ width: previewW, height: previewH }}
+              >
+                <div className="absolute -bottom-6 right-0 rounded-full bg-primary px-2 py-0.5 font-mono text-[11px] text-primary-foreground shadow">
+                  {previewCols} × {previewRows}
+                </div>
+              </div>
+            )}
           </div>
         )}
         </div>

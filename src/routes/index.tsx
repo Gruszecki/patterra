@@ -118,9 +118,6 @@ function Index() {
 
   // Track an in-progress brush/eraser stroke so it collapses to one history step.
   const strokeActiveRef = useRef(false);
-  // When a click loads a custom symbol for editing, suppress the rest of this
-  // stroke so quick drag movements don't overwrite neighboring custom symbols.
-  const suppressStrokeRef = useRef(false);
 
   // Mode-aware paint: color mode mutates colors, symbol mode mutates symbols.
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
@@ -185,7 +182,6 @@ function Index() {
   useEffect(() => {
     const stop = () => {
       strokeActiveRef.current = false;
-      suppressStrokeRef.current = false;
     };
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);

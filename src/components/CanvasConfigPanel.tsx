@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 
 export interface CanvasConfig {
   rows: number;
@@ -43,6 +44,7 @@ function Field({
 
 export function CanvasConfigPanel({ config, onChange }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
+  const [open, setOpen] = useState(true);
 
   // stitch width in cm = 10 / stitchGauge; stitch height in cm = 10 / rowGauge
   // aspect ratio = width / height = rowGauge / stitchGauge
@@ -61,12 +63,24 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
 
   return (
     <section className="rounded-2xl border border-border/60 bg-card/70 p-5 shadow-[var(--shadow-soft)] backdrop-blur-sm">
-      <header className="mb-4">
-        <h2 className="font-display text-base font-semibold text-foreground">Canvas setup</h2>
-        <p className="text-xs text-muted-foreground">Define your pattern dimensions and gauge</p>
-      </header>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 text-left"
+      >
+        <div>
+          <h2 className="font-display text-base font-semibold text-foreground">Canvas setup</h2>
+          <p className="text-xs text-muted-foreground">Define your pattern dimensions and gauge</p>
+        </div>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
 
-      <div className="grid grid-cols-2 gap-3">
+      {open && (
+      <>
+      <div className="mt-4 grid grid-cols-2 gap-3">
         <Field label="Rows" hint="count" value={rows} onChange={(n) => update({ rows: n })} />
         <Field label="Columns" hint="count" value={cols} onChange={(n) => update({ cols: n })} />
         <Field
@@ -82,33 +96,6 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
           onChange={(n) => update({ rowGauge: n })}
         />
       </div>
-
-      <label className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-border bg-card/80 px-3 py-2 shadow-[var(--shadow-soft)]">
-        <div>
-          <div className="text-sm font-medium text-foreground">Background</div>
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Empty cells use this color
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] text-muted-foreground">
-            {config.backgroundColor}
-          </span>
-          <label
-            className="relative h-7 w-7 cursor-pointer rounded-full border-2 border-card shadow-[var(--shadow-soft)]"
-            style={{ background: config.backgroundColor }}
-            title="Pick background color"
-          >
-            <input
-              type="color"
-              value={config.backgroundColor}
-              onChange={(e) => update({ backgroundColor: e.target.value })}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-              aria-label="Canvas background color"
-            />
-          </label>
-        </div>
-      </label>
 
       <div className="mt-5 rounded-2xl border border-border/60 bg-accent/30 p-4">
         <div className="flex items-center justify-between">

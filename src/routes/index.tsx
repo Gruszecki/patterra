@@ -8,7 +8,7 @@ import { PatternsDialog } from "@/components/PatternsDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
-import { STITCH_SYMBOLS } from "@/lib/symbols";
+import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, isCustomSymbol } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
 import {
   clearSelection as clearSelectionCells,
@@ -122,8 +122,32 @@ function Index() {
   // Mode-aware paint: color mode mutates colors, symbol mode mutates symbols.
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
     const layerKey: "colors" | "symbols" = mode === "color" ? "colors" : "symbols";
+
+    // Symbol mode: clicking (not dragging) with brush on a cell that already
+    // contains a custom text symbol loads it into the palette input for editing.
+    if (
+      mode === "symbol" &&
+      tool === "brush" &&
+      !isDrag &&
+      isCustomSymbol(state.symbols[row]?.[col] ?? null)
+    ) {
+      const existing = state.symbols[row]?.[col];
+      if (existing && existing !== selectedSymbol) {
+        setSelectedSymbol(existing);
+        return;
+      }
+    }
+
     // In symbol mode, the special "empty" symbol acts like an eraser.
-    const symbolValue: string | null = selectedSymbol === "empty" ? null : selectedSymbol;
+    let symbolValue: string | null;
+    if (selectedSymbol === "empty") {
+      symbolValue = null;
+    } else if (selectedSymbol === CUSTOM_SYMBOL_ID) {
+      // Custom tile selected but no text typed yet — nothing to paint.
+      return;
+    } else {
+      symbolValue = selectedSymbol;
+    }
     const nextValue: string | null =
       tool === "eraser" ? null : mode === "color" ? selectedColor : symbolValue;
 

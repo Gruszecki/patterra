@@ -988,11 +988,12 @@ export function PatternCanvas({
               );
             })()}
 
-            {/* Resize handles — drag edges/corner to expand or shrink the canvas */}
+            {/* Resize handles — drag any edge or corner to expand/shrink the canvas */}
+            {/* Edges */}
             <div
               role="separator"
-              aria-label="Resize canvas width"
-              title="Drag to resize columns"
+              aria-label="Resize canvas from right"
+              title="Drag to resize columns (right)"
               onPointerDown={beginResize("right")}
               onPointerMove={onResizeMove}
               onPointerUp={endResize}
@@ -1004,8 +1005,21 @@ export function PatternCanvas({
             </div>
             <div
               role="separator"
-              aria-label="Resize canvas height"
-              title="Drag to resize rows"
+              aria-label="Resize canvas from left"
+              title="Drag to resize columns (left)"
+              onPointerDown={beginResize("left")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="group absolute top-0 z-20 flex h-full w-3 cursor-ew-resize items-center justify-center"
+              style={{ left: -2, touchAction: "none" }}
+            >
+              <div className="h-12 w-1 rounded-full bg-primary/70 opacity-0 shadow-sm transition-opacity group-hover:opacity-100" />
+            </div>
+            <div
+              role="separator"
+              aria-label="Resize canvas from bottom"
+              title="Drag to resize rows (bottom)"
               onPointerDown={beginResize("bottom")}
               onPointerMove={onResizeMove}
               onPointerUp={endResize}
@@ -1017,21 +1031,73 @@ export function PatternCanvas({
             </div>
             <div
               role="separator"
-              aria-label="Resize canvas"
+              aria-label="Resize canvas from top"
+              title="Drag to resize rows (top)"
+              onPointerDown={beginResize("top")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="group absolute left-0 z-20 flex h-3 w-full cursor-ns-resize items-center justify-center"
+              style={{ top: -2, touchAction: "none" }}
+            >
+              <div className="h-1 w-12 rounded-full bg-primary/70 opacity-0 shadow-sm transition-opacity group-hover:opacity-100" />
+            </div>
+            {/* Corners */}
+            <div
+              role="separator"
+              aria-label="Resize canvas from bottom-right"
               title="Drag to resize"
-              onPointerDown={beginResize("corner")}
+              onPointerDown={beginResize("br")}
               onPointerMove={onResizeMove}
               onPointerUp={endResize}
               onPointerCancel={endResize}
               className="absolute z-20 h-4 w-4 cursor-nwse-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
               style={{ left: gridW - 6, top: gridH - 6, touchAction: "none" }}
             />
+            <div
+              role="separator"
+              aria-label="Resize canvas from top-left"
+              title="Drag to resize"
+              onPointerDown={beginResize("tl")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="absolute z-20 h-4 w-4 cursor-nwse-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
+              style={{ left: -10, top: -10, touchAction: "none" }}
+            />
+            <div
+              role="separator"
+              aria-label="Resize canvas from top-right"
+              title="Drag to resize"
+              onPointerDown={beginResize("tr")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="absolute z-20 h-4 w-4 cursor-nesw-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
+              style={{ left: gridW - 6, top: -10, touchAction: "none" }}
+            />
+            <div
+              role="separator"
+              aria-label="Resize canvas from bottom-left"
+              title="Drag to resize"
+              onPointerDown={beginResize("bl")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="absolute z-20 h-4 w-4 cursor-nesw-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
+              style={{ left: -10, top: gridH - 6, touchAction: "none" }}
+            />
 
-            {/* Resize preview outline */}
+            {/* Resize preview outline (anchored relative to current grid origin) */}
             {resizePreview && (
               <div
-                className="pointer-events-none absolute left-0 top-0 z-30 rounded-md border-2 border-dashed border-primary bg-primary/5"
-                style={{ width: previewW, height: previewH }}
+                className="pointer-events-none absolute z-30 rounded-md border-2 border-dashed border-primary bg-primary/5"
+                style={{
+                  left: previewLeft,
+                  top: previewTop,
+                  width: previewW,
+                  height: previewH,
+                }}
               >
                 <div className="absolute -bottom-6 right-0 rounded-full bg-primary px-2 py-0.5 font-mono text-[11px] text-primary-foreground shadow">
                   {previewCols} × {previewRows}

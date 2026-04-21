@@ -47,6 +47,7 @@ export function PatternCanvas({
   config,
   grid,
   tool,
+  selectedColor,
   onCellInteract,
   selection,
   onSelectionChange,

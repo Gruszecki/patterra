@@ -284,6 +284,9 @@ export function PatternCanvas({
       lastCellRef.current = null;
       isSelectingRef.current = false;
       selectAnchorRef.current = null;
+      isMovingRef.current = false;
+      moveAnchorRef.current = null;
+      setMoveOffset(null);
       lastHoverRef.current = null;
       pendingMoveRef.current = null;
       if (rafIdRef.current != null) {

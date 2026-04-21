@@ -534,12 +534,17 @@ export function PatternCanvas({
     if (!m) return;
     pendingMoveRef.current = null;
     const key = `${m.r}:${m.c}`;
-    if (lastHoverRef.current === key && !isPaintingRef.current && !isSelectingRef.current) {
+    if (lastHoverRef.current === key && !isPaintingRef.current && !isSelectingRef.current && !isRulingRef.current) {
       return;
     }
     lastHoverRef.current = key;
     if (pasteMode) {
       onPasteHover(m.r, m.c);
+      return;
+    }
+    if (tool === "ruler") {
+      if (!isRulingRef.current) return;
+      setRuler((prev) => (prev ? { start: prev.start, end: { r: m.r, c: m.c } } : prev));
       return;
     }
     if (tool === "select") {

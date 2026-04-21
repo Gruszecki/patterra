@@ -875,6 +875,7 @@ export function PatternCanvas({
                       !pasteMode &&
                       !spaceDown &&
                       tool !== "text" &&
+                      tool !== "ruler" &&
                       !isMovingRef.current &&
                       !overSelected
                         ? 1

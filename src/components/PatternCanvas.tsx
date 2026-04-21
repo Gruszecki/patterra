@@ -495,8 +495,8 @@ export function PatternCanvas({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, gridW, gridH);
     if (cellW < 4 || cellH < 4) return; // too small to read
-    const fontPx = Math.max(8, Math.min(cellW, cellH) * 0.7);
-    ctx.font = `${fontPx}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    const baseFontPx = Math.max(8, Math.min(cellW, cellH) * 0.7);
+    const monoFamily = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (let r = 0; r < rows; r++) {
@@ -507,9 +507,23 @@ export function PatternCanvas({
         const id = sRow[c];
         if (!id) continue;
         const sym = getSymbol(id);
-        if (!sym) continue;
+        if (!sym || !sym.glyph) continue;
         const bg = cRow?.[c] ?? emptyFill;
         ctx.fillStyle = readableInk(bg);
+        // Custom text symbols can be 1-3 chars: render bold mono and shrink
+        // font size to fit the cell width with a small horizontal margin.
+        if (sym.glyph.length > 1) {
+          let fontPx = baseFontPx;
+          ctx.font = `700 ${fontPx}px ${monoFamily}`;
+          const maxW = cellW * 0.85;
+          let w = ctx.measureText(sym.glyph).width;
+          if (w > maxW) {
+            fontPx = Math.max(6, Math.floor(fontPx * (maxW / w)));
+            ctx.font = `700 ${fontPx}px ${monoFamily}`;
+          }
+        } else {
+          ctx.font = `${baseFontPx}px ${monoFamily}`;
+        }
         ctx.fillText(sym.glyph, c * cellW + cellW / 2, r * cellH + cellH / 2 + 1);
       }
     }

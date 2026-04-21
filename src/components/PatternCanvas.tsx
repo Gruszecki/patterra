@@ -265,6 +265,11 @@ export function PatternCanvas({
   const isSelectingRef = useRef(false);
   const selectAnchorRef = useRef<{ r: number; c: number } | null>(null);
 
+  // Selection-move drag state.
+  const isMovingRef = useRef(false);
+  const moveAnchorRef = useRef<{ r: number; c: number } | null>(null);
+  const [moveOffset, setMoveOffset] = useState<{ dr: number; dc: number } | null>(null);
+
   // Track the last hovered cell so we don't fire duplicate enter events
   // (the canvas-based interaction layer derives cell from pointer position).
   const lastHoverRef = useRef<string | null>(null);

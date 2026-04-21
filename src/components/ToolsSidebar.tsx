@@ -1,5 +1,6 @@
 import { Brush, Eraser, PaintBucket, BoxSelect, Type } from "lucide-react";
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
+import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
 import type { Tool } from "@/lib/tools";
 
@@ -74,6 +75,13 @@ export function ToolsSidebar({
       </div>
 
       <CanvasConfigPanel config={config} onChange={onConfigChange} />
+
+      <CanvasConfigPanel config={config} onChange={onConfigChange} />
+
+      <BackgroundColorButton
+        color={config.backgroundColor}
+        onChange={(c) => onConfigChange({ ...config, backgroundColor: c })}
+      />
 
       <YarnPalette
         palette={paletteApi.palette}

@@ -37,7 +37,7 @@ export function YarnPalette({
         <p className="font-display text-sm font-semibold text-accent-foreground">Yarn palette</p>
         <div className="flex items-center gap-2">
           <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-            {selected}
+            {selected.toLowerCase()}
           </span>
           <button
             type="button"

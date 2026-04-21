@@ -616,25 +616,36 @@ export function PatternCanvas({
               }}
             />
 
-            {/* Hover indicator — soft pastel pink tint, fades + glides between cells */}
-            <div
-              className="pointer-events-none absolute rounded-[1px] will-change-transform"
-              style={{
-                width: cellW,
-                height: cellH,
-                left: 0,
-                top: 0,
-                transform: hoverCell
-                  ? `translate3d(${hoverCell.c * cellW}px, ${hoverCell.r * cellH}px, 0)`
-                  : `translate3d(${(hoverCell as any)?.c ?? 0}px, ${(hoverCell as any)?.r ?? 0}px, 0)`,
-                backgroundColor: "rgba(244, 143, 177, 0.2)",
-                boxShadow: "inset 0 0 0 1px rgba(244, 143, 177, 0.45)",
-                opacity:
-                  hoverCell && !pasteMode && !spaceDown && tool !== "text" ? 1 : 0,
-                transition:
-                  "transform 100ms ease-out, opacity 100ms ease-out",
-              }}
-            />
+            {/* Hover indicator — tinted from selected color, glides between cells */}
+            {(() => {
+              const tint =
+                tool === "eraser"
+                  ? {
+                      bg: "rgba(244, 143, 177, 0.22)",
+                      ring: "rgba(244, 143, 177, 0.5)",
+                    }
+                  : hoverTintFromColor(selectedColor);
+              return (
+                <div
+                  className="pointer-events-none absolute rounded-[1px] will-change-transform"
+                  style={{
+                    width: cellW,
+                    height: cellH,
+                    left: 0,
+                    top: 0,
+                    transform: `translate3d(${(hoverCell?.c ?? 0) * cellW}px, ${(hoverCell?.r ?? 0) * cellH}px, 0)`,
+                    backgroundColor: tint.bg,
+                    boxShadow: `inset 0 0 0 1px ${tint.ring}`,
+                    opacity:
+                      hoverCell && !pasteMode && !spaceDown && tool !== "text"
+                        ? 1
+                        : 0,
+                    transition:
+                      "transform 100ms ease-out, opacity 100ms ease-out, background-color 120ms ease-out, box-shadow 120ms ease-out",
+                  }}
+                />
+              );
+            })()}
 
 
             {/* Paste preview overlay (ghost stamp) */}

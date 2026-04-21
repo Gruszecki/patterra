@@ -532,8 +532,10 @@ export function PatternCanvas({
   const [resizePreview, setResizePreview] = useState<{
     rows: number;
     cols: number;
-    dRow: number; // negative when growing from top
-    dCol: number; // negative when growing from left
+    dRow: number; // positive when grown/shrunk from top (existing cells shift down)
+    dCol: number; // positive when grown/shrunk from left (existing cells shift right)
+    anchorRight: boolean; // true when left edge is being dragged
+    anchorBottom: boolean; // true when top edge is being dragged
   } | null>(null);
 
   const beginResize = useCallback(
@@ -547,7 +549,9 @@ export function PatternCanvas({
         startCols: cols,
         startRows: rows,
       };
-      setResizePreview({ rows, cols, dRow: 0, dCol: 0 });
+      const anchorRight = mode === "left" || mode === "tl" || mode === "bl";
+      const anchorBottom = mode === "top" || mode === "tl" || mode === "tr";
+      setResizePreview({ rows, cols, dRow: 0, dCol: 0, anchorRight, anchorBottom });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     },
     [cols, rows],
@@ -584,7 +588,14 @@ export function PatternCanvas({
         nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startRows - stepsY));
         dRow = nextRows - r.startRows;
       }
-      setResizePreview({ rows: nextRows, cols: nextCols, dRow, dCol });
+      setResizePreview((prev) => ({
+        rows: nextRows,
+        cols: nextCols,
+        dRow,
+        dCol,
+        anchorRight: prev?.anchorRight ?? false,
+        anchorBottom: prev?.anchorBottom ?? false,
+      }));
     },
     [cellW, cellH],
   );
@@ -611,14 +622,11 @@ export function PatternCanvas({
 
   const previewCols = resizePreview?.cols ?? cols;
   const previewRows = resizePreview?.rows ?? rows;
-  const previewDCol = resizePreview?.dCol ?? 0;
-  const previewDRow = resizePreview?.dRow ?? 0;
   const previewW = cellW * previewCols;
   const previewH = cellH * previewRows;
-  // When growing from left/top, dCol/dRow are negative — the new outline starts
-  // to the left/above the current grid origin.
-  const previewLeft = previewDCol < 0 ? previewDCol * cellW : 0;
-  const previewTop = previewDRow < 0 ? previewDRow * cellH : 0;
+  // Pin the outline to the edge opposite the one being dragged.
+  const previewLeft = resizePreview?.anchorRight ? (cols - previewCols) * cellW : 0;
+  const previewTop = resizePreview?.anchorBottom ? (rows - previewRows) * cellH : 0;
 
   return (
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">

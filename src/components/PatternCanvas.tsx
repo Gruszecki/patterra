@@ -348,9 +348,8 @@ export function PatternCanvas({
   const prevGridRef = useRef<(string | null)[][] | null>(null);
   const dprRef = useRef<number>(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
 
-  // Empty cells are pure white — keeps the canvas reading like fresh paper
-  // regardless of theme tinting.
-  const emptyFill = "#ffffff";
+  // Empty cells render with the user-chosen background color.
+  const emptyFill = config.backgroundColor || "#ffffff";
 
   // Full redraw — used on size/zoom/grid-shape changes.
   const drawAll = useCallback(() => {

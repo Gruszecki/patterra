@@ -1262,6 +1262,17 @@ export function PatternCanvas({
                 </div>
               </div>
             )}
+
+            {/* Per-row contiguous color segment counts (overlay outside grid) */}
+            <RowSegmentCounts
+              grid={grid}
+              rows={rows}
+              cols={cols}
+              cellW={cellW}
+              cellH={cellH}
+              mode={segmentMode}
+              flip={segmentFlip}
+            />
           </div>
         )}
         </div>

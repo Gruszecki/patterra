@@ -19,6 +19,39 @@ const ZOOM_MAX = 6;
 const ZOOM_STEP = 1.2;
 const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
 
+// Parse #rrggbb / #rgb → {r,g,b}. Returns null on failure.
+function parseHex(hex: string): { r: number; g: number; b: number } | null {
+  if (!hex) return null;
+  let h = hex.trim().replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  if (h.length !== 6) return null;
+  const n = parseInt(h, 16);
+  if (Number.isNaN(n)) return null;
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+// Build a soft hover tint from the selected color. Falls back to pastel pink
+// when the color is too light (near-white) or unparseable.
+function hoverTintFromColor(color: string): { bg: string; ring: string } {
+  const FALLBACK = {
+    bg: "rgba(244, 143, 177, 0.22)",
+    ring: "rgba(244, 143, 177, 0.5)",
+  };
+  const rgb = parseHex(color);
+  if (!rgb) return FALLBACK;
+  const lum = 0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b;
+  if (lum > 235) return FALLBACK;
+  // Lighten by mixing 25% toward white for better visibility on dark cells.
+  const mix = (c: number) => Math.round(c + (255 - c) * 0.25);
+  const r = mix(rgb.r);
+  const g = mix(rgb.g);
+  const b = mix(rgb.b);
+  return {
+    bg: `rgba(${r}, ${g}, ${b}, 0.22)`,
+    ring: `rgba(${r}, ${g}, ${b}, 0.55)`,
+  };
+}
+
 interface Props {
   config: CanvasConfig;
   grid: (string | null)[][];

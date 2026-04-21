@@ -888,6 +888,58 @@ export function PatternCanvas({
             })()}
 
 
+            {/* Ruler overlay — line + cell-count label (ephemeral) */}
+            {ruler && (() => {
+              const x1 = (ruler.start.c + 0.5) * cellW;
+              const y1 = (ruler.start.r + 0.5) * cellH;
+              const x2 = (ruler.end.c + 0.5) * cellW;
+              const y2 = (ruler.end.r + 0.5) * cellH;
+              const dCols = Math.abs(ruler.end.c - ruler.start.c) + 1;
+              const dRows = Math.abs(ruler.end.r - ruler.start.r) + 1;
+              const midX = (x1 + x2) / 2;
+              const midY = (y1 + y2) / 2;
+              return (
+                <>
+                  <svg
+                    className="pointer-events-none absolute inset-0"
+                    width={gridW}
+                    height={gridH}
+                    style={{ overflow: "visible" }}
+                    aria-hidden
+                  >
+                    <line
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
+                      stroke="white"
+                      strokeOpacity={0.7}
+                      strokeWidth={3}
+                      strokeLinecap="round"
+                    />
+                    <line
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
+                      stroke="oklch(0.45 0.18 28)"
+                      strokeWidth={1.5}
+                      strokeLinecap="round"
+                      strokeDasharray="4 3"
+                    />
+                    <circle cx={x1} cy={y1} r={3.5} fill="oklch(0.45 0.18 28)" stroke="white" strokeWidth={1.5} />
+                    <circle cx={x2} cy={y2} r={3.5} fill="oklch(0.45 0.18 28)" stroke="white" strokeWidth={1.5} />
+                  </svg>
+                  <div
+                    className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-border/60 bg-card/95 px-2 py-0.5 font-mono text-[11px] font-semibold text-card-foreground shadow-[var(--shadow-soft)]"
+                    style={{ left: midX, top: midY }}
+                  >
+                    {dCols} × {dRows}
+                  </div>
+                </>
+              );
+            })()}
+
             {/* Paste preview overlay (ghost stamp) */}
             {pasteRect && pastePreview && pasteHover && (
               <div

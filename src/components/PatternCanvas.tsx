@@ -532,8 +532,10 @@ export function PatternCanvas({
   const [resizePreview, setResizePreview] = useState<{
     rows: number;
     cols: number;
-    dRow: number; // negative when growing from top
-    dCol: number; // negative when growing from left
+    dRow: number; // positive when grown/shrunk from top (existing cells shift down)
+    dCol: number; // positive when grown/shrunk from left (existing cells shift right)
+    anchorRight: boolean; // true when left edge is being dragged
+    anchorBottom: boolean; // true when top edge is being dragged
   } | null>(null);
 
   const beginResize = useCallback(

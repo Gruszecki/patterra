@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
-import { normalizeSelection, type Selection, type Tool } from "@/lib/tools";
+import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 
@@ -63,6 +63,7 @@ interface Props {
   onDeleteSelection: () => void;
   onCopySelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
+  onMoveSelection: (dRow: number, dCol: number) => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;
@@ -87,6 +88,7 @@ export function PatternCanvas({
   onDeleteSelection,
   onCopySelection,
   onTransformSelection,
+  onMoveSelection,
   pasteMode,
   pasteStampSize,
   onPasteHover,

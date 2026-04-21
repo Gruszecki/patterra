@@ -763,7 +763,7 @@ export function PatternCanvas({
           }}
         >
         {gridW > 0 && gridH > 0 && (
-          <div className="m-auto flex shrink-0 items-start gap-0">
+          <div className="flex shrink-0 items-start gap-0">
             <RowSegmentCounts
               grid={grid}
               rows={rows}

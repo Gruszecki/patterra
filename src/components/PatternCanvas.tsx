@@ -300,12 +300,15 @@ export function PatternCanvas({
         ? "cursor-crosshair"
         : "cursor-crosshair";
 
-  const paintFromEvent = (r: number, c: number, isDrag: boolean) => {
-    const key = `${r}:${c}`;
-    if (isDrag && lastCellRef.current === key) return;
-    lastCellRef.current = key;
-    onCellInteract(r, c, isDrag);
-  };
+  const paintFromEvent = useCallback(
+    (r: number, c: number, isDrag: boolean) => {
+      const key = `${r}:${c}`;
+      if (isDrag && lastCellRef.current === key) return;
+      lastCellRef.current = key;
+      onCellInteract(r, c, isDrag);
+    },
+    [onCellInteract],
+  );
 
   const norm = selection ? normalizeSelection(selection) : null;
 

@@ -126,26 +126,9 @@ function Index() {
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
     const layerKey: "colors" | "symbols" = mode === "color" ? "colors" : "symbols";
 
-    // If a previous click in this stroke loaded a custom symbol for editing,
-    // ignore subsequent drag events until pointer is released.
-    if (isDrag && suppressStrokeRef.current) return;
-
-    // Symbol mode: clicking (not dragging) with brush on a cell that already
-    // contains a custom text symbol loads it into the palette input for editing
-    // instead of overwriting it with the currently selected symbol.
-    if (
-      mode === "symbol" &&
-      tool === "brush" &&
-      !isDrag &&
-      isCustomSymbol(state.symbols[row]?.[col] ?? null)
-    ) {
-      const existing = state.symbols[row]?.[col];
-      if (existing) {
-        if (existing !== selectedSymbol) setSelectedSymbol(existing);
-        suppressStrokeRef.current = true;
-        return;
-      }
-    }
+    // Note: clicking a cell that already contains a custom symbol does NOT load
+    // it into the palette. The currently selected custom text always wins, so
+    // clicking a "B" cell while "A" is selected paints A over B.
 
     // In symbol mode, the special "empty" symbol acts like an eraser.
     let symbolValue: string | null;

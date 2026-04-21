@@ -334,13 +334,15 @@ export function PatternCanvas({
     ? "cursor-copy"
     : tool === "eraser"
       ? "cursor-cell"
-      : tool === "select"
-        ? isMovingRef.current
-          ? "cursor-grabbing"
-          : overSelected
-            ? "cursor-move"
-            : "cursor-crosshair"
-        : "cursor-crosshair";
+      : tool === "ruler"
+        ? "cursor-crosshair"
+        : tool === "select"
+          ? isMovingRef.current
+            ? "cursor-grabbing"
+            : overSelected
+              ? "cursor-move"
+              : "cursor-crosshair"
+          : "cursor-crosshair";
 
   const paintFromEvent = useCallback(
     (r: number, c: number, isDrag: boolean) => {

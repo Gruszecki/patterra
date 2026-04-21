@@ -104,13 +104,8 @@ function Index() {
     }
 
     // Drag: keep updating present without new history entries.
-    // Skip cells already filled with a *different* color so a stroke doesn't
-    // overwrite areas painted by another color it crosses over.
     history.setWithoutHistory((prev) => {
-      if (!prev[row]) return prev;
-      const existing = prev[row][col];
-      if (existing === nextValue) return prev;
-      if (tool === "brush" && existing != null && existing !== nextValue) return prev;
+      if (!prev[row] || prev[row][col] === nextValue) return prev;
       const next = prev.map((r) => r.slice());
       next[row][col] = nextValue;
       return next;

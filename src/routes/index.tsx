@@ -359,6 +359,34 @@ function Index() {
     [history],
   );
 
+  // Tool selection shortcuts (B/E/F/S/T). Disabled while typing or editing text.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        !!target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+      if (isEditable) return;
+      if (textObject) return; // editing a text overlay
+      const map: Record<string, Tool> = {
+        b: "brush",
+        e: "eraser",
+        f: "fill",
+        s: "select",
+        t: "text",
+      };
+      const next = map[e.key.toLowerCase()];
+      if (!next) return;
+      e.preventDefault();
+      setTool(next);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [textObject]);
+
   // Ctrl/Cmd+S to open save dialog.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -155,7 +155,7 @@ export function YarnPalette({
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
 

@@ -581,18 +581,26 @@ export function PatternCanvas({
               }}
             />
 
-            {/* Hover indicator — light tint over the cell under the cursor */}
-            {hoverCell && !pasteMode && !spaceDown && tool !== "text" && (
-              <div
-                className="pointer-events-none absolute rounded-[1px] bg-foreground/10 ring-1 ring-foreground/20"
-                style={{
-                  left: hoverCell.c * cellW,
-                  top: hoverCell.r * cellH,
-                  width: cellW,
-                  height: cellH,
-                }}
-              />
-            )}
+            {/* Hover indicator — soft pastel pink tint, fades + glides between cells */}
+            <div
+              className="pointer-events-none absolute rounded-[1px] will-change-transform"
+              style={{
+                width: cellW,
+                height: cellH,
+                left: 0,
+                top: 0,
+                transform: hoverCell
+                  ? `translate3d(${hoverCell.c * cellW}px, ${hoverCell.r * cellH}px, 0)`
+                  : `translate3d(${(hoverCell as any)?.c ?? 0}px, ${(hoverCell as any)?.r ?? 0}px, 0)`,
+                backgroundColor: "rgba(244, 143, 177, 0.2)",
+                boxShadow: "inset 0 0 0 1px rgba(244, 143, 177, 0.45)",
+                opacity:
+                  hoverCell && !pasteMode && !spaceDown && tool !== "text" ? 1 : 0,
+                transition:
+                  "transform 100ms ease-out, opacity 100ms ease-out",
+              }}
+            />
+
 
             {/* Paste preview overlay (ghost stamp) */}
             {pasteRect && pastePreview && pasteHover && (

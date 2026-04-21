@@ -572,22 +572,17 @@ export function PatternCanvas({
       if (fromRight) {
         nextCols = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startCols + stepsX));
       } else if (fromLeft) {
-        // Dragging left edge: positive dx (drag right) shrinks from the left,
-        // moving existing cells leftward (negative dCol).
-        const requested = r.startCols - stepsX;
-        nextCols = Math.max(MIN_DIM, Math.min(MAX_DIM, requested));
-        dCol = r.startCols - nextCols - stepsX === 0 ? -stepsX : nextCols - r.startCols; // shift by the actual delta toward the right
-        // Simpler: dCol equals (newCols - startCols) inverted of stepsX direction.
-        dCol = nextCols - r.startCols + (r.startCols - nextCols - stepsX);
-        // Clean computation:
-        dCol = (r.startCols - stepsX === nextCols) ? -stepsX : (nextCols - r.startCols);
+        // Dragging left edge right (positive dx) shrinks from the left;
+        // dragging it left (negative dx) grows from the left.
+        nextCols = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startCols - stepsX));
+        // Existing cells shift right by (nextCols - r.startCols).
+        dCol = nextCols - r.startCols;
       }
       if (fromBottom) {
         nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startRows + stepsY));
       } else if (fromTop) {
-        const requested = r.startRows - stepsY;
-        nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, requested));
-        dRow = (r.startRows - stepsY === nextRows) ? -stepsY : (nextRows - r.startRows);
+        nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startRows - stepsY));
+        dRow = nextRows - r.startRows;
       }
       setResizePreview({ rows: nextRows, cols: nextCols, dRow, dCol });
     },

@@ -54,7 +54,7 @@ function hoverTintFromColor(color: string): { bg: string; ring: string } {
 
 interface Props {
   config: CanvasConfig;
-  onConfigChange: (next: CanvasConfig) => void;
+  onResize: (nextRows: number, nextCols: number, dRowOffset: number, dColOffset: number) => void;
   grid: (string | null)[][];
   tool: Tool;
   selectedColor: string;

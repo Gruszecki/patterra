@@ -583,6 +583,8 @@ export function PatternCanvas({
   const previewRows = resizePreview?.rows ?? rows;
   const previewW = cellW * previewCols;
   const previewH = cellH * previewRows;
+
+  return (
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">
       <div
         ref={containerRef}

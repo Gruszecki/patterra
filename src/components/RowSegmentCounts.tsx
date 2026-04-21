@@ -54,7 +54,7 @@ export function RowSegmentCounts({
       {perRow.map((segs, r) => {
         const rowSide = sideForRow(mode, side, r, rows);
         const visible = rowSide === renderSide;
-        const ordered = renderSide === "right" ? [...segs].reverse() : segs;
+        const ordered = segs;
 
         return (
           <div

@@ -28,27 +28,28 @@ export function rowSegments(row: (string | null)[] | undefined): RowSegment[] {
 }
 
 // Display modes for row segment counts.
-// "off"  — counts hidden
-// "left" — all rows show counts on the left side of the grid
-// "right"— all rows show counts on the right side of the grid
-// "alt"  — alternating: bottom row right, next left, … (flippable via toggle)
-export type SegmentCountMode = "off" | "left" | "right" | "alt";
+// "off"    — counts hidden
+// "single" — every row shows counts on the same side (left or right)
+// "alt"    — sides alternate per row, anchored to the bottom row
+export type SegmentCountMode = "off" | "single" | "alt";
+
+// Which side any non-alt row anchors from. For "alt" this is the side of the
+// bottom row; rows above it then flip every step.
+export type SegmentSide = "left" | "right";
 
 // Decide which side a given row should render its counts on.
 // `rows` is the total row count so we can anchor "alternating" to the bottom.
-// `flip` lets the user invert the alternating start side.
 export function sideForRow(
   mode: SegmentCountMode,
+  side: SegmentSide,
   row: number,
   rows: number,
-  flip: boolean,
-): "left" | "right" | null {
+): SegmentSide | null {
   if (mode === "off") return null;
-  if (mode === "left") return "left";
-  if (mode === "right") return "right";
-  // Alternating: bottom row → right by default, then alternate moving up.
+  if (mode === "single") return side;
+  // Alternating: the bottom row uses `side`, then rows above flip each step.
   const fromBottom = rows - 1 - row;
-  const baseRight = fromBottom % 2 === 0; // bottom (0) → right
-  const isRight = flip ? !baseRight : baseRight;
-  return isRight ? "right" : "left";
+  const sameAsBottom = fromBottom % 2 === 0;
+  if (sameAsBottom) return side;
+  return side === "right" ? "left" : "right";
 }

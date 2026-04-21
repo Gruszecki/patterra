@@ -549,7 +549,9 @@ export function PatternCanvas({
         startCols: cols,
         startRows: rows,
       };
-      setResizePreview({ rows, cols, dRow: 0, dCol: 0 });
+      const anchorRight = mode === "left" || mode === "tl" || mode === "bl";
+      const anchorBottom = mode === "top" || mode === "tl" || mode === "tr";
+      setResizePreview({ rows, cols, dRow: 0, dCol: 0, anchorRight, anchorBottom });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     },
     [cols, rows],

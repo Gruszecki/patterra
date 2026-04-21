@@ -44,12 +44,13 @@ export function getFontPreset(id: FontPresetId): FontPreset {
 function renderTextMask(
   text: string,
   preset: FontPreset,
-  pxPerCell: number,
+  pxPerCellW: number,
+  pxPerCellH: number,
   widthCells: number,
   heightCells: number,
 ): { mask: Uint8Array; w: number; h: number } | null {
-  const w = Math.max(1, Math.round(widthCells * pxPerCell));
-  const h = Math.max(1, Math.round(heightCells * pxPerCell));
+  const w = Math.max(1, Math.round(widthCells * pxPerCellW));
+  const h = Math.max(1, Math.round(heightCells * pxPerCellH));
   if (w === 0 || h === 0) return null;
 
   const canvas =
@@ -104,14 +105,19 @@ export function rasterizeText(
   obj: TextObject,
   gridRows: number,
   gridCols: number,
+  cellAspect: number = 1,
 ): { stamp: (string | null)[][]; anchorRow: number; anchorCol: number } | null {
   const preset = getFontPreset(obj.fontId);
-  // Render unrotated mask at supersample resolution.
-  const SUPER = 4; // pixels per cell when rendering text
+  // Render unrotated mask at supersample resolution, scaled to visual cell
+  // aspect so the rasterized text matches what's shown in the overlay
+  // (knit cells are typically taller than wide).
+  const SUPER_W = 4;
+  const SUPER_H = SUPER_W / cellAspect;
   const rendered = renderTextMask(
     obj.text,
     preset,
-    SUPER,
+    SUPER_W,
+    SUPER_H,
     obj.widthCells,
     obj.heightCells,
   );

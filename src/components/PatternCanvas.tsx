@@ -477,6 +477,11 @@ export function PatternCanvas({
       return;
     }
     if (tool === "select") {
+      if (isMovingRef.current && moveAnchorRef.current) {
+        const a = moveAnchorRef.current;
+        setMoveOffset({ dr: m.r - a.r, dc: m.c - a.c });
+        return;
+      }
       if (!isSelectingRef.current || !selectAnchorRef.current) return;
       const a = selectAnchorRef.current;
       onSelectionChange({ r0: a.r, c0: a.c, r1: m.r, c1: m.c });

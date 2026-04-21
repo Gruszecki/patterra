@@ -613,11 +613,11 @@ export function PatternCanvas({
   const previewRows = resizePreview?.rows ?? rows;
   const previewW = cellW * previewCols;
   const previewH = cellH * previewRows;
-  // Anchor the outline to the dragged edge: when resizing from left/top, the
-  // outline must extend leftward/upward from the current grid origin so that
-  // the right/bottom edges remain pinned in place.
-  const previewLeft = resizePreview ? (cols - previewCols) * cellW : 0;
-  const previewTop = resizePreview ? (rows - previewRows) * cellH : 0;
+  // Anchor the outline to the opposite edge of the one being dragged.
+  // dCol > 0 means cells shift right (left edge dragged) → anchor right edge.
+  // dRow > 0 means cells shift down (top edge dragged) → anchor bottom edge.
+  const previewLeft = resizePreview && resizePreview.dCol > 0 ? (cols - previewCols) * cellW : 0;
+  const previewTop = resizePreview && resizePreview.dRow > 0 ? (rows - previewRows) * cellH : 0;
 
   return (
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">

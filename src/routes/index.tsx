@@ -8,6 +8,8 @@ import { PatternsDialog } from "@/components/PatternsDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
+import { STITCH_SYMBOLS } from "@/lib/symbols";
+import type { LayerMode } from "@/lib/layers";
 import {
   clearSelection as clearSelectionCells,
   copySelection,
@@ -43,21 +45,37 @@ const DEFAULT_CONFIG: CanvasConfig = {
   backgroundColor: "#ffffff",
 };
 
-type CellColor = string | null;
+type CellLayer = (string | null)[][];
 
-function makeGrid(rows: number, cols: number, prev?: CellColor[][]): CellColor[][] {
+// Snapshot of both layers used as one undoable unit.
+interface GridState {
+  colors: CellLayer;
+  symbols: CellLayer;
+}
+
+function makeLayer(rows: number, cols: number, prev?: CellLayer): CellLayer {
   return Array.from({ length: rows }, (_, r) =>
     Array.from({ length: cols }, (_, c) => prev?.[r]?.[c] ?? null),
   );
+}
+
+function makeState(rows: number, cols: number, prev?: GridState): GridState {
+  return {
+    colors: makeLayer(rows, cols, prev?.colors),
+    symbols: makeLayer(rows, cols, prev?.symbols),
+  };
 }
 
 function Index() {
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
+  const [selectedSymbol, setSelectedSymbol] = useState<string>(STITCH_SYMBOLS[0].id);
+  const [mode, setMode] = useState<LayerMode>("color");
   const [tool, setTool] = useState<Tool>("brush");
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [clipboard, setClipboard] = useState<CellColor[][] | null>(null);
+  // Clipboard captures both layers so paste preserves color + symbols together.
+  const [clipboard, setClipboard] = useState<{ colors: CellLayer; symbols: CellLayer } | null>(null);
   const [pasteMode, setPasteMode] = useState(false);
   const [pasteHover, setPasteHover] = useState<{ row: number; col: number } | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -66,13 +84,15 @@ function Index() {
   const [patternsMode, setPatternsMode] = useState<"save" | "load">("save");
   const [textObject, setTextObject] = useState<TextObject | null>(null);
 
-  const history = useHistory<CellColor[][]>(makeGrid(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
-  const grid = history.state;
+  const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+  const state = history.state;
+  const grid = state.colors;
+  const symbols = state.symbols;
 
   // Resize grid on config changes without polluting undo history.
   useEffect(() => {
     if (grid.length === config.rows && grid[0]?.length === config.cols) return;
-    history.reset(makeGrid(config.rows, config.cols, grid));
+    history.reset(makeState(config.rows, config.cols, state));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.rows, config.cols]);
 
@@ -81,36 +101,43 @@ function Index() {
   // move within the new grid (positive = pushed down/right).
   const handleCanvasResize = useCallback(
     (nextRows: number, nextCols: number, dRowOffset: number, dColOffset: number) => {
-      const next: CellColor[][] = Array.from({ length: nextRows }, (_, r) =>
-        Array.from({ length: nextCols }, (_, c) => {
-          const sr = r - dRowOffset;
-          const sc = c - dColOffset;
-          return grid[sr]?.[sc] ?? null;
-        }),
-      );
+      const shift = (layer: CellLayer): CellLayer =>
+        Array.from({ length: nextRows }, (_, r) =>
+          Array.from({ length: nextCols }, (_, c) => {
+            const sr = r - dRowOffset;
+            const sc = c - dColOffset;
+            return layer[sr]?.[sc] ?? null;
+          }),
+        );
       setConfig((cfg) => ({ ...cfg, rows: nextRows, cols: nextCols }));
-      history.reset(next);
+      history.reset({ colors: shift(grid), symbols: shift(symbols) });
       setSelection(null);
     },
-    [grid, history],
+    [grid, symbols, history],
   );
 
   // Track an in-progress brush/eraser stroke so it collapses to one history step.
   const strokeActiveRef = useRef(false);
 
+  // Mode-aware paint: color mode mutates colors, symbol mode mutates symbols.
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
+    const layerKey: "colors" | "symbols" = mode === "color" ? "colors" : "symbols";
+    const nextValue: string | null =
+      tool === "eraser" ? null : mode === "color" ? selectedColor : selectedSymbol;
+
     if (tool === "fill") {
       if (isDrag) return;
-      history.commit((prev) => floodFill(prev, row, col, selectedColor));
+      history.commit((prev) => ({
+        ...prev,
+        [layerKey]: floodFill(prev[layerKey], row, col, nextValue),
+      }));
       return;
     }
 
-    const nextValue: CellColor = tool === "eraser" ? null : selectedColor;
+    const currentLayer = state[layerKey];
 
     if (!isDrag) {
-      // Stroke start: snapshot once, then mutate without recording per-cell history.
-      if (grid[row]?.[col] === nextValue) {
-        // Still open the stroke so subsequent drag cells share one step.
+      if (currentLayer[row]?.[col] === nextValue) {
         strokeActiveRef.current = true;
         history.beginStep();
         return;
@@ -118,20 +145,21 @@ function Index() {
       history.beginStep();
       strokeActiveRef.current = true;
       history.setWithoutHistory((prev) => {
-        if (!prev[row] || prev[row][col] === nextValue) return prev;
-        const next = prev.map((r) => r.slice());
+        const layer = prev[layerKey];
+        if (!layer[row] || layer[row][col] === nextValue) return prev;
+        const next = layer.map((r) => r.slice());
         next[row][col] = nextValue;
-        return next;
+        return { ...prev, [layerKey]: next };
       });
       return;
     }
 
-    // Drag: keep updating present without new history entries.
     history.setWithoutHistory((prev) => {
-      if (!prev[row] || prev[row][col] === nextValue) return prev;
-      const next = prev.map((r) => r.slice());
+      const layer = prev[layerKey];
+      if (!layer[row] || layer[row][col] === nextValue) return prev;
+      const next = layer.map((r) => r.slice());
       next[row][col] = nextValue;
-      return next;
+      return { ...prev, [layerKey]: next };
     });
   };
 
@@ -160,6 +188,11 @@ function Index() {
   useEffect(() => {
     if (tool !== "text") setTextObject(null);
   }, [tool]);
+
+  // Symbol mode never paints text — bounce off text tool.
+  useEffect(() => {
+    if (mode === "symbol" && tool === "text") setTool("brush");
+  }, [mode, tool]);
 
   // Reset selection if grid is resized.
   useEffect(() => {
@@ -204,7 +237,10 @@ function Index() {
       setTextObject(null);
       return;
     }
-    history.commit((prev) => pasteStamp(prev, result.stamp, result.anchorRow, result.anchorCol));
+    history.commit((prev) => ({
+      ...prev,
+      colors: pasteStamp(prev.colors, result.stamp, result.anchorRow, result.anchorCol),
+    }));
     setTextObject(null);
     toast.success("Text applied");
   }, [textObject, config.rows, config.cols, config.rowGauge, config.stitchGauge, history]);
@@ -215,41 +251,40 @@ function Index() {
 
   const handleCopySelection = useCallback(() => {
     if (!selection) return;
-    setClipboard(copySelection(grid, selection));
-  }, [selection, grid]);
+    setClipboard({
+      colors: copySelection(grid, selection),
+      symbols: copySelection(symbols, selection),
+    });
+  }, [selection, grid, symbols]);
 
   const handleDeleteSelection = useCallback(() => {
     if (!selection) return;
-    history.commit((prev) => clearSelectionCells(prev, selection));
+    history.commit((prev) => ({
+      colors: clearSelectionCells(prev.colors, selection),
+      symbols: clearSelectionCells(prev.symbols, selection),
+    }));
   }, [selection, history]);
 
   const handleTransformSelection = useCallback(
     (kind: "flipH" | "flipV" | "rotateCW") => {
       if (!selection) return;
-      const { grid: nextGrid, selection: nextSel } = transformSelection(
-        history.state,
-        selection,
-        kind,
-      );
-      history.commit(() => nextGrid);
-      setSelection(nextSel);
+      const c = transformSelection(state.colors, selection, kind);
+      const s = transformSelection(state.symbols, selection, kind);
+      history.commit(() => ({ colors: c.grid, symbols: s.grid }));
+      setSelection(c.selection);
     },
-    [selection, history],
+    [selection, state.colors, state.symbols, history],
   );
 
   const handleMoveSelection = useCallback(
     (dRow: number, dCol: number) => {
       if (!selection) return;
-      const { grid: nextGrid, selection: nextSel } = moveSelection(
-        history.state,
-        selection,
-        dRow,
-        dCol,
-      );
-      history.commit(() => nextGrid);
-      setSelection(nextSel);
+      const c = moveSelection(state.colors, selection, dRow, dCol);
+      const s = moveSelection(state.symbols, selection, dRow, dCol);
+      history.commit(() => ({ colors: c.grid, symbols: s.grid }));
+      setSelection(c.selection);
     },
-    [selection, history],
+    [selection, state.colors, state.symbols, history],
   );
 
   const startPaste = useCallback(() => {
@@ -272,7 +307,10 @@ function Index() {
   const handlePasteCommit = useCallback(
     (row: number, col: number) => {
       if (!clipboard) return;
-      history.commit((prev) => pasteStamp(prev, clipboard, row, col));
+      history.commit((prev) => ({
+        colors: pasteStamp(prev.colors, clipboard.colors, row, col),
+        symbols: pasteStamp(prev.symbols, clipboard.symbols, row, col),
+      }));
       setPasteMode(false);
       setPasteHover(null);
     },
@@ -345,7 +383,7 @@ function Index() {
   ]);
 
   const stampSize = clipboard
-    ? { rows: clipboard.length, cols: clipboard[0]?.length ?? 0 }
+    ? { rows: clipboard.colors.length, cols: clipboard.colors[0]?.length ?? 0 }
     : null;
 
   const openSave = useCallback(() => {
@@ -369,8 +407,11 @@ function Index() {
       setSelection(null);
       setPasteMode(false);
       setPasteHover(null);
-      const cloned = p.grid.map((row) => row.slice());
-      history.reset(cloned);
+      const colors = p.grid.map((row) => row.slice());
+      const sym = p.symbols
+        ? p.symbols.map((row) => row.slice())
+        : makeLayer(p.config.rows, p.config.cols);
+      history.reset({ colors, symbols: sym });
       setCurrentId(p.id);
       setCurrentName(p.name);
       toast.success(`Loaded "${p.name}"`);
@@ -399,12 +440,13 @@ function Index() {
       };
       const next = map[e.key.toLowerCase()];
       if (!next) return;
+      if (mode === "symbol" && next === "text") return;
       e.preventDefault();
       setTool(next);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [textObject]);
+  }, [textObject, mode]);
 
   // Ctrl/Cmd+S to open save dialog.
   useEffect(() => {
@@ -438,6 +480,10 @@ function Index() {
           onConfigChange={setConfig}
           selectedColor={selectedColor}
           onSelectColor={setSelectedColor}
+          selectedSymbol={selectedSymbol}
+          onSelectSymbol={setSelectedSymbol}
+          mode={mode}
+          onModeChange={setMode}
           tool={tool}
           onSelectTool={setTool}
           paletteApi={paletteApi}
@@ -446,7 +492,9 @@ function Index() {
           config={config}
           onResize={handleCanvasResize}
           grid={grid}
+          symbols={symbols}
           tool={tool}
+          mode={mode}
           selectedColor={selectedColor}
           onCellInteract={handleCellInteract}
           selection={selection}
@@ -460,7 +508,7 @@ function Index() {
           onPasteHover={handlePasteHover}
           onPasteCommit={handlePasteCommit}
           pasteHover={pasteHover}
-          pastePreview={clipboard}
+          pastePreview={clipboard?.colors ?? null}
           textObject={textObject}
           onTextObjectChange={setTextObject}
           onTextPlace={handleTextPlace}
@@ -474,6 +522,7 @@ function Index() {
         onOpenChange={setPatternsOpen}
         currentConfig={config}
         currentGrid={grid}
+        currentSymbols={symbols}
         currentId={currentId}
         currentName={currentName ?? ""}
         onSaved={handleSaved}

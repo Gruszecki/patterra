@@ -24,6 +24,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   currentConfig: CanvasConfig;
   currentGrid: (string | null)[][];
+  currentSymbols: (string | null)[][];
   currentId: string | null;
   currentName: string;
   onSaved: (pattern: SavedPattern) => void;
@@ -45,6 +46,7 @@ export function PatternsDialog({
   onOpenChange,
   currentConfig,
   currentGrid,
+  currentSymbols,
   currentId,
   currentName,
   onSaved,
@@ -69,6 +71,7 @@ export function PatternsDialog({
       name: trimmed,
       config: currentConfig,
       grid: currentGrid,
+      symbols: currentSymbols,
     });
     onSaved(saved);
     onOpenChange(false);
@@ -80,6 +83,7 @@ export function PatternsDialog({
       name: trimmed,
       config: currentConfig,
       grid: currentGrid,
+      symbols: currentSymbols,
     });
     onSaved(saved);
     onOpenChange(false);

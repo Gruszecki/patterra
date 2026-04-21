@@ -1,21 +1,27 @@
-import { ArrowLeftRight, ChevronsLeft, ChevronsRight, Hash, Rows3 } from "lucide-react";
-import type { SegmentCountMode } from "@/lib/segments";
+import { ArrowLeftRight, Hash, Rows3, AlignJustify } from "lucide-react";
+import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 
 interface Props {
   mode: SegmentCountMode;
   onModeChange: (mode: SegmentCountMode) => void;
-  flip: boolean;
-  onFlip: () => void;
+  side: SegmentSide;
+  onSwitchSide: () => void;
 }
 
 const OPTIONS: { id: SegmentCountMode; label: string; icon: typeof Hash }[] = [
   { id: "off", label: "Off", icon: Hash },
-  { id: "left", label: "Left", icon: ChevronsLeft },
-  { id: "right", label: "Right", icon: ChevronsRight },
+  { id: "single", label: "Single", icon: AlignJustify },
   { id: "alt", label: "Alt", icon: Rows3 },
 ];
 
-export function SegmentCountsPanel({ mode, onModeChange, flip, onFlip }: Props) {
+export function SegmentCountsPanel({ mode, onModeChange, side, onSwitchSide }: Props) {
+  const switchHint =
+    mode === "single"
+      ? `On ${side === "right" ? "right" : "left"} — switch sides`
+      : mode === "alt"
+        ? `Bottom row on ${side === "right" ? "right" : "left"} — switch starting side`
+        : "Switch sides";
+
   return (
     <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
       <div className="flex items-baseline justify-between">
@@ -31,7 +37,7 @@ export function SegmentCountsPanel({ mode, onModeChange, flip, onFlip }: Props) 
       <div
         role="radiogroup"
         aria-label="Stitch count display mode"
-        className="mt-3 grid grid-cols-4 gap-1 rounded-xl border border-border/60 bg-muted/40 p-1"
+        className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border/60 bg-muted/40 p-1"
       >
         {OPTIONS.map(({ id, label, icon: Icon }) => {
           const active = mode === id;
@@ -58,9 +64,9 @@ export function SegmentCountsPanel({ mode, onModeChange, flip, onFlip }: Props) 
 
       <button
         type="button"
-        onClick={onFlip}
+        onClick={onSwitchSide}
         disabled={mode === "off"}
-        title="Switch sides"
+        title={switchHint}
         className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card/60 px-2 py-1.5 text-xs font-medium text-card-foreground shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[var(--shadow-cozy)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
       >
         <ArrowLeftRight className="h-3.5 w-3.5" />

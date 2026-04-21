@@ -1,5 +1,10 @@
 import { useMemo } from "react";
-import { rowSegments, sideForRow, type SegmentCountMode } from "@/lib/segments";
+import {
+  rowSegments,
+  sideForRow,
+  type SegmentCountMode,
+  type SegmentSide,
+} from "@/lib/segments";
 
 interface Props {
   grid: (string | null)[][];
@@ -8,14 +13,13 @@ interface Props {
   cellW: number;
   cellH: number;
   mode: SegmentCountMode;
-  flip: boolean;
+  side: SegmentSide;
 }
 
 // Renders count labels for each contiguous color segment, positioned next to
-// each row outside the grid bounds. The overlay is absolutely positioned and
-// extends slightly past the grid on both sides — its parent must allow
-// overflow visibility (the canvas wrapper does).
-export function RowSegmentCounts({ grid, rows, cols, cellW, cellH, mode, flip }: Props) {
+// each row outside the grid bounds. The overlay lives INSIDE the zoomed grid
+// container so it scales and pans together with the canvas.
+export function RowSegmentCounts({ grid, rows, cols, cellW, cellH, mode, side }: Props) {
   // Precompute per-row segment lists. Cheap (O(rows*cols)) and recomputed only
   // when the grid reference changes (history commits create new arrays).
   const perRow = useMemo(() => {
@@ -39,11 +43,11 @@ export function RowSegmentCounts({ grid, rows, cols, cellW, cellH, mode, flip }:
       aria-hidden
     >
       {perRow.map((segs, r) => {
-        const side = sideForRow(mode, r, rows, flip);
-        if (!side) return null;
+        const rowSide = sideForRow(mode, side, r, rows);
+        if (!rowSide) return null;
         const top = r * cellH;
         // Order segments so the closest one to the grid edge renders first.
-        const ordered = side === "right" ? segs : [...segs].reverse();
+        const ordered = rowSide === "right" ? segs : [...segs].reverse();
         return (
           <div
             key={r}
@@ -51,8 +55,8 @@ export function RowSegmentCounts({ grid, rows, cols, cellW, cellH, mode, flip }:
             style={{
               top,
               height: cellH,
-              [side === "right" ? "left" : "right"]: side === "right" ? gridW + gap : gridW + gap,
-              flexDirection: side === "right" ? "row" : "row-reverse",
+              [rowSide === "right" ? "left" : "right"]: gridW + gap,
+              flexDirection: rowSide === "right" ? "row" : "row-reverse",
               gap: 4,
               fontSize: fontPx,
               lineHeight: 1,
@@ -64,11 +68,10 @@ export function RowSegmentCounts({ grid, rows, cols, cellW, cellH, mode, flip }:
                 className="rounded-md border border-border/50 bg-card/85 px-1.5 py-0.5 font-mono font-medium text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm"
                 title={`${seg.length} stitches`}
                 style={{
-                  // Visually hint at the segment color with a left/right strip.
-                  borderLeftColor: side === "right" && seg.value ? seg.value : undefined,
-                  borderRightColor: side === "left" && seg.value ? seg.value : undefined,
-                  borderLeftWidth: side === "right" && seg.value ? 3 : undefined,
-                  borderRightWidth: side === "left" && seg.value ? 3 : undefined,
+                  borderLeftColor: rowSide === "right" && seg.value ? seg.value : undefined,
+                  borderRightColor: rowSide === "left" && seg.value ? seg.value : undefined,
+                  borderLeftWidth: rowSide === "right" && seg.value ? 3 : undefined,
+                  borderRightWidth: rowSide === "left" && seg.value ? 3 : undefined,
                 }}
               >
                 {seg.length}

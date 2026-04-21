@@ -14,14 +14,12 @@ interface Props {
   cellH: number;
   mode: SegmentCountMode;
   side: SegmentSide;
-  /** Which side this column should render. Each side gets its own column so
-   *  scrolling/zoom never clips the labels. */
   renderSide: SegmentSide;
 }
 
-// Renders count labels for one side of the grid. Two instances are mounted
-// (one left, one right) as siblings of the canvas wrapper so labels live in
-// the natural document flow and are never clipped by scroll containers.
+// Renders count labels in a dedicated side column. Using normal grid flow
+// instead of absolutely positioned rows lets the column grow to the widest row,
+// so left-side labels do not get clipped when many segment badges are present.
 export function RowSegmentCounts({
   grid,
   rows,
@@ -40,51 +38,55 @@ export function RowSegmentCounts({
   if (mode === "off" || cellH < 8) return null;
 
   const fontPx = Math.max(9, Math.min(13, Math.round(cellH * 0.55)));
-  const gridH = cellH * rows;
-  // Reserve a sensible width per side; long counts wrap naturally otherwise.
-  const colWidth = Math.max(48, Math.min(220, cellW * Math.min(cols, 6)));
+  const rowGap = Math.max(6, Math.round(cellW * 0.18));
 
   return (
     <div
-      className="pointer-events-none relative shrink-0 self-start"
-      style={{ width: colWidth, height: gridH }}
+      className="pointer-events-none shrink-0 self-start"
+      style={{
+        display: "grid",
+        gridTemplateRows: `repeat(${rows}, ${cellH}px)`,
+        width: "max-content",
+        minWidth: Math.max(42, Math.round(cellW * 1.8)),
+      }}
       aria-hidden
     >
       {perRow.map((segs, r) => {
         const rowSide = sideForRow(mode, side, r, rows);
-        if (rowSide !== renderSide) return null;
-        const top = r * cellH;
-        // Closest segment to the grid edge renders first.
+        const visible = rowSide === renderSide;
         const ordered = renderSide === "right" ? segs : [...segs].reverse();
+
         return (
           <div
             key={r}
-            className="absolute flex items-center"
+            className="flex items-center"
             style={{
-              top,
               height: cellH,
-              [renderSide === "right" ? "left" : "right"]: 6,
-              flexDirection: renderSide === "right" ? "row" : "row-reverse",
+              justifyContent: renderSide === "right" ? "flex-start" : "flex-end",
+              paddingLeft: renderSide === "right" ? rowGap : 0,
+              paddingRight: renderSide === "left" ? rowGap : 0,
               gap: 4,
               fontSize: fontPx,
               lineHeight: 1,
+              visibility: visible ? "visible" : "hidden",
             }}
           >
-            {ordered.map((seg) => (
-              <span
-                key={seg.start}
-                className="rounded-md border border-border/50 bg-card/85 px-1.5 py-0.5 font-mono font-medium text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm"
-                title={`${seg.length} stitches`}
-                style={{
-                  borderLeftColor: renderSide === "right" && seg.value ? seg.value : undefined,
-                  borderRightColor: renderSide === "left" && seg.value ? seg.value : undefined,
-                  borderLeftWidth: renderSide === "right" && seg.value ? 3 : undefined,
-                  borderRightWidth: renderSide === "left" && seg.value ? 3 : undefined,
-                }}
-              >
-                {seg.length}
-              </span>
-            ))}
+            {visible &&
+              ordered.map((seg) => (
+                <span
+                  key={seg.start}
+                  className="rounded-md border border-border/50 bg-card/85 px-1.5 py-0.5 font-mono font-medium text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm"
+                  title={`${seg.length} stitches`}
+                  style={{
+                    borderLeftColor: renderSide === "right" && seg.value ? seg.value : undefined,
+                    borderRightColor: renderSide === "left" && seg.value ? seg.value : undefined,
+                    borderLeftWidth: renderSide === "right" && seg.value ? 3 : undefined,
+                    borderRightWidth: renderSide === "left" && seg.value ? 3 : undefined,
+                  }}
+                >
+                  {seg.length}
+                </span>
+              ))}
           </div>
         );
       })}

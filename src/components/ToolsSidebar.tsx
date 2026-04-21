@@ -12,12 +12,12 @@ interface PaletteApi {
   resetPalette: () => void;
 }
 
-const tools: { id: Tool; icon: typeof Brush; label: string }[] = [
-  { id: "brush", icon: Brush, label: "Brush" },
-  { id: "eraser", icon: Eraser, label: "Eraser" },
-  { id: "fill", icon: PaintBucket, label: "Fill" },
-  { id: "select", icon: BoxSelect, label: "Select" },
-  { id: "text", icon: Type, label: "Text" },
+const tools: { id: Tool; icon: typeof Brush; label: string; shortcut: string }[] = [
+  { id: "brush", icon: Brush, label: "Brush", shortcut: "B" },
+  { id: "eraser", icon: Eraser, label: "Eraser", shortcut: "E" },
+  { id: "fill", icon: PaintBucket, label: "Fill", shortcut: "F" },
+  { id: "select", icon: BoxSelect, label: "Select", shortcut: "S" },
+  { id: "text", icon: Type, label: "Text", shortcut: "T" },
 ];
 
 interface Props {
@@ -49,7 +49,7 @@ export function ToolsSidebar({
       </div>
 
       <div className="grid grid-cols-5 gap-2">
-        {tools.map(({ id, icon: Icon, label }) => {
+        {tools.map(({ id, icon: Icon, label, shortcut }) => {
           const active = tool === id;
           return (
             <button
@@ -57,12 +57,21 @@ export function ToolsSidebar({
               type="button"
               aria-pressed={active}
               onClick={() => onSelectTool(id)}
-              className={`group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border p-2 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
+              title={`${label} (${shortcut})`}
+              aria-keyshortcuts={shortcut}
+              className={`group relative flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border p-2 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
                 active
                   ? "border-primary/60 bg-primary/15 text-primary"
                   : "border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card"
               }`}
             >
+              <span
+                className={`absolute right-1 top-1 text-[8px] font-semibold leading-none ${
+                  active ? "text-primary/70" : "text-muted-foreground/60"
+                }`}
+              >
+                {shortcut}
+              </span>
               <Icon
                 className={`h-4 w-4 transition-colors ${
                   active ? "text-primary" : "text-muted-foreground group-hover:text-primary"

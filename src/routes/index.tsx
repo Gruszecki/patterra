@@ -507,6 +507,10 @@ function Index() {
           tool={tool}
           onSelectTool={setTool}
           paletteApi={paletteApi}
+          segmentMode={segmentMode}
+          onSegmentModeChange={setSegmentMode}
+          segmentFlip={segmentFlip}
+          onSegmentFlip={() => setSegmentFlip((v) => !v)}
         />
         <PatternCanvas
           config={config}

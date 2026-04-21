@@ -57,7 +57,7 @@ export function YarnPalette({
         {palette.map((c, i) => {
           const isSelected = c.toLowerCase() === selected.toLowerCase();
           return (
-            <div key={`${c}-${i}`} className="relative">
+            <div key={i} className="relative">
               {editMode ? (
                 <label
                   className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-card shadow-[var(--shadow-soft)]"

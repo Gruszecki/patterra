@@ -353,6 +353,7 @@ export function PatternCanvas({
 
   // ---- Canvas-based grid rendering ----
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const symbolCanvasRef = useRef<HTMLCanvasElement>(null);
   const prevGridRef = useRef<(string | null)[][] | null>(null);
   const dprRef = useRef<number>(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
 

@@ -682,7 +682,12 @@ export function PatternCanvas({
                     backgroundColor: tint.bg,
                     boxShadow: `inset 0 0 0 1px ${tint.ring}`,
                     opacity:
-                      hoverCell && !pasteMode && !spaceDown && tool !== "text"
+                      hoverCell &&
+                      !pasteMode &&
+                      !spaceDown &&
+                      tool !== "text" &&
+                      !isMovingRef.current &&
+                      !overSelected
                         ? 1
                         : 0,
                     transition:
@@ -747,82 +752,137 @@ export function PatternCanvas({
               />
             )}
 
-            {norm && !pasteMode && (
-              <>
-                <div
-                  className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary bg-primary/10 shadow-[0_0_0_1px_var(--card)]"
-                  style={{
-                    left: norm.c0 * cellW,
-                    top: norm.r0 * cellH,
-                    width: (norm.c1 - norm.c0 + 1) * cellW,
-                    height: (norm.r1 - norm.r0 + 1) * cellH,
-                  }}
-                />
-                <div
-                  className="absolute z-10 flex -translate-y-full items-center gap-1 rounded-full border border-border/60 bg-card/95 p-1 shadow-[var(--shadow-cozy)] backdrop-blur-sm"
-                  style={{
-                    left: norm.c0 * cellW,
-                    top: norm.r0 * cellH - 8,
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={onCopySelection}
-                    className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-card-foreground hover:bg-muted"
-                    title="Copy selection (Ctrl/Cmd+C)"
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                    Copy
-                  </button>
-                  <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
-                  <button
-                    type="button"
-                    onClick={() => onTransformSelection("flipH")}
-                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
-                    title="Flip horizontal"
-                    aria-label="Flip selection horizontally"
-                  >
-                    <FlipHorizontal className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onTransformSelection("flipV")}
-                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
-                    title="Flip vertical"
-                    aria-label="Flip selection vertically"
-                  >
-                    <FlipVertical className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onTransformSelection("rotateCW")}
-                    className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
-                    title="Rotate 90° clockwise"
-                    aria-label="Rotate selection 90 degrees clockwise"
-                  >
-                    <RotateCw className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
-                  <button
-                    type="button"
-                    onClick={onDeleteSelection}
-                    className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
-                    title="Delete selection"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectionChange(null)}
-                    className="rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
-                    title="Clear selection"
-                  >
-                    Clear
-                  </button>
-                </div>
-              </>
-            )}
+            {norm && !pasteMode && (() => {
+              const moving = moveOffset != null;
+              const dr = moveOffset?.dr ?? 0;
+              const dc = moveOffset?.dc ?? 0;
+              const selW = (norm.c1 - norm.c0 + 1) * cellW;
+              const selH = (norm.r1 - norm.r0 + 1) * cellH;
+              return (
+                <>
+                  {/* Original-position outline (dimmed) shown while moving */}
+                  {moving && (
+                    <div
+                      className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary/40"
+                      style={{
+                        left: norm.c0 * cellW,
+                        top: norm.r0 * cellH,
+                        width: selW,
+                        height: selH,
+                      }}
+                    />
+                  )}
+                  {/* Selection rectangle — translates with drag while moving */}
+                  <div
+                    className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary bg-primary/10 shadow-[0_0_0_1px_var(--card)]"
+                    style={{
+                      left: norm.c0 * cellW,
+                      top: norm.r0 * cellH,
+                      width: selW,
+                      height: selH,
+                      transform: moving ? `translate(${dc * cellW}px, ${dr * cellH}px)` : undefined,
+                    }}
+                  />
+                  {/* Ghost preview of moved cells */}
+                  {moving && (
+                    <div
+                      className="pointer-events-none absolute opacity-80"
+                      style={{
+                        left: norm.c0 * cellW,
+                        top: norm.r0 * cellH,
+                        width: selW,
+                        height: selH,
+                        transform: `translate(${dc * cellW}px, ${dr * cellH}px)`,
+                        display: "grid",
+                        gridTemplateColumns: `repeat(${norm.c1 - norm.c0 + 1}, ${cellW}px)`,
+                        gridTemplateRows: `repeat(${norm.r1 - norm.r0 + 1}, ${cellH}px)`,
+                      }}
+                    >
+                      {Array.from(
+                        { length: (norm.r1 - norm.r0 + 1) * (norm.c1 - norm.c0 + 1) },
+                        (_, i) => {
+                          const w = norm.c1 - norm.c0 + 1;
+                          const drr = Math.floor(i / w);
+                          const dcc = i % w;
+                          const v = grid[norm.r0 + drr]?.[norm.c0 + dcc] ?? null;
+                          return (
+                            <div
+                              key={i}
+                              style={{ background: v ?? "transparent" }}
+                            />
+                          );
+                        },
+                      )}
+                    </div>
+                  )}
+                  {!moving && (
+                    <div
+                      className="absolute z-10 flex -translate-y-full items-center gap-1 rounded-full border border-border/60 bg-card/95 p-1 shadow-[var(--shadow-cozy)] backdrop-blur-sm"
+                      style={{
+                        left: norm.c0 * cellW,
+                        top: norm.r0 * cellH - 8,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={onCopySelection}
+                        className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-card-foreground hover:bg-muted"
+                        title="Copy selection (Ctrl/Cmd+C)"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy
+                      </button>
+                      <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection("flipH")}
+                        className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                        title="Flip horizontal"
+                        aria-label="Flip selection horizontally"
+                      >
+                        <FlipHorizontal className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection("flipV")}
+                        className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                        title="Flip vertical"
+                        aria-label="Flip selection vertically"
+                      >
+                        <FlipVertical className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onTransformSelection("rotateCW")}
+                        className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                        title="Rotate 90° clockwise"
+                        aria-label="Rotate selection 90 degrees clockwise"
+                      >
+                        <RotateCw className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+                      <button
+                        type="button"
+                        onClick={onDeleteSelection}
+                        className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
+                        title="Delete selection"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSelectionChange(null)}
+                        className="rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
+                        title="Clear selection"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
         )}
         </div>

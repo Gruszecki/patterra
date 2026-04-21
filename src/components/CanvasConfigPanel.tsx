@@ -5,6 +5,7 @@ export interface CanvasConfig {
   cols: number;
   stitchGauge: number; // stitches per 10cm
   rowGauge: number; // rows per 10cm
+  backgroundColor: string; // hex color used for empty cells / canvas background
 }
 
 interface Props {
@@ -81,6 +82,33 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
           onChange={(n) => update({ rowGauge: n })}
         />
       </div>
+
+      <label className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-border bg-card/80 px-3 py-2 shadow-[var(--shadow-soft)]">
+        <div>
+          <div className="text-sm font-medium text-foreground">Background</div>
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            Empty cells use this color
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[11px] text-muted-foreground">
+            {config.backgroundColor}
+          </span>
+          <label
+            className="relative h-7 w-7 cursor-pointer rounded-full border-2 border-card shadow-[var(--shadow-soft)]"
+            style={{ background: config.backgroundColor }}
+            title="Pick background color"
+          >
+            <input
+              type="color"
+              value={config.backgroundColor}
+              onChange={(e) => update({ backgroundColor: e.target.value })}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              aria-label="Canvas background color"
+            />
+          </label>
+        </div>
+      </label>
 
       <div className="mt-5 rounded-2xl border border-border/60 bg-accent/30 p-4">
         <div className="flex items-center justify-between">

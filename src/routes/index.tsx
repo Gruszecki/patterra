@@ -20,6 +20,7 @@ import {
 } from "@/lib/tools";
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
 import { useHistory } from "@/hooks/use-history";
+import { usePalette } from "@/hooks/use-palette";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -39,6 +40,7 @@ const DEFAULT_CONFIG: CanvasConfig = {
   cols: 30,
   stitchGauge: 22,
   rowGauge: 30,
+  backgroundColor: "#ffffff",
 };
 
 type CellColor = string | null;
@@ -51,7 +53,8 @@ function makeGrid(rows: number, cols: number, prev?: CellColor[][]): CellColor[]
 
 function Index() {
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
-  const [selectedColor, setSelectedColor] = useState<string>(YARN_PALETTE[1]);
+  const paletteApi = usePalette();
+  const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
   const [tool, setTool] = useState<Tool>("brush");
   const [selection, setSelection] = useState<Selection | null>(null);
   const [clipboard, setClipboard] = useState<CellColor[][] | null>(null);
@@ -343,7 +346,7 @@ function Index() {
 
   const handleLoad = useCallback(
     (p: SavedPattern) => {
-      setConfig(p.config);
+      setConfig({ ...p.config, backgroundColor: p.config.backgroundColor ?? "#ffffff" });
       setSelection(null);
       setPasteMode(false);
       setPasteHover(null);
@@ -390,6 +393,7 @@ function Index() {
           onSelectColor={setSelectedColor}
           tool={tool}
           onSelectTool={setTool}
+          paletteApi={paletteApi}
         />
         <PatternCanvas
           config={config}

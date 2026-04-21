@@ -10,6 +10,7 @@ import type { SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
 import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
+import type { SegmentCountMode } from "@/lib/segments";
 import {
   clearSelection as clearSelectionCells,
   copySelection,
@@ -83,6 +84,9 @@ function Index() {
   const [patternsOpen, setPatternsOpen] = useState(false);
   const [patternsMode, setPatternsMode] = useState<"save" | "load">("save");
   const [textObject, setTextObject] = useState<TextObject | null>(null);
+  // Per-row contiguous color segment counts shown next to the grid.
+  const [segmentMode, setSegmentMode] = useState<SegmentCountMode>("off");
+  const [segmentFlip, setSegmentFlip] = useState(false);
 
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;

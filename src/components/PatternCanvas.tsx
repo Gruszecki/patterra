@@ -703,6 +703,12 @@ export function PatternCanvas({
                 imageRendering: "pixelated",
               }}
             />
+            <canvas
+              ref={symbolCanvasRef}
+              aria-hidden
+              className="pointer-events-none absolute inset-0 block h-full w-full select-none rounded-lg"
+              style={{ width: gridW, height: gridH }}
+            />
             <div
               className={`absolute inset-0 select-none ${cursorClass}`}
               style={{ touchAction: "none" }}

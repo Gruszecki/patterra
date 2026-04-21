@@ -152,7 +152,7 @@ export function rasterizeText(
   );
   const cosI = Math.cos(-obj.rotation);
   const sinI = Math.sin(-obj.rotation);
-  const samplesPerSide = SUPER;
+  const samplesPerSide = SUPER_W;
   const threshold = 0.5; // >= 50% coverage
   const minSamplesFilled = Math.ceil(samplesPerSide * samplesPerSide * threshold);
 

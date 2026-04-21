@@ -32,25 +32,22 @@ export function YarnPalette({
   };
 
   return (
-    <section className="rounded-2xl border border-border/60 bg-accent/40 p-4 shadow-[var(--shadow-soft)]">
+    <div>
       <div className="flex items-baseline justify-between">
-        <p className="font-display text-sm font-semibold text-accent-foreground">Yarn palette</p>
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-            {selected.toLowerCase()}
-          </span>
-          <button
-            type="button"
-            onClick={() => setEditMode((v) => !v)}
-            className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider transition-colors ${
-              editMode
-                ? "bg-primary/20 text-primary"
-                : "bg-card/60 text-muted-foreground hover:bg-card"
-            }`}
-          >
-            {editMode ? "Done" : "Edit"}
-          </button>
-        </div>
+        <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+          {selected.toLowerCase()}
+        </span>
+        <button
+          type="button"
+          onClick={() => setEditMode((v) => !v)}
+          className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider transition-colors ${
+            editMode
+              ? "bg-primary/20 text-primary"
+              : "bg-card/60 text-muted-foreground hover:bg-card"
+          }`}
+        >
+          {editMode ? "Done" : "Edit"}
+        </button>
       </div>
 
       <div className="mt-3 grid grid-cols-6 gap-2">

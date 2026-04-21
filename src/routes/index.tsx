@@ -122,8 +122,10 @@ function Index() {
   // Mode-aware paint: color mode mutates colors, symbol mode mutates symbols.
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
     const layerKey: "colors" | "symbols" = mode === "color" ? "colors" : "symbols";
+    // In symbol mode, the special "empty" symbol acts like an eraser.
+    const symbolValue: string | null = selectedSymbol === "empty" ? null : selectedSymbol;
     const nextValue: string | null =
-      tool === "eraser" ? null : mode === "color" ? selectedColor : selectedSymbol;
+      tool === "eraser" ? null : mode === "color" ? selectedColor : symbolValue;
 
     if (tool === "fill") {
       if (isDrag) return;

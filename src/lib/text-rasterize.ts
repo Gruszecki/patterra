@@ -2,7 +2,7 @@
 // applied with rotation. A cell is filled when >= 50% of its area is covered
 // by text pixels in the rendered bitmap.
 
-export type FontPresetId = "sans" | "display" | "mono";
+export type FontPresetId = "sans" | "thin" | "mono";
 
 export interface FontPreset {
   id: FontPresetId;
@@ -16,7 +16,7 @@ export interface FontPreset {
 
 export const FONT_PRESETS: FontPreset[] = [
   { id: "sans", label: "Sans", family: "ui-sans-serif, system-ui, sans-serif", weight: 600 },
-  { id: "display", label: "Display", family: "Impact, 'Arial Black', sans-serif", weight: 900 },
+  { id: "thin", label: "Thin", family: "ui-sans-serif, system-ui, sans-serif", weight: 200 },
   { id: "mono", label: "Mono", family: "ui-monospace, 'Courier New', monospace", weight: 700 },
 ];
 

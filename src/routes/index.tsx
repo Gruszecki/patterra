@@ -439,6 +439,7 @@ function Index() {
         f: "fill",
         s: "select",
         t: "text",
+        r: "ruler",
       };
       const next = map[e.key.toLowerCase()];
       if (!next) return;

@@ -62,7 +62,7 @@ export function ToolsSidebar({
 
       
 
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-6 gap-2">
         {tools.map(({ id, icon: Icon, label, shortcut }) => {
           const active = tool === id;
           // Text tool only paints colors, hide it in symbol mode for clarity.

@@ -8,7 +8,7 @@ import { PatternsDialog } from "@/components/PatternsDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
-import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, isCustomSymbol } from "@/lib/symbols";
+import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
 import {
   clearSelection as clearSelectionCells,

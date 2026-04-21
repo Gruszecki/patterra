@@ -378,6 +378,7 @@ function Index() {
           config={config}
           grid={grid}
           tool={tool}
+          selectedColor={selectedColor}
           onCellInteract={handleCellInteract}
           selection={selection}
           onSelectionChange={setSelection}

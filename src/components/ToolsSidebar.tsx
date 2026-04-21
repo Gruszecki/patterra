@@ -76,8 +76,6 @@ export function ToolsSidebar({
 
       <CanvasConfigPanel config={config} onChange={onConfigChange} />
 
-      <CanvasConfigPanel config={config} onChange={onConfigChange} />
-
       <BackgroundColorButton
         color={config.backgroundColor}
         onChange={(c) => onConfigChange({ ...config, backgroundColor: c })}

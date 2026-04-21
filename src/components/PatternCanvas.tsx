@@ -822,6 +822,7 @@ export function PatternCanvas({
                   !isPaintingRef.current &&
                   !isSelectingRef.current &&
                   !isMovingRef.current &&
+                  !isRulingRef.current &&
                   !pasteMode
                 ) {
                   return;

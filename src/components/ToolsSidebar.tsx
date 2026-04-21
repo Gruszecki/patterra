@@ -59,11 +59,11 @@ export function ToolsSidebar({
               onClick={() => onSelectTool(id)}
               title={`${label} (${shortcut})`}
               aria-keyshortcuts={shortcut}
-              className={`group relative flex aspect-square flex-col items-center justify-center gap-1.5 border p-2 px-[8px] rounded-xl shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
+              className={`group relative flex aspect-square flex-col items-center justify-center gap-1.5 border p-2 px-[8px] shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
                 active
                   ? "border-primary/60 bg-primary/15 text-primary"
                   : "border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card"
-              }`}
+              } rounded-xl`}
             >
               <span
                 className={`absolute right-1 top-1 text-[8px] font-semibold leading-none ${

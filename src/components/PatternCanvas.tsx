@@ -783,6 +783,12 @@ export function PatternCanvas({
                   onTextPlace(c + 0.5, r + 0.5);
                   return;
                 }
+                if (tool === "ruler") {
+                  isRulingRef.current = true;
+                  setRuler({ start: { r, c }, end: { r, c } });
+                  lastHoverRef.current = `${r}:${c}`;
+                  return;
+                }
                 if (tool === "select") {
                   // If clicking inside an existing selection, start a move drag.
                   if (selection && isCellSelected(selection, r, c)) {

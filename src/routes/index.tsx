@@ -118,13 +118,21 @@ function Index() {
 
   // Track an in-progress brush/eraser stroke so it collapses to one history step.
   const strokeActiveRef = useRef(false);
+  // When a click loads a custom symbol for editing, suppress the rest of this
+  // stroke so quick drag movements don't overwrite neighboring custom symbols.
+  const suppressStrokeRef = useRef(false);
 
   // Mode-aware paint: color mode mutates colors, symbol mode mutates symbols.
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
     const layerKey: "colors" | "symbols" = mode === "color" ? "colors" : "symbols";
 
+    // If a previous click in this stroke loaded a custom symbol for editing,
+    // ignore subsequent drag events until pointer is released.
+    if (isDrag && suppressStrokeRef.current) return;
+
     // Symbol mode: clicking (not dragging) with brush on a cell that already
-    // contains a custom text symbol loads it into the palette input for editing.
+    // contains a custom text symbol loads it into the palette input for editing
+    // instead of overwriting it with the currently selected symbol.
     if (
       mode === "symbol" &&
       tool === "brush" &&
@@ -132,8 +140,9 @@ function Index() {
       isCustomSymbol(state.symbols[row]?.[col] ?? null)
     ) {
       const existing = state.symbols[row]?.[col];
-      if (existing && existing !== selectedSymbol) {
-        setSelectedSymbol(existing);
+      if (existing) {
+        if (existing !== selectedSymbol) setSelectedSymbol(existing);
+        suppressStrokeRef.current = true;
         return;
       }
     }

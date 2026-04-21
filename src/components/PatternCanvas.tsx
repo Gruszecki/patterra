@@ -80,7 +80,7 @@ interface Props {
 
 export function PatternCanvas({
   config,
-  onConfigChange,
+  onResize,
   grid,
   tool,
   selectedColor,

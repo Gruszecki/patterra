@@ -951,6 +951,57 @@ export function PatternCanvas({
                 </>
               );
             })()}
+
+            {/* Resize handles — drag edges/corner to expand or shrink the canvas */}
+            <div
+              role="separator"
+              aria-label="Resize canvas width"
+              title="Drag to resize columns"
+              onPointerDown={beginResize("right")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="group absolute top-0 z-20 flex h-full w-3 cursor-ew-resize items-center justify-center"
+              style={{ left: gridW - 1, touchAction: "none" }}
+            >
+              <div className="h-12 w-1 rounded-full bg-primary/70 opacity-0 shadow-sm transition-opacity group-hover:opacity-100" />
+            </div>
+            <div
+              role="separator"
+              aria-label="Resize canvas height"
+              title="Drag to resize rows"
+              onPointerDown={beginResize("bottom")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="group absolute left-0 z-20 flex h-3 w-full cursor-ns-resize items-center justify-center"
+              style={{ top: gridH - 1, touchAction: "none" }}
+            >
+              <div className="h-1 w-12 rounded-full bg-primary/70 opacity-0 shadow-sm transition-opacity group-hover:opacity-100" />
+            </div>
+            <div
+              role="separator"
+              aria-label="Resize canvas"
+              title="Drag to resize"
+              onPointerDown={beginResize("corner")}
+              onPointerMove={onResizeMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="absolute z-20 h-4 w-4 cursor-nwse-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
+              style={{ left: gridW - 6, top: gridH - 6, touchAction: "none" }}
+            />
+
+            {/* Resize preview outline */}
+            {resizePreview && (
+              <div
+                className="pointer-events-none absolute left-0 top-0 z-30 rounded-md border-2 border-dashed border-primary bg-primary/5"
+                style={{ width: previewW, height: previewH }}
+              >
+                <div className="absolute -bottom-6 right-0 rounded-full bg-primary px-2 py-0.5 font-mono text-[11px] text-primary-foreground shadow">
+                  {previewCols} × {previewRows}
+                </div>
+              </div>
+            )}
           </div>
         )}
         </div>

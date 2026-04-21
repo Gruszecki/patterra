@@ -14,14 +14,24 @@ interface Props {
   cellH: number;
   mode: SegmentCountMode;
   side: SegmentSide;
+  /** Which side this column should render. Each side gets its own column so
+   *  scrolling/zoom never clips the labels. */
+  renderSide: SegmentSide;
 }
 
-// Renders count labels for each contiguous color segment, positioned next to
-// each row outside the grid bounds. The overlay lives INSIDE the zoomed grid
-// container so it scales and pans together with the canvas.
-export function RowSegmentCounts({ grid, rows, cols, cellW, cellH, mode, side }: Props) {
-  // Precompute per-row segment lists. Cheap (O(rows*cols)) and recomputed only
-  // when the grid reference changes (history commits create new arrays).
+// Renders count labels for one side of the grid. Two instances are mounted
+// (one left, one right) as siblings of the canvas wrapper so labels live in
+// the natural document flow and are never clipped by scroll containers.
+export function RowSegmentCounts({
+  grid,
+  rows,
+  cols,
+  cellW,
+  cellH,
+  mode,
+  side,
+  renderSide,
+}: Props) {
   const perRow = useMemo(() => {
     if (mode === "off") return [];
     return Array.from({ length: rows }, (_, r) => rowSegments(grid[r]));
@@ -29,25 +39,23 @@ export function RowSegmentCounts({ grid, rows, cols, cellW, cellH, mode, side }:
 
   if (mode === "off" || cellH < 8) return null;
 
-  const gridW = cellW * cols;
-  const gridH = cellH * rows;
-
-  // Tighter labels at small zoom levels so they don't crowd the grid.
   const fontPx = Math.max(9, Math.min(13, Math.round(cellH * 0.55)));
-  const gap = 6;
+  const gridH = cellH * rows;
+  // Reserve a sensible width per side; long counts wrap naturally otherwise.
+  const colWidth = Math.max(48, Math.min(220, cellW * Math.min(cols, 6)));
 
   return (
     <div
-      className="pointer-events-none absolute inset-0"
-      style={{ width: gridW, height: gridH }}
+      className="pointer-events-none relative shrink-0 self-start"
+      style={{ width: colWidth, height: gridH }}
       aria-hidden
     >
       {perRow.map((segs, r) => {
         const rowSide = sideForRow(mode, side, r, rows);
-        if (!rowSide) return null;
+        if (rowSide !== renderSide) return null;
         const top = r * cellH;
-        // Order segments so the closest one to the grid edge renders first.
-        const ordered = rowSide === "right" ? segs : [...segs].reverse();
+        // Closest segment to the grid edge renders first.
+        const ordered = renderSide === "right" ? segs : [...segs].reverse();
         return (
           <div
             key={r}
@@ -55,8 +63,8 @@ export function RowSegmentCounts({ grid, rows, cols, cellW, cellH, mode, side }:
             style={{
               top,
               height: cellH,
-              [rowSide === "right" ? "left" : "right"]: gridW + gap,
-              flexDirection: rowSide === "right" ? "row" : "row-reverse",
+              [renderSide === "right" ? "left" : "right"]: 6,
+              flexDirection: renderSide === "right" ? "row" : "row-reverse",
               gap: 4,
               fontSize: fontPx,
               lineHeight: 1,
@@ -68,10 +76,10 @@ export function RowSegmentCounts({ grid, rows, cols, cellW, cellH, mode, side }:
                 className="rounded-md border border-border/50 bg-card/85 px-1.5 py-0.5 font-mono font-medium text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm"
                 title={`${seg.length} stitches`}
                 style={{
-                  borderLeftColor: rowSide === "right" && seg.value ? seg.value : undefined,
-                  borderRightColor: rowSide === "left" && seg.value ? seg.value : undefined,
-                  borderLeftWidth: rowSide === "right" && seg.value ? 3 : undefined,
-                  borderRightWidth: rowSide === "left" && seg.value ? 3 : undefined,
+                  borderLeftColor: renderSide === "right" && seg.value ? seg.value : undefined,
+                  borderRightColor: renderSide === "left" && seg.value ? seg.value : undefined,
+                  borderLeftWidth: renderSide === "right" && seg.value ? 3 : undefined,
+                  borderRightWidth: renderSide === "left" && seg.value ? 3 : undefined,
                 }}
               >
                 {seg.length}

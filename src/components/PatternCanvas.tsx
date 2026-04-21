@@ -763,8 +763,19 @@ export function PatternCanvas({
           }}
         >
         {gridW > 0 && gridH > 0 && (
+          <div className="m-auto flex shrink-0 items-start gap-0">
+            <RowSegmentCounts
+              grid={grid}
+              rows={rows}
+              cols={cols}
+              cellW={cellW}
+              cellH={cellH}
+              mode={segmentMode}
+              side={segmentSide}
+              renderSide="left"
+            />
           <div
-            className="relative m-auto shrink-0 rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
+            className="relative shrink-0 rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
             style={{ width: gridW, height: gridH, padding: 0 }}
             onPointerLeave={() => {
               if (pasteMode) onPasteHover(null, null);
@@ -1263,7 +1274,8 @@ export function PatternCanvas({
               </div>
             )}
 
-            {/* Per-row contiguous color segment counts (overlay outside grid) */}
+            {/* Right-side counts live as a sibling column below */}
+          </div>
             <RowSegmentCounts
               grid={grid}
               rows={rows}
@@ -1272,6 +1284,7 @@ export function PatternCanvas({
               cellH={cellH}
               mode={segmentMode}
               side={segmentSide}
+              renderSide="right"
             />
           </div>
         )}

@@ -8,7 +8,7 @@ import { PatternsDialog } from "@/components/PatternsDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
-import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, isCustomSymbol } from "@/lib/symbols";
+import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
 import {
   clearSelection as clearSelectionCells,
@@ -118,34 +118,14 @@ function Index() {
 
   // Track an in-progress brush/eraser stroke so it collapses to one history step.
   const strokeActiveRef = useRef(false);
-  // When a click loads a custom symbol for editing, suppress the rest of this
-  // stroke so quick drag movements don't overwrite neighboring custom symbols.
-  const suppressStrokeRef = useRef(false);
 
   // Mode-aware paint: color mode mutates colors, symbol mode mutates symbols.
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
     const layerKey: "colors" | "symbols" = mode === "color" ? "colors" : "symbols";
 
-    // If a previous click in this stroke loaded a custom symbol for editing,
-    // ignore subsequent drag events until pointer is released.
-    if (isDrag && suppressStrokeRef.current) return;
-
-    // Symbol mode: clicking (not dragging) with brush on a cell that already
-    // contains a custom text symbol loads it into the palette input for editing
-    // instead of overwriting it with the currently selected symbol.
-    if (
-      mode === "symbol" &&
-      tool === "brush" &&
-      !isDrag &&
-      isCustomSymbol(state.symbols[row]?.[col] ?? null)
-    ) {
-      const existing = state.symbols[row]?.[col];
-      if (existing) {
-        if (existing !== selectedSymbol) setSelectedSymbol(existing);
-        suppressStrokeRef.current = true;
-        return;
-      }
-    }
+    // Note: clicking a cell that already contains a custom symbol does NOT load
+    // it into the palette. The currently selected custom text always wins, so
+    // clicking a "B" cell while "A" is selected paints A over B.
 
     // In symbol mode, the special "empty" symbol acts like an eraser.
     let symbolValue: string | null;
@@ -202,7 +182,6 @@ function Index() {
   useEffect(() => {
     const stop = () => {
       strokeActiveRef.current = false;
-      suppressStrokeRef.current = false;
     };
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);

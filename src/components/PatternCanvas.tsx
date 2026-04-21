@@ -517,7 +517,72 @@ export function PatternCanvas({
     };
   }, []);
 
-  return (
+  // ---- Edge-drag resize: expand/shrink rows & cols by dragging canvas edges ----
+  const MIN_DIM = 4;
+  const MAX_DIM = 400;
+  const resizeRef = useRef<{
+    mode: "right" | "bottom" | "corner";
+    startX: number;
+    startY: number;
+    startCols: number;
+    startRows: number;
+  } | null>(null);
+  const [resizePreview, setResizePreview] = useState<{ rows: number; cols: number } | null>(null);
+
+  const beginResize = useCallback(
+    (mode: "right" | "bottom" | "corner") => (e: React.PointerEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      resizeRef.current = {
+        mode,
+        startX: e.clientX,
+        startY: e.clientY,
+        startCols: cols,
+        startRows: rows,
+      };
+      setResizePreview({ rows, cols });
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    },
+    [cols, rows],
+  );
+
+  const onResizeMove = useCallback(
+    (e: React.PointerEvent) => {
+      const r = resizeRef.current;
+      if (!r) return;
+      const dx = e.clientX - r.startX;
+      const dy = e.clientY - r.startY;
+      let nextCols = r.startCols;
+      let nextRows = r.startRows;
+      if (r.mode === "right" || r.mode === "corner") {
+        nextCols = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startCols + Math.round(dx / cellW)));
+      }
+      if (r.mode === "bottom" || r.mode === "corner") {
+        nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startRows + Math.round(dy / cellH)));
+      }
+      setResizePreview({ rows: nextRows, cols: nextCols });
+    },
+    [cellW, cellH],
+  );
+
+  const endResize = useCallback(
+    (e: React.PointerEvent) => {
+      const r = resizeRef.current;
+      const preview = resizePreview;
+      resizeRef.current = null;
+      (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+      setResizePreview(null);
+      if (!r || !preview) return;
+      if (preview.rows === r.startRows && preview.cols === r.startCols) return;
+      onConfigChange({ ...config, rows: preview.rows, cols: preview.cols });
+    },
+    [resizePreview, onConfigChange, config],
+  );
+
+  const previewCols = resizePreview?.cols ?? cols;
+  const previewRows = resizePreview?.rows ?? rows;
+  const previewW = cellW * previewCols;
+  const previewH = cellH * previewRows;
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">
       <div
         ref={containerRef}

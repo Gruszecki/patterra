@@ -3,7 +3,7 @@ import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
 import { SymbolPalette } from "./SymbolPalette";
-import { ModeToggle } from "./ModeToggle";
+
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
 

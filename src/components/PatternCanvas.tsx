@@ -15,6 +15,8 @@ import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
 import { getSymbol, readableInk } from "@/lib/symbols";
+import { RowSegmentCounts } from "./RowSegmentCounts";
+import type { SegmentCountMode } from "@/lib/segments";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 6;
@@ -80,6 +82,8 @@ interface Props {
   onTextPlace: (cx: number, cy: number) => void;
   onTextConfirm: () => void;
   onTextCancel: () => void;
+  segmentMode: SegmentCountMode;
+  segmentFlip: boolean;
 }
 
 export function PatternCanvas({
@@ -108,6 +112,8 @@ export function PatternCanvas({
   onTextPlace,
   onTextConfirm,
   onTextCancel,
+  segmentMode,
+  segmentFlip,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 
@@ -1256,6 +1262,17 @@ export function PatternCanvas({
                 </div>
               </div>
             )}
+
+            {/* Per-row contiguous color segment counts (overlay outside grid) */}
+            <RowSegmentCounts
+              grid={grid}
+              rows={rows}
+              cols={cols}
+              cellW={cellW}
+              cellH={cellH}
+              mode={segmentMode}
+              flip={segmentFlip}
+            />
           </div>
         )}
         </div>

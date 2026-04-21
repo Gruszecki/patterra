@@ -3,6 +3,8 @@ import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
 import { SymbolPalette } from "./SymbolPalette";
+import { SegmentCountsPanel } from "./SegmentCountsPanel";
+import type { SegmentCountMode } from "@/lib/segments";
 
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
@@ -36,6 +38,10 @@ interface Props {
   tool: Tool;
   onSelectTool: (tool: Tool) => void;
   paletteApi: PaletteApi;
+  segmentMode: SegmentCountMode;
+  onSegmentModeChange: (mode: SegmentCountMode) => void;
+  segmentFlip: boolean;
+  onSegmentFlip: () => void;
 }
 
 export function ToolsSidebar({
@@ -50,6 +56,10 @@ export function ToolsSidebar({
   tool,
   onSelectTool,
   paletteApi,
+  segmentMode,
+  onSegmentModeChange,
+  segmentFlip,
+  onSegmentFlip,
 }: Props) {
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
@@ -155,6 +165,13 @@ export function ToolsSidebar({
           <SymbolPalette selected={selectedSymbol} onSelect={onSelectSymbol} />
         )}
       </section>
+
+      <SegmentCountsPanel
+        mode={segmentMode}
+        onModeChange={onSegmentModeChange}
+        flip={segmentFlip}
+        onFlip={onSegmentFlip}
+      />
     </aside>
   );
 }

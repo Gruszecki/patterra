@@ -16,7 +16,7 @@ import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
 import { getSymbol, readableInk } from "@/lib/symbols";
 import { RowSegmentCounts } from "./RowSegmentCounts";
-import type { SegmentCountMode } from "@/lib/segments";
+import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 6;
@@ -83,7 +83,7 @@ interface Props {
   onTextConfirm: () => void;
   onTextCancel: () => void;
   segmentMode: SegmentCountMode;
-  segmentFlip: boolean;
+  segmentSide: SegmentSide;
 }
 
 export function PatternCanvas({
@@ -113,7 +113,7 @@ export function PatternCanvas({
   onTextConfirm,
   onTextCancel,
   segmentMode,
-  segmentFlip,
+  segmentSide,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 
@@ -1271,7 +1271,7 @@ export function PatternCanvas({
               cellW={cellW}
               cellH={cellH}
               mode={segmentMode}
-              flip={segmentFlip}
+              side={segmentSide}
             />
           </div>
         )}

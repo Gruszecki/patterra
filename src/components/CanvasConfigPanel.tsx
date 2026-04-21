@@ -70,7 +70,7 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
         className="flex w-full items-center justify-between gap-3 text-left"
       >
         <div>
-          <h2 className="font-display text-base font-semibold text-foreground">Canvas setup</h2>
+          <h2 className="font-display font-semibold text-foreground text-sm">Canvas setup</h2>
           <p className="text-xs text-muted-foreground">Define your pattern dimensions and gauge</p>
         </div>
         <ChevronDown

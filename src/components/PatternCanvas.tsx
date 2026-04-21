@@ -517,20 +517,27 @@ export function PatternCanvas({
     };
   }, []);
 
-  // ---- Edge-drag resize: expand/shrink rows & cols by dragging canvas edges ----
+  // ---- Edge-drag resize: expand/shrink rows & cols by dragging any edge/corner ----
   const MIN_DIM = 4;
   const MAX_DIM = 400;
+  type ResizeMode = "left" | "right" | "top" | "bottom" | "tl" | "tr" | "bl" | "br";
   const resizeRef = useRef<{
-    mode: "right" | "bottom" | "corner";
+    mode: ResizeMode;
     startX: number;
     startY: number;
     startCols: number;
     startRows: number;
   } | null>(null);
-  const [resizePreview, setResizePreview] = useState<{ rows: number; cols: number } | null>(null);
+  // Preview includes offset so the outline visually anchors to the dragged edge.
+  const [resizePreview, setResizePreview] = useState<{
+    rows: number;
+    cols: number;
+    dRow: number; // negative when growing from top
+    dCol: number; // negative when growing from left
+  } | null>(null);
 
   const beginResize = useCallback(
-    (mode: "right" | "bottom" | "corner") => (e: React.PointerEvent) => {
+    (mode: ResizeMode) => (e: React.PointerEvent) => {
       e.preventDefault();
       e.stopPropagation();
       resizeRef.current = {
@@ -540,7 +547,7 @@ export function PatternCanvas({
         startCols: cols,
         startRows: rows,
       };
-      setResizePreview({ rows, cols });
+      setResizePreview({ rows, cols, dRow: 0, dCol: 0 });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     },
     [cols, rows],
@@ -552,15 +559,37 @@ export function PatternCanvas({
       if (!r) return;
       const dx = e.clientX - r.startX;
       const dy = e.clientY - r.startY;
+      const stepsX = Math.round(dx / cellW);
+      const stepsY = Math.round(dy / cellH);
       let nextCols = r.startCols;
       let nextRows = r.startRows;
-      if (r.mode === "right" || r.mode === "corner") {
-        nextCols = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startCols + Math.round(dx / cellW)));
+      let dCol = 0;
+      let dRow = 0;
+      const fromLeft = r.mode === "left" || r.mode === "tl" || r.mode === "bl";
+      const fromRight = r.mode === "right" || r.mode === "tr" || r.mode === "br";
+      const fromTop = r.mode === "top" || r.mode === "tl" || r.mode === "tr";
+      const fromBottom = r.mode === "bottom" || r.mode === "bl" || r.mode === "br";
+      if (fromRight) {
+        nextCols = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startCols + stepsX));
+      } else if (fromLeft) {
+        // Dragging left edge: positive dx (drag right) shrinks from the left,
+        // moving existing cells leftward (negative dCol).
+        const requested = r.startCols - stepsX;
+        nextCols = Math.max(MIN_DIM, Math.min(MAX_DIM, requested));
+        dCol = r.startCols - nextCols - stepsX === 0 ? -stepsX : nextCols - r.startCols; // shift by the actual delta toward the right
+        // Simpler: dCol equals (newCols - startCols) inverted of stepsX direction.
+        dCol = nextCols - r.startCols + (r.startCols - nextCols - stepsX);
+        // Clean computation:
+        dCol = (r.startCols - stepsX === nextCols) ? -stepsX : (nextCols - r.startCols);
       }
-      if (r.mode === "bottom" || r.mode === "corner") {
-        nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startRows + Math.round(dy / cellH)));
+      if (fromBottom) {
+        nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, r.startRows + stepsY));
+      } else if (fromTop) {
+        const requested = r.startRows - stepsY;
+        nextRows = Math.max(MIN_DIM, Math.min(MAX_DIM, requested));
+        dRow = (r.startRows - stepsY === nextRows) ? -stepsY : (nextRows - r.startRows);
       }
-      setResizePreview({ rows: nextRows, cols: nextCols });
+      setResizePreview({ rows: nextRows, cols: nextCols, dRow, dCol });
     },
     [cellW, cellH],
   );
@@ -573,16 +602,28 @@ export function PatternCanvas({
       (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
       setResizePreview(null);
       if (!r || !preview) return;
-      if (preview.rows === r.startRows && preview.cols === r.startCols) return;
-      onConfigChange({ ...config, rows: preview.rows, cols: preview.cols });
+      if (
+        preview.rows === r.startRows &&
+        preview.cols === r.startCols &&
+        preview.dRow === 0 &&
+        preview.dCol === 0
+      )
+        return;
+      onResize(preview.rows, preview.cols, preview.dRow, preview.dCol);
     },
-    [resizePreview, onConfigChange, config],
+    [resizePreview, onResize],
   );
 
   const previewCols = resizePreview?.cols ?? cols;
   const previewRows = resizePreview?.rows ?? rows;
+  const previewDCol = resizePreview?.dCol ?? 0;
+  const previewDRow = resizePreview?.dRow ?? 0;
   const previewW = cellW * previewCols;
   const previewH = cellH * previewRows;
+  // When growing from left/top, dCol/dRow are negative — the new outline starts
+  // to the left/above the current grid origin.
+  const previewLeft = previewDCol < 0 ? previewDCol * cellW : 0;
+  const previewTop = previewDRow < 0 ? previewDRow * cellH : 0;
 
   return (
     <main className="flex flex-1 items-center justify-center overflow-hidden p-6">

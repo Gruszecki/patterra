@@ -76,6 +76,25 @@ function Index() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.rows, config.cols]);
 
+  // Edge-drag resize that may also shift content (when growing/shrinking from
+  // the top or left). dRowOffset/dColOffset describe how existing cells should
+  // move within the new grid (positive = pushed down/right).
+  const handleCanvasResize = useCallback(
+    (nextRows: number, nextCols: number, dRowOffset: number, dColOffset: number) => {
+      const next: CellColor[][] = Array.from({ length: nextRows }, (_, r) =>
+        Array.from({ length: nextCols }, (_, c) => {
+          const sr = r - dRowOffset;
+          const sc = c - dColOffset;
+          return grid[sr]?.[sc] ?? null;
+        }),
+      );
+      setConfig((cfg) => ({ ...cfg, rows: nextRows, cols: nextCols }));
+      history.reset(next);
+      setSelection(null);
+    },
+    [grid, history],
+  );
+
   // Track an in-progress brush/eraser stroke so it collapses to one history step.
   const strokeActiveRef = useRef(false);
 

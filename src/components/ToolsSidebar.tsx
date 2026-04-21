@@ -4,7 +4,7 @@ import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
 import { SymbolPalette } from "./SymbolPalette";
 import { SegmentCountsPanel } from "./SegmentCountsPanel";
-import type { SegmentCountMode } from "@/lib/segments";
+import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";

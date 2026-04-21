@@ -13,6 +13,8 @@ import type { CanvasConfig } from "./CanvasConfigPanel";
 import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
+import type { LayerMode } from "@/lib/layers";
+import { getSymbol, readableInk } from "@/lib/symbols";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 6;
@@ -56,7 +58,9 @@ interface Props {
   config: CanvasConfig;
   onResize: (nextRows: number, nextCols: number, dRowOffset: number, dColOffset: number) => void;
   grid: (string | null)[][];
+  symbols: (string | null)[][];
   tool: Tool;
+  mode: LayerMode;
   selectedColor: string;
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;
   selection: Selection | null;
@@ -82,7 +86,9 @@ export function PatternCanvas({
   config,
   onResize,
   grid,
+  symbols,
   tool,
+  mode,
   selectedColor,
   onCellInteract,
   selection,

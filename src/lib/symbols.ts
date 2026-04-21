@@ -11,7 +11,12 @@ export interface StitchSymbol {
   glyph: string; // single-char-ish glyph rendered in the cell
 }
 
+// The "empty" symbol is a special pseudo-symbol that erases the symbol layer
+// instead of painting a glyph. It always renders as a blank cell.
+export const EMPTY_SYMBOL_ID = "empty";
+
 export const STITCH_SYMBOLS: StitchSymbol[] = [
+  { id: EMPTY_SYMBOL_ID, label: "empty", name: "Empty (erase symbol)", glyph: "" },
   { id: "k", label: "k", name: "Knit", glyph: "·" },
   { id: "p", label: "p", name: "Purl", glyph: "—" },
   { id: "k2tog", label: "k2tog", name: "K2 together", glyph: "/" },

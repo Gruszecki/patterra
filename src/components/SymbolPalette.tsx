@@ -1,4 +1,5 @@
-import { STITCH_SYMBOLS, getSymbol, type StitchSymbol } from "@/lib/symbols";
+import { Ban } from "lucide-react";
+import { STITCH_SYMBOLS, getSymbol, EMPTY_SYMBOL_ID, type StitchSymbol } from "@/lib/symbols";
 
 interface Props {
   selected: string;
@@ -8,11 +9,8 @@ interface Props {
 export function SymbolPalette({ selected, onSelect }: Props) {
   const current = getSymbol(selected);
   return (
-    <section className="rounded-2xl border border-border/60 bg-accent/40 p-4 shadow-[var(--shadow-soft)]">
+    <div>
       <div className="flex items-baseline justify-between">
-        <p className="font-display text-sm font-semibold text-accent-foreground">
-          Stitch symbols
-        </p>
         <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
           {current?.label ?? "—"}
         </span>
@@ -21,6 +19,7 @@ export function SymbolPalette({ selected, onSelect }: Props) {
       <div className="mt-3 grid grid-cols-3 gap-2">
         {STITCH_SYMBOLS.map((s: StitchSymbol) => {
           const isSelected = s.id === selected;
+          const isEmpty = s.id === EMPTY_SYMBOL_ID;
           return (
             <button
               key={s.id}
@@ -34,7 +33,11 @@ export function SymbolPalette({ selected, onSelect }: Props) {
                   : "border-border/60 text-card-foreground hover:border-primary/40"
               }`}
             >
-              <span className="font-mono text-2xl leading-none">{s.glyph}</span>
+              {isEmpty ? (
+                <Ban className="h-5 w-5 opacity-70" />
+              ) : (
+                <span className="font-mono text-2xl leading-none">{s.glyph}</span>
+              )}
               <span className="text-[10px] font-medium">{s.label}</span>
             </button>
           );
@@ -42,8 +45,9 @@ export function SymbolPalette({ selected, onSelect }: Props) {
       </div>
 
       <p className="mt-3 text-[10px] leading-snug text-muted-foreground">
-        Symbols sit on top of background colors and don't change the cell color.
+        Symbols sit on top of background colors. Pick "empty" to erase symbols
+        without changing the cell color.
       </p>
-    </section>
+    </div>
   );
 }

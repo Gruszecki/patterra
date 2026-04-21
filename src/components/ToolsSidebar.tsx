@@ -3,7 +3,7 @@ import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
 import { SymbolPalette } from "./SymbolPalette";
-import { ModeToggle } from "./ModeToggle";
+
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
 
@@ -59,7 +59,7 @@ export function ToolsSidebar({
         <p className="mt-1 text-xs text-muted-foreground/80">Pick something to start stitching</p>
       </div>
 
-      <ModeToggle mode={mode} onChange={onModeChange} />
+      
 
       <div className="grid grid-cols-5 gap-2">
         {tools.map(({ id, icon: Icon, label, shortcut }) => {
@@ -106,19 +106,54 @@ export function ToolsSidebar({
         onChange={(c) => onConfigChange({ ...config, backgroundColor: c })}
       />
 
-      {mode === "color" ? (
-        <YarnPalette
-          palette={paletteApi.palette}
-          selected={selectedColor}
-          onSelect={onSelectColor}
-          onAddColor={paletteApi.addColor}
-          onRemoveColor={paletteApi.removeColor}
-          onUpdateColor={paletteApi.updateColor}
-          onReset={paletteApi.resetPalette}
-        />
-      ) : (
-        <SymbolPalette selected={selectedSymbol} onSelect={onSelectSymbol} />
-      )}
+      <section className="rounded-2xl border border-border/60 bg-accent/40 p-4 shadow-[var(--shadow-soft)]">
+        <div
+          role="tablist"
+          aria-label="Palette layer"
+          className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-border/60 bg-muted/40 p-1"
+        >
+          <button
+            role="tab"
+            type="button"
+            aria-selected={mode === "color"}
+            onClick={() => onModeChange("color")}
+            className={`rounded-lg px-2 py-1.5 text-xs font-medium transition-all ${
+              mode === "color"
+                ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)]"
+                : "text-muted-foreground hover:bg-card hover:text-foreground"
+            }`}
+          >
+            Colors
+          </button>
+          <button
+            role="tab"
+            type="button"
+            aria-selected={mode === "symbol"}
+            onClick={() => onModeChange("symbol")}
+            className={`rounded-lg px-2 py-1.5 text-xs font-medium transition-all ${
+              mode === "symbol"
+                ? "bg-primary text-primary-foreground shadow-[var(--shadow-soft)]"
+                : "text-muted-foreground hover:bg-card hover:text-foreground"
+            }`}
+          >
+            Symbols
+          </button>
+        </div>
+
+        {mode === "color" ? (
+          <YarnPalette
+            palette={paletteApi.palette}
+            selected={selectedColor}
+            onSelect={onSelectColor}
+            onAddColor={paletteApi.addColor}
+            onRemoveColor={paletteApi.removeColor}
+            onUpdateColor={paletteApi.updateColor}
+            onReset={paletteApi.resetPalette}
+          />
+        ) : (
+          <SymbolPalette selected={selectedSymbol} onSelect={onSelectSymbol} />
+        )}
+      </section>
     </aside>
   );
 }

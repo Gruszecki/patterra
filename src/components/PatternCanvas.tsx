@@ -463,6 +463,40 @@ export function PatternCanvas({
     prevGridRef.current = grid;
   }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill, drawAll]);
 
+  // Resize symbol overlay canvas + redraw whenever symbols/colors/zoom change.
+  // Symbols are drawn centered in each cell with a contrast-aware ink color
+  // derived from the cell's background color (or canvas background when null).
+  useLayoutEffect(() => {
+    const cv = symbolCanvasRef.current;
+    if (!cv) return;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(gridW * dpr));
+    cv.height = Math.max(1, Math.round(gridH * dpr));
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, gridW, gridH);
+    if (cellW < 4 || cellH < 4) return; // too small to read
+    const fontPx = Math.max(8, Math.min(cellW, cellH) * 0.7);
+    ctx.font = `${fontPx}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let r = 0; r < rows; r++) {
+      const sRow = symbols[r];
+      const cRow = grid[r];
+      if (!sRow) continue;
+      for (let c = 0; c < cols; c++) {
+        const id = sRow[c];
+        if (!id) continue;
+        const sym = getSymbol(id);
+        if (!sym) continue;
+        const bg = cRow?.[c] ?? emptyFill;
+        ctx.fillStyle = readableInk(bg);
+        ctx.fillText(sym.glyph, c * cellW + cellW / 2, r * cellH + cellH / 2 + 1);
+      }
+    }
+  }, [symbols, grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill]);
+
   // Convert a pointer event on the interaction layer into a (row, col) pair.
   const cellFromEvent = useCallback(
     (e: { clientX: number; clientY: number; currentTarget: EventTarget & Element }) => {

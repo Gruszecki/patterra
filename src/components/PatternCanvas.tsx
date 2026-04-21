@@ -1059,8 +1059,8 @@ export function PatternCanvas({
               onPointerMove={onResizeMove}
               onPointerUp={endResize}
               onPointerCancel={endResize}
-              className="absolute z-20 h-4 w-4 cursor-nwse-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
-              style={{ left: gridW - 6, top: gridH - 6, touchAction: "none" }}
+              className="absolute z-20 h-3 w-3 cursor-nwse-resize rounded-sm border border-primary/40 bg-primary/20 opacity-50 transition-opacity hover:opacity-100 hover:bg-primary/40"
+              style={{ left: gridW - 4, top: gridH - 4, touchAction: "none" }}
             />
             <div
               role="separator"
@@ -1070,8 +1070,8 @@ export function PatternCanvas({
               onPointerMove={onResizeMove}
               onPointerUp={endResize}
               onPointerCancel={endResize}
-              className="absolute z-20 h-4 w-4 cursor-nwse-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
-              style={{ left: -10, top: -10, touchAction: "none" }}
+              className="absolute z-20 h-3 w-3 cursor-nwse-resize rounded-sm border border-primary/40 bg-primary/20 opacity-50 transition-opacity hover:opacity-100 hover:bg-primary/40"
+              style={{ left: -8, top: -8, touchAction: "none" }}
             />
             <div
               role="separator"
@@ -1081,8 +1081,8 @@ export function PatternCanvas({
               onPointerMove={onResizeMove}
               onPointerUp={endResize}
               onPointerCancel={endResize}
-              className="absolute z-20 h-4 w-4 cursor-nesw-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
-              style={{ left: gridW - 6, top: -10, touchAction: "none" }}
+              className="absolute z-20 h-3 w-3 cursor-nesw-resize rounded-sm border border-primary/40 bg-primary/20 opacity-50 transition-opacity hover:opacity-100 hover:bg-primary/40"
+              style={{ left: gridW - 4, top: -8, touchAction: "none" }}
             />
             <div
               role="separator"
@@ -1092,8 +1092,8 @@ export function PatternCanvas({
               onPointerMove={onResizeMove}
               onPointerUp={endResize}
               onPointerCancel={endResize}
-              className="absolute z-20 h-4 w-4 cursor-nesw-resize rounded-sm border border-primary/80 bg-primary/85 shadow-md hover:bg-primary"
-              style={{ left: -10, top: gridH - 6, touchAction: "none" }}
+              className="absolute z-20 h-3 w-3 cursor-nesw-resize rounded-sm border border-primary/40 bg-primary/20 opacity-50 transition-opacity hover:opacity-100 hover:bg-primary/40"
+              style={{ left: -8, top: gridH - 4, touchAction: "none" }}
             />
 
             {/* Resize preview outline (anchored relative to current grid origin) */}

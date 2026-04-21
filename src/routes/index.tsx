@@ -202,6 +202,7 @@ function Index() {
   useEffect(() => {
     const stop = () => {
       strokeActiveRef.current = false;
+      suppressStrokeRef.current = false;
     };
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);

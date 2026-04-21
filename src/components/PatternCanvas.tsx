@@ -475,7 +475,7 @@ export function PatternCanvas({
     if (!isPaintingRef.current) return;
     if (tool === "fill") return;
     paintFromEvent(m.r, m.c, true);
-  }, [pasteMode, tool, onPasteHover, onSelectionChange]);
+  }, [pasteMode, tool, onPasteHover, onSelectionChange, paintFromEvent]);
 
   const queueMove = useCallback(
     (r: number, c: number) => {

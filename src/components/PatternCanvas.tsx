@@ -596,6 +596,13 @@ export function PatternCanvas({
                   return;
                 }
                 if (tool === "select") {
+                  // If clicking inside an existing selection, start a move drag.
+                  if (selection && isCellSelected(selection, r, c)) {
+                    isMovingRef.current = true;
+                    moveAnchorRef.current = { r, c };
+                    setMoveOffset({ dr: 0, dc: 0 });
+                    return;
+                  }
                   isSelectingRef.current = true;
                   selectAnchorRef.current = { r, c };
                   onSelectionChange({ r0: r, c0: c, r1: r, c1: c });
@@ -620,12 +627,24 @@ export function PatternCanvas({
                 if (
                   !isPaintingRef.current &&
                   !isSelectingRef.current &&
+                  !isMovingRef.current &&
                   !pasteMode
                 ) {
                   return;
                 }
                 if (!cell) return;
                 queueMove(cell.r, cell.c);
+              }}
+              onPointerUp={() => {
+                if (isMovingRef.current) {
+                  const off = moveOffset;
+                  isMovingRef.current = false;
+                  moveAnchorRef.current = null;
+                  setMoveOffset(null);
+                  if (off && (off.dr !== 0 || off.dc !== 0)) {
+                    onMoveSelection(off.dr, off.dc);
+                  }
+                }
               }}
               onPointerLeave={() => {
                 if (pasteMode) onPasteHover(null, null);

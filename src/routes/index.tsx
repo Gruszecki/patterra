@@ -5,8 +5,9 @@ import { TopBar } from "@/components/TopBar";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { PatternsDialog } from "@/components/PatternsDialog";
+import { AuthDialog } from "@/components/AuthDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
-import type { SavedPattern } from "@/lib/patterns";
+import { migrateLocalPatterns, type SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
 import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
@@ -25,6 +26,7 @@ import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -70,6 +72,8 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
 
 function Index() {
   const { t } = useI18n();
+  const { user } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
@@ -409,13 +413,35 @@ function Index() {
     : null;
 
   const openSave = useCallback(() => {
+    if (!user) {
+      setAuthOpen(true);
+      toast.info(t.auth.saveRequiresAccount);
+      return;
+    }
     setPatternsMode("save");
     setPatternsOpen(true);
-  }, []);
+  }, [user, t]);
   const openLoad = useCallback(() => {
+    if (!user) {
+      setAuthOpen(true);
+      toast.info(t.auth.loadRequiresAccount);
+      return;
+    }
     setPatternsMode("load");
     setPatternsOpen(true);
-  }, []);
+  }, [user, t]);
+
+  // Migrate any browser-stored patterns into the user's account on first login.
+  useEffect(() => {
+    if (!user) return;
+    migrateLocalPatterns(user.id)
+      .then((n) => {
+        if (n > 0) toast.success(t.auth.migrated(n));
+      })
+      .catch((e) => {
+        console.error("Pattern migration failed", e);
+      });
+  }, [user, t]);
 
   const handleSaved = useCallback((p: SavedPattern) => {
     setCurrentId(p.id);
@@ -495,6 +521,7 @@ function Index() {
         onPaste={pasteMode ? cancelPaste : startPaste}
         onSave={openSave}
         onOpenLoad={openLoad}
+        onSignIn={() => setAuthOpen(true)}
         currentName={currentName}
       />
       <div className="flex flex-1 overflow-hidden">
@@ -556,7 +583,9 @@ function Index() {
         currentName={currentName ?? ""}
         onSaved={handleSaved}
         onLoad={handleLoad}
+        onRequestSignIn={() => setAuthOpen(true)}
       />
+      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
     </div>
   );
 }

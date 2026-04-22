@@ -1,4 +1,5 @@
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface SavedPattern {
   id: string;
@@ -7,19 +8,111 @@ export interface SavedPattern {
   updatedAt: number;
   config: CanvasConfig;
   grid: (string | null)[][];
-  // Optional: older saves don't include the symbols layer.
   symbols?: (string | null)[][];
 }
 
-const STORAGE_KEY = "stitchly:patterns:v1";
+const LOCAL_STORAGE_KEY = "stitchly:patterns:v1";
+const MIGRATED_FLAG_PREFIX = "stitchly:migrated:";
 
-function safeParse(raw: string | null): SavedPattern[] {
-  if (!raw) return [];
+interface PatternRow {
+  id: string;
+  name: string;
+  config: CanvasConfig;
+  grid: (string | null)[][];
+  symbols: (string | null)[][] | null;
+  created_at: string;
+  updated_at: string;
+}
+
+function rowToPattern(r: PatternRow): SavedPattern {
+  return {
+    id: r.id,
+    name: r.name,
+    config: r.config,
+    grid: r.grid,
+    symbols: r.symbols ?? undefined,
+    createdAt: new Date(r.created_at).getTime(),
+    updatedAt: new Date(r.updated_at).getTime(),
+  };
+}
+
+export async function listPatterns(): Promise<SavedPattern[]> {
+  const { data, error } = await supabase
+    .from("patterns")
+    .select("*")
+    .order("updated_at", { ascending: false });
+  if (error) throw error;
+  return (data as unknown as PatternRow[]).map(rowToPattern);
+}
+
+export async function savePattern(input: {
+  id?: string;
+  name: string;
+  config: CanvasConfig;
+  grid: (string | null)[][];
+  symbols?: (string | null)[][];
+}): Promise<SavedPattern> {
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData.user;
+  if (!user) throw new Error("Not signed in");
+
+  if (input.id) {
+    const { data, error } = await supabase
+      .from("patterns")
+      .update({
+        name: input.name,
+        config: input.config as never,
+        grid: input.grid as never,
+        symbols: (input.symbols ?? null) as never,
+      })
+      .eq("id", input.id)
+      .select()
+      .single();
+    if (error) throw error;
+    return rowToPattern(data as unknown as PatternRow);
+  }
+
+  const { data, error } = await supabase
+    .from("patterns")
+    .insert({
+      user_id: user.id,
+      name: input.name,
+      config: input.config as never,
+      grid: input.grid as never,
+      symbols: (input.symbols ?? null) as never,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return rowToPattern(data as unknown as PatternRow);
+}
+
+export async function deletePattern(id: string): Promise<void> {
+  const { error } = await supabase.from("patterns").delete().eq("id", id);
+  if (error) throw error;
+}
+
+// ---- localStorage migration ----
+
+interface LegacyPattern {
+  id: string;
+  name: string;
+  createdAt: number;
+  updatedAt: number;
+  config: CanvasConfig;
+  grid: (string | null)[][];
+  symbols?: (string | null)[][];
+}
+
+function readLocalPatterns(): LegacyPattern[] {
+  if (typeof window === "undefined") return [];
   try {
+    const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) return [];
     const data = JSON.parse(raw);
     if (!Array.isArray(data)) return [];
     return data.filter(
-      (p): p is SavedPattern =>
+      (p): p is LegacyPattern =>
         p && typeof p.id === "string" && typeof p.name === "string" && Array.isArray(p.grid),
     );
   } catch {
@@ -27,58 +120,30 @@ function safeParse(raw: string | null): SavedPattern[] {
   }
 }
 
-export function listPatterns(): SavedPattern[] {
-  if (typeof window === "undefined") return [];
-  return safeParse(window.localStorage.getItem(STORAGE_KEY)).sort(
-    (a, b) => b.updatedAt - a.updatedAt,
-  );
+export function hasLocalPatterns(): boolean {
+  return readLocalPatterns().length > 0;
 }
 
-function writeAll(patterns: SavedPattern[]) {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(patterns));
-}
-
-export function savePattern(input: {
-  id?: string;
-  name: string;
-  config: CanvasConfig;
-  grid: (string | null)[][];
-  symbols?: (string | null)[][];
-}): SavedPattern {
-  const all = listPatterns();
-  const now = Date.now();
-  if (input.id) {
-    const idx = all.findIndex((p) => p.id === input.id);
-    if (idx >= 0) {
-      const updated: SavedPattern = {
-        ...all[idx],
-        name: input.name,
-        config: input.config,
-        grid: input.grid,
-        symbols: input.symbols,
-        updatedAt: now,
-      };
-      all[idx] = updated;
-      writeAll(all);
-      return updated;
-    }
+export async function migrateLocalPatterns(userId: string): Promise<number> {
+  if (typeof window === "undefined") return 0;
+  const flagKey = MIGRATED_FLAG_PREFIX + userId;
+  if (window.localStorage.getItem(flagKey)) return 0;
+  const local = readLocalPatterns();
+  if (local.length === 0) {
+    window.localStorage.setItem(flagKey, "1");
+    return 0;
   }
-  const created: SavedPattern = {
-    id:
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `${now}-${Math.random().toString(36).slice(2, 9)}`,
-    name: input.name,
-    createdAt: now,
-    updatedAt: now,
-    config: input.config,
-    grid: input.grid,
-    symbols: input.symbols,
-  };
-  writeAll([created, ...all]);
-  return created;
-}
-
-export function deletePattern(id: string) {
-  writeAll(listPatterns().filter((p) => p.id !== id));
+  const rows = local.map((p) => ({
+    user_id: userId,
+    name: p.name,
+    config: p.config as never,
+    grid: p.grid as never,
+    symbols: (p.symbols ?? null) as never,
+  }));
+  const { error } = await supabase.from("patterns").insert(rows);
+  if (error) throw error;
+  window.localStorage.setItem(flagKey, "1");
+  // Clear local copy after successful migration so it's not re-migrated to another account.
+  window.localStorage.removeItem(LOCAL_STORAGE_KEY);
+  return local.length;
 }

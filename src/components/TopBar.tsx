@@ -1,7 +1,16 @@
-import { FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun } from "lucide-react";
+import { FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/hooks/use-theme";
 import { useI18n } from "@/hooks/use-i18n";
+import { useAuth } from "@/hooks/use-auth";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 interface Props {
@@ -14,6 +23,7 @@ interface Props {
   onPaste: () => void;
   onSave: () => void;
   onOpenLoad: () => void;
+  onSignIn: () => void;
   currentName: string | null;
 }
 
@@ -27,10 +37,12 @@ export function TopBar({
   onPaste,
   onSave,
   onOpenLoad,
+  onSignIn,
   currentName,
 }: Props) {
   const { theme, toggle } = useTheme();
   const { t } = useI18n();
+  const { user, signOut } = useAuth();
   return (
     <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
       <div className="flex items-center gap-3">
@@ -42,7 +54,7 @@ export function TopBar({
         </div>
         <div className="leading-tight">
           <h1 className="font-display text-xl font-semibold text-foreground">{t.app.title}</h1>
-          <p className="text-xs text-muted-foreground">
+          <p suppressHydrationWarning className="text-xs text-muted-foreground">
             {currentName ? currentName : t.app.tagline}
           </p>
         </div>
@@ -124,6 +136,41 @@ export function TopBar({
           <Save className="mr-2 h-4 w-4" />
           {t.topbar.savePattern}
         </Button>
+        {user ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={t.auth.account}
+                title={user.email ?? t.auth.account}
+                className="ml-1 rounded-full border-border/60 bg-card/60 shadow-[var(--shadow-soft)] hover:bg-card"
+              >
+                <UserIcon className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
+                {user.email}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => signOut()}>
+                <LogOut className="mr-2 h-4 w-4" />
+                {t.auth.signOut}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <Button
+            variant="outline"
+            onClick={onSignIn}
+            title={t.auth.signIn}
+            className="ml-1 rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
+          >
+            <LogIn className="mr-1.5 h-4 w-4" />
+            {t.auth.signIn}
+          </Button>
+        )}
       </div>
     </header>
   );

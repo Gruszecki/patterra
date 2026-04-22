@@ -557,6 +557,14 @@ function Index() {
           onSegmentModeChange={setSegmentMode}
           segmentSide={segmentSide}
           onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
+          guidelineColor={guidelineColor}
+          onGuidelineColorChange={setGuidelineColor}
+          guidelineStyle={guidelineStyle}
+          onGuidelineStyleChange={setGuidelineStyle}
+          guidelineCount={guidelines.length}
+          hasSelectedGuideline={selectedGuidelineId !== null}
+          onDeleteSelectedGuideline={handleDeleteSelectedGuideline}
+          onClearAllGuidelines={handleClearAllGuidelines}
         />
         <PatternCanvas
           config={config}
@@ -586,6 +594,12 @@ function Index() {
           onTextCancel={handleTextCancel}
           segmentMode={segmentMode}
           segmentSide={segmentSide}
+          guidelines={guidelines}
+          selectedGuidelineId={selectedGuidelineId}
+          onGuidelinesChange={setGuidelines}
+          onSelectGuideline={setSelectedGuidelineId}
+          guidelineColor={guidelineColor}
+          guidelineStyle={guidelineStyle}
         />
       </div>
       <PatternsDialog

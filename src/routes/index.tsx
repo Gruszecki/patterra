@@ -224,6 +224,7 @@ function Index() {
   // Clear selection when switching away from the select tool.
   useEffect(() => {
     if (tool !== "select") setSelection(null);
+    if (tool !== "guideline") setSelectedGuidelineId(null);
   }, [tool]);
 
   // Discard pending text object when switching away from the text tool.

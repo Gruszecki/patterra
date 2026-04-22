@@ -23,8 +23,8 @@ export function LanguageSwitcher() {
           title={t.topbar.language}
           className="rounded-full border-border/60 bg-card/60 shadow-[var(--shadow-soft)] hover:bg-card"
         >
-          <span className="text-base leading-none" aria-hidden>
-            {current.flag}
+          <span className="text-xs font-semibold leading-none" aria-hidden>
+            {current.abbr}
           </span>
           <Languages className="sr-only h-4 w-4" />
         </Button>

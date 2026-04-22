@@ -104,7 +104,7 @@ export function ToolsSidebar({
               } rounded-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0`}
             >
               <span
-                className={`absolute right-1 top-1 text-[8px] font-semibold leading-none ${
+                className={`absolute right-1 top-1 text-[8px] font-semibold leading-none mx-[5px] my-[4px] py-0 px-0 ${
                   active ? "text-primary/70" : "text-muted-foreground/60"
                 }`}
               >

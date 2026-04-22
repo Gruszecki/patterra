@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export interface CanvasConfig {
   rows: number;
@@ -45,16 +46,14 @@ function Field({
 export function CanvasConfigPanel({ config, onChange }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
   const [open, setOpen] = useState(true);
+  const { t } = useI18n();
 
-  // stitch width in cm = 10 / stitchGauge; stitch height in cm = 10 / rowGauge
-  // aspect ratio = width / height = rowGauge / stitchGauge
   const { aspect, stitchW, stitchH } = useMemo(() => {
     const w = 10 / stitchGauge;
     const h = 10 / rowGauge;
     return { aspect: w / h, stitchW: w, stitchH: h };
   }, [stitchGauge, rowGauge]);
 
-  // Build a preview box scaled to fit, preserving real aspect ratio
   const PREVIEW_MAX = 180;
   const previewW = aspect >= 1 ? PREVIEW_MAX : PREVIEW_MAX * aspect;
   const previewH = aspect >= 1 ? PREVIEW_MAX / aspect : PREVIEW_MAX;
@@ -70,8 +69,8 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
         className="flex w-full items-center justify-between gap-3 text-left"
       >
         <div>
-          <h2 className="font-display font-semibold text-foreground text-sm">Canvas setup</h2>
-          <p className="text-xs text-muted-foreground">Define your pattern dimensions and gauge</p>
+          <h2 className="font-display font-semibold text-foreground text-sm">{t.canvas.title}</h2>
+          <p className="text-xs text-muted-foreground">{t.canvas.subtitle}</p>
         </div>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
@@ -81,17 +80,17 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
       {open && (
       <>
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <Field label="Rows" hint="count" value={rows} onChange={(n) => update({ rows: n })} />
-        <Field label="Columns" hint="count" value={cols} onChange={(n) => update({ cols: n })} />
+        <Field label={t.canvas.rows} hint={t.canvas.count} value={rows} onChange={(n) => update({ rows: n })} />
+        <Field label={t.canvas.columns} hint={t.canvas.count} value={cols} onChange={(n) => update({ cols: n })} />
         <Field
-          label="Stitch gauge"
-          hint="per 10cm"
+          label={t.canvas.stitchGauge}
+          hint={t.canvas.per10cm}
           value={stitchGauge}
           onChange={(n) => update({ stitchGauge: n })}
         />
         <Field
-          label="Row gauge"
-          hint="per 10cm"
+          label={t.canvas.rowGauge}
+          hint={t.canvas.per10cm}
           value={rowGauge}
           onChange={(n) => update({ rowGauge: n })}
         />
@@ -99,7 +98,7 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
 
       <div className="mt-5 rounded-2xl border border-border/60 bg-accent/30 p-4">
         <div className="flex items-center justify-between">
-          <p className="font-display text-sm font-semibold text-accent-foreground">Stitch shape</p>
+          <p className="font-display text-sm font-semibold text-accent-foreground">{t.canvas.stitchShape}</p>
           <span className="rounded-full bg-card/80 px-2.5 py-0.5 font-mono text-[11px] text-foreground shadow-[var(--shadow-soft)]">
             {aspect.toFixed(2)} : 1
           </span>
@@ -113,21 +112,21 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
               height: previewH,
               background: "var(--gradient-yarn)",
             }}
-            aria-label="Stitch proportion preview"
+            aria-label={t.canvas.proportionPreview}
           />
         </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
           <div className="rounded-lg bg-card/60 px-2.5 py-1.5">
-            <dt className="uppercase tracking-wider">Width</dt>
+            <dt className="uppercase tracking-wider">{t.canvas.width}</dt>
             <dd className="font-mono text-foreground">{stitchW.toFixed(2)} cm</dd>
           </div>
           <div className="rounded-lg bg-card/60 px-2.5 py-1.5">
-            <dt className="uppercase tracking-wider">Height</dt>
+            <dt className="uppercase tracking-wider">{t.canvas.height}</dt>
             <dd className="font-mono text-foreground">{stitchH.toFixed(2)} cm</dd>
           </div>
           <div className="col-span-2 rounded-lg bg-card/60 px-2.5 py-1.5">
-            <dt className="uppercase tracking-wider">Fabric size</dt>
+            <dt className="uppercase tracking-wider">{t.canvas.fabricSize}</dt>
             <dd className="font-mono text-foreground">
               {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
             </dd>

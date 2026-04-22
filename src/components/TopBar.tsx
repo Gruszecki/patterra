@@ -37,10 +37,12 @@ export function TopBar({
   onPaste,
   onSave,
   onOpenLoad,
+  onSignIn,
   currentName,
 }: Props) {
   const { theme, toggle } = useTheme();
   const { t } = useI18n();
+  const { user, signOut } = useAuth();
   return (
     <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
       <div className="flex items-center gap-3">

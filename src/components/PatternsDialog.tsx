@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FolderOpen, Save, Trash2 } from "lucide-react";
+import { FolderOpen, Save, Trash2, Loader2, LogIn } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +18,8 @@ import {
 } from "@/lib/patterns";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { useI18n } from "@/hooks/use-i18n";
+import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
 
 interface Props {
   open: boolean;
@@ -30,6 +32,7 @@ interface Props {
   currentName: string;
   onSaved: (pattern: SavedPattern) => void;
   onLoad: (pattern: SavedPattern) => void;
+  onRequestSignIn: () => void;
 }
 
 function formatDate(ts: number) {
@@ -52,49 +55,92 @@ export function PatternsDialog({
   currentName,
   onSaved,
   onLoad,
+  onRequestSignIn,
 }: Props) {
   const { t } = useI18n();
+  const { user } = useAuth();
   const [patterns, setPatterns] = useState<SavedPattern[]>([]);
   const [name, setName] = useState(currentName);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (open) {
-      setPatterns(listPatterns());
-      setName(currentName || t.patterns.untitled);
+    if (!open) return;
+    setName(currentName || t.patterns.untitled);
+    if (!user) {
+      setPatterns([]);
+      return;
     }
+    let cancelled = false;
+    setLoading(true);
+    listPatterns()
+      .then((p) => {
+        if (!cancelled) setPatterns(p);
+      })
+      .catch((e) => toast.error(e.message))
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, currentName]);
+  }, [open, currentName, user]);
 
-  const refresh = () => setPatterns(listPatterns());
-
-  const handleSave = () => {
-    const trimmed = name.trim() || t.patterns.untitled;
-    const saved = savePattern({
-      id: currentId ?? undefined,
-      name: trimmed,
-      config: currentConfig,
-      grid: currentGrid,
-      symbols: currentSymbols,
-    });
-    onSaved(saved);
-    onOpenChange(false);
+  const refresh = async () => {
+    try {
+      setPatterns(await listPatterns());
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
-  const handleSaveAsNew = () => {
+  const handleSave = async () => {
     const trimmed = name.trim() || t.patterns.untitled;
-    const saved = savePattern({
-      name: trimmed,
-      config: currentConfig,
-      grid: currentGrid,
-      symbols: currentSymbols,
-    });
-    onSaved(saved);
-    onOpenChange(false);
+    setSaving(true);
+    try {
+      const saved = await savePattern({
+        id: currentId ?? undefined,
+        name: trimmed,
+        config: currentConfig,
+        grid: currentGrid,
+        symbols: currentSymbols,
+      });
+      onSaved(saved);
+      onOpenChange(false);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    deletePattern(id);
-    refresh();
+  const handleSaveAsNew = async () => {
+    const trimmed = name.trim() || t.patterns.untitled;
+    setSaving(true);
+    try {
+      const saved = await savePattern({
+        name: trimmed,
+        config: currentConfig,
+        grid: currentGrid,
+        symbols: currentSymbols,
+      });
+      onSaved(saved);
+      onOpenChange(false);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await deletePattern(id);
+      await refresh();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
   const isSave = mode === "save";
@@ -112,94 +158,127 @@ export function PatternsDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {isSave && (
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">{t.patterns.nameLabel}</label>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t.patterns.namePlaceholder}
-              autoFocus
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSave();
+        {!user ? (
+          <div className="flex flex-col items-center gap-3 py-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              {isSave ? t.auth.saveRequiresAccount : t.auth.loadRequiresAccount}
+            </p>
+            <Button
+              className="rounded-full"
+              onClick={() => {
+                onOpenChange(false);
+                onRequestSignIn();
               }}
-            />
-          </div>
-        )}
-
-        <div className="mt-2">
-          <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">
-            {t.patterns.savedHeader(patterns.length)}
-          </p>
-          <div className="max-h-72 overflow-y-auto rounded-xl border border-border/60 bg-card/40">
-            {patterns.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-                {t.patterns.empty}
-              </p>
-            ) : (
-              <ul className="divide-y divide-border/60">
-                {patterns.map((p) => (
-                  <li
-                    key={p.id}
-                    className="flex items-center justify-between gap-3 px-3 py-2.5"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-foreground">
-                        {p.name}
-                        {p.id === currentId && (
-                          <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary">
-                            {t.patterns.current}
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {p.config.rows}×{p.config.cols} · gauge {p.config.stitchGauge}/
-                        {p.config.rowGauge} · {formatDate(p.updatedAt)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {!isSave && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="rounded-full"
-                          onClick={() => {
-                            onLoad(p);
-                            onOpenChange(false);
-                          }}
-                        >
-                          {t.patterns.load}
-                        </Button>
-                      )}
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={t.patterns.delete(p.name)}
-                        className="rounded-full text-muted-foreground hover:text-destructive"
-                        onClick={() => handleDelete(p.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-
-        {isSave && (
-          <DialogFooter className="gap-2 sm:gap-2">
-            {currentId && (
-              <Button variant="outline" className="rounded-full" onClick={handleSaveAsNew}>
-                {t.patterns.saveAsNew}
-              </Button>
-            )}
-            <Button className="rounded-full" onClick={handleSave}>
-              <Save className="mr-2 h-4 w-4" />
-              {currentId ? t.patterns.update : t.patterns.save}
+            >
+              <LogIn className="mr-2 h-4 w-4" />
+              {t.auth.signIn}
             </Button>
-          </DialogFooter>
+          </div>
+        ) : (
+          <>
+            {isSave && (
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">{t.patterns.nameLabel}</label>
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t.patterns.namePlaceholder}
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleSave();
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="mt-2">
+              <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">
+                {t.patterns.savedHeader(patterns.length)}
+              </p>
+              <div className="max-h-72 overflow-y-auto rounded-xl border border-border/60 bg-card/40">
+                {loading ? (
+                  <p className="flex items-center justify-center gap-2 px-4 py-6 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  </p>
+                ) : patterns.length === 0 ? (
+                  <p className="px-4 py-6 text-center text-sm text-muted-foreground">
+                    {t.patterns.empty}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-border/60">
+                    {patterns.map((p) => (
+                      <li
+                        key={p.id}
+                        className="flex items-center justify-between gap-3 px-3 py-2.5"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-foreground">
+                            {p.name}
+                            {p.id === currentId && (
+                              <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary">
+                                {t.patterns.current}
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {p.config.rows}×{p.config.cols} · gauge {p.config.stitchGauge}/
+                            {p.config.rowGauge} · {formatDate(p.updatedAt)}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {!isSave && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="rounded-full"
+                              onClick={() => {
+                                onLoad(p);
+                                onOpenChange(false);
+                              }}
+                            >
+                              {t.patterns.load}
+                            </Button>
+                          )}
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={t.patterns.delete(p.name)}
+                            className="rounded-full text-muted-foreground hover:text-destructive"
+                            onClick={() => handleDelete(p.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+
+            {isSave && (
+              <DialogFooter className="gap-2 sm:gap-2">
+                {currentId && (
+                  <Button
+                    variant="outline"
+                    className="rounded-full"
+                    onClick={handleSaveAsNew}
+                    disabled={saving}
+                  >
+                    {t.patterns.saveAsNew}
+                  </Button>
+                )}
+                <Button className="rounded-full" onClick={handleSave} disabled={saving}>
+                  {saving ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="mr-2 h-4 w-4" />
+                  )}
+                  {currentId ? t.patterns.update : t.patterns.save}
+                </Button>
+              </DialogFooter>
+            )}
+          </>
         )}
       </DialogContent>
     </Dialog>

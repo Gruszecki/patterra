@@ -1,7 +1,16 @@
-import { FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun } from "lucide-react";
+import { FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/hooks/use-theme";
 import { useI18n } from "@/hooks/use-i18n";
+import { useAuth } from "@/hooks/use-auth";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 interface Props {
@@ -14,6 +23,7 @@ interface Props {
   onPaste: () => void;
   onSave: () => void;
   onOpenLoad: () => void;
+  onSignIn: () => void;
   currentName: string | null;
 }
 

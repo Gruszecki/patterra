@@ -847,6 +847,30 @@ export function PatternCanvas({
               style={{ touchAction: "none" }}
               onPointerDown={(e) => {
                 if (spaceDown) return; // pan mode owns the gesture
+                if (tool === "guideline") {
+                  // Guideline drag — operates in intersection space.
+                  const f = fractionalCellFromEvent(e);
+                  const snap = snapToIntersection(f.x, f.y, cols, rows);
+                  // Click on existing line → select it; otherwise begin a draft.
+                  let hit: string | null = null;
+                  const tol = Math.max(0.25, 8 / Math.max(cellW, cellH));
+                  for (let i = guidelines.length - 1; i >= 0; i--) {
+                    const g = guidelines[i];
+                    const d = distancePointToSegment(f.x, f.y, g.x0, g.y0, g.x1, g.y1);
+                    if (d <= tol) {
+                      hit = g.id;
+                      break;
+                    }
+                  }
+                  if (hit) {
+                    onSelectGuideline(hit);
+                    return;
+                  }
+                  onSelectGuideline(null);
+                  isDrawingGuideRef.current = true;
+                  setGuideDraft({ x0: snap.x, y0: snap.y, x1: snap.x, y1: snap.y });
+                  return;
+                }
                 const cell = cellFromEvent(e);
                 if (!cell) return;
                 (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);

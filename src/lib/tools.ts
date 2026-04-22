@@ -1,4 +1,17 @@
-export type Tool = "brush" | "eraser" | "fill" | "select" | "text" | "ruler" | "guideline";
+export type Tool =
+  | "brush"
+  | "eraser"
+  | "fill"
+  | "select"
+  | "text"
+  | "ruler"
+  | "guideline-solid"
+  | "guideline-dashed";
+
+// Helper: is the active tool any guideline tool?
+export function isGuidelineTool(tool: Tool): boolean {
+  return tool === "guideline-solid" || tool === "guideline-dashed";
+}
 
 export interface Selection {
   r0: number;

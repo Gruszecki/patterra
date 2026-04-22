@@ -16,6 +16,7 @@ import {
   clearSelection as clearSelectionCells,
   copySelection,
   floodFill,
+  isGuidelineTool,
   moveSelection,
   pasteStamp,
   transformSelection,
@@ -23,7 +24,7 @@ import {
   type Tool,
 } from "@/lib/tools";
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
-import type { Guideline, GuidelineStyle } from "@/lib/guidelines";
+import type { Guideline } from "@/lib/guidelines";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
@@ -52,10 +53,11 @@ const DEFAULT_CONFIG: CanvasConfig = {
 
 type CellLayer = (string | null)[][];
 
-// Snapshot of both layers used as one undoable unit.
+// Snapshot of all editable layers used as one undoable unit.
 interface GridState {
   colors: CellLayer;
   symbols: CellLayer;
+  guidelines: Guideline[];
 }
 
 function makeLayer(rows: number, cols: number, prev?: CellLayer): CellLayer {
@@ -68,6 +70,7 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
   return {
     colors: makeLayer(rows, cols, prev?.colors),
     symbols: makeLayer(rows, cols, prev?.symbols),
+    guidelines: prev?.guidelines ?? [],
   };
 }
 
@@ -95,26 +98,29 @@ function Index() {
   const [segmentMode, setSegmentMode] = useState<SegmentCountMode>("off");
   // Anchoring side: in "single" this is the side; in "alt" it's the bottom row.
   const [segmentSide, setSegmentSide] = useState<SegmentSide>("right");
-  // Guidelines layer (independent of grid colors and symbols).
-  const [guidelines, setGuidelines] = useState<Guideline[]>([]);
+  // Guidelines layer is part of undoable history (see GridState).
   const [selectedGuidelineId, setSelectedGuidelineId] = useState<string | null>(null);
-  const [guidelineColor, setGuidelineColor] = useState<string>("#e11d48");
-  const [guidelineStyle, setGuidelineStyle] = useState<GuidelineStyle>("solid");
-
-  const handleDeleteSelectedGuideline = useCallback(() => {
-    if (!selectedGuidelineId) return;
-    setGuidelines((prev) => prev.filter((g) => g.id !== selectedGuidelineId));
-    setSelectedGuidelineId(null);
-  }, [selectedGuidelineId]);
-  const handleClearAllGuidelines = useCallback(() => {
-    setGuidelines([]);
-    setSelectedGuidelineId(null);
-  }, []);
 
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;
   const grid = state.colors;
   const symbols = state.symbols;
+  const guidelines = state.guidelines;
+
+  const handleGuidelinesChange = useCallback(
+    (next: Guideline[]) => {
+      history.commit((prev) => ({ ...prev, guidelines: next }));
+    },
+    [history],
+  );
+  const handleDeleteSelectedGuideline = useCallback(() => {
+    if (!selectedGuidelineId) return;
+    history.commit((prev) => ({
+      ...prev,
+      guidelines: prev.guidelines.filter((g) => g.id !== selectedGuidelineId),
+    }));
+    setSelectedGuidelineId(null);
+  }, [selectedGuidelineId, history]);
 
   // Resize grid on config changes without polluting undo history.
   useEffect(() => {
@@ -137,10 +143,29 @@ function Index() {
           }),
         );
       setConfig((cfg) => ({ ...cfg, rows: nextRows, cols: nextCols }));
-      history.reset({ colors: shift(grid), symbols: shift(symbols) });
+      history.reset({
+        colors: shift(grid),
+        symbols: shift(symbols),
+        // Translate guidelines along with cells; clip to new bounds.
+        guidelines: guidelines
+          .map((g) => ({
+            ...g,
+            x0: g.x0 + dColOffset,
+            y0: g.y0 + dRowOffset,
+            x1: g.x1 + dColOffset,
+            y1: g.y1 + dRowOffset,
+          }))
+          .filter(
+            (g) =>
+              g.x0 >= 0 && g.x0 <= nextCols &&
+              g.y0 >= 0 && g.y0 <= nextRows &&
+              g.x1 >= 0 && g.x1 <= nextCols &&
+              g.y1 >= 0 && g.y1 <= nextRows,
+          ),
+      });
       setSelection(null);
     },
-    [grid, symbols, history],
+    [grid, symbols, guidelines, history],
   );
 
   // Track an in-progress brush/eraser stroke so it collapses to one history step.
@@ -224,7 +249,7 @@ function Index() {
   // Clear selection when switching away from the select tool.
   useEffect(() => {
     if (tool !== "select") setSelection(null);
-    if (tool !== "guideline") setSelectedGuidelineId(null);
+    if (!isGuidelineTool(tool)) setSelectedGuidelineId(null);
   }, [tool]);
 
   // Discard pending text object when switching away from the text tool.
@@ -303,6 +328,7 @@ function Index() {
   const handleDeleteSelection = useCallback(() => {
     if (!selection) return;
     history.commit((prev) => ({
+      ...prev,
       colors: clearSelectionCells(prev.colors, selection),
       symbols: clearSelectionCells(prev.symbols, selection),
     }));
@@ -313,7 +339,7 @@ function Index() {
       if (!selection) return;
       const c = transformSelection(state.colors, selection, kind);
       const s = transformSelection(state.symbols, selection, kind);
-      history.commit(() => ({ colors: c.grid, symbols: s.grid }));
+      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
       setSelection(c.selection);
     },
     [selection, state.colors, state.symbols, history],
@@ -324,7 +350,7 @@ function Index() {
       if (!selection) return;
       const c = moveSelection(state.colors, selection, dRow, dCol);
       const s = moveSelection(state.symbols, selection, dRow, dCol);
-      history.commit(() => ({ colors: c.grid, symbols: s.grid }));
+      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
       setSelection(c.selection);
     },
     [selection, state.colors, state.symbols, history],
@@ -351,6 +377,7 @@ function Index() {
     (row: number, col: number) => {
       if (!clipboard) return;
       history.commit((prev) => ({
+        ...prev,
         colors: pasteStamp(prev.colors, clipboard.colors, row, col),
         symbols: pasteStamp(prev.symbols, clipboard.symbols, row, col),
       }));
@@ -486,7 +513,8 @@ function Index() {
       const sym = p.symbols
         ? p.symbols.map((row) => row.slice())
         : makeLayer(p.config.rows, p.config.cols);
-      history.reset({ colors, symbols: sym });
+      history.reset({ colors, symbols: sym, guidelines: [] });
+      setSelectedGuidelineId(null);
       setCurrentId(p.id);
       setCurrentName(p.name);
       toast.success(t.toasts.loaded(p.name));
@@ -513,7 +541,8 @@ function Index() {
         s: "select",
         t: "text",
         r: "ruler",
-        g: "guideline",
+        g: "guideline-solid",
+        d: "guideline-dashed",
       };
       const next = map[e.key.toLowerCase()];
       if (!next) return;
@@ -569,14 +598,6 @@ function Index() {
           onSegmentModeChange={setSegmentMode}
           segmentSide={segmentSide}
           onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
-          guidelineColor={guidelineColor}
-          onGuidelineColorChange={setGuidelineColor}
-          guidelineStyle={guidelineStyle}
-          onGuidelineStyleChange={setGuidelineStyle}
-          guidelineCount={guidelines.length}
-          hasSelectedGuideline={selectedGuidelineId !== null}
-          onDeleteSelectedGuideline={handleDeleteSelectedGuideline}
-          onClearAllGuidelines={handleClearAllGuidelines}
         />
         <PatternCanvas
           config={config}
@@ -608,10 +629,8 @@ function Index() {
           segmentSide={segmentSide}
           guidelines={guidelines}
           selectedGuidelineId={selectedGuidelineId}
-          onGuidelinesChange={setGuidelines}
+          onGuidelinesChange={handleGuidelinesChange}
           onSelectGuideline={setSelectedGuidelineId}
-          guidelineColor={guidelineColor}
-          guidelineStyle={guidelineStyle}
         />
       </div>
       <PatternsDialog

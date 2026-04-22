@@ -35,7 +35,8 @@ export type Dict = {
     select: string;
     text: string;
     ruler: string;
-    guideline: string;
+    guidelineSolid: string;
+    guidelineDashed: string;
     colorOnlyHint: string;
   };
   guidelines: {
@@ -183,7 +184,8 @@ const en: Dict = {
     select: "Select",
     text: "Text",
     ruler: "Ruler",
-    guideline: "Guideline",
+    guidelineSolid: "Line",
+    guidelineDashed: "Dashed",
     colorOnlyHint: "color mode only",
   },
   guidelines: {
@@ -332,7 +334,8 @@ const es: Dict = {
     select: "Seleccionar",
     text: "Texto",
     ruler: "Regla",
-    guideline: "Guía",
+    guidelineSolid: "Línea",
+    guidelineDashed: "Discontinua",
     colorOnlyHint: "solo en modo color",
   },
   guidelines: {
@@ -481,7 +484,8 @@ const de: Dict = {
     select: "Auswählen",
     text: "Text",
     ruler: "Lineal",
-    guideline: "Hilfslinie",
+    guidelineSolid: "Linie",
+    guidelineDashed: "Gestrichelt",
     colorOnlyHint: "nur im Farbmodus",
   },
   guidelines: {
@@ -631,7 +635,8 @@ const pl: Dict = {
     select: "Zaznacz",
     text: "Tekst",
     ruler: "Linijka",
-    guideline: "Linia pomocnicza",
+    guidelineSolid: "Linia",
+    guidelineDashed: "Przerywana",
     colorOnlyHint: "tylko w trybie koloru",
   },
   guidelines: {

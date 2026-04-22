@@ -249,7 +249,7 @@ function Index() {
   // Clear selection when switching away from the select tool.
   useEffect(() => {
     if (tool !== "select") setSelection(null);
-    if (tool !== "guideline") setSelectedGuidelineId(null);
+    if (!isGuidelineTool(tool)) setSelectedGuidelineId(null);
   }, [tool]);
 
   // Discard pending text object when switching away from the text tool.
@@ -328,6 +328,7 @@ function Index() {
   const handleDeleteSelection = useCallback(() => {
     if (!selection) return;
     history.commit((prev) => ({
+      ...prev,
       colors: clearSelectionCells(prev.colors, selection),
       symbols: clearSelectionCells(prev.symbols, selection),
     }));
@@ -338,7 +339,7 @@ function Index() {
       if (!selection) return;
       const c = transformSelection(state.colors, selection, kind);
       const s = transformSelection(state.symbols, selection, kind);
-      history.commit(() => ({ colors: c.grid, symbols: s.grid }));
+      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
       setSelection(c.selection);
     },
     [selection, state.colors, state.symbols, history],
@@ -349,7 +350,7 @@ function Index() {
       if (!selection) return;
       const c = moveSelection(state.colors, selection, dRow, dCol);
       const s = moveSelection(state.symbols, selection, dRow, dCol);
-      history.commit(() => ({ colors: c.grid, symbols: s.grid }));
+      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
       setSelection(c.selection);
     },
     [selection, state.colors, state.symbols, history],
@@ -376,6 +377,7 @@ function Index() {
     (row: number, col: number) => {
       if (!clipboard) return;
       history.commit((prev) => ({
+        ...prev,
         colors: pasteStamp(prev.colors, clipboard.colors, row, col),
         symbols: pasteStamp(prev.symbols, clipboard.symbols, row, col),
       }));
@@ -511,7 +513,8 @@ function Index() {
       const sym = p.symbols
         ? p.symbols.map((row) => row.slice())
         : makeLayer(p.config.rows, p.config.cols);
-      history.reset({ colors, symbols: sym });
+      history.reset({ colors, symbols: sym, guidelines: [] });
+      setSelectedGuidelineId(null);
       setCurrentId(p.id);
       setCurrentName(p.name);
       toast.success(t.toasts.loaded(p.name));
@@ -538,7 +541,8 @@ function Index() {
         s: "select",
         t: "text",
         r: "ruler",
-        g: "guideline",
+        g: "guideline-solid",
+        d: "guideline-dashed",
       };
       const next = map[e.key.toLowerCase()];
       if (!next) return;
@@ -594,14 +598,6 @@ function Index() {
           onSegmentModeChange={setSegmentMode}
           segmentSide={segmentSide}
           onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
-          guidelineColor={guidelineColor}
-          onGuidelineColorChange={setGuidelineColor}
-          guidelineStyle={guidelineStyle}
-          onGuidelineStyleChange={setGuidelineStyle}
-          guidelineCount={guidelines.length}
-          hasSelectedGuideline={selectedGuidelineId !== null}
-          onDeleteSelectedGuideline={handleDeleteSelectedGuideline}
-          onClearAllGuidelines={handleClearAllGuidelines}
         />
         <PatternCanvas
           config={config}
@@ -633,10 +629,8 @@ function Index() {
           segmentSide={segmentSide}
           guidelines={guidelines}
           selectedGuidelineId={selectedGuidelineId}
-          onGuidelinesChange={setGuidelines}
+          onGuidelinesChange={handleGuidelinesChange}
           onSelectGuideline={setSelectedGuidelineId}
-          guidelineColor={guidelineColor}
-          guidelineStyle={guidelineStyle}
         />
       </div>
       <PatternsDialog

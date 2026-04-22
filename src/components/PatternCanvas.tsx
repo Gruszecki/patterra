@@ -868,12 +868,14 @@ export function PatternCanvas({
                 style={{ overflow: "visible" }}
               >
                 {guidelines.map((g) => {
-                  const x1 = g.x0 * cellW;
-                  const y1 = g.y0 * cellH;
-                  const x2 = g.x1 * cellW;
-                  const y2 = g.y1 * cellH;
+                  // Substitute the live preview while user is dragging this line.
+                  const live = liveEdit && liveEdit.id === g.id ? liveEdit : g;
+                  const x1 = live.x0 * cellW;
+                  const y1 = live.y0 * cellH;
+                  const x2 = live.x1 * cellW;
+                  const y2 = live.y1 * cellH;
                   const selected = g.id === selectedGuidelineId;
-                  const dash = g.style === "dashed" ? "8 5" : undefined;
+                  const dash = live.style === "dashed" ? "8 5" : undefined;
                   return (
                     <g key={g.id}>
                       {selected && (
@@ -894,16 +896,16 @@ export function PatternCanvas({
                         y1={y1}
                         x2={x2}
                         y2={y2}
-                        stroke={g.color}
+                        stroke={live.color}
                         strokeWidth={2}
-                        strokeLinecap={g.style === "dashed" ? "butt" : "round"}
+                        strokeLinecap={live.style === "dashed" ? "butt" : "round"}
                         strokeDasharray={dash}
                         shapeRendering="geometricPrecision"
                       />
                       {selected && (
                         <>
-                          <circle cx={x1} cy={y1} r={4} fill={g.color} stroke="white" strokeWidth={1.5} />
-                          <circle cx={x2} cy={y2} r={4} fill={g.color} stroke="white" strokeWidth={1.5} />
+                          <circle cx={x1} cy={y1} r={4} fill={live.color} stroke="white" strokeWidth={1.5} />
+                          <circle cx={x2} cy={y2} r={4} fill={live.color} stroke="white" strokeWidth={1.5} />
                         </>
                       )}
                     </g>
@@ -915,11 +917,11 @@ export function PatternCanvas({
                     y1={guideDraft.y0 * cellH}
                     x2={guideDraft.x1 * cellW}
                     y2={guideDraft.y1 * cellH}
-                    stroke={guidelineColor}
+                    stroke={selectedColor}
                     strokeWidth={2}
                     strokeOpacity={0.75}
-                    strokeLinecap={guidelineStyle === "dashed" ? "butt" : "round"}
-                    strokeDasharray={guidelineStyle === "dashed" ? "8 5" : undefined}
+                    strokeLinecap={tool === "guideline-dashed" ? "butt" : "round"}
+                    strokeDasharray={tool === "guideline-dashed" ? "8 5" : undefined}
                     shapeRendering="geometricPrecision"
                   />
                 )}

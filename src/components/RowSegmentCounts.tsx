@@ -5,6 +5,7 @@ import {
   type SegmentCountMode,
   type SegmentSide,
 } from "@/lib/segments";
+import { useI18n } from "@/hooks/use-i18n";
 
 interface Props {
   grid: (string | null)[][];

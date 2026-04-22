@@ -82,7 +82,7 @@ export function ToolsSidebar({
 
       
 
-      <div className="grid grid-cols-6 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {TOOL_DEFS.map(({ id, icon: Icon, shortcut }) => {
           const active = tool === id;
           const label = toolLabel[id];

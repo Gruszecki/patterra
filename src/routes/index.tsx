@@ -403,11 +403,19 @@ function Index() {
           return;
         }
         if (selection) setSelection(null);
+        if (selectedGuidelineId) setSelectedGuidelineId(null);
         return;
       }
-      if ((e.key === "Delete" || e.key === "Backspace") && selection && !isEditable) {
-        e.preventDefault();
-        handleDeleteSelection();
+      if ((e.key === "Delete" || e.key === "Backspace") && !isEditable) {
+        if (selectedGuidelineId) {
+          e.preventDefault();
+          handleDeleteSelectedGuideline();
+          return;
+        }
+        if (selection) {
+          e.preventDefault();
+          handleDeleteSelection();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -418,6 +426,8 @@ function Index() {
     selection,
     clipboard,
     pasteMode,
+    selectedGuidelineId,
+    handleDeleteSelectedGuideline,
     handleCopySelection,
     handleDeleteSelection,
     startPaste,

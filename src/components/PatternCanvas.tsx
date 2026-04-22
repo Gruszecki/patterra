@@ -17,6 +17,14 @@ import type { LayerMode } from "@/lib/layers";
 import { getSymbol, readableInk } from "@/lib/symbols";
 import { RowSegmentCounts } from "./RowSegmentCounts";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
+import {
+  type Guideline,
+  constrainEndpoint,
+  distancePointToSegment,
+  makeGuidelineId,
+  snapToIntersection,
+  type GuidelineStyle,
+} from "@/lib/guidelines";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 6;
@@ -84,6 +92,12 @@ interface Props {
   onTextCancel: () => void;
   segmentMode: SegmentCountMode;
   segmentSide: SegmentSide;
+  guidelines: Guideline[];
+  selectedGuidelineId: string | null;
+  onGuidelinesChange: (next: Guideline[]) => void;
+  onSelectGuideline: (id: string | null) => void;
+  guidelineColor: string;
+  guidelineStyle: GuidelineStyle;
 }
 
 export function PatternCanvas({
@@ -114,6 +128,12 @@ export function PatternCanvas({
   onTextCancel,
   segmentMode,
   segmentSide,
+  guidelines,
+  selectedGuidelineId,
+  onGuidelinesChange,
+  onSelectGuideline,
+  guidelineColor,
+  guidelineStyle,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 
@@ -304,6 +324,26 @@ export function PatternCanvas({
     }
   }, [tool]);
 
+  // Guideline tool: in-progress draft + flag.
+  const [guideDraft, setGuideDraft] = useState<{
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+  } | null>(null);
+  const isDrawingGuideRef = useRef(false);
+
+  // Convert pointer event → fractional cell coords (intersection space).
+  const fractionalCellFromEvent = useCallback(
+    (e: { clientX: number; clientY: number; currentTarget: EventTarget & Element }) => {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const x = (e.clientX - rect.left) / cellW;
+      const y = (e.clientY - rect.top) / cellH;
+      return { x, y };
+    },
+    [cellW, cellH],
+  );
+
   useEffect(() => {
     const stop = () => {
       isPaintingRef.current = false;
@@ -318,6 +358,10 @@ export function PatternCanvas({
       if (isRulingRef.current) {
         isRulingRef.current = false;
         setRuler(null);
+      }
+      if (isDrawingGuideRef.current) {
+        isDrawingGuideRef.current = false;
+        setGuideDraft(null);
       }
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
@@ -342,13 +386,15 @@ export function PatternCanvas({
       ? "cursor-cell"
       : tool === "ruler"
         ? "cursor-crosshair"
-        : tool === "select"
-          ? isMovingRef.current
-            ? "cursor-grabbing"
-            : overSelected
-              ? "cursor-move"
-              : "cursor-crosshair"
-          : "cursor-crosshair";
+        : tool === "guideline"
+          ? "cursor-crosshair"
+          : tool === "select"
+            ? isMovingRef.current
+              ? "cursor-grabbing"
+              : overSelected
+                ? "cursor-move"
+                : "cursor-crosshair"
+            : "cursor-crosshair";
 
   const paintFromEvent = useCallback(
     (r: number, c: number, isDrag: boolean) => {
@@ -798,11 +844,102 @@ export function PatternCanvas({
               className="pointer-events-none absolute inset-0 block h-full w-full select-none rounded-lg"
               style={{ width: gridW, height: gridH }}
             />
+            {/* Guidelines layer — purely visual; clicks are handled by the interaction layer above. */}
+            {(guidelines.length > 0 || guideDraft) && (
+              <svg
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                width={gridW}
+                height={gridH}
+                style={{ overflow: "visible" }}
+              >
+                {guidelines.map((g) => {
+                  const x1 = g.x0 * cellW;
+                  const y1 = g.y0 * cellH;
+                  const x2 = g.x1 * cellW;
+                  const y2 = g.y1 * cellH;
+                  const selected = g.id === selectedGuidelineId;
+                  const dash = g.style === "dashed" ? "8 5" : undefined;
+                  return (
+                    <g key={g.id}>
+                      {selected && (
+                        <line
+                          x1={x1}
+                          y1={y1}
+                          x2={x2}
+                          y2={y2}
+                          stroke="white"
+                          strokeOpacity={0.85}
+                          strokeWidth={5}
+                          strokeLinecap="round"
+                          shapeRendering="geometricPrecision"
+                        />
+                      )}
+                      <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke={g.color}
+                        strokeWidth={2}
+                        strokeLinecap={g.style === "dashed" ? "butt" : "round"}
+                        strokeDasharray={dash}
+                        shapeRendering="geometricPrecision"
+                      />
+                      {selected && (
+                        <>
+                          <circle cx={x1} cy={y1} r={4} fill={g.color} stroke="white" strokeWidth={1.5} />
+                          <circle cx={x2} cy={y2} r={4} fill={g.color} stroke="white" strokeWidth={1.5} />
+                        </>
+                      )}
+                    </g>
+                  );
+                })}
+                {guideDraft && (
+                  <line
+                    x1={guideDraft.x0 * cellW}
+                    y1={guideDraft.y0 * cellH}
+                    x2={guideDraft.x1 * cellW}
+                    y2={guideDraft.y1 * cellH}
+                    stroke={guidelineColor}
+                    strokeWidth={2}
+                    strokeOpacity={0.75}
+                    strokeLinecap={guidelineStyle === "dashed" ? "butt" : "round"}
+                    strokeDasharray={guidelineStyle === "dashed" ? "8 5" : undefined}
+                    shapeRendering="geometricPrecision"
+                  />
+                )}
+              </svg>
+            )}
             <div
               className={`absolute inset-0 select-none ${cursorClass}`}
               style={{ touchAction: "none" }}
               onPointerDown={(e) => {
                 if (spaceDown) return; // pan mode owns the gesture
+                if (tool === "guideline") {
+                  // Guideline drag — operates in intersection space.
+                  const f = fractionalCellFromEvent(e);
+                  const snap = snapToIntersection(f.x, f.y, cols, rows);
+                  // Click on existing line → select it; otherwise begin a draft.
+                  let hit: string | null = null;
+                  const tol = Math.max(0.25, 8 / Math.max(cellW, cellH));
+                  for (let i = guidelines.length - 1; i >= 0; i--) {
+                    const g = guidelines[i];
+                    const d = distancePointToSegment(f.x, f.y, g.x0, g.y0, g.x1, g.y1);
+                    if (d <= tol) {
+                      hit = g.id;
+                      break;
+                    }
+                  }
+                  if (hit) {
+                    onSelectGuideline(hit);
+                    return;
+                  }
+                  onSelectGuideline(null);
+                  isDrawingGuideRef.current = true;
+                  setGuideDraft({ x0: snap.x, y0: snap.y, x1: snap.x, y1: snap.y });
+                  return;
+                }
                 const cell = cellFromEvent(e);
                 if (!cell) return;
                 (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
@@ -841,6 +978,15 @@ export function PatternCanvas({
                 paintFromEvent(r, c, false);
               }}
               onPointerMove={(e) => {
+                if (isDrawingGuideRef.current && guideDraft) {
+                  const f = fractionalCellFromEvent(e);
+                  const constrained = constrainEndpoint(guideDraft.x0, guideDraft.y0, f.x, f.y);
+                  const snap = snapToIntersection(constrained.x, constrained.y, cols, rows);
+                  setGuideDraft((prev) =>
+                    prev ? { ...prev, x1: snap.x, y1: snap.y } : prev,
+                  );
+                  return;
+                }
                 const cell = cellFromEvent(e);
                 // Always update hover indicator (cheap state — single object).
                 if (cell) {
@@ -864,6 +1010,25 @@ export function PatternCanvas({
                 queueMove(cell.r, cell.c);
               }}
               onPointerUp={() => {
+                if (isDrawingGuideRef.current) {
+                  isDrawingGuideRef.current = false;
+                  const draft = guideDraft;
+                  setGuideDraft(null);
+                  if (draft && (draft.x0 !== draft.x1 || draft.y0 !== draft.y1)) {
+                    const newGuide: Guideline = {
+                      id: makeGuidelineId(),
+                      x0: draft.x0,
+                      y0: draft.y0,
+                      x1: draft.x1,
+                      y1: draft.y1,
+                      color: guidelineColor,
+                      style: guidelineStyle,
+                    };
+                    onGuidelinesChange([...guidelines, newGuide]);
+                    onSelectGuideline(newGuide.id);
+                  }
+                  return;
+                }
                 if (isMovingRef.current) {
                   const off = moveOffset;
                   isMovingRef.current = false;

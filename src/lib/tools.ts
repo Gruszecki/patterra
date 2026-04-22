@@ -1,4 +1,4 @@
-export type Tool = "brush" | "eraser" | "fill" | "select" | "text" | "ruler";
+export type Tool = "brush" | "eraser" | "fill" | "select" | "text" | "ruler" | "guideline";
 
 export interface Selection {
   r0: number;

@@ -23,6 +23,7 @@ import {
   type Tool,
 } from "@/lib/tools";
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
+import type { Guideline, GuidelineStyle } from "@/lib/guidelines";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
@@ -94,6 +95,21 @@ function Index() {
   const [segmentMode, setSegmentMode] = useState<SegmentCountMode>("off");
   // Anchoring side: in "single" this is the side; in "alt" it's the bottom row.
   const [segmentSide, setSegmentSide] = useState<SegmentSide>("right");
+  // Guidelines layer (independent of grid colors and symbols).
+  const [guidelines, setGuidelines] = useState<Guideline[]>([]);
+  const [selectedGuidelineId, setSelectedGuidelineId] = useState<string | null>(null);
+  const [guidelineColor, setGuidelineColor] = useState<string>("#e11d48");
+  const [guidelineStyle, setGuidelineStyle] = useState<GuidelineStyle>("solid");
+
+  const handleDeleteSelectedGuideline = useCallback(() => {
+    if (!selectedGuidelineId) return;
+    setGuidelines((prev) => prev.filter((g) => g.id !== selectedGuidelineId));
+    setSelectedGuidelineId(null);
+  }, [selectedGuidelineId]);
+  const handleClearAllGuidelines = useCallback(() => {
+    setGuidelines([]);
+    setSelectedGuidelineId(null);
+  }, []);
 
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;
@@ -208,6 +224,7 @@ function Index() {
   // Clear selection when switching away from the select tool.
   useEffect(() => {
     if (tool !== "select") setSelection(null);
+    if (tool !== "guideline") setSelectedGuidelineId(null);
   }, [tool]);
 
   // Discard pending text object when switching away from the text tool.
@@ -387,11 +404,19 @@ function Index() {
           return;
         }
         if (selection) setSelection(null);
+        if (selectedGuidelineId) setSelectedGuidelineId(null);
         return;
       }
-      if ((e.key === "Delete" || e.key === "Backspace") && selection && !isEditable) {
-        e.preventDefault();
-        handleDeleteSelection();
+      if ((e.key === "Delete" || e.key === "Backspace") && !isEditable) {
+        if (selectedGuidelineId) {
+          e.preventDefault();
+          handleDeleteSelectedGuideline();
+          return;
+        }
+        if (selection) {
+          e.preventDefault();
+          handleDeleteSelection();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -402,6 +427,8 @@ function Index() {
     selection,
     clipboard,
     pasteMode,
+    selectedGuidelineId,
+    handleDeleteSelectedGuideline,
     handleCopySelection,
     handleDeleteSelection,
     startPaste,
@@ -486,6 +513,7 @@ function Index() {
         s: "select",
         t: "text",
         r: "ruler",
+        g: "guideline",
       };
       const next = map[e.key.toLowerCase()];
       if (!next) return;
@@ -541,6 +569,14 @@ function Index() {
           onSegmentModeChange={setSegmentMode}
           segmentSide={segmentSide}
           onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
+          guidelineColor={guidelineColor}
+          onGuidelineColorChange={setGuidelineColor}
+          guidelineStyle={guidelineStyle}
+          onGuidelineStyleChange={setGuidelineStyle}
+          guidelineCount={guidelines.length}
+          hasSelectedGuideline={selectedGuidelineId !== null}
+          onDeleteSelectedGuideline={handleDeleteSelectedGuideline}
+          onClearAllGuidelines={handleClearAllGuidelines}
         />
         <PatternCanvas
           config={config}
@@ -570,6 +606,12 @@ function Index() {
           onTextCancel={handleTextCancel}
           segmentMode={segmentMode}
           segmentSide={segmentSide}
+          guidelines={guidelines}
+          selectedGuidelineId={selectedGuidelineId}
+          onGuidelinesChange={setGuidelines}
+          onSelectGuideline={setSelectedGuidelineId}
+          guidelineColor={guidelineColor}
+          guidelineStyle={guidelineStyle}
         />
       </div>
       <PatternsDialog

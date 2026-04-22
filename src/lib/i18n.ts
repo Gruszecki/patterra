@@ -35,7 +35,19 @@ export type Dict = {
     select: string;
     text: string;
     ruler: string;
+    guideline: string;
     colorOnlyHint: string;
+  };
+  guidelines: {
+    title: string;
+    subtitle: string;
+    color: string;
+    style: string;
+    solid: string;
+    dashed: string;
+    deleteSelected: string;
+    clearAll: string;
+    hint: string;
   };
   canvas: {
     title: string;
@@ -171,7 +183,19 @@ const en: Dict = {
     select: "Select",
     text: "Text",
     ruler: "Ruler",
+    guideline: "Guideline",
     colorOnlyHint: "color mode only",
+  },
+  guidelines: {
+    title: "Guidelines",
+    subtitle: "Drag between grid intersections to draw a precise guide.",
+    color: "Line color",
+    style: "Line style",
+    solid: "Solid",
+    dashed: "Dashed",
+    deleteSelected: "Delete",
+    clearAll: "Clear all",
+    hint: "Click a line to select it. Press Delete to remove. Holds straight (H/V) and 45° automatically.",
   },
   canvas: {
     title: "Canvas setup",
@@ -308,7 +332,19 @@ const es: Dict = {
     select: "Seleccionar",
     text: "Texto",
     ruler: "Regla",
+    guideline: "Guía",
     colorOnlyHint: "solo en modo color",
+  },
+  guidelines: {
+    title: "Guías",
+    subtitle: "Arrastra entre intersecciones para dibujar una guía precisa.",
+    color: "Color de línea",
+    style: "Estilo",
+    solid: "Continua",
+    dashed: "Discontinua",
+    deleteSelected: "Eliminar",
+    clearAll: "Limpiar todo",
+    hint: "Haz clic en una línea para seleccionarla. Pulsa Supr para borrar. Se ajusta a horizontal/vertical y 45°.",
   },
   canvas: {
     title: "Configuración del lienzo",
@@ -445,7 +481,19 @@ const de: Dict = {
     select: "Auswählen",
     text: "Text",
     ruler: "Lineal",
+    guideline: "Hilfslinie",
     colorOnlyHint: "nur im Farbmodus",
+  },
+  guidelines: {
+    title: "Hilfslinien",
+    subtitle: "Ziehe zwischen Gitterpunkten, um eine präzise Linie zu zeichnen.",
+    color: "Linienfarbe",
+    style: "Linienstil",
+    solid: "Durchgezogen",
+    dashed: "Gestrichelt",
+    deleteSelected: "Löschen",
+    clearAll: "Alle löschen",
+    hint: "Klicke eine Linie an, um sie auszuwählen. Drücke Entf zum Löschen. Rastet auf H/V und 45° ein.",
   },
   canvas: {
     title: "Leinwand-Setup",
@@ -583,7 +631,19 @@ const pl: Dict = {
     select: "Zaznacz",
     text: "Tekst",
     ruler: "Linijka",
+    guideline: "Linia pomocnicza",
     colorOnlyHint: "tylko w trybie koloru",
+  },
+  guidelines: {
+    title: "Linie pomocnicze",
+    subtitle: "Przeciągnij między punktami siatki, aby narysować precyzyjną linię.",
+    color: "Kolor linii",
+    style: "Styl linii",
+    solid: "Ciągła",
+    dashed: "Przerywana",
+    deleteSelected: "Usuń",
+    clearAll: "Wyczyść",
+    hint: "Kliknij linię, aby ją zaznaczyć. Wciśnij Delete, aby usunąć. Linie zatrzaskują się na H/V i 45°.",
   },
   canvas: {
     title: "Ustawienia płótna",

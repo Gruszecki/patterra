@@ -36,8 +36,8 @@ export function LanguageSwitcher() {
             onClick={() => setLang(l.id)}
             className={l.id === lang ? "font-semibold" : ""}
           >
-            <span className="mr-2 text-base leading-none" aria-hidden>
-              {l.flag}
+            <span className="mr-2 text-xs font-semibold leading-none" aria-hidden>
+              {l.abbr}
             </span>
             {l.label}
           </DropdownMenuItem>

@@ -413,13 +413,35 @@ function Index() {
     : null;
 
   const openSave = useCallback(() => {
+    if (!user) {
+      setAuthOpen(true);
+      toast.info(t.auth.saveRequiresAccount);
+      return;
+    }
     setPatternsMode("save");
     setPatternsOpen(true);
-  }, []);
+  }, [user, t]);
   const openLoad = useCallback(() => {
+    if (!user) {
+      setAuthOpen(true);
+      toast.info(t.auth.loadRequiresAccount);
+      return;
+    }
     setPatternsMode("load");
     setPatternsOpen(true);
-  }, []);
+  }, [user, t]);
+
+  // Migrate any browser-stored patterns into the user's account on first login.
+  useEffect(() => {
+    if (!user) return;
+    migrateLocalPatterns(user.id)
+      .then((n) => {
+        if (n > 0) toast.success(t.auth.migrated(n));
+      })
+      .catch((e) => {
+        console.error("Pattern migration failed", e);
+      });
+  }, [user, t]);
 
   const handleSaved = useCallback((p: SavedPattern) => {
     setCurrentId(p.id);

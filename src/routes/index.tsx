@@ -23,6 +23,7 @@ import {
   type Tool,
 } from "@/lib/tools";
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
+import type { Guideline, GuidelineStyle } from "@/lib/guidelines";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
@@ -94,6 +95,21 @@ function Index() {
   const [segmentMode, setSegmentMode] = useState<SegmentCountMode>("off");
   // Anchoring side: in "single" this is the side; in "alt" it's the bottom row.
   const [segmentSide, setSegmentSide] = useState<SegmentSide>("right");
+  // Guidelines layer (independent of grid colors and symbols).
+  const [guidelines, setGuidelines] = useState<Guideline[]>([]);
+  const [selectedGuidelineId, setSelectedGuidelineId] = useState<string | null>(null);
+  const [guidelineColor, setGuidelineColor] = useState<string>("#e11d48");
+  const [guidelineStyle, setGuidelineStyle] = useState<GuidelineStyle>("solid");
+
+  const handleDeleteSelectedGuideline = useCallback(() => {
+    if (!selectedGuidelineId) return;
+    setGuidelines((prev) => prev.filter((g) => g.id !== selectedGuidelineId));
+    setSelectedGuidelineId(null);
+  }, [selectedGuidelineId]);
+  const handleClearAllGuidelines = useCallback(() => {
+    setGuidelines([]);
+    setSelectedGuidelineId(null);
+  }, []);
 
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;

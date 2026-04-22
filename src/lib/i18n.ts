@@ -128,6 +128,25 @@ export type Dict = {
     apply: string;
     rotate: string;
   };
+  auth: {
+    signIn: string;
+    signOut: string;
+    account: string;
+    signInTitle: string;
+    signInDesc: string;
+    emailLabel: string;
+    sendCode: string;
+    codeTitle: string;
+    codeDesc: (email: string) => string;
+    verifying: string;
+    useDifferentEmail: string;
+    invalidEmail: string;
+    codeSent: string;
+    signedIn: string;
+    saveRequiresAccount: string;
+    loadRequiresAccount: string;
+    migrated: (n: number) => string;
+  };
 };
 
 const en: Dict = {

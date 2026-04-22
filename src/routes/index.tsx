@@ -5,8 +5,9 @@ import { TopBar } from "@/components/TopBar";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { PatternsDialog } from "@/components/PatternsDialog";
+import { AuthDialog } from "@/components/AuthDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
-import type { SavedPattern } from "@/lib/patterns";
+import { migrateLocalPatterns, type SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
 import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
@@ -25,6 +26,7 @@ import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -70,6 +72,8 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
 
 function Index() {
   const { t } = useI18n();
+  const { user } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);

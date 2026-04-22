@@ -324,6 +324,26 @@ export function PatternCanvas({
     }
   }, [tool]);
 
+  // Guideline tool: in-progress draft + flag.
+  const [guideDraft, setGuideDraft] = useState<{
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+  } | null>(null);
+  const isDrawingGuideRef = useRef(false);
+
+  // Convert pointer event → fractional cell coords (intersection space).
+  const fractionalCellFromEvent = useCallback(
+    (e: { clientX: number; clientY: number; currentTarget: EventTarget & Element }) => {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const x = (e.clientX - rect.left) / cellW;
+      const y = (e.clientY - rect.top) / cellH;
+      return { x, y };
+    },
+    [cellW, cellH],
+  );
+
   useEffect(() => {
     const stop = () => {
       isPaintingRef.current = false;

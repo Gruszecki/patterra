@@ -329,6 +329,20 @@ export function PatternCanvas({
   } | null>(null);
   const isDrawingGuideRef = useRef(false);
 
+  // In-progress edit of an existing guideline (move whole or move endpoint).
+  // Render uses the live override; history is only committed on pointer-up.
+  const editGuideRef = useRef<
+    | {
+        id: string;
+        mode: "whole" | "p0" | "p1";
+        startX: number;
+        startY: number;
+        original: Guideline;
+      }
+    | null
+  >(null);
+  const [liveEdit, setLiveEdit] = useState<Guideline | null>(null);
+
   // Convert pointer event → fractional cell coords (intersection space).
   const fractionalCellFromEvent = useCallback(
     (e: { clientX: number; clientY: number; currentTarget: EventTarget & Element }) => {
@@ -359,6 +373,10 @@ export function PatternCanvas({
         isDrawingGuideRef.current = false;
         setGuideDraft(null);
       }
+      if (editGuideRef.current) {
+        editGuideRef.current = null;
+        setLiveEdit(null);
+      }
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
@@ -382,7 +400,7 @@ export function PatternCanvas({
       ? "cursor-cell"
       : tool === "ruler"
         ? "cursor-crosshair"
-        : tool === "guideline"
+        : isGuidelineTool(tool)
           ? "cursor-crosshair"
           : tool === "select"
             ? isMovingRef.current

@@ -2,7 +2,7 @@
 export type Language = "en" | "es" | "de" | "pl";
 
 export const LANGUAGES: { id: Language; label: string; flag: string; abbr: string }[] = [
-  { id: "en", label: "English", flag: "🇺🇸", abbr: "EN" },
+  { id: "en", label: "English", flag: "🇬🇧", abbr: "EN" },
   { id: "es", label: "Español", flag: "🇪🇸", abbr: "ES" },
   { id: "de", label: "Deutsch", flag: "🇩🇪", abbr: "DE" },
   { id: "pl", label: "Polski", flag: "🇵🇱", abbr: "PL" },

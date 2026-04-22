@@ -17,6 +17,14 @@ import type { LayerMode } from "@/lib/layers";
 import { getSymbol, readableInk } from "@/lib/symbols";
 import { RowSegmentCounts } from "./RowSegmentCounts";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
+import {
+  type Guideline,
+  constrainEndpoint,
+  distancePointToSegment,
+  makeGuidelineId,
+  snapToIntersection,
+  type GuidelineStyle,
+} from "@/lib/guidelines";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 6;
@@ -84,6 +92,12 @@ interface Props {
   onTextCancel: () => void;
   segmentMode: SegmentCountMode;
   segmentSide: SegmentSide;
+  guidelines: Guideline[];
+  selectedGuidelineId: string | null;
+  onGuidelinesChange: (next: Guideline[]) => void;
+  onSelectGuideline: (id: string | null) => void;
+  guidelineColor: string;
+  guidelineStyle: GuidelineStyle;
 }
 
 export function PatternCanvas({
@@ -114,6 +128,12 @@ export function PatternCanvas({
   onTextCancel,
   segmentMode,
   segmentSide,
+  guidelines,
+  selectedGuidelineId,
+  onGuidelinesChange,
+  onSelectGuideline,
+  guidelineColor,
+  guidelineStyle,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 

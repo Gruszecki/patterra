@@ -1,4 +1,4 @@
-import { Brush, Eraser, PaintBucket, BoxSelect, Type, Ruler } from "lucide-react";
+import { Brush, Eraser, PaintBucket, BoxSelect, Type, Ruler, Slash } from "lucide-react";
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
@@ -25,6 +25,7 @@ const TOOL_DEFS: { id: Tool; icon: typeof Brush; shortcut: string }[] = [
   { id: "select", icon: BoxSelect, shortcut: "S" },
   { id: "text", icon: Type, shortcut: "T" },
   { id: "ruler", icon: Ruler, shortcut: "R" },
+  { id: "guideline", icon: Slash, shortcut: "G" },
 ];
 
 interface Props {
@@ -70,6 +71,7 @@ export function ToolsSidebar({
     select: t.tools.select,
     text: t.tools.text,
     ruler: t.tools.ruler,
+    guideline: t.tools.guideline,
   };
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">

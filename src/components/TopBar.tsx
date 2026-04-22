@@ -42,7 +42,7 @@ export function TopBar({
         </div>
         <div className="leading-tight">
           <h1 className="font-display text-xl font-semibold text-foreground">{t.app.title}</h1>
-          <p className="text-xs text-muted-foreground">
+          <p suppressHydrationWarning className="text-xs text-muted-foreground">
             {currentName ? currentName : t.app.tagline}
           </p>
         </div>

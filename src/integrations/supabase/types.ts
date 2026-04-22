@@ -14,7 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      patterns: {
+        Row: {
+          config: Json
+          created_at: string
+          grid: Json
+          id: string
+          name: string
+          symbols: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          config: Json
+          created_at?: string
+          grid: Json
+          id?: string
+          name: string
+          symbols?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          grid?: Json
+          id?: string
+          name?: string
+          symbols?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

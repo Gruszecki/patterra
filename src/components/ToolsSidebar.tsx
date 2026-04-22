@@ -4,7 +4,9 @@ import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
 import { SymbolPalette } from "./SymbolPalette";
 import { SegmentCountsPanel } from "./SegmentCountsPanel";
+import { GuidelinePanel } from "./GuidelinePanel";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
+import type { GuidelineStyle } from "@/lib/guidelines";
 import { useI18n } from "@/hooks/use-i18n";
 
 import type { Tool } from "@/lib/tools";
@@ -44,6 +46,14 @@ interface Props {
   onSegmentModeChange: (mode: SegmentCountMode) => void;
   segmentSide: SegmentSide;
   onSegmentSwitchSide: () => void;
+  guidelineColor: string;
+  onGuidelineColorChange: (c: string) => void;
+  guidelineStyle: GuidelineStyle;
+  onGuidelineStyleChange: (s: GuidelineStyle) => void;
+  guidelineCount: number;
+  hasSelectedGuideline: boolean;
+  onDeleteSelectedGuideline: () => void;
+  onClearAllGuidelines: () => void;
 }
 
 export function ToolsSidebar({
@@ -62,6 +72,14 @@ export function ToolsSidebar({
   onSegmentModeChange,
   segmentSide,
   onSegmentSwitchSide,
+  guidelineColor,
+  onGuidelineColorChange,
+  guidelineStyle,
+  onGuidelineStyleChange,
+  guidelineCount,
+  hasSelectedGuideline,
+  onDeleteSelectedGuideline,
+  onClearAllGuidelines,
 }: Props) {
   const { t } = useI18n();
   const toolLabel: Record<Tool, string> = {
@@ -185,6 +203,19 @@ export function ToolsSidebar({
         side={segmentSide}
         onSwitchSide={onSegmentSwitchSide}
       />
+
+      {tool === "guideline" && (
+        <GuidelinePanel
+          color={guidelineColor}
+          onColorChange={onGuidelineColorChange}
+          style={guidelineStyle}
+          onStyleChange={onGuidelineStyleChange}
+          hasSelected={hasSelectedGuideline}
+          onDeleteSelected={onDeleteSelectedGuideline}
+          count={guidelineCount}
+          onClearAll={onClearAllGuidelines}
+        />
+      )}
     </aside>
   );
 }

@@ -521,6 +521,7 @@ function Index() {
         onPaste={pasteMode ? cancelPaste : startPaste}
         onSave={openSave}
         onOpenLoad={openLoad}
+        onSignIn={() => setAuthOpen(true)}
         currentName={currentName}
       />
       <div className="flex flex-1 overflow-hidden">
@@ -582,7 +583,9 @@ function Index() {
         currentName={currentName ?? ""}
         onSaved={handleSaved}
         onLoad={handleLoad}
+        onRequestSignIn={() => setAuthOpen(true)}
       />
+      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
     </div>
   );
 }

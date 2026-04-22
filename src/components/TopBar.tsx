@@ -136,6 +136,41 @@ export function TopBar({
           <Save className="mr-2 h-4 w-4" />
           {t.topbar.savePattern}
         </Button>
+        {user ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={t.auth.account}
+                title={user.email ?? t.auth.account}
+                className="ml-1 rounded-full border-border/60 bg-card/60 shadow-[var(--shadow-soft)] hover:bg-card"
+              >
+                <UserIcon className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
+                {user.email}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => signOut()}>
+                <LogOut className="mr-2 h-4 w-4" />
+                {t.auth.signOut}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <Button
+            variant="outline"
+            onClick={onSignIn}
+            title={t.auth.signIn}
+            className="ml-1 rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
+          >
+            <LogIn className="mr-1.5 h-4 w-4" />
+            {t.auth.signIn}
+          </Button>
+        )}
       </div>
     </header>
   );

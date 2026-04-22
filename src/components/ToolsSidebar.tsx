@@ -5,6 +5,7 @@ import { YarnPalette } from "./YarnPalette";
 import { SymbolPalette } from "./SymbolPalette";
 import { SegmentCountsPanel } from "./SegmentCountsPanel";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
+import { useI18n } from "@/hooks/use-i18n";
 
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
@@ -17,13 +18,13 @@ interface PaletteApi {
   resetPalette: () => void;
 }
 
-const tools: { id: Tool; icon: typeof Brush; label: string; shortcut: string }[] = [
-  { id: "brush", icon: Brush, label: "Brush", shortcut: "B" },
-  { id: "eraser", icon: Eraser, label: "Eraser", shortcut: "E" },
-  { id: "fill", icon: PaintBucket, label: "Fill", shortcut: "F" },
-  { id: "select", icon: BoxSelect, label: "Select", shortcut: "S" },
-  { id: "text", icon: Type, label: "Text", shortcut: "T" },
-  { id: "ruler", icon: Ruler, label: "Ruler", shortcut: "R" },
+const TOOL_DEFS: { id: Tool; icon: typeof Brush; shortcut: string }[] = [
+  { id: "brush", icon: Brush, shortcut: "B" },
+  { id: "eraser", icon: Eraser, shortcut: "E" },
+  { id: "fill", icon: PaintBucket, shortcut: "F" },
+  { id: "select", icon: BoxSelect, shortcut: "S" },
+  { id: "text", icon: Type, shortcut: "T" },
+  { id: "ruler", icon: Ruler, shortcut: "R" },
 ];
 
 interface Props {

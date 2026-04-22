@@ -932,25 +932,69 @@ export function PatternCanvas({
               style={{ touchAction: "none" }}
               onPointerDown={(e) => {
                 if (spaceDown) return; // pan mode owns the gesture
-                if (tool === "guideline") {
-                  // Guideline drag — operates in intersection space.
+                if (isGuidelineTool(tool)) {
+                  // Guideline interactions — operate in intersection space.
                   const f = fractionalCellFromEvent(e);
-                  const snap = snapToIntersection(f.x, f.y, cols, rows);
-                  // Click on existing line → select it; otherwise begin a draft.
-                  let hit: string | null = null;
                   const tol = Math.max(0.25, 8 / Math.max(cellW, cellH));
+                  const endpointTol = Math.max(0.4, 12 / Math.max(cellW, cellH));
+
+                  // 1) Hit-test endpoints of the currently-selected line first
+                  //    so users can grab a handle even if it overlaps another line.
+                  if (selectedGuidelineId) {
+                    const sel = guidelines.find((g) => g.id === selectedGuidelineId);
+                    if (sel) {
+                      const d0 = Math.hypot(f.x - sel.x0, f.y - sel.y0);
+                      const d1 = Math.hypot(f.x - sel.x1, f.y - sel.y1);
+                      if (d0 <= endpointTol && d0 <= d1) {
+                        editGuideRef.current = {
+                          id: sel.id,
+                          mode: "p0",
+                          startX: f.x,
+                          startY: f.y,
+                          original: sel,
+                        };
+                        setLiveEdit(sel);
+                        return;
+                      }
+                      if (d1 <= endpointTol) {
+                        editGuideRef.current = {
+                          id: sel.id,
+                          mode: "p1",
+                          startX: f.x,
+                          startY: f.y,
+                          original: sel,
+                        };
+                        setLiveEdit(sel);
+                        return;
+                      }
+                    }
+                  }
+
+                  // 2) Hit-test any line body → select + start whole-line drag.
+                  let hit: Guideline | null = null;
                   for (let i = guidelines.length - 1; i >= 0; i--) {
                     const g = guidelines[i];
                     const d = distancePointToSegment(f.x, f.y, g.x0, g.y0, g.x1, g.y1);
                     if (d <= tol) {
-                      hit = g.id;
+                      hit = g;
                       break;
                     }
                   }
                   if (hit) {
-                    onSelectGuideline(hit);
+                    onSelectGuideline(hit.id);
+                    editGuideRef.current = {
+                      id: hit.id,
+                      mode: "whole",
+                      startX: f.x,
+                      startY: f.y,
+                      original: hit,
+                    };
+                    setLiveEdit(hit);
                     return;
                   }
+
+                  // 3) Empty space → begin drafting a new guideline.
+                  const snap = snapToIntersection(f.x, f.y, cols, rows);
                   onSelectGuideline(null);
                   isDrawingGuideRef.current = true;
                   setGuideDraft({ x0: snap.x, y0: snap.y, x1: snap.x, y1: snap.y });

@@ -16,6 +16,7 @@ import {
   clearSelection as clearSelectionCells,
   copySelection,
   floodFill,
+  isGuidelineTool,
   moveSelection,
   pasteStamp,
   transformSelection,
@@ -23,7 +24,7 @@ import {
   type Tool,
 } from "@/lib/tools";
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
-import type { Guideline, GuidelineStyle } from "@/lib/guidelines";
+import type { Guideline } from "@/lib/guidelines";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
@@ -52,10 +53,11 @@ const DEFAULT_CONFIG: CanvasConfig = {
 
 type CellLayer = (string | null)[][];
 
-// Snapshot of both layers used as one undoable unit.
+// Snapshot of all editable layers used as one undoable unit.
 interface GridState {
   colors: CellLayer;
   symbols: CellLayer;
+  guidelines: Guideline[];
 }
 
 function makeLayer(rows: number, cols: number, prev?: CellLayer): CellLayer {
@@ -68,6 +70,7 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
   return {
     colors: makeLayer(rows, cols, prev?.colors),
     symbols: makeLayer(rows, cols, prev?.symbols),
+    guidelines: prev?.guidelines ?? [],
   };
 }
 

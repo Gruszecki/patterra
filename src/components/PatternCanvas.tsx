@@ -909,6 +909,15 @@ export function PatternCanvas({
                 paintFromEvent(r, c, false);
               }}
               onPointerMove={(e) => {
+                if (isDrawingGuideRef.current && guideDraft) {
+                  const f = fractionalCellFromEvent(e);
+                  const constrained = constrainEndpoint(guideDraft.x0, guideDraft.y0, f.x, f.y);
+                  const snap = snapToIntersection(constrained.x, constrained.y, cols, rows);
+                  setGuideDraft((prev) =>
+                    prev ? { ...prev, x1: snap.x, y1: snap.y } : prev,
+                  );
+                  return;
+                }
                 const cell = cellFromEvent(e);
                 // Always update hover indicator (cheap state — single object).
                 if (cell) {
@@ -932,6 +941,25 @@ export function PatternCanvas({
                 queueMove(cell.r, cell.c);
               }}
               onPointerUp={() => {
+                if (isDrawingGuideRef.current) {
+                  isDrawingGuideRef.current = false;
+                  const draft = guideDraft;
+                  setGuideDraft(null);
+                  if (draft && (draft.x0 !== draft.x1 || draft.y0 !== draft.y1)) {
+                    const newGuide: Guideline = {
+                      id: makeGuidelineId(),
+                      x0: draft.x0,
+                      y0: draft.y0,
+                      x1: draft.x1,
+                      y1: draft.y1,
+                      color: guidelineColor,
+                      style: guidelineStyle,
+                    };
+                    onGuidelinesChange([...guidelines, newGuide]);
+                    onSelectGuideline(newGuide.id);
+                  }
+                  return;
+                }
                 if (isMovingRef.current) {
                   const off = moveOffset;
                   isMovingRef.current = false;

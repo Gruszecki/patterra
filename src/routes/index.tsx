@@ -24,6 +24,7 @@ import {
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette } from "@/hooks/use-palette";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -68,6 +69,7 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
 }
 
 function Index() {
+  const { t } = useI18n();
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
@@ -253,7 +255,7 @@ function Index() {
     const cellAspect = config.rowGauge / config.stitchGauge;
     const result = rasterizeText(textObject, config.rows, config.cols, cellAspect);
     if (!result || result.stamp.length === 0) {
-      toast.error("Nothing to apply — text is empty or off-canvas");
+      toast.error(t.toasts.nothingToApply);
       setTextObject(null);
       return;
     }
@@ -262,8 +264,8 @@ function Index() {
       colors: pasteStamp(prev.colors, result.stamp, result.anchorRow, result.anchorCol),
     }));
     setTextObject(null);
-    toast.success("Text applied");
-  }, [textObject, config.rows, config.cols, config.rowGauge, config.stitchGauge, history]);
+    toast.success(t.toasts.textApplied);
+  }, [textObject, config.rows, config.cols, config.rowGauge, config.stitchGauge, history, t]);
 
   const handleTextCancel = useCallback(() => {
     setTextObject(null);
@@ -418,8 +420,8 @@ function Index() {
   const handleSaved = useCallback((p: SavedPattern) => {
     setCurrentId(p.id);
     setCurrentName(p.name);
-    toast.success(`Saved "${p.name}"`);
-  }, []);
+    toast.success(t.toasts.saved(p.name));
+  }, [t]);
 
   const handleLoad = useCallback(
     (p: SavedPattern) => {
@@ -434,9 +436,9 @@ function Index() {
       history.reset({ colors, symbols: sym });
       setCurrentId(p.id);
       setCurrentName(p.name);
-      toast.success(`Loaded "${p.name}"`);
+      toast.success(t.toasts.loaded(p.name));
     },
-    [history],
+    [history, t],
   );
 
   // Tool selection shortcuts (B/E/F/S/T). Disabled while typing or editing text.

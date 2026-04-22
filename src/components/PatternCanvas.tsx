@@ -1047,6 +1047,34 @@ export function PatternCanvas({
                   );
                   return;
                 }
+                if (editGuideRef.current) {
+                  const f = fractionalCellFromEvent(e);
+                  const ed = editGuideRef.current;
+                  const o = ed.original;
+                  if (ed.mode === "whole") {
+                    // Snap translation in whole-intersection steps.
+                    const dx = Math.round(f.x - ed.startX);
+                    const dy = Math.round(f.y - ed.startY);
+                    const nx0 = Math.max(0, Math.min(cols, o.x0 + dx));
+                    const ny0 = Math.max(0, Math.min(rows, o.y0 + dy));
+                    const nx1 = Math.max(0, Math.min(cols, o.x1 + dx));
+                    const ny1 = Math.max(0, Math.min(rows, o.y1 + dy));
+                    setLiveEdit({ ...o, x0: nx0, y0: ny0, x1: nx1, y1: ny1 });
+                  } else {
+                    // Move just one endpoint; constrain to H/V/diagonal vs the
+                    // fixed end, then snap to a grid intersection.
+                    const fixedX = ed.mode === "p0" ? o.x1 : o.x0;
+                    const fixedY = ed.mode === "p0" ? o.y1 : o.y0;
+                    const constrained = constrainEndpoint(fixedX, fixedY, f.x, f.y);
+                    const snap = snapToIntersection(constrained.x, constrained.y, cols, rows);
+                    if (ed.mode === "p0") {
+                      setLiveEdit({ ...o, x0: snap.x, y0: snap.y });
+                    } else {
+                      setLiveEdit({ ...o, x1: snap.x, y1: snap.y });
+                    }
+                  }
+                  return;
+                }
                 const cell = cellFromEvent(e);
                 // Always update hover indicator (cheap state — single object).
                 if (cell) {
@@ -1081,11 +1109,29 @@ export function PatternCanvas({
                       y0: draft.y0,
                       x1: draft.x1,
                       y1: draft.y1,
-                      color: guidelineColor,
-                      style: guidelineStyle,
+                      color: selectedColor,
+                      style: tool === "guideline-dashed" ? "dashed" : "solid",
                     };
                     onGuidelinesChange([...guidelines, newGuide]);
                     onSelectGuideline(newGuide.id);
+                  }
+                  return;
+                }
+                if (editGuideRef.current) {
+                  const ed = editGuideRef.current;
+                  const live = liveEdit;
+                  editGuideRef.current = null;
+                  setLiveEdit(null);
+                  if (
+                    live &&
+                    (live.x0 !== ed.original.x0 ||
+                      live.y0 !== ed.original.y0 ||
+                      live.x1 !== ed.original.x1 ||
+                      live.y1 !== ed.original.y1)
+                  ) {
+                    onGuidelinesChange(
+                      guidelines.map((g) => (g.id === ed.id ? live : g)),
+                    );
                   }
                   return;
                 }

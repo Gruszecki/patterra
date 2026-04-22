@@ -1,12 +1,10 @@
-import { Brush, Eraser, PaintBucket, BoxSelect, Type, Ruler, Slash } from "lucide-react";
+import { Brush, Eraser, PaintBucket, BoxSelect, Type, Ruler, Slash, Minus } from "lucide-react";
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
 import { SymbolPalette } from "./SymbolPalette";
 import { SegmentCountsPanel } from "./SegmentCountsPanel";
-import { GuidelinePanel } from "./GuidelinePanel";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
-import type { GuidelineStyle } from "@/lib/guidelines";
 import { useI18n } from "@/hooks/use-i18n";
 
 import type { Tool } from "@/lib/tools";
@@ -27,7 +25,8 @@ const TOOL_DEFS: { id: Tool; icon: typeof Brush; shortcut: string }[] = [
   { id: "select", icon: BoxSelect, shortcut: "S" },
   { id: "text", icon: Type, shortcut: "T" },
   { id: "ruler", icon: Ruler, shortcut: "R" },
-  { id: "guideline", icon: Slash, shortcut: "G" },
+  { id: "guideline-solid", icon: Minus, shortcut: "G" },
+  { id: "guideline-dashed", icon: Slash, shortcut: "D" },
 ];
 
 interface Props {
@@ -46,14 +45,6 @@ interface Props {
   onSegmentModeChange: (mode: SegmentCountMode) => void;
   segmentSide: SegmentSide;
   onSegmentSwitchSide: () => void;
-  guidelineColor: string;
-  onGuidelineColorChange: (c: string) => void;
-  guidelineStyle: GuidelineStyle;
-  onGuidelineStyleChange: (s: GuidelineStyle) => void;
-  guidelineCount: number;
-  hasSelectedGuideline: boolean;
-  onDeleteSelectedGuideline: () => void;
-  onClearAllGuidelines: () => void;
 }
 
 export function ToolsSidebar({
@@ -72,14 +63,6 @@ export function ToolsSidebar({
   onSegmentModeChange,
   segmentSide,
   onSegmentSwitchSide,
-  guidelineColor,
-  onGuidelineColorChange,
-  guidelineStyle,
-  onGuidelineStyleChange,
-  guidelineCount,
-  hasSelectedGuideline,
-  onDeleteSelectedGuideline,
-  onClearAllGuidelines,
 }: Props) {
   const { t } = useI18n();
   const toolLabel: Record<Tool, string> = {
@@ -89,7 +72,8 @@ export function ToolsSidebar({
     select: t.tools.select,
     text: t.tools.text,
     ruler: t.tools.ruler,
-    guideline: t.tools.guideline,
+    "guideline-solid": t.tools.guidelineSolid,
+    "guideline-dashed": t.tools.guidelineDashed,
   };
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
@@ -203,19 +187,6 @@ export function ToolsSidebar({
         side={segmentSide}
         onSwitchSide={onSegmentSwitchSide}
       />
-
-      {tool === "guideline" && (
-        <GuidelinePanel
-          color={guidelineColor}
-          onColorChange={onGuidelineColorChange}
-          style={guidelineStyle}
-          onStyleChange={onGuidelineStyleChange}
-          hasSelected={hasSelectedGuideline}
-          onDeleteSelected={onDeleteSelectedGuideline}
-          count={guidelineCount}
-          onClearAll={onClearAllGuidelines}
-        />
-      )}
     </aside>
   );
 }

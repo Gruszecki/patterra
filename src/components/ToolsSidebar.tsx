@@ -145,7 +145,7 @@ export function ToolsSidebar({
                 : "text-muted-foreground hover:bg-card hover:text-foreground"
             }`}
           >
-            Colors
+            {t.palette.colors}
           </button>
           <button
             role="tab"
@@ -158,7 +158,7 @@ export function ToolsSidebar({
                 : "text-muted-foreground hover:bg-card hover:text-foreground"
             }`}
           >
-            Symbols
+            {t.palette.symbols}
           </button>
         </div>
 

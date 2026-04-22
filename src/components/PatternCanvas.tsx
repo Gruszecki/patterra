@@ -359,6 +359,10 @@ export function PatternCanvas({
         isRulingRef.current = false;
         setRuler(null);
       }
+      if (isDrawingGuideRef.current) {
+        isDrawingGuideRef.current = false;
+        setGuideDraft(null);
+      }
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;

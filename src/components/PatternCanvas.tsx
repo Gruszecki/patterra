@@ -844,6 +844,73 @@ export function PatternCanvas({
               className="pointer-events-none absolute inset-0 block h-full w-full select-none rounded-lg"
               style={{ width: gridW, height: gridH }}
             />
+            {/* Guidelines layer — purely visual; clicks are handled by the interaction layer above. */}
+            {(guidelines.length > 0 || guideDraft) && (
+              <svg
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                width={gridW}
+                height={gridH}
+                style={{ overflow: "visible" }}
+              >
+                {guidelines.map((g) => {
+                  const x1 = g.x0 * cellW;
+                  const y1 = g.y0 * cellH;
+                  const x2 = g.x1 * cellW;
+                  const y2 = g.y1 * cellH;
+                  const selected = g.id === selectedGuidelineId;
+                  const dash = g.style === "dashed" ? "8 5" : undefined;
+                  return (
+                    <g key={g.id}>
+                      {selected && (
+                        <line
+                          x1={x1}
+                          y1={y1}
+                          x2={x2}
+                          y2={y2}
+                          stroke="white"
+                          strokeOpacity={0.85}
+                          strokeWidth={5}
+                          strokeLinecap="round"
+                          shapeRendering="geometricPrecision"
+                        />
+                      )}
+                      <line
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke={g.color}
+                        strokeWidth={2}
+                        strokeLinecap={g.style === "dashed" ? "butt" : "round"}
+                        strokeDasharray={dash}
+                        shapeRendering="geometricPrecision"
+                      />
+                      {selected && (
+                        <>
+                          <circle cx={x1} cy={y1} r={4} fill={g.color} stroke="white" strokeWidth={1.5} />
+                          <circle cx={x2} cy={y2} r={4} fill={g.color} stroke="white" strokeWidth={1.5} />
+                        </>
+                      )}
+                    </g>
+                  );
+                })}
+                {guideDraft && (
+                  <line
+                    x1={guideDraft.x0 * cellW}
+                    y1={guideDraft.y0 * cellH}
+                    x2={guideDraft.x1 * cellW}
+                    y2={guideDraft.y1 * cellH}
+                    stroke={guidelineColor}
+                    strokeWidth={2}
+                    strokeOpacity={0.75}
+                    strokeLinecap={guidelineStyle === "dashed" ? "butt" : "round"}
+                    strokeDasharray={guidelineStyle === "dashed" ? "8 5" : undefined}
+                    shapeRendering="geometricPrecision"
+                  />
+                )}
+              </svg>
+            )}
             <div
               className={`absolute inset-0 select-none ${cursorClass}`}
               style={{ touchAction: "none" }}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, RotateCw, Type, X } from "lucide-react";
 import { FONT_PRESETS, getFontPreset, type FontPresetId, type TextObject } from "@/lib/text-rasterize";
+import { useI18n } from "@/hooks/use-i18n";
 
 interface Props {
   object: TextObject;
@@ -38,6 +39,7 @@ export function TextOverlay({
   onConfirm,
   onCancel,
 }: Props) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(true);
   const dragRef = useRef<DragMode>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -219,7 +221,7 @@ export function TextOverlay({
             onPointerDown={startRotate}
             className="absolute left-1/2 flex h-6 w-6 -translate-x-1/2 cursor-grab items-center justify-center rounded-full border-2 border-primary bg-card text-primary shadow"
             style={{ top: -28, touchAction: "none" }}
-            title="Rotate"
+            title={t.text.rotate}
           >
             <RotateCw className="h-3 w-3" />
           </div>
@@ -257,7 +259,7 @@ export function TextOverlay({
                 onCancel();
               }
             }}
-            placeholder="Type text…"
+            placeholder={t.text.typePlaceholder}
             className="h-8 flex-1 rounded-md border border-input bg-transparent px-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -285,19 +287,19 @@ export function TextOverlay({
               type="button"
               onClick={onCancel}
               className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted"
-              title="Cancel (Esc)"
+              title={t.text.cancel}
             >
               <X className="h-3 w-3" />
-              Cancel
+              {t.text.cancel}
             </button>
             <button
               type="button"
               onClick={onConfirm}
               className="flex items-center gap-1 rounded-md bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
-              title="Apply (Enter)"
+              title={t.text.apply}
             >
               <Check className="h-3 w-3" />
-              Apply
+              {t.text.apply}
             </button>
           </div>
         </div>

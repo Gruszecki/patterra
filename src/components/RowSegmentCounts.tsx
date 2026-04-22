@@ -30,6 +30,7 @@ export function RowSegmentCounts({
   side,
   renderSide,
 }: Props) {
+  const { t } = useI18n();
   const perRow = useMemo(() => {
     if (mode === "off") return [];
     return Array.from({ length: rows }, (_, r) => rowSegments(grid[r]));
@@ -76,7 +77,7 @@ export function RowSegmentCounts({
                 <span
                   key={seg.start}
                   className="rounded-md border border-border/50 bg-card/85 px-1.5 py-0.5 font-mono font-medium text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm"
-                  title={`${seg.length} stitches`}
+                  title={t.segments.stitchesTitle(seg.length)}
                   style={{
                     borderLeftColor: renderSide === "right" && seg.value ? seg.value : undefined,
                     borderRightColor: renderSide === "left" && seg.value ? seg.value : undefined,

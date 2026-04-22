@@ -35,7 +35,19 @@ export type Dict = {
     select: string;
     text: string;
     ruler: string;
+    guideline: string;
     colorOnlyHint: string;
+  };
+  guidelines: {
+    title: string;
+    subtitle: string;
+    color: string;
+    style: string;
+    solid: string;
+    dashed: string;
+    deleteSelected: string;
+    clearAll: string;
+    hint: string;
   };
   canvas: {
     title: string;

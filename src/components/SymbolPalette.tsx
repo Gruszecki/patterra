@@ -11,6 +11,7 @@ import {
   type StitchSymbol,
 } from "@/lib/symbols";
 import { Input } from "@/components/ui/input";
+import { useI18n } from "@/hooks/use-i18n";
 
 interface Props {
   selected: string;
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export function SymbolPalette({ selected, onSelect }: Props) {
+  const { t } = useI18n();
   const isCustomActive = selected === CUSTOM_SYMBOL_ID || isCustomSymbol(selected);
   const customText = isCustomSymbol(selected) ? customSymbolText(selected) : "";
   const current = getSymbol(selected);
@@ -41,7 +43,7 @@ export function SymbolPalette({ selected, onSelect }: Props) {
     <div>
       <div className="flex items-baseline justify-between">
         <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-          {isCustomActive ? (customText || "custom") : (current?.label ?? "—")}
+          {isCustomActive ? (customText || t.symbols.customLabel) : (current?.label ?? "—")}
         </span>
       </div>
 
@@ -77,7 +79,7 @@ export function SymbolPalette({ selected, onSelect }: Props) {
           type="button"
           onClick={handleCustomTileClick}
           aria-pressed={isCustomActive}
-          title="Custom text symbol (up to 3 chars)"
+          title={t.symbols.customTileTitle}
           className={`group flex flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 p-2 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
             isCustomActive
               ? "border-primary/60 bg-primary/10 text-primary"
@@ -89,7 +91,7 @@ export function SymbolPalette({ selected, onSelect }: Props) {
           ) : (
             <Type className="h-5 w-5 opacity-70" />
           )}
-          <span className="text-[10px] font-medium">custom</span>
+          <span className="text-[10px] font-medium">{t.symbols.customLabel}</span>
         </button>
       </div>
 
@@ -99,27 +101,26 @@ export function SymbolPalette({ selected, onSelect }: Props) {
             htmlFor="custom-symbol-text"
             className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
           >
-            Custom text (max {CUSTOM_SYMBOL_MAX_LEN})
+            {t.symbols.customTextLabel(CUSTOM_SYMBOL_MAX_LEN)}
           </label>
           <Input
             id="custom-symbol-text"
             value={customText}
             onChange={(e) => handleTextChange(e.target.value)}
             maxLength={CUSTOM_SYMBOL_MAX_LEN}
-            placeholder="e.g. M1"
+            placeholder={t.symbols.customPlaceholder}
             autoComplete="off"
             spellCheck={false}
             className="h-8 font-mono text-sm"
           />
           <p className="mt-2 text-[10px] leading-snug text-muted-foreground">
-            Click a cell with a custom symbol to edit its text.
+            {t.symbols.editHint}
           </p>
         </div>
       )}
 
       <p className="mt-3 text-[10px] leading-snug text-muted-foreground">
-        Symbols sit on top of background colors. Pick "empty" to erase symbols
-        without changing the cell color.
+        {t.symbols.footer}
       </p>
     </div>
   );

@@ -5,6 +5,7 @@ import { YarnPalette } from "./YarnPalette";
 import { SymbolPalette } from "./SymbolPalette";
 import { SegmentCountsPanel } from "./SegmentCountsPanel";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
+import { useI18n } from "@/hooks/use-i18n";
 
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
@@ -17,13 +18,13 @@ interface PaletteApi {
   resetPalette: () => void;
 }
 
-const tools: { id: Tool; icon: typeof Brush; label: string; shortcut: string }[] = [
-  { id: "brush", icon: Brush, label: "Brush", shortcut: "B" },
-  { id: "eraser", icon: Eraser, label: "Eraser", shortcut: "E" },
-  { id: "fill", icon: PaintBucket, label: "Fill", shortcut: "F" },
-  { id: "select", icon: BoxSelect, label: "Select", shortcut: "S" },
-  { id: "text", icon: Type, label: "Text", shortcut: "T" },
-  { id: "ruler", icon: Ruler, label: "Ruler", shortcut: "R" },
+const TOOL_DEFS: { id: Tool; icon: typeof Brush; shortcut: string }[] = [
+  { id: "brush", icon: Brush, shortcut: "B" },
+  { id: "eraser", icon: Eraser, shortcut: "E" },
+  { id: "fill", icon: PaintBucket, shortcut: "F" },
+  { id: "select", icon: BoxSelect, shortcut: "S" },
+  { id: "text", icon: Type, shortcut: "T" },
+  { id: "ruler", icon: Ruler, shortcut: "R" },
 ];
 
 interface Props {
@@ -61,20 +62,30 @@ export function ToolsSidebar({
   segmentSide,
   onSegmentSwitchSide,
 }: Props) {
+  const { t } = useI18n();
+  const toolLabel: Record<Tool, string> = {
+    brush: t.tools.brush,
+    eraser: t.tools.eraser,
+    fill: t.tools.fill,
+    select: t.tools.select,
+    text: t.tools.text,
+    ruler: t.tools.ruler,
+  };
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
       <div>
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Tools
+          {t.tools.title}
         </h2>
-        <p className="mt-1 text-xs text-muted-foreground/80">Pick something to start stitching</p>
+        <p className="mt-1 text-xs text-muted-foreground/80">{t.tools.subtitle}</p>
       </div>
 
       
 
       <div className="grid grid-cols-6 gap-2">
-        {tools.map(({ id, icon: Icon, label, shortcut }) => {
+        {TOOL_DEFS.map(({ id, icon: Icon, shortcut }) => {
           const active = tool === id;
+          const label = toolLabel[id];
           // Text tool only paints colors, hide it in symbol mode for clarity.
           const disabled = mode === "symbol" && id === "text";
           return (
@@ -84,7 +95,7 @@ export function ToolsSidebar({
               aria-pressed={active}
               disabled={disabled}
               onClick={() => onSelectTool(id)}
-              title={disabled ? `${label} — color mode only` : `${label} (${shortcut})`}
+              title={disabled ? `${label} — ${t.tools.colorOnlyHint}` : `${label} (${shortcut})`}
               aria-keyshortcuts={shortcut}
               className={`group relative flex aspect-square flex-col items-center justify-center gap-1.5 border p-2 px-[8px] shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
                 active
@@ -134,7 +145,7 @@ export function ToolsSidebar({
                 : "text-muted-foreground hover:bg-card hover:text-foreground"
             }`}
           >
-            Colors
+            {t.palette.colors}
           </button>
           <button
             role="tab"
@@ -147,7 +158,7 @@ export function ToolsSidebar({
                 : "text-muted-foreground hover:bg-card hover:text-foreground"
             }`}
           >
-            Symbols
+            {t.palette.symbols}
           </button>
         </div>
 

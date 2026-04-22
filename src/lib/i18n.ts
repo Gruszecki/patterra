@@ -1,0 +1,617 @@
+// Lightweight i18n system — no external deps. English, Spanish, German, Polish.
+export type Language = "en" | "es" | "de" | "pl";
+
+export const LANGUAGES: { id: Language; label: string; flag: string }[] = [
+  { id: "en", label: "English", flag: "🇬🇧" },
+  { id: "es", label: "Español", flag: "🇪🇸" },
+  { id: "de", label: "Deutsch", flag: "🇩🇪" },
+  { id: "pl", label: "Polski", flag: "🇵🇱" },
+];
+
+export const STORAGE_KEY = "stitchly-language";
+
+export type Dict = {
+  app: {
+    title: string;
+    tagline: string;
+  };
+  topbar: {
+    toggleThemeLight: string;
+    toggleThemeDark: string;
+    undo: string;
+    redo: string;
+    paste: string;
+    cancelPaste: string;
+    patterns: string;
+    savePattern: string;
+    language: string;
+  };
+  tools: {
+    title: string;
+    subtitle: string;
+    brush: string;
+    eraser: string;
+    fill: string;
+    select: string;
+    text: string;
+    ruler: string;
+    colorOnlyHint: string;
+  };
+  canvas: {
+    title: string;
+    subtitle: string;
+    rows: string;
+    columns: string;
+    count: string;
+    stitchGauge: string;
+    rowGauge: string;
+    per10cm: string;
+    stitchShape: string;
+    width: string;
+    height: string;
+    fabricSize: string;
+    proportionPreview: string;
+  };
+  background: {
+    title: string;
+    pickColor: string;
+    canvasBgAria: string;
+    hint: string;
+  };
+  palette: {
+    colors: string;
+    symbols: string;
+    edit: string;
+    done: string;
+    add: string;
+    addColorTitle: (max: number) => string;
+    maxColorsTitle: (max: number) => string;
+    countOf: (n: number, max: number) => string;
+    reset: string;
+    resetTitle: string;
+    pickColor: string;
+    pickNewColor: string;
+    selectYarn: (c: string) => string;
+    editColor: (c: string) => string;
+    removeColor: (c: string) => string;
+  };
+  symbols: {
+    customLabel: string;
+    customTileTitle: string;
+    customTextLabel: (max: number) => string;
+    customPlaceholder: string;
+    editHint: string;
+    footer: string;
+    empty: string;
+  };
+  segments: {
+    title: string;
+    perRow: string;
+    description: string;
+    off: string;
+    single: string;
+    alt: string;
+    switchSides: string;
+    onSideHint: (side: string) => string;
+    altSideHint: (side: string) => string;
+    switchHint: string;
+    sideRight: string;
+    sideLeft: string;
+    stitchesTitle: (n: number) => string;
+  };
+  patterns: {
+    saveTitle: string;
+    loadTitle: string;
+    saveDesc: string;
+    loadDesc: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    savedHeader: (n: number) => string;
+    empty: string;
+    current: string;
+    load: string;
+    delete: (name: string) => string;
+    save: string;
+    update: string;
+    saveAsNew: string;
+    untitled: string;
+  };
+  toasts: {
+    nothingToApply: string;
+    textApplied: string;
+    saved: (name: string) => string;
+    loaded: (name: string) => string;
+  };
+  text: {
+    typePlaceholder: string;
+    cancel: string;
+    apply: string;
+    rotate: string;
+  };
+};
+
+const en: Dict = {
+  app: { title: "Stitchly", tagline: "Knitting pattern studio" },
+  topbar: {
+    toggleThemeLight: "Switch to light mode",
+    toggleThemeDark: "Switch to dark mode",
+    undo: "Undo (Ctrl+Z)",
+    redo: "Redo (Ctrl+Shift+Z)",
+    paste: "Paste (Ctrl/Cmd+V)",
+    cancelPaste: "Cancel paste (Esc)",
+    patterns: "Patterns",
+    savePattern: "Save pattern",
+    language: "Language",
+  },
+  tools: {
+    title: "Tools",
+    subtitle: "Pick something to start stitching",
+    brush: "Brush",
+    eraser: "Eraser",
+    fill: "Fill",
+    select: "Select",
+    text: "Text",
+    ruler: "Ruler",
+    colorOnlyHint: "color mode only",
+  },
+  canvas: {
+    title: "Canvas setup",
+    subtitle: "Define your pattern dimensions and gauge",
+    rows: "Rows",
+    columns: "Columns",
+    count: "count",
+    stitchGauge: "Stitch gauge",
+    rowGauge: "Row gauge",
+    per10cm: "per 10cm",
+    stitchShape: "Stitch shape",
+    width: "Width",
+    height: "Height",
+    fabricSize: "Fabric size",
+    proportionPreview: "Stitch proportion preview",
+  },
+  background: {
+    title: "Background",
+    pickColor: "Pick background color",
+    canvasBgAria: "Canvas background color",
+    hint: "Empty cells use this color",
+  },
+  palette: {
+    colors: "Colors",
+    symbols: "Symbols",
+    edit: "Edit",
+    done: "Done",
+    add: "Add",
+    addColorTitle: () => "Add color",
+    maxColorsTitle: (max) => `Max ${max} colors`,
+    countOf: (n, max) => `${n} / ${max} colors`,
+    reset: "Reset",
+    resetTitle: "Reset to default palette",
+    pickColor: "Pick color",
+    pickNewColor: "Pick new color",
+    selectYarn: (c) => `Select yarn color ${c}`,
+    editColor: (c) => `Edit color ${c}`,
+    removeColor: (c) => `Remove color ${c}`,
+  },
+  symbols: {
+    customLabel: "custom",
+    customTileTitle: "Custom text symbol (up to 3 chars)",
+    customTextLabel: (max) => `Custom text (max ${max})`,
+    customPlaceholder: "e.g. M1",
+    editHint: "Click a cell with a custom symbol to edit its text.",
+    footer:
+      'Symbols sit on top of background colors. Pick "empty" to erase symbols without changing the cell color.',
+    empty: "empty",
+  },
+  segments: {
+    title: "Stitch counts",
+    perRow: "per row",
+    description: "Auto-counts contiguous color segments next to each row.",
+    off: "Off",
+    single: "Single",
+    alt: "Alt",
+    switchSides: "Switch sides",
+    onSideHint: (side) => `On ${side} — switch sides`,
+    altSideHint: (side) => `Bottom row on ${side} — switch starting side`,
+    switchHint: "Switch sides",
+    sideRight: "right",
+    sideLeft: "left",
+    stitchesTitle: (n) => `${n} stitches`,
+  },
+  patterns: {
+    saveTitle: "Save pattern",
+    loadTitle: "Your patterns",
+    saveDesc: "Patterns are stored locally in your browser.",
+    loadDesc: "Load or remove patterns saved in this browser.",
+    nameLabel: "Pattern name",
+    namePlaceholder: "My cozy chart",
+    savedHeader: (n) => `Saved patterns (${n})`,
+    empty: "No patterns saved yet.",
+    current: "current",
+    load: "Load",
+    delete: (name) => `Delete ${name}`,
+    save: "Save",
+    update: "Update",
+    saveAsNew: "Save as new",
+    untitled: "Untitled pattern",
+  },
+  toasts: {
+    nothingToApply: "Nothing to apply — text is empty or off-canvas",
+    textApplied: "Text applied",
+    saved: (name) => `Saved "${name}"`,
+    loaded: (name) => `Loaded "${name}"`,
+  },
+  text: {
+    typePlaceholder: "Type text…",
+    cancel: "Cancel",
+    apply: "Apply",
+    rotate: "Rotate",
+  },
+};
+
+const es: Dict = {
+  app: { title: "Stitchly", tagline: "Estudio de patrones de tejido" },
+  topbar: {
+    toggleThemeLight: "Cambiar a modo claro",
+    toggleThemeDark: "Cambiar a modo oscuro",
+    undo: "Deshacer (Ctrl+Z)",
+    redo: "Rehacer (Ctrl+Shift+Z)",
+    paste: "Pegar (Ctrl/Cmd+V)",
+    cancelPaste: "Cancelar pegado (Esc)",
+    patterns: "Patrones",
+    savePattern: "Guardar patrón",
+    language: "Idioma",
+  },
+  tools: {
+    title: "Herramientas",
+    subtitle: "Elige una para empezar a tejer",
+    brush: "Pincel",
+    eraser: "Borrador",
+    fill: "Rellenar",
+    select: "Seleccionar",
+    text: "Texto",
+    ruler: "Regla",
+    colorOnlyHint: "solo en modo color",
+  },
+  canvas: {
+    title: "Configuración del lienzo",
+    subtitle: "Define las dimensiones y la muestra de tu patrón",
+    rows: "Filas",
+    columns: "Columnas",
+    count: "cantidad",
+    stitchGauge: "Muestra de puntos",
+    rowGauge: "Muestra de filas",
+    per10cm: "por 10cm",
+    stitchShape: "Forma del punto",
+    width: "Ancho",
+    height: "Alto",
+    fabricSize: "Tamaño del tejido",
+    proportionPreview: "Vista previa de proporción del punto",
+  },
+  background: {
+    title: "Fondo",
+    pickColor: "Elegir color de fondo",
+    canvasBgAria: "Color de fondo del lienzo",
+    hint: "Las celdas vacías usan este color",
+  },
+  palette: {
+    colors: "Colores",
+    symbols: "Símbolos",
+    edit: "Editar",
+    done: "Listo",
+    add: "Añadir",
+    addColorTitle: () => "Añadir color",
+    maxColorsTitle: (max) => `Máx. ${max} colores`,
+    countOf: (n, max) => `${n} / ${max} colores`,
+    reset: "Restablecer",
+    resetTitle: "Restablecer paleta por defecto",
+    pickColor: "Elegir color",
+    pickNewColor: "Elegir nuevo color",
+    selectYarn: (c) => `Seleccionar color de hilo ${c}`,
+    editColor: (c) => `Editar color ${c}`,
+    removeColor: (c) => `Quitar color ${c}`,
+  },
+  symbols: {
+    customLabel: "personalizado",
+    customTileTitle: "Símbolo de texto personalizado (hasta 3 caracteres)",
+    customTextLabel: (max) => `Texto personalizado (máx. ${max})`,
+    customPlaceholder: "p. ej. M1",
+    editHint: "Haz clic en una celda con símbolo personalizado para editar su texto.",
+    footer:
+      'Los símbolos se superponen al color de fondo. Elige "vacío" para borrar símbolos sin cambiar el color de la celda.',
+    empty: "vacío",
+  },
+  segments: {
+    title: "Contador de puntos",
+    perRow: "por fila",
+    description: "Cuenta automáticamente los segmentos de color contiguos junto a cada fila.",
+    off: "Off",
+    single: "Único",
+    alt: "Alt",
+    switchSides: "Cambiar lado",
+    onSideHint: (side) => `En ${side} — cambiar lado`,
+    altSideHint: (side) => `Fila inferior en ${side} — cambiar lado inicial`,
+    switchHint: "Cambiar lado",
+    sideRight: "derecha",
+    sideLeft: "izquierda",
+    stitchesTitle: (n) => `${n} puntos`,
+  },
+  patterns: {
+    saveTitle: "Guardar patrón",
+    loadTitle: "Tus patrones",
+    saveDesc: "Los patrones se guardan localmente en tu navegador.",
+    loadDesc: "Carga o elimina patrones guardados en este navegador.",
+    nameLabel: "Nombre del patrón",
+    namePlaceholder: "Mi diseño favorito",
+    savedHeader: (n) => `Patrones guardados (${n})`,
+    empty: "Aún no hay patrones guardados.",
+    current: "actual",
+    load: "Cargar",
+    delete: (name) => `Eliminar ${name}`,
+    save: "Guardar",
+    update: "Actualizar",
+    saveAsNew: "Guardar como nuevo",
+    untitled: "Patrón sin título",
+  },
+  toasts: {
+    nothingToApply: "Nada que aplicar — el texto está vacío o fuera del lienzo",
+    textApplied: "Texto aplicado",
+    saved: (name) => `Guardado "${name}"`,
+    loaded: (name) => `Cargado "${name}"`,
+  },
+  text: {
+    typePlaceholder: "Escribe texto…",
+    cancel: "Cancelar",
+    apply: "Aplicar",
+    rotate: "Rotar",
+  },
+};
+
+const de: Dict = {
+  app: { title: "Stitchly", tagline: "Strickmuster-Studio" },
+  topbar: {
+    toggleThemeLight: "Zum hellen Modus wechseln",
+    toggleThemeDark: "Zum dunklen Modus wechseln",
+    undo: "Rückgängig (Strg+Z)",
+    redo: "Wiederholen (Strg+Umschalt+Z)",
+    paste: "Einfügen (Strg/Cmd+V)",
+    cancelPaste: "Einfügen abbrechen (Esc)",
+    patterns: "Muster",
+    savePattern: "Muster speichern",
+    language: "Sprache",
+  },
+  tools: {
+    title: "Werkzeuge",
+    subtitle: "Wähle etwas aus, um zu beginnen",
+    brush: "Pinsel",
+    eraser: "Radierer",
+    fill: "Füllen",
+    select: "Auswählen",
+    text: "Text",
+    ruler: "Lineal",
+    colorOnlyHint: "nur im Farbmodus",
+  },
+  canvas: {
+    title: "Leinwand-Setup",
+    subtitle: "Lege Maße und Maschenprobe deines Musters fest",
+    rows: "Reihen",
+    columns: "Spalten",
+    count: "Anzahl",
+    stitchGauge: "Maschenprobe",
+    rowGauge: "Reihenprobe",
+    per10cm: "pro 10cm",
+    stitchShape: "Maschenform",
+    width: "Breite",
+    height: "Höhe",
+    fabricSize: "Stoffgröße",
+    proportionPreview: "Vorschau der Maschenproportion",
+  },
+  background: {
+    title: "Hintergrund",
+    pickColor: "Hintergrundfarbe wählen",
+    canvasBgAria: "Hintergrundfarbe der Leinwand",
+    hint: "Leere Zellen verwenden diese Farbe",
+  },
+  palette: {
+    colors: "Farben",
+    symbols: "Symbole",
+    edit: "Bearbeiten",
+    done: "Fertig",
+    add: "Hinzufügen",
+    addColorTitle: () => "Farbe hinzufügen",
+    maxColorsTitle: (max) => `Max. ${max} Farben`,
+    countOf: (n, max) => `${n} / ${max} Farben`,
+    reset: "Zurücksetzen",
+    resetTitle: "Auf Standardpalette zurücksetzen",
+    pickColor: "Farbe wählen",
+    pickNewColor: "Neue Farbe wählen",
+    selectYarn: (c) => `Garnfarbe ${c} auswählen`,
+    editColor: (c) => `Farbe ${c} bearbeiten`,
+    removeColor: (c) => `Farbe ${c} entfernen`,
+  },
+  symbols: {
+    customLabel: "eigenes",
+    customTileTitle: "Eigenes Textsymbol (bis zu 3 Zeichen)",
+    customTextLabel: (max) => `Eigener Text (max. ${max})`,
+    customPlaceholder: "z. B. M1",
+    editHint:
+      "Klicke auf eine Zelle mit eigenem Symbol, um den Text zu bearbeiten.",
+    footer:
+      'Symbole liegen über den Hintergrundfarben. Wähle "leer", um Symbole zu löschen, ohne die Zellfarbe zu ändern.',
+    empty: "leer",
+  },
+  segments: {
+    title: "Maschenzählung",
+    perRow: "pro Reihe",
+    description: "Zählt automatisch zusammenhängende Farbsegmente neben jeder Reihe.",
+    off: "Aus",
+    single: "Einzeln",
+    alt: "Wechselnd",
+    switchSides: "Seite wechseln",
+    onSideHint: (side) => `Auf ${side} — Seite wechseln`,
+    altSideHint: (side) => `Unterste Reihe auf ${side} — Startseite wechseln`,
+    switchHint: "Seite wechseln",
+    sideRight: "rechts",
+    sideLeft: "links",
+    stitchesTitle: (n) => `${n} Maschen`,
+  },
+  patterns: {
+    saveTitle: "Muster speichern",
+    loadTitle: "Deine Muster",
+    saveDesc: "Muster werden lokal in deinem Browser gespeichert.",
+    loadDesc: "Lade oder entferne Muster aus diesem Browser.",
+    nameLabel: "Mustername",
+    namePlaceholder: "Mein gemütliches Muster",
+    savedHeader: (n) => `Gespeicherte Muster (${n})`,
+    empty: "Noch keine Muster gespeichert.",
+    current: "aktuell",
+    load: "Laden",
+    delete: (name) => `${name} löschen`,
+    save: "Speichern",
+    update: "Aktualisieren",
+    saveAsNew: "Als neu speichern",
+    untitled: "Unbenanntes Muster",
+  },
+  toasts: {
+    nothingToApply: "Nichts anzuwenden — Text ist leer oder außerhalb der Leinwand",
+    textApplied: "Text angewendet",
+    saved: (name) => `"${name}" gespeichert`,
+    loaded: (name) => `"${name}" geladen`,
+  },
+  text: {
+    typePlaceholder: "Text eingeben…",
+    cancel: "Abbrechen",
+    apply: "Anwenden",
+    rotate: "Drehen",
+  },
+};
+
+const pl: Dict = {
+  app: { title: "Stitchly", tagline: "Studio wzorów dziewiarskich" },
+  topbar: {
+    toggleThemeLight: "Przełącz na tryb jasny",
+    toggleThemeDark: "Przełącz na tryb ciemny",
+    undo: "Cofnij (Ctrl+Z)",
+    redo: "Ponów (Ctrl+Shift+Z)",
+    paste: "Wklej (Ctrl/Cmd+V)",
+    cancelPaste: "Anuluj wklejanie (Esc)",
+    patterns: "Wzory",
+    savePattern: "Zapisz wzór",
+    language: "Język",
+  },
+  tools: {
+    title: "Narzędzia",
+    subtitle: "Wybierz coś, by zacząć",
+    brush: "Pędzel",
+    eraser: "Gumka",
+    fill: "Wypełnij",
+    select: "Zaznacz",
+    text: "Tekst",
+    ruler: "Linijka",
+    colorOnlyHint: "tylko w trybie koloru",
+  },
+  canvas: {
+    title: "Ustawienia płótna",
+    subtitle: "Określ wymiary i próbkę swojego wzoru",
+    rows: "Rzędy",
+    columns: "Kolumny",
+    count: "ilość",
+    stitchGauge: "Próbka oczek",
+    rowGauge: "Próbka rzędów",
+    per10cm: "na 10 cm",
+    stitchShape: "Kształt oczka",
+    width: "Szerokość",
+    height: "Wysokość",
+    fabricSize: "Wymiary tkaniny",
+    proportionPreview: "Podgląd proporcji oczka",
+  },
+  background: {
+    title: "Tło",
+    pickColor: "Wybierz kolor tła",
+    canvasBgAria: "Kolor tła płótna",
+    hint: "Puste komórki używają tego koloru",
+  },
+  palette: {
+    colors: "Kolory",
+    symbols: "Symbole",
+    edit: "Edytuj",
+    done: "Gotowe",
+    add: "Dodaj",
+    addColorTitle: () => "Dodaj kolor",
+    maxColorsTitle: (max) => `Maks. ${max} kolorów`,
+    countOf: (n, max) => `${n} / ${max} kolorów`,
+    reset: "Resetuj",
+    resetTitle: "Przywróć domyślną paletę",
+    pickColor: "Wybierz kolor",
+    pickNewColor: "Wybierz nowy kolor",
+    selectYarn: (c) => `Wybierz kolor włóczki ${c}`,
+    editColor: (c) => `Edytuj kolor ${c}`,
+    removeColor: (c) => `Usuń kolor ${c}`,
+  },
+  symbols: {
+    customLabel: "własny",
+    customTileTitle: "Własny symbol tekstowy (do 3 znaków)",
+    customTextLabel: (max) => `Własny tekst (maks. ${max})`,
+    customPlaceholder: "np. M1",
+    editHint: "Kliknij komórkę z własnym symbolem, aby edytować tekst.",
+    footer:
+      'Symbole znajdują się nad kolorami tła. Wybierz "puste", aby usunąć symbole bez zmiany koloru komórki.',
+    empty: "puste",
+  },
+  segments: {
+    title: "Liczenie oczek",
+    perRow: "na rząd",
+    description: "Automatycznie liczy ciągłe segmenty kolorów obok każdego rzędu.",
+    off: "Wył.",
+    single: "Pojedynczo",
+    alt: "Naprzemiennie",
+    switchSides: "Zmień stronę",
+    onSideHint: (side) => `Po ${side} — zmień stronę`,
+    altSideHint: (side) => `Dolny rząd po ${side} — zmień stronę startową`,
+    switchHint: "Zmień stronę",
+    sideRight: "prawej",
+    sideLeft: "lewej",
+    stitchesTitle: (n) => `${n} oczek`,
+  },
+  patterns: {
+    saveTitle: "Zapisz wzór",
+    loadTitle: "Twoje wzory",
+    saveDesc: "Wzory są zapisywane lokalnie w przeglądarce.",
+    loadDesc: "Wczytaj lub usuń wzory zapisane w tej przeglądarce.",
+    nameLabel: "Nazwa wzoru",
+    namePlaceholder: "Mój przytulny wzór",
+    savedHeader: (n) => `Zapisane wzory (${n})`,
+    empty: "Brak zapisanych wzorów.",
+    current: "bieżący",
+    load: "Wczytaj",
+    delete: (name) => `Usuń ${name}`,
+    save: "Zapisz",
+    update: "Aktualizuj",
+    saveAsNew: "Zapisz jako nowy",
+    untitled: "Wzór bez nazwy",
+  },
+  toasts: {
+    nothingToApply: "Nic do zastosowania — tekst jest pusty lub poza płótnem",
+    textApplied: "Tekst zastosowany",
+    saved: (name) => `Zapisano „${name}”`,
+    loaded: (name) => `Wczytano „${name}”`,
+  },
+  text: {
+    typePlaceholder: "Wpisz tekst…",
+    cancel: "Anuluj",
+    apply: "Zastosuj",
+    rotate: "Obróć",
+  },
+};
+
+export const DICTIONARIES: Record<Language, Dict> = { en, es, de, pl };
+
+export function detectInitialLanguage(): Language {
+  if (typeof window === "undefined") return "en";
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  if (stored === "en" || stored === "es" || stored === "de" || stored === "pl") return stored;
+  const nav = (window.navigator?.language || "en").toLowerCase();
+  if (nav.startsWith("es")) return "es";
+  if (nav.startsWith("de")) return "de";
+  if (nav.startsWith("pl")) return "pl";
+  return "en";
+}

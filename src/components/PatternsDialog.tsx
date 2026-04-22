@@ -17,6 +17,7 @@ import {
   type SavedPattern,
 } from "@/lib/patterns";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
+import { useI18n } from "@/hooks/use-i18n";
 
 interface Props {
   open: boolean;
@@ -52,20 +53,22 @@ export function PatternsDialog({
   onSaved,
   onLoad,
 }: Props) {
+  const { t } = useI18n();
   const [patterns, setPatterns] = useState<SavedPattern[]>([]);
   const [name, setName] = useState(currentName);
 
   useEffect(() => {
     if (open) {
       setPatterns(listPatterns());
-      setName(currentName || "Untitled pattern");
+      setName(currentName || t.patterns.untitled);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, currentName]);
 
   const refresh = () => setPatterns(listPatterns());
 
   const handleSave = () => {
-    const trimmed = name.trim() || "Untitled pattern";
+    const trimmed = name.trim() || t.patterns.untitled;
     const saved = savePattern({
       id: currentId ?? undefined,
       name: trimmed,
@@ -78,7 +81,7 @@ export function PatternsDialog({
   };
 
   const handleSaveAsNew = () => {
-    const trimmed = name.trim() || "Untitled pattern";
+    const trimmed = name.trim() || t.patterns.untitled;
     const saved = savePattern({
       name: trimmed,
       config: currentConfig,
@@ -102,22 +105,20 @@ export function PatternsDialog({
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2">
             {isSave ? <Save className="h-4 w-4" /> : <FolderOpen className="h-4 w-4" />}
-            {isSave ? "Save pattern" : "Your patterns"}
+            {isSave ? t.patterns.saveTitle : t.patterns.loadTitle}
           </DialogTitle>
           <DialogDescription>
-            {isSave
-              ? "Patterns are stored locally in your browser."
-              : "Load or remove patterns saved in this browser."}
+            {isSave ? t.patterns.saveDesc : t.patterns.loadDesc}
           </DialogDescription>
         </DialogHeader>
 
         {isSave && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Pattern name</label>
+            <label className="text-sm font-medium text-foreground">{t.patterns.nameLabel}</label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="My cozy chart"
+              placeholder={t.patterns.namePlaceholder}
               autoFocus
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSave();
@@ -128,12 +129,12 @@ export function PatternsDialog({
 
         <div className="mt-2">
           <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">
-            Saved patterns ({patterns.length})
+            {t.patterns.savedHeader(patterns.length)}
           </p>
           <div className="max-h-72 overflow-y-auto rounded-xl border border-border/60 bg-card/40">
             {patterns.length === 0 ? (
               <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-                No patterns saved yet.
+                {t.patterns.empty}
               </p>
             ) : (
               <ul className="divide-y divide-border/60">
@@ -147,7 +148,7 @@ export function PatternsDialog({
                         {p.name}
                         {p.id === currentId && (
                           <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary">
-                            current
+                            {t.patterns.current}
                           </span>
                         )}
                       </p>
@@ -167,13 +168,13 @@ export function PatternsDialog({
                             onOpenChange(false);
                           }}
                         >
-                          Load
+                          {t.patterns.load}
                         </Button>
                       )}
                       <Button
                         size="icon"
                         variant="ghost"
-                        aria-label={`Delete ${p.name}`}
+                        aria-label={t.patterns.delete(p.name)}
                         className="rounded-full text-muted-foreground hover:text-destructive"
                         onClick={() => handleDelete(p.id)}
                       >
@@ -191,12 +192,12 @@ export function PatternsDialog({
           <DialogFooter className="gap-2 sm:gap-2">
             {currentId && (
               <Button variant="outline" className="rounded-full" onClick={handleSaveAsNew}>
-                Save as new
+                {t.patterns.saveAsNew}
               </Button>
             )}
             <Button className="rounded-full" onClick={handleSave}>
               <Save className="mr-2 h-4 w-4" />
-              {currentId ? "Update" : "Save"}
+              {currentId ? t.patterns.update : t.patterns.save}
             </Button>
           </DialogFooter>
         )}

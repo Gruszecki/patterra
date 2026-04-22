@@ -1,5 +1,6 @@
 import { ArrowLeftRight, Hash, Rows3, AlignJustify } from "lucide-react";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
+import { useI18n } from "@/hooks/use-i18n";
 
 interface Props {
   mode: SegmentCountMode;
@@ -8,35 +9,35 @@ interface Props {
   onSwitchSide: () => void;
 }
 
-const OPTIONS: { id: SegmentCountMode; label: string; icon: typeof Hash }[] = [
-  { id: "off", label: "Off", icon: Hash },
-  { id: "single", label: "Single", icon: AlignJustify },
-  { id: "alt", label: "Alt", icon: Rows3 },
-];
-
 export function SegmentCountsPanel({ mode, onModeChange, side, onSwitchSide }: Props) {
+  const { t } = useI18n();
+  const sideLabel = side === "right" ? t.segments.sideRight : t.segments.sideLeft;
   const switchHint =
     mode === "single"
-      ? `On ${side === "right" ? "right" : "left"} — switch sides`
+      ? t.segments.onSideHint(sideLabel)
       : mode === "alt"
-        ? `Bottom row on ${side === "right" ? "right" : "left"} — switch starting side`
-        : "Switch sides";
+        ? t.segments.altSideHint(sideLabel)
+        : t.segments.switchHint;
+
+  const OPTIONS: { id: SegmentCountMode; label: string; icon: typeof Hash }[] = [
+    { id: "off", label: t.segments.off, icon: Hash },
+    { id: "single", label: t.segments.single, icon: AlignJustify },
+    { id: "alt", label: t.segments.alt, icon: Rows3 },
+  ];
 
   return (
     <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-sm font-semibold text-foreground">Stitch counts</h2>
+        <h2 className="font-display text-sm font-semibold text-foreground">{t.segments.title}</h2>
         <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-          per row
+          {t.segments.perRow}
         </span>
       </div>
-      <p className="mt-0.5 text-xs text-muted-foreground">
-        Auto-counts contiguous color segments next to each row.
-      </p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{t.segments.description}</p>
 
       <div
         role="radiogroup"
-        aria-label="Stitch count display mode"
+        aria-label={t.segments.title}
         className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border/60 bg-muted/40 p-1"
       >
         {OPTIONS.map(({ id, label, icon: Icon }) => {
@@ -70,7 +71,7 @@ export function SegmentCountsPanel({ mode, onModeChange, side, onSwitchSide }: P
         className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card/60 px-2 py-1.5 text-xs font-medium text-card-foreground shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[var(--shadow-cozy)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
       >
         <ArrowLeftRight className="h-3.5 w-3.5" />
-        Switch sides
+        {t.segments.switchSides}
       </button>
     </section>
   );

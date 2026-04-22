@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Plus, X, RotateCcw } from "lucide-react";
 import { PALETTE_MAX, PALETTE_MIN, normalizeHex } from "@/hooks/use-palette";
+import { useI18n } from "@/hooks/use-i18n";
 
 interface Props {
   palette: string[];
@@ -21,6 +22,7 @@ export function YarnPalette({
   onUpdateColor,
   onReset,
 }: Props) {
+  const { t } = useI18n();
   const [editMode, setEditMode] = useState(false);
   const [draftColor, setDraftColor] = useState("#cba27a");
   const canAdd = palette.length < PALETTE_MAX;
@@ -46,7 +48,7 @@ export function YarnPalette({
               : "bg-card/60 text-muted-foreground hover:bg-card"
           }`}
         >
-          {editMode ? "Done" : "Edit"}
+          {editMode ? t.palette.done : t.palette.edit}
         </button>
       </div>
 
@@ -59,21 +61,21 @@ export function YarnPalette({
                 <label
                   className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-card shadow-[var(--shadow-soft)]"
                   style={{ background: c }}
-                  title={`Edit ${c}`}
+                  title={t.palette.editColor(c)}
                 >
                   <input
                     type="color"
                     value={c}
                     onChange={(e) => onUpdateColor(i, e.target.value)}
                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                    aria-label={`Edit color ${c}`}
+                    aria-label={t.palette.editColor(c)}
                   />
                 </label>
               ) : (
                 <button
                   type="button"
                   onClick={() => onSelect(c)}
-                  aria-label={`Select yarn color ${c}`}
+                  aria-label={t.palette.selectYarn(c)}
                   aria-pressed={isSelected}
                   className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-[var(--shadow-soft)] transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
                     isSelected ? "border-foreground" : "border-card"
@@ -94,8 +96,8 @@ export function YarnPalette({
                   type="button"
                   onClick={() => onRemoveColor(c)}
                   className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-card bg-destructive text-destructive-foreground shadow-sm hover:scale-110"
-                  aria-label={`Remove color ${c}`}
-                  title="Remove"
+                  aria-label={t.palette.removeColor(c)}
+                  title={t.palette.removeColor(c)}
                 >
                   <X className="h-2.5 w-2.5" strokeWidth={3} />
                 </button>
@@ -111,14 +113,14 @@ export function YarnPalette({
             <label
               className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-card shadow-[var(--shadow-soft)]"
               style={{ background: draftColor }}
-              title="Pick color"
+              title={t.palette.pickColor}
             >
               <input
                 type="color"
                 value={draftColor}
                 onChange={(e) => setDraftColor(e.target.value)}
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                aria-label="Pick new color"
+                aria-label={t.palette.pickNewColor}
               />
             </label>
             <input
@@ -133,24 +135,22 @@ export function YarnPalette({
               onClick={handleAdd}
               disabled={!canAdd}
               className="flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-              title={canAdd ? "Add color" : `Max ${PALETTE_MAX} colors`}
+              title={canAdd ? t.palette.addColorTitle(PALETTE_MAX) : t.palette.maxColorsTitle(PALETTE_MAX)}
             >
               <Plus className="h-3 w-3" strokeWidth={3} />
-              Add
+              {t.palette.add}
             </button>
           </div>
           <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-            <span>
-              {palette.length} / {PALETTE_MAX} colors
-            </span>
+            <span>{t.palette.countOf(palette.length, PALETTE_MAX)}</span>
             <button
               type="button"
               onClick={onReset}
               className="flex items-center gap-1 rounded-full px-2 py-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-              title="Reset to default palette"
+              title={t.palette.resetTitle}
             >
               <RotateCcw className="h-3 w-3" />
-              Reset
+              {t.palette.reset}
             </button>
           </div>
         </div>

@@ -23,8 +23,8 @@ import {
   distancePointToSegment,
   makeGuidelineId,
   snapToIntersection,
-  type GuidelineStyle,
 } from "@/lib/guidelines";
+import { isGuidelineTool } from "@/lib/tools";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 6;
@@ -96,8 +96,6 @@ interface Props {
   selectedGuidelineId: string | null;
   onGuidelinesChange: (next: Guideline[]) => void;
   onSelectGuideline: (id: string | null) => void;
-  guidelineColor: string;
-  guidelineStyle: GuidelineStyle;
 }
 
 export function PatternCanvas({
@@ -132,8 +130,6 @@ export function PatternCanvas({
   selectedGuidelineId,
   onGuidelinesChange,
   onSelectGuideline,
-  guidelineColor,
-  guidelineStyle,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 

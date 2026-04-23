@@ -365,6 +365,7 @@ const es: Dict = {
     height: "Alto",
     fabricSize: "Tamaño del tejido",
     proportionPreview: "Vista previa de proporción del punto",
+    stitchesAbbr: "pts",
   },
   background: {
     title: "Fondo",

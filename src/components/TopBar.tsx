@@ -131,6 +131,16 @@ export function TopBar({
           {t.topbar.patterns}
         </Button>
         <Button
+          variant="outline"
+          onClick={onExport}
+          aria-label={t.export.button}
+          title={t.export.title}
+          className="rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
+        >
+          <Download className="mr-1.5 h-4 w-4" />
+          {t.export.button}
+        </Button>
+        <Button
           onClick={onSave}
           title={t.topbar.savePattern}
           className="ml-1 rounded-full bg-primary px-5 text-primary-foreground shadow-[var(--shadow-soft)] hover:bg-primary/90"

@@ -71,11 +71,8 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
         <div className="min-w-0 flex-1">
           <h2 className="font-display font-semibold text-foreground text-sm">{t.canvas.title}</h2>
           <p className="text-xs text-muted-foreground">{t.canvas.subtitle}</p>
-          <p className="mt-1 truncate font-mono text-[11px] text-foreground/80">
-            Pattern: {cols} × {rows} · {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
-          </p>
-          <p className="truncate font-mono text-[11px] text-muted-foreground">
-            Gauge: {stitchGauge} sts × {rowGauge} rows / 10 cm
+          <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground">
+            {cols}×{rows} · {(cols * stitchW).toFixed(1)}×{(rows * stitchH).toFixed(1)}cm · {stitchGauge}×{rowGauge}/10cm
           </p>
         </div>
         <ChevronDown

@@ -829,10 +829,10 @@ export function PatternCanvas({
                 an invisible left spacer mirroring the segment-counts column
                 so the ruler aligns with the grid cells. */}
             <div className="flex shrink-0 items-start gap-0">
-              <div style={{ visibility: "hidden" }} aria-hidden>
+              <div style={{ visibility: "hidden", height: 0, overflow: "hidden" }} aria-hidden>
                 <RowSegmentCounts
                   grid={grid}
-                  rows={0}
+                  rows={rows}
                   cols={cols}
                   cellW={cellW}
                   cellH={cellH}

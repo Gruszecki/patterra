@@ -668,6 +668,7 @@ const pl: Dict = {
     height: "Wysokość",
     fabricSize: "Wymiary tkaniny",
     proportionPreview: "Podgląd proporcji oczka",
+    stitchesAbbr: "oczek",
   },
   background: {
     title: "Tło",

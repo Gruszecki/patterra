@@ -516,6 +516,7 @@ const de: Dict = {
     height: "Höhe",
     fabricSize: "Stoffgröße",
     proportionPreview: "Vorschau der Maschenproportion",
+    stitchesAbbr: "M",
   },
   background: {
     title: "Hintergrund",

@@ -45,7 +45,7 @@ function Field({
 
 export function CanvasConfigPanel({ config, onChange }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const { t } = useI18n();
 
   const { aspect, stitchW, stitchH } = useMemo(() => {
@@ -68,9 +68,15 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 text-left"
       >
-        <div>
+        <div className="min-w-0 flex-1">
           <h2 className="font-display font-semibold text-foreground text-sm">{t.canvas.title}</h2>
-          <p className="text-xs text-muted-foreground">{t.canvas.subtitle}</p>
+          {open ? (
+            <p className="text-xs text-muted-foreground">{t.canvas.subtitle}</p>
+          ) : (
+            <p className="truncate font-mono text-xs text-muted-foreground">
+              {cols} × {rows} · {stitchGauge}×{rowGauge}
+            </p>
+          )}
         </div>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}

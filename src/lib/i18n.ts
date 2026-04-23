@@ -332,6 +332,26 @@ const en: Dict = {
     loadRequiresAccount: "Sign in to view your patterns",
     migrated: (n) => `Imported ${n} pattern${n === 1 ? "" : "s"} from this browser`,
   },
+  export: {
+    button: "Export",
+    title: "Export pattern",
+    description: "Generate a clean, printable PDF or a high-resolution PNG of your chart.",
+    name: "Project name",
+    subtitle: "Subtitle / notes (optional)",
+    subtitlePlaceholder: "Designer, gauge notes, yarn used…",
+    rowColLabels: "Row & column numbers",
+    guidelines: "Include guidelines",
+    segmentCounts: "Color segment counts",
+    enableInSidebar: "Enable in the sidebar first",
+    gauge: "Gauge & dimensions",
+    legend: "Legend (colors & symbols)",
+    exportPdf: "Download PDF",
+    exportPng: "Download PNG",
+    exportedPdf: "PDF exported",
+    exportedPng: "PNG exported",
+    exportFailed: "Export failed",
+    defaultName: "Untitled pattern",
+  },
 };
 
 const es: Dict = {

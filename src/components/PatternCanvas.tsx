@@ -824,27 +824,23 @@ export function PatternCanvas({
           }}
         >
         {gridW > 0 && gridH > 0 && (
-          <div className="flex shrink-0 items-start gap-0">
-            <RowSegmentCounts
-              grid={grid}
-              rows={rows}
-              cols={cols}
-              cellW={cellW}
-              cellH={cellH}
-              mode={segmentMode}
-              side={segmentSide}
-              renderSide="left"
-            />
-            {/* Wrapper that vertically stacks: top-ruler + (rowRuler + canvas + rowRuler) + bottom-ruler.
-                This keeps the column rulers aligned to the canvas regardless of the
-                segment-count side columns being visible. */}
-            <div className="flex shrink-0 flex-col items-start">
-              {/* Top column-number ruler (numbered from the right) */}
-              <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
-                <ColumnRuler cols={cols} cellW={cellW} />
-              </div>
-              <div className="flex shrink-0 items-start gap-0">
-                <RowRuler rows={rows} cellH={cellH} />
+          <div className="flex shrink-0 flex-col items-start">
+            {/* Top column-number ruler (numbered from the right) */}
+            <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
+              <ColumnRuler cols={cols} cellW={cellW} />
+            </div>
+            <div className="flex shrink-0 items-start gap-0">
+              <RowSegmentCounts
+                grid={grid}
+                rows={rows}
+                cols={cols}
+                cellW={cellW}
+                cellH={cellH}
+                mode={segmentMode}
+                side={segmentSide}
+                renderSide="left"
+              />
+              <RowRuler rows={rows} cellH={cellH} />
           <div
             className="relative shrink-0 rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
             style={{ width: gridW, height: gridH, padding: 0 }}
@@ -1558,23 +1554,22 @@ export function PatternCanvas({
 
             {/* Right-side counts live as a sibling column below */}
           </div>
-                <RowRuler rows={rows} cellH={cellH} />
-              </div>
-              {/* Bottom column-number ruler */}
-              <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
-                <ColumnRuler cols={cols} cellW={cellW} />
-              </div>
+              <RowRuler rows={rows} cellH={cellH} />
+              <RowSegmentCounts
+                grid={grid}
+                rows={rows}
+                cols={cols}
+                cellW={cellW}
+                cellH={cellH}
+                mode={segmentMode}
+                side={segmentSide}
+                renderSide="right"
+              />
             </div>
-            <RowSegmentCounts
-              grid={grid}
-              rows={rows}
-              cols={cols}
-              cellW={cellW}
-              cellH={cellH}
-              mode={segmentMode}
-              side={segmentSide}
-              renderSide="right"
-            />
+            {/* Bottom column-number ruler */}
+            <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
+              <ColumnRuler cols={cols} cellW={cellW} />
+            </div>
           </div>
         )}
         </div>

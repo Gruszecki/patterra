@@ -846,6 +846,26 @@ const pl: Dict = {
     loadRequiresAccount: "Zaloguj się, aby zobaczyć swoje wzory",
     migrated: (n) => `Zaimportowano wzory z tej przeglądarki: ${n}`,
   },
+  export: {
+    button: "Eksportuj",
+    title: "Eksportuj wzór",
+    description: "Wygeneruj gotowy do druku PDF lub PNG w wysokiej rozdzielczości.",
+    name: "Nazwa projektu",
+    subtitle: "Podtytuł / notatki (opcjonalnie)",
+    subtitlePlaceholder: "Projektantka, próbka, użyta włóczka…",
+    rowColLabels: "Numery rzędów i kolumn",
+    guidelines: "Dołącz linie pomocnicze",
+    segmentCounts: "Liczba segmentów kolorów",
+    enableInSidebar: "Najpierw włącz w panelu bocznym",
+    gauge: "Próbka i wymiary",
+    legend: "Legenda (kolory i symbole)",
+    exportPdf: "Pobierz PDF",
+    exportPng: "Pobierz PNG",
+    exportedPdf: "PDF wyeksportowany",
+    exportedPng: "PNG wyeksportowany",
+    exportFailed: "Eksport nie powiódł się",
+    defaultName: "Wzór bez nazwy",
+  },
 };
 
 export const DICTIONARIES: Record<Language, Dict> = { en, es, de, pl };

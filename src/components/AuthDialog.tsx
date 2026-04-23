@@ -42,7 +42,10 @@ export function AuthDialog({ open, onOpenChange }: Props) {
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: trimmed,
-      options: { shouldCreateUser: true },
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: window.location.origin,
+      },
     });
     setBusy(false);
     if (error) {

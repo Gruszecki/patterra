@@ -164,7 +164,7 @@ export type Dict = {
 };
 
 const en: Dict = {
-  app: { title: "Stitchly", tagline: "Knitting pattern studio" },
+  app: { title: "Patterra", tagline: "Knitting pattern studio" },
   topbar: {
     toggleThemeLight: "Switch to light mode",
     toggleThemeDark: "Switch to dark mode",
@@ -297,7 +297,7 @@ const en: Dict = {
     signIn: "Sign in",
     signOut: "Sign out",
     account: "Account",
-    signInTitle: "Sign in to Stitchly",
+    signInTitle: "Sign in to Patterra",
     signInDesc: "Enter your email and we'll send you a 6-digit sign-in code.",
     emailLabel: "Email",
     sendCode: "Send code",
@@ -315,7 +315,7 @@ const en: Dict = {
 };
 
 const es: Dict = {
-  app: { title: "Stitchly", tagline: "Estudio de patrones de tejido" },
+  app: { title: "Patterra", tagline: "Estudio de patrones de tejido" },
   topbar: {
     toggleThemeLight: "Cambiar a modo claro",
     toggleThemeDark: "Cambiar a modo oscuro",
@@ -448,7 +448,7 @@ const es: Dict = {
     signIn: "Iniciar sesión",
     signOut: "Cerrar sesión",
     account: "Cuenta",
-    signInTitle: "Inicia sesión en Stitchly",
+    signInTitle: "Inicia sesión en Patterra",
     signInDesc: "Introduce tu correo y te enviaremos un código de 6 dígitos.",
     emailLabel: "Correo electrónico",
     sendCode: "Enviar código",
@@ -466,7 +466,7 @@ const es: Dict = {
 };
 
 const de: Dict = {
-  app: { title: "Stitchly", tagline: "Strickmuster-Studio" },
+  app: { title: "Patterra", tagline: "Strickmuster-Studio" },
   topbar: {
     toggleThemeLight: "Zum hellen Modus wechseln",
     toggleThemeDark: "Zum dunklen Modus wechseln",
@@ -600,7 +600,7 @@ const de: Dict = {
     signIn: "Anmelden",
     signOut: "Abmelden",
     account: "Konto",
-    signInTitle: "Bei Stitchly anmelden",
+    signInTitle: "Bei Patterra anmelden",
     signInDesc: "Gib deine E-Mail an und wir senden dir einen 6-stelligen Code.",
     emailLabel: "E-Mail",
     sendCode: "Code senden",
@@ -618,7 +618,7 @@ const de: Dict = {
 };
 
 const pl: Dict = {
-  app: { title: "Stitchly", tagline: "Studio wzorów dziewiarskich" },
+  app: { title: "Patterra", tagline: "Studio wzorów dziewiarskich" },
   topbar: {
     toggleThemeLight: "Przełącz na tryb jasny",
     toggleThemeDark: "Przełącz na tryb ciemny",
@@ -751,7 +751,7 @@ const pl: Dict = {
     signIn: "Zaloguj się",
     signOut: "Wyloguj się",
     account: "Konto",
-    signInTitle: "Zaloguj się do Stitchly",
+    signInTitle: "Zaloguj się do Patterra",
     signInDesc: "Podaj e-mail, a wyślemy Ci 6-cyfrowy kod logowania.",
     emailLabel: "E-mail",
     sendCode: "Wyślij kod",

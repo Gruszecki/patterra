@@ -34,7 +34,7 @@ export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Stitchly — Knitting Pattern Studio" },
+      { title: "Patterra — Knitting Pattern Studio" },
       {
         name: "description",
         content: "Design cozy, beautiful knitting patterns in a warm, handmade-inspired studio.",

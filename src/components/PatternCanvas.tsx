@@ -1558,33 +1558,23 @@ export function PatternCanvas({
 
             {/* Right-side counts live as a sibling column below */}
           </div>
-              <RowRuler rows={rows} cellH={cellH} />
-              <RowSegmentCounts
-                grid={grid}
-                rows={rows}
-                cols={cols}
-                cellW={cellW}
-                cellH={cellH}
-                mode={segmentMode}
-                side={segmentSide}
-                renderSide="right"
-              />
+                <RowRuler rows={rows} cellH={cellH} />
+              </div>
+              {/* Bottom column-number ruler */}
+              <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
+                <ColumnRuler cols={cols} cellW={cellW} />
+              </div>
             </div>
-            {/* Bottom column-number ruler */}
-            <div className="flex">
-              <RowSegmentCounts
-                grid={grid}
-                rows={0}
-                cols={cols}
-                cellW={cellW}
-                cellH={cellH}
-                mode={segmentMode}
-                side={segmentSide}
-                renderSide="left"
-              />
-              <div style={{ width: Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }} />
-              <ColumnRuler cols={cols} cellW={cellW} />
-            </div>
+            <RowSegmentCounts
+              grid={grid}
+              rows={rows}
+              cols={cols}
+              cellW={cellW}
+              cellH={cellH}
+              mode={segmentMode}
+              side={segmentSide}
+              renderSide="right"
+            />
           </div>
         )}
         </div>

@@ -69,21 +69,14 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
         className="flex w-full items-center justify-between gap-3 text-left"
       >
         <div className="min-w-0 flex-1">
-          {open ? (
-            <>
-              <h2 className="font-display font-semibold text-foreground text-sm">{t.canvas.title}</h2>
-              <p className="text-xs text-muted-foreground">{t.canvas.subtitle}</p>
-            </>
-          ) : (
-            <>
-              <p className="truncate font-mono text-xs text-foreground">
-                Pattern: {cols} × {rows} · {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
-              </p>
-              <p className="truncate font-mono text-[11px] text-muted-foreground">
-                Gauge: {stitchGauge} sts × {rowGauge} rows / 10 cm
-              </p>
-            </>
-          )}
+          <h2 className="font-display font-semibold text-foreground text-sm">{t.canvas.title}</h2>
+          <p className="text-xs text-muted-foreground">{t.canvas.subtitle}</p>
+          <p className="mt-1 truncate font-mono text-[11px] text-foreground/80">
+            Pattern: {cols} × {rows} · {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
+          </p>
+          <p className="truncate font-mono text-[11px] text-muted-foreground">
+            Gauge: {stitchGauge} sts × {rowGauge} rows / 10 cm
+          </p>
         </div>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}

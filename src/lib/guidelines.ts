@@ -25,25 +25,28 @@ export function snapToIntersection(
   };
 }
 
-// Constrain endpoint relative to start: prefer pure horizontal, vertical,
-// or 45° diagonal when the user is close to one of those axes; otherwise
-// keep the free endpoint (still snapped to an intersection by the caller).
+// Constrain endpoint relative to start.
+// When `snap45` is true, force the segment to the nearest of: pure horizontal,
+// pure vertical, or 45° diagonal. Otherwise keep the free endpoint
+// (still snapped to a grid intersection by the caller).
 export function constrainEndpoint(
   x0: number,
   y0: number,
   x1: number,
   y1: number,
+  snap45: boolean = false,
 ): { x: number; y: number } {
+  if (!snap45) return { x: x1, y: y1 };
   const dx = x1 - x0;
   const dy = y1 - y0;
   const adx = Math.abs(dx);
   const ady = Math.abs(dy);
-  // If one axis dominates strongly → snap straight on that axis.
-  if (adx > ady * 3) return { x: x1, y: y0 };
-  if (ady > adx * 3) return { x: x0, y: y1 };
-  // Near-diagonal → snap to true 45°.
-  const m = Math.min(adx, ady);
-  return { x: x0 + Math.sign(dx) * m, y: y0 + Math.sign(dy) * m };
+  // Snap to whichever of H / V / 45° is closest in angle.
+  // Use the larger axis to define the diagonal length when diagonal wins.
+  if (adx >= ady * 2.4142) return { x: x1, y: y0 }; // ~closer to horizontal
+  if (ady >= adx * 2.4142) return { x: x0, y: y1 }; // ~closer to vertical
+  const m = Math.max(adx, ady);
+  return { x: x0 + Math.sign(dx || 1) * m, y: y0 + Math.sign(dy || 1) * m };
 }
 
 export function distancePointToSegment(

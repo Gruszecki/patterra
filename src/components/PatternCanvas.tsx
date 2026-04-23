@@ -1063,7 +1063,13 @@ export function PatternCanvas({
               onPointerMove={(e) => {
                 if (isDrawingGuideRef.current && guideDraft) {
                   const f = fractionalCellFromEvent(e);
-                  const constrained = constrainEndpoint(guideDraft.x0, guideDraft.y0, f.x, f.y);
+                  const constrained = constrainEndpoint(
+                    guideDraft.x0,
+                    guideDraft.y0,
+                    f.x,
+                    f.y,
+                    e.ctrlKey || e.metaKey,
+                  );
                   const snap = snapToIntersection(constrained.x, constrained.y, cols, rows);
                   setGuideDraft((prev) =>
                     prev ? { ...prev, x1: snap.x, y1: snap.y } : prev,
@@ -1088,7 +1094,13 @@ export function PatternCanvas({
                     // fixed end, then snap to a grid intersection.
                     const fixedX = ed.mode === "p0" ? o.x1 : o.x0;
                     const fixedY = ed.mode === "p0" ? o.y1 : o.y0;
-                    const constrained = constrainEndpoint(fixedX, fixedY, f.x, f.y);
+                    const constrained = constrainEndpoint(
+                      fixedX,
+                      fixedY,
+                      f.x,
+                      f.y,
+                      e.ctrlKey || e.metaKey,
+                    );
                     const snap = snapToIntersection(constrained.x, constrained.y, cols, rows);
                     if (ed.mode === "p0") {
                       setLiveEdit({ ...o, x0: snap.x, y0: snap.y });
@@ -1672,6 +1684,12 @@ export function PatternCanvas({
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>
                 <span>to snap rotation 45°</span>
+              </HintPill>
+            )}
+            {isGuidelineTool(tool) && (
+              <HintPill active={ctrlDown}>
+                <Kbd>Ctrl</Kbd>
+                <span>to snap angle 45°</span>
               </HintPill>
             )}
             {tool === "text" && !textObject && (

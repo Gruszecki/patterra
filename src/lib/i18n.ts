@@ -503,6 +503,26 @@ const es: Dict = {
     loadRequiresAccount: "Inicia sesión para ver tus patrones",
     migrated: (n) => `Se importaron ${n} patrón${n === 1 ? "" : "es"} de este navegador`,
   },
+  export: {
+    button: "Exportar",
+    title: "Exportar patrón",
+    description: "Genera un PDF imprimible o un PNG de alta resolución de tu gráfico.",
+    name: "Nombre del proyecto",
+    subtitle: "Subtítulo / notas (opcional)",
+    subtitlePlaceholder: "Diseñador, notas de muestra, hilo usado…",
+    rowColLabels: "Números de fila y columna",
+    guidelines: "Incluir guías",
+    segmentCounts: "Recuento de segmentos de color",
+    enableInSidebar: "Actívalo primero en la barra lateral",
+    gauge: "Muestra y dimensiones",
+    legend: "Leyenda (colores y símbolos)",
+    exportPdf: "Descargar PDF",
+    exportPng: "Descargar PNG",
+    exportedPdf: "PDF exportado",
+    exportedPng: "PNG exportado",
+    exportFailed: "Error al exportar",
+    defaultName: "Patrón sin título",
+  },
 };
 
 const de: Dict = {

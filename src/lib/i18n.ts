@@ -64,6 +64,7 @@ export type Dict = {
     height: string;
     fabricSize: string;
     proportionPreview: string;
+    stitchesAbbr: string;
   };
   background: {
     title: string;

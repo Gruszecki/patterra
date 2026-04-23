@@ -161,6 +161,26 @@ export type Dict = {
     loadRequiresAccount: string;
     migrated: (n: number) => string;
   };
+  export: {
+    button: string;
+    title: string;
+    description: string;
+    name: string;
+    subtitle: string;
+    subtitlePlaceholder: string;
+    rowColLabels: string;
+    guidelines: string;
+    segmentCounts: string;
+    enableInSidebar: string;
+    gauge: string;
+    legend: string;
+    exportPdf: string;
+    exportPng: string;
+    exportedPdf: string;
+    exportedPng: string;
+    exportFailed: string;
+    defaultName: string;
+  };
 };
 
 const en: Dict = {
@@ -312,6 +332,26 @@ const en: Dict = {
     loadRequiresAccount: "Sign in to view your patterns",
     migrated: (n) => `Imported ${n} pattern${n === 1 ? "" : "s"} from this browser`,
   },
+  export: {
+    button: "Export",
+    title: "Export pattern",
+    description: "Generate a clean, printable PDF or a high-resolution PNG of your chart.",
+    name: "Project name",
+    subtitle: "Subtitle / notes (optional)",
+    subtitlePlaceholder: "Designer, gauge notes, yarn used…",
+    rowColLabels: "Row & column numbers",
+    guidelines: "Include guidelines",
+    segmentCounts: "Color segment counts",
+    enableInSidebar: "Enable in the sidebar first",
+    gauge: "Gauge & dimensions",
+    legend: "Legend (colors & symbols)",
+    exportPdf: "Download PDF",
+    exportPng: "Download PNG",
+    exportedPdf: "PDF exported",
+    exportedPng: "PNG exported",
+    exportFailed: "Export failed",
+    defaultName: "Untitled pattern",
+  },
 };
 
 const es: Dict = {
@@ -462,6 +502,26 @@ const es: Dict = {
     saveRequiresAccount: "Inicia sesión para guardar patrones",
     loadRequiresAccount: "Inicia sesión para ver tus patrones",
     migrated: (n) => `Se importaron ${n} patrón${n === 1 ? "" : "es"} de este navegador`,
+  },
+  export: {
+    button: "Exportar",
+    title: "Exportar patrón",
+    description: "Genera un PDF imprimible o un PNG de alta resolución de tu gráfico.",
+    name: "Nombre del proyecto",
+    subtitle: "Subtítulo / notas (opcional)",
+    subtitlePlaceholder: "Diseñador, notas de muestra, hilo usado…",
+    rowColLabels: "Números de fila y columna",
+    guidelines: "Incluir guías",
+    segmentCounts: "Recuento de segmentos de color",
+    enableInSidebar: "Actívalo primero en la barra lateral",
+    gauge: "Muestra y dimensiones",
+    legend: "Leyenda (colores y símbolos)",
+    exportPdf: "Descargar PDF",
+    exportPng: "Descargar PNG",
+    exportedPdf: "PDF exportado",
+    exportedPng: "PNG exportado",
+    exportFailed: "Error al exportar",
+    defaultName: "Patrón sin título",
   },
 };
 
@@ -615,6 +675,26 @@ const de: Dict = {
     loadRequiresAccount: "Melde dich an, um deine Muster zu sehen",
     migrated: (n) => `${n} Muster aus diesem Browser importiert`,
   },
+  export: {
+    button: "Exportieren",
+    title: "Muster exportieren",
+    description: "Erzeuge ein druckfertiges PDF oder ein hochauflösendes PNG deines Charts.",
+    name: "Projektname",
+    subtitle: "Untertitel / Notizen (optional)",
+    subtitlePlaceholder: "Designerin, Maschenprobe, verwendetes Garn…",
+    rowColLabels: "Reihen- & Spaltennummern",
+    guidelines: "Hilfslinien einbeziehen",
+    segmentCounts: "Farbsegment-Zählung",
+    enableInSidebar: "Aktiviere es zuerst in der Seitenleiste",
+    gauge: "Maschenprobe & Maße",
+    legend: "Legende (Farben & Symbole)",
+    exportPdf: "PDF herunterladen",
+    exportPng: "PNG herunterladen",
+    exportedPdf: "PDF exportiert",
+    exportedPng: "PNG exportiert",
+    exportFailed: "Export fehlgeschlagen",
+    defaultName: "Unbenanntes Muster",
+  },
 };
 
 const pl: Dict = {
@@ -765,6 +845,26 @@ const pl: Dict = {
     saveRequiresAccount: "Zaloguj się, aby zapisać wzór",
     loadRequiresAccount: "Zaloguj się, aby zobaczyć swoje wzory",
     migrated: (n) => `Zaimportowano wzory z tej przeglądarki: ${n}`,
+  },
+  export: {
+    button: "Eksportuj",
+    title: "Eksportuj wzór",
+    description: "Wygeneruj gotowy do druku PDF lub PNG w wysokiej rozdzielczości.",
+    name: "Nazwa projektu",
+    subtitle: "Podtytuł / notatki (opcjonalnie)",
+    subtitlePlaceholder: "Projektantka, próbka, użyta włóczka…",
+    rowColLabels: "Numery rzędów i kolumn",
+    guidelines: "Dołącz linie pomocnicze",
+    segmentCounts: "Liczba segmentów kolorów",
+    enableInSidebar: "Najpierw włącz w panelu bocznym",
+    gauge: "Próbka i wymiary",
+    legend: "Legenda (kolory i symbole)",
+    exportPdf: "Pobierz PDF",
+    exportPng: "Pobierz PNG",
+    exportedPdf: "PDF wyeksportowany",
+    exportedPng: "PNG wyeksportowany",
+    exportFailed: "Eksport nie powiódł się",
+    defaultName: "Wzór bez nazwy",
   },
 };
 

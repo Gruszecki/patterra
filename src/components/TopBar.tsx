@@ -1,4 +1,4 @@
-import { FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
+import { Download, FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,6 +24,7 @@ interface Props {
   onSave: () => void;
   onOpenLoad: () => void;
   onSignIn: () => void;
+  onExport: () => void;
   currentName: string | null;
 }
 
@@ -38,6 +39,7 @@ export function TopBar({
   onSave,
   onOpenLoad,
   onSignIn,
+  onExport,
   currentName,
 }: Props) {
   const { theme, toggle } = useTheme();
@@ -127,6 +129,16 @@ export function TopBar({
         >
           <FolderOpen className="mr-1.5 h-4 w-4" />
           {t.topbar.patterns}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={onExport}
+          aria-label={t.export.button}
+          title={t.export.title}
+          className="rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
+        >
+          <Download className="mr-1.5 h-4 w-4" />
+          {t.export.button}
         </Button>
         <Button
           onClick={onSave}

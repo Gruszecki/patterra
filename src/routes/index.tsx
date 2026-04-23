@@ -6,6 +6,7 @@ import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { PatternsDialog } from "@/components/PatternsDialog";
 import { AuthDialog } from "@/components/AuthDialog";
+import { ExportDialog } from "@/components/ExportDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { migrateLocalPatterns, type SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
@@ -78,6 +79,7 @@ function Index() {
   const { t } = useI18n();
   const { user } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
@@ -579,6 +581,7 @@ function Index() {
         onSave={openSave}
         onOpenLoad={openLoad}
         onSignIn={() => setAuthOpen(true)}
+        onExport={() => setExportOpen(true)}
         currentName={currentName}
       />
       <div className="flex flex-1 overflow-hidden">
@@ -647,6 +650,17 @@ function Index() {
         onRequestSignIn={() => setAuthOpen(true)}
       />
       <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+      <ExportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        defaultName={currentName ?? ""}
+        config={config}
+        grid={grid}
+        symbols={symbols}
+        guidelines={guidelines}
+        segmentMode={segmentMode}
+        segmentSide={segmentSide}
+      />
     </div>
   );
 }

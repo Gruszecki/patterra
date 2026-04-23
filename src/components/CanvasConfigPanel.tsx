@@ -71,9 +71,17 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
         <div className="min-w-0 flex-1">
           <h2 className="font-display font-semibold text-foreground text-sm">{t.canvas.title}</h2>
           <p className="text-xs text-muted-foreground">{t.canvas.subtitle}</p>
-          <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground">
-            {cols}×{rows} · {(cols * stitchW).toFixed(1)}×{(rows * stitchH).toFixed(1)}cm · {stitchGauge}×{rowGauge}/10cm
-          </p>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
+              {cols}×{rows}
+            </span>
+            <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
+              {(cols * stitchW).toFixed(1)}×{(rows * stitchH).toFixed(1)} cm
+            </span>
+            <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              {stitchGauge}×{rowGauge}/10cm
+            </span>
+          </div>
         </div>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}

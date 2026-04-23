@@ -73,7 +73,7 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
           <p className="text-xs text-muted-foreground">{t.canvas.subtitle}</p>
           <div className="mt-1.5 flex flex-wrap gap-1">
             <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
-              {cols}×{rows} sts
+              {cols}×{rows} {t.canvas.stitchesAbbr}
             </span>
             <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
               {(cols * stitchW).toFixed(1)}×{(rows * stitchH).toFixed(1)} cm

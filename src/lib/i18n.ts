@@ -214,6 +214,7 @@ const en: Dict = {
     height: "Height",
     fabricSize: "Fabric size",
     proportionPreview: "Stitch proportion preview",
+    stitchesAbbr: "sts",
   },
   background: {
     title: "Background",

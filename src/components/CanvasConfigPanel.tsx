@@ -73,13 +73,13 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
           <p className="text-xs text-muted-foreground">{t.canvas.subtitle}</p>
           <div className="mt-1.5 flex flex-wrap gap-1">
             <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
-              <span className="text-muted-foreground">grid </span>{cols}×{rows}
+              {cols}×{rows} sts
             </span>
             <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
-              <span className="text-muted-foreground">size </span>{(cols * stitchW).toFixed(1)}×{(rows * stitchH).toFixed(1)} cm
+              {(cols * stitchW).toFixed(1)}×{(rows * stitchH).toFixed(1)} cm
             </span>
             <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-              <span className="text-muted-foreground">gauge </span>{stitchGauge}×{rowGauge}/10cm
+              {stitchGauge}×{rowGauge} / 10 cm
             </span>
           </div>
         </div>

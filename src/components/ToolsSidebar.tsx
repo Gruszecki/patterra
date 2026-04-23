@@ -52,7 +52,7 @@ interface PaletteApi {
   resetPalette: () => void;
 }
 
-const TOOL_DEFS: { id: Tool; icon: typeof Brush; shortcut: string }[] = [
+const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }>; shortcut: string }[] = [
   { id: "brush", icon: Brush, shortcut: "B" },
   { id: "eraser", icon: Eraser, shortcut: "E" },
   { id: "fill", icon: PaintBucket, shortcut: "F" },

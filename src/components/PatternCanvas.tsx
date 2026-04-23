@@ -825,9 +825,25 @@ export function PatternCanvas({
         >
         {gridW > 0 && gridH > 0 && (
           <div className="flex shrink-0 flex-col items-start">
-            {/* Top column-number ruler (numbered from the right) */}
-            <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
-              <ColumnRuler cols={cols} cellW={cellW} />
+            {/* Top column-number ruler (numbered from the right). Includes
+                an invisible left spacer mirroring the segment-counts column
+                so the ruler aligns with the grid cells. */}
+            <div className="flex shrink-0 items-start gap-0">
+              <div style={{ visibility: "hidden", height: 0, overflow: "hidden" }} aria-hidden>
+                <RowSegmentCounts
+                  grid={grid}
+                  rows={rows}
+                  cols={cols}
+                  cellW={cellW}
+                  cellH={cellH}
+                  mode={segmentMode}
+                  side={segmentSide}
+                  renderSide="left"
+                />
+              </div>
+              <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
+                <ColumnRuler cols={cols} cellW={cellW} />
+              </div>
             </div>
             <div className="flex shrink-0 items-start gap-0">
               <RowSegmentCounts
@@ -1566,9 +1582,23 @@ export function PatternCanvas({
                 renderSide="right"
               />
             </div>
-            {/* Bottom column-number ruler */}
-            <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
-              <ColumnRuler cols={cols} cellW={cellW} />
+            {/* Bottom column-number ruler — mirror the top ruler's layout. */}
+            <div className="flex shrink-0 items-start gap-0">
+              <div style={{ visibility: "hidden", height: 0, overflow: "hidden" }} aria-hidden>
+                <RowSegmentCounts
+                  grid={grid}
+                  rows={rows}
+                  cols={cols}
+                  cellW={cellW}
+                  cellH={cellH}
+                  mode={segmentMode}
+                  side={segmentSide}
+                  renderSide="left"
+                />
+              </div>
+              <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
+                <ColumnRuler cols={cols} cellW={cellW} />
+              </div>
             </div>
           </div>
         )}

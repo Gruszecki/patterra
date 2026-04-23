@@ -45,7 +45,7 @@ function Field({
 
 export function CanvasConfigPanel({ config, onChange }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const { t } = useI18n();
 
   const { aspect, stitchW, stitchH } = useMemo(() => {

@@ -161,6 +161,26 @@ export type Dict = {
     loadRequiresAccount: string;
     migrated: (n: number) => string;
   };
+  export: {
+    button: string;
+    title: string;
+    description: string;
+    name: string;
+    subtitle: string;
+    subtitlePlaceholder: string;
+    rowColLabels: string;
+    guidelines: string;
+    segmentCounts: string;
+    enableInSidebar: string;
+    gauge: string;
+    legend: string;
+    exportPdf: string;
+    exportPng: string;
+    exportedPdf: string;
+    exportedPng: string;
+    exportFailed: string;
+    defaultName: string;
+  };
 };
 
 const en: Dict = {

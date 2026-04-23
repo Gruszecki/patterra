@@ -59,8 +59,8 @@ const TOOL_DEFS: { id: Tool; icon: typeof Brush; shortcut: string }[] = [
   { id: "select", icon: BoxSelect, shortcut: "S" },
   { id: "text", icon: Type, shortcut: "T" },
   { id: "ruler", icon: Ruler, shortcut: "R" },
-  { id: "guideline-solid", icon: Minus, shortcut: "G" },
-  { id: "guideline-dashed", icon: Slash, shortcut: "D" },
+  { id: "guideline-solid", icon: SolidLineIcon, shortcut: "L" },
+  { id: "guideline-dashed", icon: DashedLineIcon, shortcut: "D" },
 ];
 
 interface Props {

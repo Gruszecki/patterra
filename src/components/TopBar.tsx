@@ -39,6 +39,7 @@ export function TopBar({
   onSave,
   onOpenLoad,
   onSignIn,
+  onExport,
   currentName,
 }: Props) {
   const { theme, toggle } = useTheme();

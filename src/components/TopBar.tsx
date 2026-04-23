@@ -1,4 +1,4 @@
-import { FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
+import { Download, FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,6 +24,7 @@ interface Props {
   onSave: () => void;
   onOpenLoad: () => void;
   onSignIn: () => void;
+  onExport: () => void;
   currentName: string | null;
 }
 

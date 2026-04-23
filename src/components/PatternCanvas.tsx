@@ -1584,10 +1584,10 @@ export function PatternCanvas({
             </div>
             {/* Bottom column-number ruler — mirror the top ruler's layout. */}
             <div className="flex shrink-0 items-start gap-0">
-              <div style={{ visibility: "hidden" }} aria-hidden>
+              <div style={{ visibility: "hidden", height: 0, overflow: "hidden" }} aria-hidden>
                 <RowSegmentCounts
                   grid={grid}
-                  rows={0}
+                  rows={rows}
                   cols={cols}
                   cellW={cellW}
                   cellH={cellH}

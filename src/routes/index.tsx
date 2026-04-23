@@ -541,7 +541,7 @@ function Index() {
         s: "select",
         t: "text",
         r: "ruler",
-        g: "guideline-solid",
+        l: "guideline-solid",
         d: "guideline-dashed",
       };
       const next = map[e.key.toLowerCase()];

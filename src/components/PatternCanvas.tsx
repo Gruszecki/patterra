@@ -16,6 +16,7 @@ import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
 import { getSymbol, readableInk } from "@/lib/symbols";
 import { RowSegmentCounts } from "./RowSegmentCounts";
+import { ColumnRuler, RowRuler } from "./CanvasRulers";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import {
   type Guideline,

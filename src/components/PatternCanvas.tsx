@@ -824,17 +824,34 @@ export function PatternCanvas({
           }}
         >
         {gridW > 0 && gridH > 0 && (
-          <div className="flex shrink-0 items-start gap-0">
-            <RowSegmentCounts
-              grid={grid}
-              rows={rows}
-              cols={cols}
-              cellW={cellW}
-              cellH={cellH}
-              mode={segmentMode}
-              side={segmentSide}
-              renderSide="left"
-            />
+          <div className="flex shrink-0 flex-col items-start">
+            {/* Top column-number ruler (numbered from the right) */}
+            <div className="flex">
+              <RowSegmentCounts
+                grid={grid}
+                rows={0}
+                cols={cols}
+                cellW={cellW}
+                cellH={cellH}
+                mode={segmentMode}
+                side={segmentSide}
+                renderSide="left"
+              />
+              <div style={{ width: Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }} />
+              <ColumnRuler cols={cols} cellW={cellW} />
+            </div>
+            <div className="flex shrink-0 items-start gap-0">
+              <RowSegmentCounts
+                grid={grid}
+                rows={rows}
+                cols={cols}
+                cellW={cellW}
+                cellH={cellH}
+                mode={segmentMode}
+                side={segmentSide}
+                renderSide="left"
+              />
+              <RowRuler rows={rows} cellH={cellH} />
           <div
             className="relative shrink-0 rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
             style={{ width: gridW, height: gridH, padding: 0 }}

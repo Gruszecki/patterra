@@ -64,6 +64,7 @@ export type Dict = {
     height: string;
     fabricSize: string;
     proportionPreview: string;
+    stitchesAbbr: string;
   };
   background: {
     title: string;
@@ -213,6 +214,7 @@ const en: Dict = {
     height: "Height",
     fabricSize: "Fabric size",
     proportionPreview: "Stitch proportion preview",
+    stitchesAbbr: "sts",
   },
   background: {
     title: "Background",
@@ -363,6 +365,7 @@ const es: Dict = {
     height: "Alto",
     fabricSize: "Tamaño del tejido",
     proportionPreview: "Vista previa de proporción del punto",
+    stitchesAbbr: "pts",
   },
   background: {
     title: "Fondo",
@@ -513,6 +516,7 @@ const de: Dict = {
     height: "Höhe",
     fabricSize: "Stoffgröße",
     proportionPreview: "Vorschau der Maschenproportion",
+    stitchesAbbr: "M",
   },
   background: {
     title: "Hintergrund",
@@ -664,6 +668,7 @@ const pl: Dict = {
     height: "Wysokość",
     fabricSize: "Wymiary tkaniny",
     proportionPreview: "Podgląd proporcji oczka",
+    stitchesAbbr: "oczek",
   },
   background: {
     title: "Tło",

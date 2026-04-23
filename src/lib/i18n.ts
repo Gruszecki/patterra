@@ -675,6 +675,26 @@ const de: Dict = {
     loadRequiresAccount: "Melde dich an, um deine Muster zu sehen",
     migrated: (n) => `${n} Muster aus diesem Browser importiert`,
   },
+  export: {
+    button: "Exportieren",
+    title: "Muster exportieren",
+    description: "Erzeuge ein druckfertiges PDF oder ein hochauflösendes PNG deines Charts.",
+    name: "Projektname",
+    subtitle: "Untertitel / Notizen (optional)",
+    subtitlePlaceholder: "Designerin, Maschenprobe, verwendetes Garn…",
+    rowColLabels: "Reihen- & Spaltennummern",
+    guidelines: "Hilfslinien einbeziehen",
+    segmentCounts: "Farbsegment-Zählung",
+    enableInSidebar: "Aktiviere es zuerst in der Seitenleiste",
+    gauge: "Maschenprobe & Maße",
+    legend: "Legende (Farben & Symbole)",
+    exportPdf: "PDF herunterladen",
+    exportPng: "PNG herunterladen",
+    exportedPdf: "PDF exportiert",
+    exportedPng: "PNG exportiert",
+    exportFailed: "Export fehlgeschlagen",
+    defaultName: "Unbenanntes Muster",
+  },
 };
 
 const pl: Dict = {

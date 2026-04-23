@@ -1582,9 +1582,23 @@ export function PatternCanvas({
                 renderSide="right"
               />
             </div>
-            {/* Bottom column-number ruler */}
-            <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
-              <ColumnRuler cols={cols} cellW={cellW} />
+            {/* Bottom column-number ruler — mirror the top ruler's layout. */}
+            <div className="flex shrink-0 items-start gap-0">
+              <div style={{ visibility: "hidden" }} aria-hidden>
+                <RowSegmentCounts
+                  grid={grid}
+                  rows={0}
+                  cols={cols}
+                  cellW={cellW}
+                  cellH={cellH}
+                  mode={segmentMode}
+                  side={segmentSide}
+                  renderSide="left"
+                />
+              </div>
+              <div className="flex" style={{ paddingLeft: cellH < 6 ? 0 : Math.max(18, Math.min(11, Math.round(cellH * 0.5)) * 2.4) }}>
+                <ColumnRuler cols={cols} cellW={cellW} />
+              </div>
             </div>
           </div>
         )}

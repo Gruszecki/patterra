@@ -268,6 +268,290 @@ export async function exportPng(opts: ExportOptions): Promise<void> {
   triggerDownload(dataUrl, `${safeFilename(opts.name)}.png`);
 }
 
+// ------------------- Tiled chart renderer -------------------
+
+interface TileBounds {
+  c0: number; // inclusive
+  c1: number; // exclusive
+  r0: number;
+  r1: number;
+}
+
+// Render a sub-region of the chart to a canvas, with row/col labels around
+// the edges. Row numbers run bottom→top (knitting convention) and column
+// numbers run right→left, restarting from 1 at the rightmost column of the
+// FULL pattern (not the tile). Each tile shows the absolute numbers from
+// the source pattern so users can locate where they are.
+function renderTilePage(
+  opts: ExportOptions,
+  tile: TileBounds,
+  cellPx: number,
+): HTMLCanvasElement {
+  const { config, grid, symbols, guidelines, includeGuidelines } = opts;
+  const { stitchGauge, rowGauge, rows: totalRows, cols: totalCols } = config;
+  const cellAspect = (10 / stitchGauge) / (10 / rowGauge);
+  const cellW = cellPx;
+  const cellH = cellPx / cellAspect;
+
+  const tileCols = tile.c1 - tile.c0;
+  const tileRows = tile.r1 - tile.r0;
+
+  const labelPad = Math.max(28, Math.round(cellPx * 1.4));
+  const chartW = cellW * tileCols;
+  const chartH = cellH * tileRows;
+  // Labels on top, bottom, left, right.
+  const totalW = labelPad + chartW + labelPad + 8;
+  const totalH = labelPad + chartH + labelPad + 8;
+
+  const canvas = document.createElement("canvas");
+  const MAX_PX = 6000;
+  const scale = Math.min(2, MAX_PX / Math.max(totalW, totalH));
+  canvas.width = Math.max(1, Math.round(totalW * scale));
+  canvas.height = Math.max(1, Math.round(totalH * scale));
+  const ctx = canvas.getContext("2d")!;
+  ctx.scale(scale, scale);
+  ctx.imageSmoothingEnabled = false;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, totalW, totalH);
+
+  const chartX = labelPad;
+  const chartY = labelPad;
+
+  // Cell fills.
+  const emptyFill = config.backgroundColor || "#ffffff";
+  ctx.fillStyle = emptyFill;
+  ctx.fillRect(chartX, chartY, chartW, chartH);
+  for (let r = tile.r0; r < tile.r1; r++) {
+    const row = grid[r];
+    if (!row) continue;
+    for (let c = tile.c0; c < tile.c1; c++) {
+      const v = row[c];
+      if (!v) continue;
+      ctx.fillStyle = v;
+      ctx.fillRect(
+        chartX + (c - tile.c0) * cellW,
+        chartY + (r - tile.r0) * cellH,
+        cellW,
+        cellH,
+      );
+    }
+  }
+
+  // Grid lines.
+  ctx.strokeStyle = "rgba(0,0,0,0.45)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let c = 0; c <= tileCols; c++) {
+    const x = Math.round(chartX + c * cellW) + 0.5;
+    ctx.moveTo(x, chartY);
+    ctx.lineTo(x, chartY + chartH);
+  }
+  for (let r = 0; r <= tileRows; r++) {
+    const y = Math.round(chartY + r * cellH) + 0.5;
+    ctx.moveTo(chartX, y);
+    ctx.lineTo(chartX + chartW, y);
+  }
+  ctx.stroke();
+
+  // Bold every-10 lines (aligned to absolute pattern grid).
+  ctx.strokeStyle = "rgba(0,0,0,0.85)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let c = 0; c <= tileCols; c++) {
+    // Column boundary corresponds to absolute index (tile.c0 + c) counted
+    // from the right. Bold when that absolute boundary is a multiple of 10.
+    const fromRight = totalCols - (tile.c0 + c);
+    if (fromRight % 10 !== 0) continue;
+    const x = Math.round(chartX + c * cellW) + 0.5;
+    ctx.moveTo(x, chartY);
+    ctx.lineTo(x, chartY + chartH);
+  }
+  for (let r = 0; r <= tileRows; r++) {
+    const fromBottom = totalRows - (tile.r0 + r);
+    if (fromBottom % 10 !== 0) continue;
+    const y = Math.round(chartY + r * cellH) + 0.5;
+    ctx.moveTo(chartX, y);
+    ctx.lineTo(chartX + chartW, y);
+  }
+  ctx.stroke();
+  ctx.strokeRect(chartX + 0.5, chartY + 0.5, chartW, chartH);
+
+  // Symbols.
+  const fontPx = Math.max(8, Math.min(cellW, cellH) * 0.7);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (let r = tile.r0; r < tile.r1; r++) {
+    const srow = symbols[r];
+    if (!srow) continue;
+    for (let c = tile.c0; c < tile.c1; c++) {
+      const sid = srow[c];
+      if (!sid) continue;
+      const sym = getSymbol(sid);
+      if (!sym || !sym.glyph) continue;
+      const bg = grid[r]?.[c] ?? config.backgroundColor;
+      ctx.fillStyle = readableInk(bg ?? null, "#111111");
+      let f = fontPx;
+      if (sym.glyph.length > 1) f = fontPx * (sym.glyph.length === 2 ? 0.7 : 0.55);
+      ctx.font = `${f}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.fillText(
+        sym.glyph,
+        chartX + (c - tile.c0) * cellW + cellW / 2,
+        chartY + (r - tile.r0) * cellH + cellH / 2,
+      );
+    }
+  }
+
+  // Guidelines (clipped to tile).
+  if (includeGuidelines) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(chartX, chartY, chartW, chartH);
+    ctx.clip();
+    for (const g of guidelines) {
+      ctx.strokeStyle = g.color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(g.style === "dashed" ? [6, 4] : []);
+      ctx.beginPath();
+      ctx.moveTo(chartX + (g.x0 - tile.c0) * cellW, chartY + (g.y0 - tile.r0) * cellH);
+      ctx.lineTo(chartX + (g.x1 - tile.c0) * cellW, chartY + (g.y1 - tile.r0) * cellH);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // Labels: numbers around all four sides.
+  const labelFont = Math.max(10, Math.min(cellW, cellH) * 0.55);
+  ctx.fillStyle = "#222";
+  ctx.font = `${labelFont}px ui-sans-serif, system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // Column numbers — right-to-left, so column at absolute index `c` shows
+  // `totalCols - c` (rightmost = 1).
+  for (let c = tile.c0; c < tile.c1; c++) {
+    const num = totalCols - c;
+    const showAll = cellW >= 16;
+    if (!showAll && num !== 1 && num !== totalCols && num % 5 !== 0) continue;
+    const x = chartX + (c - tile.c0) * cellW + cellW / 2;
+    ctx.fillText(String(num), x, chartY - labelPad / 2);
+    ctx.fillText(String(num), x, chartY + chartH + labelPad / 2);
+  }
+
+  // Row numbers — bottom-to-top, so row at absolute index `r` shows
+  // `totalRows - r` (bottom row = 1).
+  for (let r = tile.r0; r < tile.r1; r++) {
+    const num = totalRows - r;
+    const showAll = cellH >= 16;
+    if (!showAll && num !== 1 && num !== totalRows && num % 5 !== 0) continue;
+    const y = chartY + (r - tile.r0) * cellH + cellH / 2;
+    ctx.fillText(String(num), chartX - labelPad / 2, y);
+    ctx.fillText(String(num), chartX + chartW + labelPad / 2, y);
+  }
+
+  return canvas;
+}
+
+async function renderTiledChart(
+  pdf: jsPDF,
+  opts: ExportOptions,
+  layout: { margin: number; pageW: number; pageH: number; startY: number },
+): Promise<void> {
+  const { margin, pageW, pageH, startY } = layout;
+  const { rows: totalRows, cols: totalCols } = opts.config;
+
+  // Reserve a strip for a small per-tile caption.
+  const captionH = 14;
+
+  // Choose cell size so each tile fits comfortably on the page.
+  // Aim for ~16-22pt per cell — readable, plenty of room for symbols.
+  const targetCellPt = 18;
+
+  // Available area on FIRST page (after header) and subsequent pages.
+  const firstAvailH = pageH - startY - margin - captionH;
+  const restAvailH = pageH - margin * 2 - captionH;
+  const availW = pageW - margin * 2;
+
+  // Label gutter in pt — must match what renderTilePage reserves visually.
+  // We compute tile size in CELLS based on the target pt size.
+  // Each tile uses labelPad on each side (~targetCellPt * 1.4) plus the chart.
+  const labelPadPt = Math.max(20, targetCellPt * 1.4);
+  const cellAspect = (10 / opts.config.stitchGauge) / (10 / opts.config.rowGauge);
+  const cellWPt = targetCellPt;
+  const cellHPt = targetCellPt / cellAspect;
+
+  const tileColsMax = Math.max(
+    8,
+    Math.floor((availW - labelPadPt * 2 - 8) / cellWPt),
+  );
+  const tileRowsMaxFirst = Math.max(
+    8,
+    Math.floor((firstAvailH - labelPadPt * 2 - 8) / cellHPt),
+  );
+  const tileRowsMaxRest = Math.max(
+    8,
+    Math.floor((restAvailH - labelPadPt * 2 - 8) / cellHPt),
+  );
+
+  // Build list of tiles. Walk rows top→bottom, cols left→right (reading order
+  // on the printed page). Even though knitters read right→left, the page
+  // layout itself goes top-left → bottom-right.
+  const tiles: TileBounds[] = [];
+  let r = 0;
+  let firstPage = true;
+  while (r < totalRows) {
+    const rowsThisPage = firstPage ? tileRowsMaxFirst : tileRowsMaxRest;
+    const r1 = Math.min(totalRows, r + rowsThisPage);
+    let c = 0;
+    while (c < totalCols) {
+      const c1 = Math.min(totalCols, c + tileColsMax);
+      tiles.push({ r0: r, r1, c0: c, c1 });
+      c = c1;
+    }
+    r = r1;
+    firstPage = false;
+  }
+
+  // Group tiles by their row band so all horizontal slices of one band sit on
+  // the same page when they fit; otherwise each tile gets its own page.
+  // Simpler approach: one tile per page (always clear and predictable).
+  for (let i = 0; i < tiles.length; i++) {
+    const tile = tiles[i];
+    const isFirst = i === 0;
+    if (!isFirst) pdf.addPage();
+    const yTop = isFirst ? startY : margin;
+    const availH = pageH - yTop - margin - captionH;
+
+    // Render tile canvas at high DPI.
+    const canvas = renderTilePage(opts, tile, Math.max(28, targetCellPt * 2));
+    const aspect = canvas.width / canvas.height;
+    let drawW = availW;
+    let drawH = drawW / aspect;
+    if (drawH > availH) {
+      drawH = availH;
+      drawW = drawH * aspect;
+    }
+    const drawX = margin + (availW - drawW) / 2;
+    const drawY = yTop;
+    const imgData = canvas.toDataURL("image/png");
+    pdf.addImage(imgData, "PNG", drawX, drawY, drawW, drawH, undefined, "FAST");
+
+    // Caption: which part of the pattern is shown.
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(9);
+    pdf.setTextColor(90);
+    // Display columns in right-to-left numbering.
+    const colHi = totalCols - tile.c0;
+    const colLo = totalCols - (tile.c1 - 1);
+    const rowHi = totalRows - tile.r0;
+    const rowLo = totalRows - (tile.r1 - 1);
+    const caption = `Page ${i + 1} of ${tiles.length}  ·  cols ${colHi}–${colLo}  ·  rows ${rowLo}–${rowHi}`;
+    pdf.text(caption, pageW / 2, drawY + drawH + 10, { align: "center" });
+    pdf.setTextColor(0);
+  }
+}
+
 // ------------------- PDF -------------------
 
 interface UsedSymbol {

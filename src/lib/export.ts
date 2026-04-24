@@ -344,23 +344,8 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
   pdf.line(margin, y, pageW - margin, y);
   y += 14;
 
-  // --- Chart ---
-  const { canvas } = renderChartCanvas(opts);
-  // Available area on the first page.
-  const reservedBelow = 0; // chart can fill the page
-  const availW = pageW - margin * 2;
-  const availH = pageH - y - margin - reservedBelow;
-  const aspect = canvas.width / canvas.height;
-  let drawW = availW;
-  let drawH = drawW / aspect;
-  if (drawH > availH) {
-    drawH = availH;
-    drawW = drawH * aspect;
-  }
-  const drawX = margin + (availW - drawW) / 2;
-  const imgData = canvas.toDataURL("image/png");
-  pdf.addImage(imgData, "PNG", drawX, y, drawW, drawH, undefined, "FAST");
-  y += drawH + 18;
+  // --- Chart (tiled across pages if needed) ---
+  await renderTiledChart(pdf, opts, { margin, pageW, pageH, startY: y });
 
   // --- Legend & colors (new page if needed) ---
   const usedSymbols = opts.includeLegend ? collectUsedSymbols(opts.symbols) : [];

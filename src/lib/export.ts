@@ -347,16 +347,14 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
   // --- Chart (tiled across pages if needed) ---
   await renderTiledChart(pdf, opts, { margin, pageW, pageH, startY: y });
 
-  // --- Legend & colors (new page if needed) ---
+  // --- Legend & colors (always on a fresh page after tiled chart) ---
   const usedSymbols = opts.includeLegend ? collectUsedSymbols(opts.symbols) : [];
   const usedColors = opts.includeLegend ? collectUsedColors(opts.grid) : [];
   const needsLegend = usedSymbols.length > 0 || usedColors.length > 0;
 
   if (needsLegend) {
-    if (y > pageH - margin - 80) {
-      pdf.addPage();
-      y = margin;
-    }
+    pdf.addPage();
+    y = margin;
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(13);
     pdf.text("Legend", margin, y);

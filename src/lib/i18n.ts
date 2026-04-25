@@ -174,6 +174,7 @@ export type Dict = {
     enableInSidebar: string;
     gauge: string;
     legend: string;
+    stitchCountsPage: string;
     exportPdf: string;
     exportPng: string;
     exportedPdf: string;

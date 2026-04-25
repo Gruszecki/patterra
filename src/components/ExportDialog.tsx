@@ -50,6 +50,7 @@ export function ExportDialog({
   const [includeSegments, setIncludeSegments] = useState(segmentMode !== "off");
   const [includeLegend, setIncludeLegend] = useState(true);
   const [includeGauge, setIncludeGauge] = useState(true);
+  const [includeStitchCountsPage, setIncludeStitchCountsPage] = useState(false);
   const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
 
   const opts = () => ({

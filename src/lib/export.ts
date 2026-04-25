@@ -295,8 +295,30 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
 
 export async function exportPng(opts: ExportOptions): Promise<void> {
   const { canvas } = renderChartCanvas(opts);
-  const dataUrl = canvas.toDataURL("image/png");
+  const stamped = stampPngFooter(canvas);
+  const dataUrl = stamped.toDataURL("image/png");
   triggerDownload(dataUrl, `${safeFilename(opts.name)}.png`);
+}
+
+// Compose a new canvas that includes the chart plus a "made with Patterra"
+// footer below it. Keeps the chart pixel-perfect and only adds whitespace
+// + a small caption underneath.
+function stampPngFooter(src: HTMLCanvasElement): HTMLCanvasElement {
+  const footerH = Math.max(28, Math.round(src.height * 0.025));
+  const out = document.createElement("canvas");
+  out.width = src.width;
+  out.height = src.height + footerH;
+  const ctx = out.getContext("2d")!;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(src, 0, 0);
+  const fontPx = Math.max(11, Math.round(footerH * 0.55));
+  ctx.fillStyle = "#888";
+  ctx.font = `${fontPx}px ui-sans-serif, system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("made with Patterra", out.width / 2, src.height + footerH / 2);
+  return out;
 }
 
 // ------------------- Tiled chart renderer -------------------

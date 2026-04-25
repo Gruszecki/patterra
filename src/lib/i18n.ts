@@ -174,6 +174,7 @@ export type Dict = {
     enableInSidebar: string;
     gauge: string;
     legend: string;
+    stitchCountsPage: string;
     exportPdf: string;
     exportPng: string;
     exportedPdf: string;
@@ -345,6 +346,7 @@ const en: Dict = {
     enableInSidebar: "Enable in the sidebar first",
     gauge: "Gauge & dimensions",
     legend: "Legend (colors & symbols)",
+    stitchCountsPage: "Stitch counts page (PDF)",
     exportPdf: "Download PDF",
     exportPng: "Download PNG",
     exportedPdf: "PDF exported",
@@ -516,6 +518,7 @@ const es: Dict = {
     enableInSidebar: "Actívalo primero en la barra lateral",
     gauge: "Muestra y dimensiones",
     legend: "Leyenda (colores y símbolos)",
+    stitchCountsPage: "Página de recuento de puntos (PDF)",
     exportPdf: "Descargar PDF",
     exportPng: "Descargar PNG",
     exportedPdf: "PDF exportado",
@@ -688,6 +691,7 @@ const de: Dict = {
     enableInSidebar: "Aktiviere es zuerst in der Seitenleiste",
     gauge: "Maschenprobe & Maße",
     legend: "Legende (Farben & Symbole)",
+    stitchCountsPage: "Maschenzahl-Seite (PDF)",
     exportPdf: "PDF herunterladen",
     exportPng: "PNG herunterladen",
     exportedPdf: "PDF exportiert",
@@ -859,6 +863,7 @@ const pl: Dict = {
     enableInSidebar: "Najpierw włącz w panelu bocznym",
     gauge: "Próbka i wymiary",
     legend: "Legenda (kolory i symbole)",
+    stitchCountsPage: "Strona ze zliczeniami oczek (PDF)",
     exportPdf: "Pobierz PDF",
     exportPng: "Pobierz PNG",
     exportedPdf: "PDF wyeksportowany",

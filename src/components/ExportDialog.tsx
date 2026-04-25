@@ -50,6 +50,7 @@ export function ExportDialog({
   const [includeSegments, setIncludeSegments] = useState(segmentMode !== "off");
   const [includeLegend, setIncludeLegend] = useState(true);
   const [includeGauge, setIncludeGauge] = useState(true);
+  const [includeStitchCountsPage, setIncludeStitchCountsPage] = useState(false);
   const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
 
   const opts = () => ({
@@ -64,6 +65,7 @@ export function ExportDialog({
     includeSegmentCounts: includeSegments,
     includeLegend,
     includeGauge,
+    includeStitchCountsPage,
     segmentMode,
     segmentSide,
   });
@@ -143,6 +145,11 @@ export function ExportDialog({
             />
             <ToggleRow label={t.export.gauge} checked={includeGauge} onChange={setIncludeGauge} />
             <ToggleRow label={t.export.legend} checked={includeLegend} onChange={setIncludeLegend} />
+            <ToggleRow
+              label={t.export.stitchCountsPage}
+              checked={includeStitchCountsPage}
+              onChange={setIncludeStitchCountsPage}
+            />
           </div>
         </div>
 

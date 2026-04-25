@@ -22,6 +22,8 @@ export interface ExportOptions {
   includeSegmentCounts: boolean;
   includeLegend: boolean;
   includeGauge: boolean;
+  /** Append a dedicated page that lists per-row stitch counts. PDF only. */
+  includeStitchCountsPage?: boolean;
   segmentMode: SegmentCountMode;
   segmentSide: SegmentSide;
   // Target cell size in pixels for the offscreen render.
@@ -83,8 +85,12 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   const chartH = cellH * rows;
   // Row numbers on both sides (bottom-up), column numbers on top and bottom
   // (right-to-left). Segment gutters live between chart and labels.
-  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + 8;
-  const totalH = labelPad + chartH + labelPad + 8;
+  // Trailing/leading 4px breathing space only when something is rendered on
+  // that side; otherwise the chart sits flush against the canvas edge.
+  const edgePadX = (labelPad > 0 || leftSegPad > 0 || rightSegPad > 0) ? 4 : 0;
+  const edgePadY = labelPad > 0 ? 4 : 0;
+  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + edgePadX * 2;
+  const totalH = labelPad + chartH + labelPad + edgePadY * 2;
 
   const canvas = document.createElement("canvas");
   // Cap pixel dimensions to avoid runaway memory on huge grids.
@@ -100,8 +106,8 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, totalW, totalH);
 
-  const chartX = labelPad + leftSegPad;
-  const chartY = labelPad;
+  const chartX = edgePadX + labelPad + leftSegPad;
+  const chartY = edgePadY + labelPad;
 
   // Cell fills.
   const emptyFill = config.backgroundColor || "#ffffff";
@@ -220,7 +226,7 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
       if (!showAll && num !== 1 && num !== rows && num % 5 !== 0) continue;
       const y = chartY + r * cellH + cellH / 2;
       // Left edge of canvas (outside left seg gutter)
-      ctx.fillText(String(num), labelPad / 2, y);
+      ctx.fillText(String(num), edgePadX + labelPad / 2, y);
       // Right edge of canvas (outside right seg gutter)
       ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
     }
@@ -316,6 +322,7 @@ function renderTilePage(
     grid,
     symbols,
     guidelines,
+    includeRowColLabels,
     includeGuidelines,
     includeSegmentCounts,
     segmentMode,
@@ -329,15 +336,11 @@ function renderTilePage(
   const tileCols = tile.c1 - tile.c0;
   const tileRows = tile.r1 - tile.r0;
 
-  const labelPad = Math.max(28, Math.round(cellPx * 1.4));
+  const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 1.4)) : 0;
   // Segment counts gutter (between chart and label numbers) so the two
   // never overlap. Only reserve a gutter on sides that actually render
   // counts: "single" uses one side, "alt" uses both.
   const segFontPxForPad = Math.max(9, Math.min(cellW, cellPx / cellAspect) * 0.55);
-  // Measure widest segment list among rows actually shown on this tile,
-  // sliced to the tile's columns so the gutter fits ALL segments — not
-  // just the first three. Cap to a sensible portion of the page width
-  // so a wildly varied row doesn't push the chart off the page.
   const maxTileSegWidth =
     includeSegmentCounts && segmentMode !== "off"
       ? measureMaxSegmentWidthInRange(
@@ -364,8 +367,10 @@ function renderTilePage(
   const chartW = cellW * tileCols;
   const chartH = cellH * tileRows;
   // Labels on top, bottom, left, right; segment gutters between chart & labels.
-  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + 8;
-  const totalH = labelPad + chartH + labelPad + 8;
+  const edgePadX = (labelPad > 0 || leftSegPad > 0 || rightSegPad > 0) ? 4 : 0;
+  const edgePadY = labelPad > 0 ? 4 : 0;
+  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + edgePadX * 2;
+  const totalH = labelPad + chartH + labelPad + edgePadY * 2;
 
   const canvas = document.createElement("canvas");
   const MAX_PX = 6000;
@@ -379,8 +384,8 @@ function renderTilePage(
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, totalW, totalH);
 
-  const chartX = labelPad + leftSegPad;
-  const chartY = labelPad;
+  const chartX = edgePadX + labelPad + leftSegPad;
+  const chartY = edgePadY + labelPad;
 
   // Cell fills.
   const emptyFill = config.backgroundColor || "#ffffff";
@@ -486,32 +491,32 @@ function renderTilePage(
   }
 
   // Labels: numbers around all four sides.
-  const labelFont = Math.max(10, Math.min(cellW, cellH) * 0.55);
-  ctx.fillStyle = "#222";
-  ctx.font = `${labelFont}px ui-sans-serif, system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  if (includeRowColLabels) {
+    const labelFont = Math.max(10, Math.min(cellW, cellH) * 0.55);
+    ctx.fillStyle = "#222";
+    ctx.font = `${labelFont}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
 
-  // Column numbers — right-to-left, so column at absolute index `c` shows
-  // `totalCols - c` (rightmost = 1).
-  for (let c = tile.c0; c < tile.c1; c++) {
-    const num = totalCols - c;
-    const showAll = cellW >= 16;
-    if (!showAll && num !== 1 && num !== totalCols && num % 5 !== 0) continue;
-    const x = chartX + (c - tile.c0) * cellW + cellW / 2;
-    ctx.fillText(String(num), x, chartY - labelPad / 2);
-    ctx.fillText(String(num), x, chartY + chartH + labelPad / 2);
-  }
+    // Column numbers — right-to-left.
+    for (let c = tile.c0; c < tile.c1; c++) {
+      const num = totalCols - c;
+      const showAll = cellW >= 16;
+      if (!showAll && num !== 1 && num !== totalCols && num % 5 !== 0) continue;
+      const x = chartX + (c - tile.c0) * cellW + cellW / 2;
+      ctx.fillText(String(num), x, chartY - labelPad / 2);
+      ctx.fillText(String(num), x, chartY + chartH + labelPad / 2);
+    }
 
-  // Row numbers — bottom-to-top, so row at absolute index `r` shows
-  // `totalRows - r` (bottom row = 1). Positioned OUTSIDE the segment gutter.
-  for (let r = tile.r0; r < tile.r1; r++) {
-    const num = totalRows - r;
-    const showAll = cellH >= 16;
-    if (!showAll && num !== 1 && num !== totalRows && num % 5 !== 0) continue;
-    const y = chartY + (r - tile.r0) * cellH + cellH / 2;
-    ctx.fillText(String(num), labelPad / 2, y);
-    ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
+    // Row numbers — bottom-to-top, outside the segment gutter.
+    for (let r = tile.r0; r < tile.r1; r++) {
+      const num = totalRows - r;
+      const showAll = cellH >= 16;
+      if (!showAll && num !== 1 && num !== totalRows && num % 5 !== 0) continue;
+      const y = chartY + (r - tile.r0) * cellH + cellH / 2;
+      ctx.fillText(String(num), edgePadX + labelPad / 2, y);
+      ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
+    }
   }
 
   // Segment counts (between chart and outer label numbers).
@@ -598,7 +603,7 @@ async function renderTiledChart(
 
   // Label gutter in pt — must match what renderTilePage reserves visually.
   // Each tile uses labelPad + segPad on each side plus the chart.
-  const labelPadPt = Math.max(20, targetCellPt * 1.4);
+  const labelPadPt = opts.includeRowColLabels ? Math.max(20, targetCellPt * 1.4) : 0;
   const segPadPt =
     opts.includeSegmentCounts && opts.segmentMode !== "off"
       ? Math.max(80, targetCellPt * 3.2)
@@ -838,7 +843,89 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
     }
   }
 
+  // --- Stitch counts page (one entry per row) ---
+  if (opts.includeStitchCountsPage) {
+    renderStitchCountsPage(pdf, opts, { margin, pageW, pageH });
+  }
+
   pdf.save(`${safeFilename(opts.name)}.pdf`);
+}
+
+function renderStitchCountsPage(
+  pdf: jsPDF,
+  opts: ExportOptions,
+  layout: { margin: number; pageW: number; pageH: number },
+): void {
+  const { margin, pageW, pageH } = layout;
+  const { grid, config } = opts;
+  const { rows: totalRows } = config;
+
+  pdf.addPage();
+  let y = margin;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(13);
+  pdf.text("Stitch counts per row", margin, y);
+  y += 18;
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(10);
+  pdf.setTextColor(60);
+  pdf.text("Rows are listed bottom-up (row 1 = bottom). Each row reads right → left.", margin, y);
+  y += 14;
+  pdf.setTextColor(0);
+
+  const lineH = 16;
+  const swatch = 9;
+  const labelW = 38; // "Row 999"
+  const innerX = margin + labelW;
+  const maxX = pageW - margin;
+
+  // Iterate from bottom row upward (knitting convention: row 1 first).
+  for (let r = totalRows - 1; r >= 0; r--) {
+    if (y + lineH > pageH - margin) {
+      pdf.addPage();
+      y = margin;
+    }
+    const rowNum = totalRows - r;
+    const segs = rowSegments(grid[r]);
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(10);
+    pdf.text(`Row ${rowNum}`, margin, y + swatch);
+    pdf.setFont("helvetica", "normal");
+
+    if (segs.length === 0) {
+      pdf.setTextColor(140);
+      pdf.text("—", innerX, y + swatch);
+      pdf.setTextColor(0);
+      y += lineH;
+      continue;
+    }
+
+    // Render right→left so the order matches how the row is actually knit.
+    let x = innerX;
+    for (let i = segs.length - 1; i >= 0; i--) {
+      const s = segs[i];
+      const num = String(s.length);
+      const tw = pdf.getTextWidth(num);
+      const advance = swatch + 4 + tw + 10;
+      if (x + advance > maxX) {
+        // Wrap to next line, indented.
+        y += lineH;
+        if (y + lineH > pageH - margin) {
+          pdf.addPage();
+          y = margin;
+        }
+        x = innerX;
+      }
+      const rgb = hexToRgb(s.value || config.backgroundColor || "#ffffff") ?? { r: 230, g: 230, b: 230 };
+      pdf.setFillColor(rgb.r, rgb.g, rgb.b);
+      pdf.setDrawColor(120);
+      pdf.rect(x, y + 1, swatch, swatch, "FD");
+      pdf.text(num, x + swatch + 3, y + swatch);
+      x += advance;
+    }
+    y += lineH;
+  }
 }
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {

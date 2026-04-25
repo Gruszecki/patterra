@@ -166,7 +166,7 @@ export function ToolsSidebar({
         onChange={(c) => onConfigChange({ ...config, backgroundColor: c })}
       />
 
-      <section className="rounded-2xl border border-border/60 bg-accent/40 p-4 shadow-[var(--shadow-soft)]">
+      <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
         <div
           role="tablist"
           aria-label="Palette layer"

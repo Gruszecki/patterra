@@ -852,7 +852,23 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
     renderStitchCountsPage(pdf, opts, { margin, pageW, pageH });
   }
 
+  addBrandFooterToAllPages(pdf);
   pdf.save(`${safeFilename(opts.name)}.pdf`);
+}
+
+// Stamp "made with Patterra" at the bottom-center of every PDF page.
+function addBrandFooterToAllPages(pdf: jsPDF): void {
+  const total = pdf.getNumberOfPages();
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
+  for (let i = 1; i <= total; i++) {
+    pdf.setPage(i);
+    pdf.setFont(PDF_FONT_NAME, "normal");
+    pdf.setFontSize(9);
+    pdf.setTextColor(140);
+    pdf.text("made with Patterra", pageW / 2, pageH - 14, { align: "center" });
+    pdf.setTextColor(0);
+  }
 }
 
 function renderStitchCountsPage(

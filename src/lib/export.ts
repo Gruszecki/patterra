@@ -515,7 +515,7 @@ function renderTilePage(
       if (side === "right") {
         let x = chartX + chartW + 6;
         ctx.textAlign = "left";
-        const maxX = chartX + chartW + segPad - 4;
+        const maxX = chartX + chartW + rightSegPad - 4;
         for (const s of segs) {
           const colorBox = segFont * 0.9;
           const num = String(s.length);
@@ -534,7 +534,7 @@ function renderTilePage(
       } else {
         let x = chartX - 6;
         ctx.textAlign = "right";
-        const minX = chartX - segPad + 4;
+        const minX = chartX - leftSegPad + 4;
         for (let i = segs.length - 1; i >= 0; i--) {
           const s = segs[i];
           const num = String(s.length);

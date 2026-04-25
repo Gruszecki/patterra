@@ -333,8 +333,26 @@ function renderTilePage(
   // Segment counts gutter (between chart and label numbers) so the two
   // never overlap. Only reserve a gutter on sides that actually render
   // counts: "single" uses one side, "alt" uses both.
+  const segFontPxForPad = Math.max(9, Math.min(cellW, cellPx / cellAspect) * 0.55);
+  // Measure widest segment list among rows actually shown on this tile,
+  // sliced to the tile's columns so the gutter fits ALL segments — not
+  // just the first three. Cap to a sensible portion of the page width
+  // so a wildly varied row doesn't push the chart off the page.
+  const maxTileSegWidth =
+    includeSegmentCounts && segmentMode !== "off"
+      ? measureMaxSegmentWidthInRange(
+          grid,
+          segFontPxForPad,
+          tile.r0,
+          tile.r1,
+          tile.c0,
+          tile.c1,
+        )
+      : 0;
   const segPadBase =
-    includeSegmentCounts && segmentMode !== "off" ? Math.max(80, cellW * 3.2) : 0;
+    includeSegmentCounts && segmentMode !== "off"
+      ? Math.max(80, cellW * 3.2, maxTileSegWidth + 16)
+      : 0;
   const usesLeft =
     includeSegmentCounts &&
     (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "left"));

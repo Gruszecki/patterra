@@ -3,6 +3,7 @@
 // when scaled into the PDF or saved as a PNG.
 
 import { jsPDF } from "jspdf";
+import { registerUnicodeFont, PDF_FONT_NAME } from "@/lib/pdf-font";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { Guideline } from "@/lib/guidelines";
 import { getSymbol, isCustomSymbol, readableInk } from "@/lib/symbols";
@@ -670,7 +671,7 @@ async function renderTiledChart(
     pdf.addImage(imgData, "PNG", drawX, drawY, drawW, drawH, undefined, "FAST");
 
     // Caption: which part of the pattern is shown.
-    pdf.setFont("helvetica", "normal");
+    pdf.setFont(PDF_FONT_NAME, "normal");
     pdf.setFontSize(9);
     pdf.setTextColor(90);
     // Display columns in right-to-left numbering.
@@ -726,13 +727,13 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
   let y = margin;
 
   // Header.
-  pdf.setFont("helvetica", "bold");
+  pdf.setFont(PDF_FONT_NAME, "bold");
   pdf.setFontSize(20);
   pdf.text(opts.name || "Untitled pattern", margin, y + 4);
   y += 22;
 
   if (opts.subtitle && opts.subtitle.trim()) {
-    pdf.setFont("helvetica", "normal");
+    pdf.setFont(PDF_FONT_NAME, "normal");
     pdf.setFontSize(11);
     pdf.setTextColor(80);
     const wrapped = pdf.splitTextToSize(opts.subtitle.trim(), pageW - margin * 2);
@@ -746,7 +747,7 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
     const { stitchGauge, rowGauge, rows, cols } = opts.config;
     const widthCm = (cols / stitchGauge) * 10;
     const heightCm = (rows / rowGauge) * 10;
-    pdf.setFont("helvetica", "normal");
+    pdf.setFont(PDF_FONT_NAME, "normal");
     pdf.setFontSize(10);
     pdf.setTextColor(60);
     const line = `Gauge: ${stitchGauge} sts × ${rowGauge} rows / 10 cm  ·  Pattern: ${cols} sts × ${rows} rows  ·  ${widthCm.toFixed(1)} × ${heightCm.toFixed(1)} cm`;
@@ -771,11 +772,11 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
   if (needsLegend) {
     pdf.addPage();
     y = margin;
-    pdf.setFont("helvetica", "bold");
+    pdf.setFont(PDF_FONT_NAME, "bold");
     pdf.setFontSize(13);
     pdf.text("Legend", margin, y);
     y += 16;
-    pdf.setFont("helvetica", "normal");
+    pdf.setFont(PDF_FONT_NAME, "normal");
     pdf.setFontSize(10);
 
     if (usedColors.length > 0) {
@@ -814,10 +815,10 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         pdf.addPage();
         y = margin;
       }
-      pdf.setFont("helvetica", "bold");
+      pdf.setFont(PDF_FONT_NAME, "bold");
       pdf.text("Symbols", margin, y);
       y += 12;
-      pdf.setFont("helvetica", "normal");
+      pdf.setFont(PDF_FONT_NAME, "normal");
       const rowH = 18;
       const colW = 200;
       const perRow = Math.max(1, Math.floor((pageW - margin * 2) / colW));
@@ -862,11 +863,11 @@ function renderStitchCountsPage(
 
   pdf.addPage();
   let y = margin;
-  pdf.setFont("helvetica", "bold");
+  pdf.setFont(PDF_FONT_NAME, "bold");
   pdf.setFontSize(13);
   pdf.text("Stitch counts per row", margin, y);
   y += 18;
-  pdf.setFont("helvetica", "normal");
+  pdf.setFont(PDF_FONT_NAME, "normal");
   pdf.setFontSize(10);
   pdf.setTextColor(60);
   pdf.text("Rows are listed bottom-up (row 1 = bottom). Each row reads left → right.", margin, y);
@@ -888,10 +889,10 @@ function renderStitchCountsPage(
     const rowNum = totalRows - r;
     const segs = rowSegments(grid[r]);
 
-    pdf.setFont("helvetica", "bold");
+    pdf.setFont(PDF_FONT_NAME, "bold");
     pdf.setFontSize(10);
     pdf.text(`Row ${rowNum}`, margin, y + swatch);
-    pdf.setFont("helvetica", "normal");
+    pdf.setFont(PDF_FONT_NAME, "normal");
 
     if (segs.length === 0) {
       pdf.setTextColor(140);

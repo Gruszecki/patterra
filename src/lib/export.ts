@@ -382,8 +382,8 @@ function renderTilePage(
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, totalW, totalH);
 
-  const chartX = labelPad + leftSegPad;
-  const chartY = labelPad;
+  const chartX = edgePadX + labelPad + leftSegPad;
+  const chartY = edgePadY + labelPad;
 
   // Cell fills.
   const emptyFill = config.backgroundColor || "#ffffff";

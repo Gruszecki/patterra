@@ -824,3 +824,28 @@ function triggerDownload(href: string, filename: string) {
   a.click();
   document.body.removeChild(a);
 }
+
+// Estimate the maximum horizontal space (in px) needed to draw the
+// segment-count gutter for any row, so we can size the gutter to avoid
+// overlapping the row-number labels.
+function measureMaxSegmentWidth(grid: (string | null)[][], fontPx: number): number {
+  const colorBox = fontPx * 0.9;
+  // Use a temporary canvas for accurate text measurement.
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d");
+  if (!ctx) return 0;
+  ctx.font = `${fontPx}px ui-sans-serif, system-ui, sans-serif`;
+  let max = 0;
+  for (const row of grid) {
+    if (!row) continue;
+    const segs = rowSegments(row);
+    if (!segs.length) continue;
+    let w = 8; // initial gap from chart edge
+    for (const s of segs) {
+      const tw = ctx.measureText(String(s.length)).width;
+      w += colorBox + 4 + tw + 8;
+    }
+    if (w > max) max = w;
+  }
+  return max;
+}

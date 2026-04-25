@@ -83,8 +83,12 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   const chartH = cellH * rows;
   // Row numbers on both sides (bottom-up), column numbers on top and bottom
   // (right-to-left). Segment gutters live between chart and labels.
-  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + 8;
-  const totalH = labelPad + chartH + labelPad + 8;
+  // Trailing/leading 4px breathing space only when something is rendered on
+  // that side; otherwise the chart sits flush against the canvas edge.
+  const edgePadX = (labelPad > 0 || leftSegPad > 0 || rightSegPad > 0) ? 4 : 0;
+  const edgePadY = labelPad > 0 ? 4 : 0;
+  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + edgePadX * 2;
+  const totalH = labelPad + chartH + labelPad + edgePadY * 2;
 
   const canvas = document.createElement("canvas");
   // Cap pixel dimensions to avoid runaway memory on huge grids.

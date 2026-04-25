@@ -869,7 +869,7 @@ function renderStitchCountsPage(
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(10);
   pdf.setTextColor(60);
-  pdf.text("Rows are listed bottom-up (row 1 = bottom). Each row reads right → left.", margin, y);
+  pdf.text("Rows are listed bottom-up (row 1 = bottom). Each row reads left → right.", margin, y);
   y += 14;
   pdf.setTextColor(0);
 
@@ -901,9 +901,9 @@ function renderStitchCountsPage(
       continue;
     }
 
-    // Render right→left so the order matches how the row is actually knit.
+    // Render left→right.
     let x = innerX;
-    for (let i = segs.length - 1; i >= 0; i--) {
+    for (let i = 0; i < segs.length; i++) {
       const s = segs[i];
       const num = String(s.length);
       const tw = pdf.getTextWidth(num);

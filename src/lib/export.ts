@@ -68,8 +68,16 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
       : 0;
   const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 0.9)) : 0;
 
-  const leftSegPad = segPad;
-  const rightSegPad = segPad;
+  // Only reserve gutter on sides that actually render segment counts.
+  // "single" mode uses one side; "alt" uses both. "off" → no gutter.
+  const usesLeft =
+    includeSegmentCounts &&
+    (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "left"));
+  const usesRight =
+    includeSegmentCounts &&
+    (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "right"));
+  const leftSegPad = usesLeft ? segPad : 0;
+  const rightSegPad = usesRight ? segPad : 0;
 
   const chartW = cellW * cols;
   const chartH = cellH * rows;

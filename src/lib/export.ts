@@ -333,8 +333,26 @@ function renderTilePage(
   // Segment counts gutter (between chart and label numbers) so the two
   // never overlap. Only reserve a gutter on sides that actually render
   // counts: "single" uses one side, "alt" uses both.
+  const segFontPxForPad = Math.max(9, Math.min(cellW, cellPx / cellAspect) * 0.55);
+  // Measure widest segment list among rows actually shown on this tile,
+  // sliced to the tile's columns so the gutter fits ALL segments — not
+  // just the first three. Cap to a sensible portion of the page width
+  // so a wildly varied row doesn't push the chart off the page.
+  const maxTileSegWidth =
+    includeSegmentCounts && segmentMode !== "off"
+      ? measureMaxSegmentWidthInRange(
+          grid,
+          segFontPxForPad,
+          tile.r0,
+          tile.r1,
+          tile.c0,
+          tile.c1,
+        )
+      : 0;
   const segPadBase =
-    includeSegmentCounts && segmentMode !== "off" ? Math.max(80, cellW * 3.2) : 0;
+    includeSegmentCounts && segmentMode !== "off"
+      ? Math.max(80, cellW * 3.2, maxTileSegWidth + 16)
+      : 0;
   const usesLeft =
     includeSegmentCounts &&
     (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "left"));
@@ -849,18 +867,30 @@ function triggerDownload(href: string, filename: string) {
 // segment-count gutter for any row, so we can size the gutter to avoid
 // overlapping the row-number labels.
 function measureMaxSegmentWidth(grid: (string | null)[][], fontPx: number): number {
+  return measureMaxSegmentWidthInRange(grid, fontPx, 0, grid.length, 0, grid[0]?.length ?? 0);
+}
+
+function measureMaxSegmentWidthInRange(
+  grid: (string | null)[][],
+  fontPx: number,
+  r0: number,
+  r1: number,
+  c0: number,
+  c1: number,
+): number {
   const colorBox = fontPx * 0.9;
-  // Use a temporary canvas for accurate text measurement.
   const c = document.createElement("canvas");
   const ctx = c.getContext("2d");
   if (!ctx) return 0;
   ctx.font = `${fontPx}px ui-sans-serif, system-ui, sans-serif`;
   let max = 0;
-  for (const row of grid) {
+  for (let r = r0; r < r1; r++) {
+    const row = grid[r];
     if (!row) continue;
-    const segs = rowSegments(row);
+    const slice = row.slice(c0, c1);
+    const segs = rowSegments(slice);
     if (!segs.length) continue;
-    let w = 8; // initial gap from chart edge
+    let w = 8;
     for (const s of segs) {
       const tw = ctx.measureText(String(s.length)).width;
       w += colorBox + 4 + tw + 8;

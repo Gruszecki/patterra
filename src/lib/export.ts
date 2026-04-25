@@ -320,6 +320,7 @@ function renderTilePage(
     grid,
     symbols,
     guidelines,
+    includeRowColLabels,
     includeGuidelines,
     includeSegmentCounts,
     segmentMode,
@@ -333,15 +334,11 @@ function renderTilePage(
   const tileCols = tile.c1 - tile.c0;
   const tileRows = tile.r1 - tile.r0;
 
-  const labelPad = Math.max(28, Math.round(cellPx * 1.4));
+  const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 1.4)) : 0;
   // Segment counts gutter (between chart and label numbers) so the two
   // never overlap. Only reserve a gutter on sides that actually render
   // counts: "single" uses one side, "alt" uses both.
   const segFontPxForPad = Math.max(9, Math.min(cellW, cellPx / cellAspect) * 0.55);
-  // Measure widest segment list among rows actually shown on this tile,
-  // sliced to the tile's columns so the gutter fits ALL segments — not
-  // just the first three. Cap to a sensible portion of the page width
-  // so a wildly varied row doesn't push the chart off the page.
   const maxTileSegWidth =
     includeSegmentCounts && segmentMode !== "off"
       ? measureMaxSegmentWidthInRange(
@@ -368,8 +365,10 @@ function renderTilePage(
   const chartW = cellW * tileCols;
   const chartH = cellH * tileRows;
   // Labels on top, bottom, left, right; segment gutters between chart & labels.
-  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + 8;
-  const totalH = labelPad + chartH + labelPad + 8;
+  const edgePadX = (labelPad > 0 || leftSegPad > 0 || rightSegPad > 0) ? 4 : 0;
+  const edgePadY = labelPad > 0 ? 4 : 0;
+  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + edgePadX * 2;
+  const totalH = labelPad + chartH + labelPad + edgePadY * 2;
 
   const canvas = document.createElement("canvas");
   const MAX_PX = 6000;

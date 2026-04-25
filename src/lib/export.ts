@@ -464,14 +464,70 @@ function renderTilePage(
   }
 
   // Row numbers — bottom-to-top, so row at absolute index `r` shows
-  // `totalRows - r` (bottom row = 1).
+  // `totalRows - r` (bottom row = 1). Positioned OUTSIDE the segment gutter.
   for (let r = tile.r0; r < tile.r1; r++) {
     const num = totalRows - r;
     const showAll = cellH >= 16;
     if (!showAll && num !== 1 && num !== totalRows && num % 5 !== 0) continue;
     const y = chartY + (r - tile.r0) * cellH + cellH / 2;
-    ctx.fillText(String(num), chartX - labelPad / 2, y);
-    ctx.fillText(String(num), chartX + chartW + labelPad / 2, y);
+    ctx.fillText(String(num), labelPad / 2, y);
+    ctx.fillText(String(num), chartX + chartW + segPad + labelPad / 2, y);
+  }
+
+  // Segment counts (between chart and outer label numbers).
+  if (includeSegmentCounts && segmentMode !== "off" && segPad > 0) {
+    const segFont = Math.max(9, Math.min(cellW, cellH) * 0.55);
+    ctx.font = `${segFont}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textBaseline = "middle";
+    const emptyFill = config.backgroundColor || "#ffffff";
+    for (let r = tile.r0; r < tile.r1; r++) {
+      // Use absolute row index relative to the FULL pattern so alternating
+      // sides remain consistent across tiles.
+      const side = sideForRow(segmentMode, segmentSide, r, totalRows);
+      if (!side) continue;
+      const segs = rowSegments(grid[r]);
+      const yMid = chartY + (r - tile.r0) * cellH + cellH / 2;
+      if (side === "right") {
+        let x = chartX + chartW + 6;
+        ctx.textAlign = "left";
+        const maxX = chartX + chartW + segPad - 4;
+        for (const s of segs) {
+          const colorBox = segFont * 0.9;
+          const num = String(s.length);
+          const tw = ctx.measureText(num).width;
+          const advance = colorBox + 4 + tw + 6;
+          if (x + advance > maxX) break;
+          ctx.fillStyle = s.value || emptyFill;
+          ctx.fillRect(x, yMid - colorBox / 2, colorBox, colorBox);
+          ctx.strokeStyle = "rgba(0,0,0,0.5)";
+          ctx.lineWidth = 0.5;
+          ctx.strokeRect(x + 0.5, yMid - colorBox / 2 + 0.5, colorBox, colorBox);
+          ctx.fillStyle = "#222";
+          ctx.fillText(num, x + colorBox + 4, yMid);
+          x += advance;
+        }
+      } else {
+        let x = chartX - 6;
+        ctx.textAlign = "right";
+        const minX = chartX - segPad + 4;
+        for (let i = segs.length - 1; i >= 0; i--) {
+          const s = segs[i];
+          const num = String(s.length);
+          const tw = ctx.measureText(num).width;
+          const colorBox = segFont * 0.9;
+          const boxX = x - tw - 4 - colorBox;
+          if (boxX < minX) break;
+          ctx.fillStyle = "#222";
+          ctx.fillText(num, x, yMid);
+          ctx.fillStyle = s.value || emptyFill;
+          ctx.fillRect(boxX, yMid - colorBox / 2, colorBox, colorBox);
+          ctx.strokeStyle = "rgba(0,0,0,0.5)";
+          ctx.lineWidth = 0.5;
+          ctx.strokeRect(boxX + 0.5, yMid - colorBox / 2 + 0.5, colorBox, colorBox);
+          x = boxX - 6;
+        }
+      }
+    }
   }
 
   return canvas;

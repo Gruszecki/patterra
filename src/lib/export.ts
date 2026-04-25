@@ -59,8 +59,13 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   const cellH = cellPx / cellAspect;
 
   // Segment gutter sits closest to the chart; label numbers go OUTSIDE it
-  // so the two never overlap.
-  const segPad = includeSegmentCounts && segmentMode !== "off" ? Math.max(60, cellW * 3) : 0;
+  // so the two never overlap. Measure the widest segment row so the gutter
+  // is always large enough.
+  const segFontPx = Math.max(9, Math.min(cellW, cellPx / cellAspect) * 0.55);
+  const segPad =
+    includeSegmentCounts && segmentMode !== "off"
+      ? Math.max(80, cellW * 3, measureMaxSegmentWidth(grid, segFontPx) + 24)
+      : 0;
   const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 0.9)) : 0;
 
   const leftSegPad = segPad;

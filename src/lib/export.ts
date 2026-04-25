@@ -601,7 +601,7 @@ async function renderTiledChart(
 
   // Label gutter in pt — must match what renderTilePage reserves visually.
   // Each tile uses labelPad + segPad on each side plus the chart.
-  const labelPadPt = Math.max(20, targetCellPt * 1.4);
+  const labelPadPt = opts.includeRowColLabels ? Math.max(20, targetCellPt * 1.4) : 0;
   const segPadPt =
     opts.includeSegmentCounts && opts.segmentMode !== "off"
       ? Math.max(80, targetCellPt * 3.2)

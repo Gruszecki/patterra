@@ -843,7 +843,89 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
     }
   }
 
+  // --- Stitch counts page (one entry per row) ---
+  if (opts.includeStitchCountsPage) {
+    renderStitchCountsPage(pdf, opts, { margin, pageW, pageH });
+  }
+
   pdf.save(`${safeFilename(opts.name)}.pdf`);
+}
+
+function renderStitchCountsPage(
+  pdf: jsPDF,
+  opts: ExportOptions,
+  layout: { margin: number; pageW: number; pageH: number },
+): void {
+  const { margin, pageW, pageH } = layout;
+  const { grid, config } = opts;
+  const { rows: totalRows } = config;
+
+  pdf.addPage();
+  let y = margin;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(13);
+  pdf.text("Stitch counts per row", margin, y);
+  y += 18;
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(10);
+  pdf.setTextColor(60);
+  pdf.text("Rows are listed bottom-up (row 1 = bottom). Each row reads right → left.", margin, y);
+  y += 14;
+  pdf.setTextColor(0);
+
+  const lineH = 16;
+  const swatch = 9;
+  const labelW = 38; // "Row 999"
+  const innerX = margin + labelW;
+  const maxX = pageW - margin;
+
+  // Iterate from bottom row upward (knitting convention: row 1 first).
+  for (let r = totalRows - 1; r >= 0; r--) {
+    if (y + lineH > pageH - margin) {
+      pdf.addPage();
+      y = margin;
+    }
+    const rowNum = totalRows - r;
+    const segs = rowSegments(grid[r]);
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(10);
+    pdf.text(`Row ${rowNum}`, margin, y + swatch);
+    pdf.setFont("helvetica", "normal");
+
+    if (segs.length === 0) {
+      pdf.setTextColor(140);
+      pdf.text("—", innerX, y + swatch);
+      pdf.setTextColor(0);
+      y += lineH;
+      continue;
+    }
+
+    // Render right→left so the order matches how the row is actually knit.
+    let x = innerX;
+    for (let i = segs.length - 1; i >= 0; i--) {
+      const s = segs[i];
+      const num = String(s.length);
+      const tw = pdf.getTextWidth(num);
+      const advance = swatch + 4 + tw + 10;
+      if (x + advance > maxX) {
+        // Wrap to next line, indented.
+        y += lineH;
+        if (y + lineH > pageH - margin) {
+          pdf.addPage();
+          y = margin;
+        }
+        x = innerX;
+      }
+      const rgb = hexToRgb(s.value || config.backgroundColor || "#ffffff") ?? { r: 230, g: 230, b: 230 };
+      pdf.setFillColor(rgb.r, rgb.g, rgb.b);
+      pdf.setDrawColor(120);
+      pdf.rect(x, y + 1, swatch, swatch, "FD");
+      pdf.text(num, x + swatch + 3, y + swatch);
+      x += advance;
+    }
+    y += lineH;
+  }
 }
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {

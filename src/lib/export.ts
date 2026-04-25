@@ -58,17 +58,20 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   const cellW = cellPx;
   const cellH = cellPx / cellAspect;
 
-  const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 0.9)) : 0;
+  // Segment gutter sits closest to the chart; label numbers go OUTSIDE it
+  // so the two never overlap.
   const segPad = includeSegmentCounts && segmentMode !== "off" ? Math.max(60, cellW * 3) : 0;
+  const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 0.9)) : 0;
 
-  // Margins for both sides — segments may show on either side.
   const leftSegPad = segPad;
   const rightSegPad = segPad;
 
   const chartW = cellW * cols;
   const chartH = cellH * rows;
-  const totalW = labelPad + leftSegPad + chartW + rightSegPad + 8;
-  const totalH = labelPad + chartH + 8;
+  // Row numbers on both sides (bottom-up), column numbers on top and bottom
+  // (right-to-left). Segment gutters live between chart and labels.
+  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + 8;
+  const totalH = labelPad + chartH + labelPad + 8;
 
   const canvas = document.createElement("canvas");
   // Cap pixel dimensions to avoid runaway memory on huge grids.

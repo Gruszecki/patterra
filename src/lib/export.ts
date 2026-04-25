@@ -493,7 +493,7 @@ function renderTilePage(
     if (!showAll && num !== 1 && num !== totalRows && num % 5 !== 0) continue;
     const y = chartY + (r - tile.r0) * cellH + cellH / 2;
     ctx.fillText(String(num), labelPad / 2, y);
-    ctx.fillText(String(num), chartX + chartW + segPad + labelPad / 2, y);
+    ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
   }
 
   // Segment counts (between chart and outer label numbers).

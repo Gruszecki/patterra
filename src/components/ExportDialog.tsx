@@ -65,6 +65,7 @@ export function ExportDialog({
     includeSegmentCounts: includeSegments,
     includeLegend,
     includeGauge,
+    includeStitchCountsPage,
     segmentMode,
     segmentSide,
   });

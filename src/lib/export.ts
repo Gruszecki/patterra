@@ -68,8 +68,16 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
       : 0;
   const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 0.9)) : 0;
 
-  const leftSegPad = segPad;
-  const rightSegPad = segPad;
+  // Only reserve gutter on sides that actually render segment counts.
+  // "single" mode uses one side; "alt" uses both. "off" → no gutter.
+  const usesLeft =
+    includeSegmentCounts &&
+    (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "left"));
+  const usesRight =
+    includeSegmentCounts &&
+    (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "right"));
+  const leftSegPad = usesLeft ? segPad : 0;
+  const rightSegPad = usesRight ? segPad : 0;
 
   const chartW = cellW * cols;
   const chartH = cellH * rows;
@@ -323,13 +331,22 @@ function renderTilePage(
 
   const labelPad = Math.max(28, Math.round(cellPx * 1.4));
   // Segment counts gutter (between chart and label numbers) so the two
-  // never overlap.
-  const segPad =
+  // never overlap. Only reserve a gutter on sides that actually render
+  // counts: "single" uses one side, "alt" uses both.
+  const segPadBase =
     includeSegmentCounts && segmentMode !== "off" ? Math.max(80, cellW * 3.2) : 0;
+  const usesLeft =
+    includeSegmentCounts &&
+    (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "left"));
+  const usesRight =
+    includeSegmentCounts &&
+    (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "right"));
+  const leftSegPad = usesLeft ? segPadBase : 0;
+  const rightSegPad = usesRight ? segPadBase : 0;
   const chartW = cellW * tileCols;
   const chartH = cellH * tileRows;
   // Labels on top, bottom, left, right; segment gutters between chart & labels.
-  const totalW = labelPad + segPad + chartW + segPad + labelPad + 8;
+  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + 8;
   const totalH = labelPad + chartH + labelPad + 8;
 
   const canvas = document.createElement("canvas");
@@ -344,7 +361,7 @@ function renderTilePage(
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, totalW, totalH);
 
-  const chartX = labelPad + segPad;
+  const chartX = labelPad + leftSegPad;
   const chartY = labelPad;
 
   // Cell fills.
@@ -476,11 +493,11 @@ function renderTilePage(
     if (!showAll && num !== 1 && num !== totalRows && num % 5 !== 0) continue;
     const y = chartY + (r - tile.r0) * cellH + cellH / 2;
     ctx.fillText(String(num), labelPad / 2, y);
-    ctx.fillText(String(num), chartX + chartW + segPad + labelPad / 2, y);
+    ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
   }
 
   // Segment counts (between chart and outer label numbers).
-  if (includeSegmentCounts && segmentMode !== "off" && segPad > 0) {
+  if (includeSegmentCounts && segmentMode !== "off" && (leftSegPad > 0 || rightSegPad > 0)) {
     const segFont = Math.max(9, Math.min(cellW, cellH) * 0.55);
     ctx.font = `${segFont}px ui-sans-serif, system-ui, sans-serif`;
     ctx.textBaseline = "middle";
@@ -498,7 +515,7 @@ function renderTilePage(
       if (side === "right") {
         let x = chartX + chartW + 6;
         ctx.textAlign = "left";
-        const maxX = chartX + chartW + segPad - 4;
+        const maxX = chartX + chartW + rightSegPad - 4;
         for (const s of segs) {
           const colorBox = segFont * 0.9;
           const num = String(s.length);
@@ -517,7 +534,7 @@ function renderTilePage(
       } else {
         let x = chartX - 6;
         ctx.textAlign = "right";
-        const minX = chartX - segPad + 4;
+        const minX = chartX - leftSegPad + 4;
         for (let i = segs.length - 1; i >= 0; i--) {
           const s = segs[i];
           const num = String(s.length);

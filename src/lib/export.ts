@@ -224,7 +224,7 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
       if (!showAll && num !== 1 && num !== rows && num % 5 !== 0) continue;
       const y = chartY + r * cellH + cellH / 2;
       // Left edge of canvas (outside left seg gutter)
-      ctx.fillText(String(num), labelPad / 2, y);
+      ctx.fillText(String(num), edgePadX + labelPad / 2, y);
       // Right edge of canvas (outside right seg gutter)
       ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
     }

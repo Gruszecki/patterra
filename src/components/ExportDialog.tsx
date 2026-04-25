@@ -145,6 +145,11 @@ export function ExportDialog({
             />
             <ToggleRow label={t.export.gauge} checked={includeGauge} onChange={setIncludeGauge} />
             <ToggleRow label={t.export.legend} checked={includeLegend} onChange={setIncludeLegend} />
+            <ToggleRow
+              label={t.export.stitchCountsPage}
+              checked={includeStitchCountsPage}
+              onChange={setIncludeStitchCountsPage}
+            />
           </div>
         </div>
 

@@ -490,7 +490,10 @@ function renderTilePage(
       // sides remain consistent across tiles.
       const side = sideForRow(segmentMode, segmentSide, r, totalRows);
       if (!side) continue;
-      const segs = rowSegments(grid[r]);
+      // Only count stitches that appear in THIS tile so each page's counts
+      // match what's visually shown on the page.
+      const rowSlice = grid[r]?.slice(tile.c0, tile.c1);
+      const segs = rowSegments(rowSlice);
       const yMid = chartY + (r - tile.r0) * cellH + cellH / 2;
       if (side === "right") {
         let x = chartX + chartW + 6;

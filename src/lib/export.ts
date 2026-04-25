@@ -721,6 +721,9 @@ function collectUsedColors(grid: (string | null)[][]): string[] {
 
 export async function exportPdf(opts: ExportOptions): Promise<void> {
   const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
+  // Embed a Unicode font so Polish (and other extended-Latin) characters
+  // render correctly in titles, captions, legends, and the stitch-counts page.
+  await registerUnicodeFont(pdf);
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
   const margin = 36;

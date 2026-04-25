@@ -497,7 +497,7 @@ function renderTilePage(
   }
 
   // Segment counts (between chart and outer label numbers).
-  if (includeSegmentCounts && segmentMode !== "off" && segPad > 0) {
+  if (includeSegmentCounts && segmentMode !== "off" && (leftSegPad > 0 || rightSegPad > 0)) {
     const segFont = Math.max(9, Math.min(cellW, cellH) * 0.55);
     ctx.font = `${segFont}px ui-sans-serif, system-ui, sans-serif`;
     ctx.textBaseline = "middle";

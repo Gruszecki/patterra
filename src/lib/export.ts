@@ -554,16 +554,20 @@ async function renderTiledChart(
   const availW = pageW - margin * 2;
 
   // Label gutter in pt — must match what renderTilePage reserves visually.
-  // We compute tile size in CELLS based on the target pt size.
-  // Each tile uses labelPad on each side (~targetCellPt * 1.4) plus the chart.
+  // Each tile uses labelPad + segPad on each side plus the chart.
   const labelPadPt = Math.max(20, targetCellPt * 1.4);
+  const segPadPt =
+    opts.includeSegmentCounts && opts.segmentMode !== "off"
+      ? Math.max(80, targetCellPt * 3.2)
+      : 0;
+  const sidePadPt = labelPadPt + segPadPt;
   const cellAspect = (10 / opts.config.stitchGauge) / (10 / opts.config.rowGauge);
   const cellWPt = targetCellPt;
   const cellHPt = targetCellPt / cellAspect;
 
   const tileColsMax = Math.max(
     8,
-    Math.floor((availW - labelPadPt * 2 - 8) / cellWPt),
+    Math.floor((availW - sidePadPt * 2 - 8) / cellWPt),
   );
   const tileRowsMaxFirst = Math.max(
     8,

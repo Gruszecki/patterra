@@ -22,6 +22,8 @@ export interface ExportOptions {
   includeSegmentCounts: boolean;
   includeLegend: boolean;
   includeGauge: boolean;
+  /** Append a dedicated page that lists per-row stitch counts. PDF only. */
+  includeStitchCountsPage?: boolean;
   segmentMode: SegmentCountMode;
   segmentSide: SegmentSide;
   // Target cell size in pixels for the offscreen render.

@@ -1,45 +1,37 @@
+## Problem
 
+jsPDF's built-in `helvetica` font only supports Latin-1 (WinAnsi) encoding. Polish diacritics like **Ż, ó, ć, ł, ą, ę, ń, ś, ź** are dropped or mangled in the exported PDF (title, subtitle, notes, legend headings, "Row N" labels, captions, stitch counts page).
 
-## Goal
-Make registration/sign-in emails contain a **6-digit code** instead of a magic link, matching the existing OTP UI in `AuthDialog`.
+The PNG-rendered chart tiles are **not affected** — those go through the browser canvas which already supports Unicode. Only the direct `pdf.text(...)` calls are broken.
 
-## Background
-The frontend (`src/components/AuthDialog.tsx`) already implements the correct OTP flow:
-- Calls `supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })`
-- Verifies with `supabase.auth.verifyOtp({ email, token, type: "email" })`
-- UI uses `InputOTP` for a 6-slot digit entry
+## Fix
 
-The problem is purely on the **email template side** — Supabase's default templates embed `{{ .ConfirmationURL }}` (a link). We need them to embed `{{ .Token }}` (the 6-digit code).
+Embed a Unicode TrueType font (DejaVu Sans, regular + bold) into the jsPDF instance and use it for every `setFont` call in `src/lib/export.ts`.
 
-## Plan
+### Steps
 
-### 1. Set up custom auth email templates
-Scaffold branded auth email templates so we control the content. This creates an `auth-email-hook` server function plus React Email templates for each auth event (signup, magic link, recovery, email change, invite, reauthentication).
+1. **Add font assets**
+   - Download `DejaVuSans.ttf` and `DejaVuSans-Bold.ttf` (open-source, full Polish coverage, ~700 KB each) into `src/assets/fonts/`.
+   - These are bundled via Vite as base64 strings using the `?base64` / inline import pattern, so no runtime fetch is needed and SSR/Worker is unaffected (export only runs in the browser anyway).
 
-### 2. Update the relevant templates to show the digit code
-Modify these templates so the body prominently displays `{{ .Token }}` (the 6-digit code) and removes the magic link button/CTA:
-- `signup.tsx` (new account confirmation)
-- `magic-link.tsx` (returning user sign-in)
-- `email-change.tsx` (if email change is ever used)
-- `reauthentication.tsx` (already code-based by default)
+2. **Create `src/lib/pdf-font.ts`**
+   - Export a `registerUnicodeFont(pdf: jsPDF)` helper that:
+     - Calls `pdf.addFileToVFS("DejaVuSans.ttf", base64)` + `pdf.addFont("DejaVuSans.ttf", "DejaVu", "normal")`.
+     - Same for the bold variant under style `"bold"`.
+   - Lazy-loads the base64 strings via dynamic `import()` so the ~1.4 MB font payload is only pulled in when the user actually exports a PDF (keeps initial bundle slim).
 
-The displayed code will be styled large and centered (e.g., monospace, letter-spaced) so it's easy to read and copy. The email body background stays white.
+3. **Update `src/lib/export.ts`**
+   - At the start of `exportPdf`, `await registerUnicodeFont(pdf)`.
+   - Replace every `pdf.setFont("helvetica", ...)` (12 call sites) with `pdf.setFont("DejaVu", ...)`.
+   - Leave canvas (`ctx.font = ...`) calls untouched — they already render Polish correctly.
 
-### 3. Apply project branding
-Pull colors/typography from `src/styles.css` and apply them to the templates so emails match the app's look.
+### Files touched
+- `src/assets/fonts/DejaVuSans.ttf` (new)
+- `src/assets/fonts/DejaVuSans-Bold.ttf` (new)
+- `src/lib/pdf-font.ts` (new)
+- `src/lib/export.ts` (swap font name in 12 setFont calls + register font once)
 
-### 4. Deploy
-Deploy the `auth-email-hook` function so the new templates take effect immediately.
-
-## Prerequisite
-Custom auth email templates require an email domain to be configured for the project. If no domain is set up yet, the email setup dialog will appear first; once the domain is added (DNS can verify in the background), template scaffolding proceeds.
-
-## Files involved
-- **New:** `supabase/functions/auth-email-hook/index.ts` (+ `deno.json`)
-- **New:** `supabase/functions/_shared/email-templates/signup.tsx`, `magic-link.tsx`, `recovery.tsx`, `email-change.tsx`, `invite.tsx`, `reauthentication.tsx`
-- **Updated:** `supabase/config.toml` (registers the new function)
-- **No changes needed** in `src/components/AuthDialog.tsx` — it's already code-based.
-
-## Result
-After this is in place, registering or signing in will deliver an email containing a clearly displayed 6-digit code that the user types into the existing OTP input — no link, no redirect.
-
+### Notes / trade-offs
+- **Bundle impact**: dynamic import keeps it out of the main chunk; only loaded on PDF export.
+- **Alternative font**: if you'd prefer a lighter file, Noto Sans subset to Latin Extended-A is ~120 KB and still covers all Polish characters. Default plan uses DejaVu for full European coverage (also fixes Czech, Hungarian, German, Spanish accents in one go).
+- No UI changes needed — fix is fully internal.

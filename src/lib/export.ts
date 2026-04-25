@@ -182,26 +182,34 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
     ctx.setLineDash([]);
   }
 
-  // Row/column labels.
+  // Row/column labels — knitting convention: row 1 at the BOTTOM, column 1
+  // at the RIGHT. Drawn on all four sides so the user can read them from
+  // either edge. Numbers sit OUTSIDE the segment gutters.
   if (includeRowColLabels) {
     const labelFont = Math.max(9, Math.min(cellW, cellH) * 0.55);
     ctx.fillStyle = "#222";
     ctx.font = `${labelFont}px ui-sans-serif, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    // Column numbers along the top, every 5 + first/last.
+    // Column numbers — right-to-left.
     for (let c = 0; c < cols; c++) {
+      const num = cols - c;
       const showAll = cellW >= 18;
-      if (!showAll && c !== 0 && c !== cols - 1 && (c + 1) % 5 !== 0) continue;
-      ctx.fillText(String(c + 1), chartX + c * cellW + cellW / 2, chartY - labelPad / 2);
+      if (!showAll && num !== 1 && num !== cols && num % 5 !== 0) continue;
+      const x = chartX + c * cellW + cellW / 2;
+      ctx.fillText(String(num), x, labelPad / 2);
+      ctx.fillText(String(num), x, chartY + chartH + labelPad / 2);
     }
-    // Row numbers — knitting convention: row 1 at the BOTTOM.
-    ctx.textAlign = "center";
+    // Row numbers — bottom-to-top.
     for (let r = 0; r < rows; r++) {
-      const rowNumber = rows - r;
+      const num = rows - r;
       const showAll = cellH >= 18;
-      if (!showAll && rowNumber !== 1 && rowNumber !== rows && rowNumber % 5 !== 0) continue;
-      ctx.fillText(String(rowNumber), chartX - labelPad / 2 + 4, chartY + r * cellH + cellH / 2);
+      if (!showAll && num !== 1 && num !== rows && num % 5 !== 0) continue;
+      const y = chartY + r * cellH + cellH / 2;
+      // Left edge of canvas (outside left seg gutter)
+      ctx.fillText(String(num), labelPad / 2, y);
+      // Right edge of canvas (outside right seg gutter)
+      ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
     }
   }
 

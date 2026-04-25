@@ -59,8 +59,13 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   const cellH = cellPx / cellAspect;
 
   // Segment gutter sits closest to the chart; label numbers go OUTSIDE it
-  // so the two never overlap.
-  const segPad = includeSegmentCounts && segmentMode !== "off" ? Math.max(60, cellW * 3) : 0;
+  // so the two never overlap. Measure the widest segment row so the gutter
+  // is always large enough.
+  const segFontPx = Math.max(9, Math.min(cellW, cellPx / cellAspect) * 0.55);
+  const segPad =
+    includeSegmentCounts && segmentMode !== "off"
+      ? Math.max(80, cellW * 3, measureMaxSegmentWidth(grid, segFontPx) + 24)
+      : 0;
   const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 0.9)) : 0;
 
   const leftSegPad = segPad;
@@ -818,4 +823,29 @@ function triggerDownload(href: string, filename: string) {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+}
+
+// Estimate the maximum horizontal space (in px) needed to draw the
+// segment-count gutter for any row, so we can size the gutter to avoid
+// overlapping the row-number labels.
+function measureMaxSegmentWidth(grid: (string | null)[][], fontPx: number): number {
+  const colorBox = fontPx * 0.9;
+  // Use a temporary canvas for accurate text measurement.
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d");
+  if (!ctx) return 0;
+  ctx.font = `${fontPx}px ui-sans-serif, system-ui, sans-serif`;
+  let max = 0;
+  for (const row of grid) {
+    if (!row) continue;
+    const segs = rowSegments(row);
+    if (!segs.length) continue;
+    let w = 8; // initial gap from chart edge
+    for (const s of segs) {
+      const tw = ctx.measureText(String(s.length)).width;
+      w += colorBox + 4 + tw + 8;
+    }
+    if (w > max) max = w;
+  }
+  return max;
 }

@@ -489,32 +489,32 @@ function renderTilePage(
   }
 
   // Labels: numbers around all four sides.
-  const labelFont = Math.max(10, Math.min(cellW, cellH) * 0.55);
-  ctx.fillStyle = "#222";
-  ctx.font = `${labelFont}px ui-sans-serif, system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  if (includeRowColLabels) {
+    const labelFont = Math.max(10, Math.min(cellW, cellH) * 0.55);
+    ctx.fillStyle = "#222";
+    ctx.font = `${labelFont}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
 
-  // Column numbers — right-to-left, so column at absolute index `c` shows
-  // `totalCols - c` (rightmost = 1).
-  for (let c = tile.c0; c < tile.c1; c++) {
-    const num = totalCols - c;
-    const showAll = cellW >= 16;
-    if (!showAll && num !== 1 && num !== totalCols && num % 5 !== 0) continue;
-    const x = chartX + (c - tile.c0) * cellW + cellW / 2;
-    ctx.fillText(String(num), x, chartY - labelPad / 2);
-    ctx.fillText(String(num), x, chartY + chartH + labelPad / 2);
-  }
+    // Column numbers — right-to-left.
+    for (let c = tile.c0; c < tile.c1; c++) {
+      const num = totalCols - c;
+      const showAll = cellW >= 16;
+      if (!showAll && num !== 1 && num !== totalCols && num % 5 !== 0) continue;
+      const x = chartX + (c - tile.c0) * cellW + cellW / 2;
+      ctx.fillText(String(num), x, chartY - labelPad / 2);
+      ctx.fillText(String(num), x, chartY + chartH + labelPad / 2);
+    }
 
-  // Row numbers — bottom-to-top, so row at absolute index `r` shows
-  // `totalRows - r` (bottom row = 1). Positioned OUTSIDE the segment gutter.
-  for (let r = tile.r0; r < tile.r1; r++) {
-    const num = totalRows - r;
-    const showAll = cellH >= 16;
-    if (!showAll && num !== 1 && num !== totalRows && num % 5 !== 0) continue;
-    const y = chartY + (r - tile.r0) * cellH + cellH / 2;
-    ctx.fillText(String(num), labelPad / 2, y);
-    ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
+    // Row numbers — bottom-to-top, outside the segment gutter.
+    for (let r = tile.r0; r < tile.r1; r++) {
+      const num = totalRows - r;
+      const showAll = cellH >= 16;
+      if (!showAll && num !== 1 && num !== totalRows && num % 5 !== 0) continue;
+      const y = chartY + (r - tile.r0) * cellH + cellH / 2;
+      ctx.fillText(String(num), edgePadX + labelPad / 2, y);
+      ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
+    }
   }
 
   // Segment counts (between chart and outer label numbers).

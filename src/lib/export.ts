@@ -58,17 +58,20 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   const cellW = cellPx;
   const cellH = cellPx / cellAspect;
 
-  const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 0.9)) : 0;
+  // Segment gutter sits closest to the chart; label numbers go OUTSIDE it
+  // so the two never overlap.
   const segPad = includeSegmentCounts && segmentMode !== "off" ? Math.max(60, cellW * 3) : 0;
+  const labelPad = includeRowColLabels ? Math.max(28, Math.round(cellPx * 0.9)) : 0;
 
-  // Margins for both sides — segments may show on either side.
   const leftSegPad = segPad;
   const rightSegPad = segPad;
 
   const chartW = cellW * cols;
   const chartH = cellH * rows;
-  const totalW = labelPad + leftSegPad + chartW + rightSegPad + 8;
-  const totalH = labelPad + chartH + 8;
+  // Row numbers on both sides (bottom-up), column numbers on top and bottom
+  // (right-to-left). Segment gutters live between chart and labels.
+  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + 8;
+  const totalH = labelPad + chartH + labelPad + 8;
 
   const canvas = document.createElement("canvas");
   // Cap pixel dimensions to avoid runaway memory on huge grids.
@@ -179,26 +182,34 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
     ctx.setLineDash([]);
   }
 
-  // Row/column labels.
+  // Row/column labels — knitting convention: row 1 at the BOTTOM, column 1
+  // at the RIGHT. Drawn on all four sides so the user can read them from
+  // either edge. Numbers sit OUTSIDE the segment gutters.
   if (includeRowColLabels) {
     const labelFont = Math.max(9, Math.min(cellW, cellH) * 0.55);
     ctx.fillStyle = "#222";
     ctx.font = `${labelFont}px ui-sans-serif, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    // Column numbers along the top, every 5 + first/last.
+    // Column numbers — right-to-left.
     for (let c = 0; c < cols; c++) {
+      const num = cols - c;
       const showAll = cellW >= 18;
-      if (!showAll && c !== 0 && c !== cols - 1 && (c + 1) % 5 !== 0) continue;
-      ctx.fillText(String(c + 1), chartX + c * cellW + cellW / 2, chartY - labelPad / 2);
+      if (!showAll && num !== 1 && num !== cols && num % 5 !== 0) continue;
+      const x = chartX + c * cellW + cellW / 2;
+      ctx.fillText(String(num), x, labelPad / 2);
+      ctx.fillText(String(num), x, chartY + chartH + labelPad / 2);
     }
-    // Row numbers — knitting convention: row 1 at the BOTTOM.
-    ctx.textAlign = "center";
+    // Row numbers — bottom-to-top.
     for (let r = 0; r < rows; r++) {
-      const rowNumber = rows - r;
+      const num = rows - r;
       const showAll = cellH >= 18;
-      if (!showAll && rowNumber !== 1 && rowNumber !== rows && rowNumber % 5 !== 0) continue;
-      ctx.fillText(String(rowNumber), chartX - labelPad / 2 + 4, chartY + r * cellH + cellH / 2);
+      if (!showAll && num !== 1 && num !== rows && num % 5 !== 0) continue;
+      const y = chartY + r * cellH + cellH / 2;
+      // Left edge of canvas (outside left seg gutter)
+      ctx.fillText(String(num), labelPad / 2, y);
+      // Right edge of canvas (outside right seg gutter)
+      ctx.fillText(String(num), chartX + chartW + rightSegPad + labelPad / 2, y);
     }
   }
 
@@ -287,7 +298,16 @@ function renderTilePage(
   tile: TileBounds,
   cellPx: number,
 ): HTMLCanvasElement {
-  const { config, grid, symbols, guidelines, includeGuidelines } = opts;
+  const {
+    config,
+    grid,
+    symbols,
+    guidelines,
+    includeGuidelines,
+    includeSegmentCounts,
+    segmentMode,
+    segmentSide,
+  } = opts;
   const { stitchGauge, rowGauge, rows: totalRows, cols: totalCols } = config;
   const cellAspect = (10 / stitchGauge) / (10 / rowGauge);
   const cellW = cellPx;
@@ -297,10 +317,14 @@ function renderTilePage(
   const tileRows = tile.r1 - tile.r0;
 
   const labelPad = Math.max(28, Math.round(cellPx * 1.4));
+  // Segment counts gutter (between chart and label numbers) so the two
+  // never overlap.
+  const segPad =
+    includeSegmentCounts && segmentMode !== "off" ? Math.max(80, cellW * 3.2) : 0;
   const chartW = cellW * tileCols;
   const chartH = cellH * tileRows;
-  // Labels on top, bottom, left, right.
-  const totalW = labelPad + chartW + labelPad + 8;
+  // Labels on top, bottom, left, right; segment gutters between chart & labels.
+  const totalW = labelPad + segPad + chartW + segPad + labelPad + 8;
   const totalH = labelPad + chartH + labelPad + 8;
 
   const canvas = document.createElement("canvas");
@@ -315,7 +339,7 @@ function renderTilePage(
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, totalW, totalH);
 
-  const chartX = labelPad;
+  const chartX = labelPad + segPad;
   const chartY = labelPad;
 
   // Cell fills.
@@ -440,14 +464,70 @@ function renderTilePage(
   }
 
   // Row numbers — bottom-to-top, so row at absolute index `r` shows
-  // `totalRows - r` (bottom row = 1).
+  // `totalRows - r` (bottom row = 1). Positioned OUTSIDE the segment gutter.
   for (let r = tile.r0; r < tile.r1; r++) {
     const num = totalRows - r;
     const showAll = cellH >= 16;
     if (!showAll && num !== 1 && num !== totalRows && num % 5 !== 0) continue;
     const y = chartY + (r - tile.r0) * cellH + cellH / 2;
-    ctx.fillText(String(num), chartX - labelPad / 2, y);
-    ctx.fillText(String(num), chartX + chartW + labelPad / 2, y);
+    ctx.fillText(String(num), labelPad / 2, y);
+    ctx.fillText(String(num), chartX + chartW + segPad + labelPad / 2, y);
+  }
+
+  // Segment counts (between chart and outer label numbers).
+  if (includeSegmentCounts && segmentMode !== "off" && segPad > 0) {
+    const segFont = Math.max(9, Math.min(cellW, cellH) * 0.55);
+    ctx.font = `${segFont}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textBaseline = "middle";
+    const emptyFill = config.backgroundColor || "#ffffff";
+    for (let r = tile.r0; r < tile.r1; r++) {
+      // Use absolute row index relative to the FULL pattern so alternating
+      // sides remain consistent across tiles.
+      const side = sideForRow(segmentMode, segmentSide, r, totalRows);
+      if (!side) continue;
+      const segs = rowSegments(grid[r]);
+      const yMid = chartY + (r - tile.r0) * cellH + cellH / 2;
+      if (side === "right") {
+        let x = chartX + chartW + 6;
+        ctx.textAlign = "left";
+        const maxX = chartX + chartW + segPad - 4;
+        for (const s of segs) {
+          const colorBox = segFont * 0.9;
+          const num = String(s.length);
+          const tw = ctx.measureText(num).width;
+          const advance = colorBox + 4 + tw + 6;
+          if (x + advance > maxX) break;
+          ctx.fillStyle = s.value || emptyFill;
+          ctx.fillRect(x, yMid - colorBox / 2, colorBox, colorBox);
+          ctx.strokeStyle = "rgba(0,0,0,0.5)";
+          ctx.lineWidth = 0.5;
+          ctx.strokeRect(x + 0.5, yMid - colorBox / 2 + 0.5, colorBox, colorBox);
+          ctx.fillStyle = "#222";
+          ctx.fillText(num, x + colorBox + 4, yMid);
+          x += advance;
+        }
+      } else {
+        let x = chartX - 6;
+        ctx.textAlign = "right";
+        const minX = chartX - segPad + 4;
+        for (let i = segs.length - 1; i >= 0; i--) {
+          const s = segs[i];
+          const num = String(s.length);
+          const tw = ctx.measureText(num).width;
+          const colorBox = segFont * 0.9;
+          const boxX = x - tw - 4 - colorBox;
+          if (boxX < minX) break;
+          ctx.fillStyle = "#222";
+          ctx.fillText(num, x, yMid);
+          ctx.fillStyle = s.value || emptyFill;
+          ctx.fillRect(boxX, yMid - colorBox / 2, colorBox, colorBox);
+          ctx.strokeStyle = "rgba(0,0,0,0.5)";
+          ctx.lineWidth = 0.5;
+          ctx.strokeRect(boxX + 0.5, yMid - colorBox / 2 + 0.5, colorBox, colorBox);
+          x = boxX - 6;
+        }
+      }
+    }
   }
 
   return canvas;
@@ -474,16 +554,20 @@ async function renderTiledChart(
   const availW = pageW - margin * 2;
 
   // Label gutter in pt — must match what renderTilePage reserves visually.
-  // We compute tile size in CELLS based on the target pt size.
-  // Each tile uses labelPad on each side (~targetCellPt * 1.4) plus the chart.
+  // Each tile uses labelPad + segPad on each side plus the chart.
   const labelPadPt = Math.max(20, targetCellPt * 1.4);
+  const segPadPt =
+    opts.includeSegmentCounts && opts.segmentMode !== "off"
+      ? Math.max(80, targetCellPt * 3.2)
+      : 0;
+  const sidePadPt = labelPadPt + segPadPt;
   const cellAspect = (10 / opts.config.stitchGauge) / (10 / opts.config.rowGauge);
   const cellWPt = targetCellPt;
   const cellHPt = targetCellPt / cellAspect;
 
   const tileColsMax = Math.max(
     8,
-    Math.floor((availW - labelPadPt * 2 - 8) / cellWPt),
+    Math.floor((availW - sidePadPt * 2 - 8) / cellWPt),
   );
   const tileRowsMaxFirst = Math.max(
     8,

@@ -331,13 +331,22 @@ function renderTilePage(
 
   const labelPad = Math.max(28, Math.round(cellPx * 1.4));
   // Segment counts gutter (between chart and label numbers) so the two
-  // never overlap.
-  const segPad =
+  // never overlap. Only reserve a gutter on sides that actually render
+  // counts: "single" uses one side, "alt" uses both.
+  const segPadBase =
     includeSegmentCounts && segmentMode !== "off" ? Math.max(80, cellW * 3.2) : 0;
+  const usesLeft =
+    includeSegmentCounts &&
+    (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "left"));
+  const usesRight =
+    includeSegmentCounts &&
+    (segmentMode === "alt" || (segmentMode === "single" && segmentSide === "right"));
+  const leftSegPad = usesLeft ? segPadBase : 0;
+  const rightSegPad = usesRight ? segPadBase : 0;
   const chartW = cellW * tileCols;
   const chartH = cellH * tileRows;
   // Labels on top, bottom, left, right; segment gutters between chart & labels.
-  const totalW = labelPad + segPad + chartW + segPad + labelPad + 8;
+  const totalW = labelPad + leftSegPad + chartW + rightSegPad + labelPad + 8;
   const totalH = labelPad + chartH + labelPad + 8;
 
   const canvas = document.createElement("canvas");
@@ -352,7 +361,7 @@ function renderTilePage(
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, totalW, totalH);
 
-  const chartX = labelPad + segPad;
+  const chartX = labelPad + leftSegPad;
   const chartY = labelPad;
 
   // Cell fills.

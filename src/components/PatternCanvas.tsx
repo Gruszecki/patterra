@@ -80,7 +80,7 @@ interface Props {
   onCopySelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
   onMoveSelection: (dRow: number, dCol: number) => void;
-  onResizeSelection: (newSel: Selection, mode: "scale" | "cropExtend") => void;
+  onResizeSelection: (newSel: Selection) => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;
@@ -303,9 +303,8 @@ export function PatternCanvas({
   const moveAnchorRef = useRef<{ r: number; c: number } | null>(null);
   const [moveOffset, setMoveOffset] = useState<{ dr: number; dc: number } | null>(null);
 
-  // Selection-resize drag state. `mode` derives from the dragged handle;
-  // modifier (Ctrl/Cmd) flips between scale and crop/extend; Shift on a
-  // corner locks aspect ratio.
+  // Selection-resize drag state. `handle` derives from the dragged handle;
+  // hold Ctrl/Cmd on a corner to lock aspect ratio.
   type SelResizeHandle = "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
   const selResizeRef = useRef<{
     handle: SelResizeHandle;
@@ -315,7 +314,6 @@ export function PatternCanvas({
   } | null>(null);
   const [selResizePreview, setSelResizePreview] = useState<{
     sel: Selection; // normalized, clipped to grid
-    mode: "scale" | "cropExtend";
   } | null>(null);
 
   // Track the last hovered cell so we don't fire duplicate enter events
@@ -799,8 +797,7 @@ export function PatternCanvas({
         startY: e.clientY,
         orig,
       };
-      const mode: "scale" | "cropExtend" = e.ctrlKey || e.metaKey ? "cropExtend" : "scale";
-      setSelResizePreview({ sel: orig, mode });
+      setSelResizePreview({ sel: orig });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     },
     [selection],
@@ -835,7 +832,7 @@ export function PatternCanvas({
       // Shift on a corner locks aspect ratio (uses width-driven sizing).
       const corner =
         r.handle === "nw" || r.handle === "ne" || r.handle === "sw" || r.handle === "se";
-      if (e.shiftKey && corner) {
+      if ((e.ctrlKey || e.metaKey) && corner) {
         const newW = c1 - c0 + 1;
         const aspect = oH / oW;
         const newH = Math.max(1, Math.round(newW * aspect));
@@ -849,8 +846,7 @@ export function PatternCanvas({
       c0 = Math.max(0, Math.min(cols - 1, c0));
       c1 = Math.max(0, Math.min(cols - 1, c1));
 
-      const mode: "scale" | "cropExtend" = e.ctrlKey || e.metaKey ? "cropExtend" : "scale";
-      setSelResizePreview({ sel: { r0, c0, r1, c1 }, mode });
+      setSelResizePreview({ sel: { r0, c0, r1, c1 } });
     },
     [cellW, cellH, rows, cols],
   );
@@ -866,7 +862,7 @@ export function PatternCanvas({
       const o = r.orig;
       const n = preview.sel;
       if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
-      onResizeSelection(n, preview.mode);
+      onResizeSelection(n);
     },
     [selResizePreview, onResizeSelection],
   );
@@ -1483,19 +1479,7 @@ export function PatternCanvas({
                     }
                     const newW = p.c1 - p.c0 + 1;
                     const newH = p.r1 - p.r0 + 1;
-                    let stamp: (string | null)[][];
-                    if (selResizePreview.mode === "scale") {
-                      stamp = scaleStamp(original, newW, newH);
-                    } else {
-                      stamp = Array.from({ length: newH }, () =>
-                        Array.from({ length: newW }, () => null),
-                      );
-                      const ch = Math.min(newH, original.length);
-                      for (let r = 0; r < ch; r++) {
-                        const cw = Math.min(newW, original[r].length);
-                        for (let c = 0; c < cw; c++) stamp[r][c] = original[r][c];
-                      }
-                    }
+                    const stamp = scaleStamp(original, newW, newH);
                     return (
                       <>
                         <div
@@ -1566,7 +1550,7 @@ export function PatternCanvas({
                             key={h.key}
                             role="separator"
                             aria-label={`Resize selection ${h.key}`}
-                            title="Drag to resize selection · Hold Ctrl to crop/extend · Shift on corner locks aspect"
+                            title="Drag to resize selection · Hold Ctrl on a corner to lock aspect ratio"
                             className={baseCls}
                             style={{
                               left: h.x - half,
@@ -1913,6 +1897,12 @@ export function PatternCanvas({
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>
                 <span>to snap angle 45°</span>
+              </HintPill>
+            )}
+            {selResizePreview && (
+              <HintPill active={ctrlDown}>
+                <Kbd>Ctrl</Kbd>
+                <span>on corner to lock aspect ratio</span>
               </HintPill>
             )}
             {tool === "text" && !textObject && (

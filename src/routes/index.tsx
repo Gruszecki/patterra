@@ -360,10 +360,10 @@ function Index() {
   );
 
   const handleResizeSelection = useCallback(
-    (newSel: Selection, resizeMode: "scale" | "cropExtend") => {
+    (newSel: Selection) => {
       if (!selection) return;
-      const c = resizeSelection(state.colors, selection, newSel, resizeMode);
-      const s = resizeSelection(state.symbols, selection, newSel, resizeMode);
+      const c = resizeSelection(state.colors, selection, newSel, "scale");
+      const s = resizeSelection(state.symbols, selection, newSel, "scale");
       history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
       setSelection(c.selection);
     },

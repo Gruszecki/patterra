@@ -303,9 +303,8 @@ export function PatternCanvas({
   const moveAnchorRef = useRef<{ r: number; c: number } | null>(null);
   const [moveOffset, setMoveOffset] = useState<{ dr: number; dc: number } | null>(null);
 
-  // Selection-resize drag state. `mode` derives from the dragged handle;
-  // modifier (Ctrl/Cmd) flips between scale and crop/extend; Shift on a
-  // corner locks aspect ratio.
+  // Selection-resize drag state. `handle` derives from the dragged handle;
+  // hold Ctrl/Cmd on a corner to lock aspect ratio.
   type SelResizeHandle = "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
   const selResizeRef = useRef<{
     handle: SelResizeHandle;
@@ -315,7 +314,6 @@ export function PatternCanvas({
   } | null>(null);
   const [selResizePreview, setSelResizePreview] = useState<{
     sel: Selection; // normalized, clipped to grid
-    mode: "scale" | "cropExtend";
   } | null>(null);
 
   // Track the last hovered cell so we don't fire duplicate enter events

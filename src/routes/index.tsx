@@ -36,7 +36,7 @@ export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Patterra — Knitting Pattern Studio" },
+      { title: "Patterra" },
       {
         name: "description",
         content: "Design cozy, beautiful knitting patterns in a warm, handmade-inspired studio.",
@@ -63,9 +63,7 @@ interface GridState {
 }
 
 function makeLayer(rows: number, cols: number, prev?: CellLayer): CellLayer {
-  return Array.from({ length: rows }, (_, r) =>
-    Array.from({ length: cols }, (_, c) => prev?.[r]?.[c] ?? null),
-  );
+  return Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => prev?.[r]?.[c] ?? null));
 }
 
 function makeState(rows: number, cols: number, prev?: GridState): GridState {
@@ -160,10 +158,14 @@ function Index() {
           }))
           .filter(
             (g) =>
-              g.x0 >= 0 && g.x0 <= nextCols &&
-              g.y0 >= 0 && g.y0 <= nextRows &&
-              g.x1 >= 0 && g.x1 <= nextCols &&
-              g.y1 >= 0 && g.y1 <= nextRows,
+              g.x0 >= 0 &&
+              g.x0 <= nextCols &&
+              g.y0 >= 0 &&
+              g.y0 <= nextRows &&
+              g.x1 >= 0 &&
+              g.x1 <= nextCols &&
+              g.y1 >= 0 &&
+              g.y1 <= nextRows,
           ),
       });
       setSelection(null);
@@ -192,8 +194,7 @@ function Index() {
     } else {
       symbolValue = selectedSymbol;
     }
-    const nextValue: string | null =
-      tool === "eraser" ? null : mode === "color" ? selectedColor : symbolValue;
+    const nextValue: string | null = tool === "eraser" ? null : mode === "color" ? selectedColor : symbolValue;
 
     if (tool === "fill") {
       if (isDrag) return;
@@ -415,10 +416,7 @@ function Index() {
       const mod = e.ctrlKey || e.metaKey;
       const target = e.target as HTMLElement | null;
       const isEditable =
-        !!target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable);
+        !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
 
       if (mod) {
         const key = e.key.toLowerCase();
@@ -476,9 +474,7 @@ function Index() {
     cancelPaste,
   ]);
 
-  const stampSize = clipboard
-    ? { rows: clipboard.colors.length, cols: clipboard.colors[0]?.length ?? 0 }
-    : null;
+  const stampSize = clipboard ? { rows: clipboard.colors.length, cols: clipboard.colors[0]?.length ?? 0 } : null;
 
   const openSave = useCallback(() => {
     if (!user) {
@@ -511,11 +507,14 @@ function Index() {
       });
   }, [user, t]);
 
-  const handleSaved = useCallback((p: SavedPattern) => {
-    setCurrentId(p.id);
-    setCurrentName(p.name);
-    toast.success(t.toasts.saved(p.name));
-  }, [t]);
+  const handleSaved = useCallback(
+    (p: SavedPattern) => {
+      setCurrentId(p.id);
+      setCurrentName(p.name);
+      toast.success(t.toasts.saved(p.name));
+    },
+    [t],
+  );
 
   const handleLoad = useCallback(
     (p: SavedPattern) => {
@@ -524,9 +523,7 @@ function Index() {
       setPasteMode(false);
       setPasteHover(null);
       const colors = p.grid.map((row) => row.slice());
-      const sym = p.symbols
-        ? p.symbols.map((row) => row.slice())
-        : makeLayer(p.config.rows, p.config.cols);
+      const sym = p.symbols ? p.symbols.map((row) => row.slice()) : makeLayer(p.config.rows, p.config.cols);
       history.reset({ colors, symbols: sym, guidelines: [] });
       setSelectedGuidelineId(null);
       setCurrentId(p.id);
@@ -542,10 +539,7 @@ function Index() {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const isEditable =
-        !!target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable);
+        !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if (isEditable) return;
       if (textObject) return; // editing a text overlay
       const map: Record<string, Tool> = {

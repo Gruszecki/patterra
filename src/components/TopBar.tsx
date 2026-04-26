@@ -49,11 +49,11 @@ export function TopBar({
   return (
     <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center overflow-hidden">
+        <div className="flex h-10 w-10 items-center justify-center">
           <img
             src={patterraLogo}
             alt={t.app.title}
-            className="h-full w-full object-contain [filter:brightness(0)saturate(100%)] dark:invert"
+            className="h-full w-full object-contain"
           />
         </div>
         <div className="leading-tight">

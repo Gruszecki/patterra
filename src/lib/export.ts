@@ -980,7 +980,14 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
 }
 
 function safeFilename(name: string): string {
-  return (name || "pattern").replace(/[^a-zA-Z0-9-_ ]/g, "").trim().replace(/\s+/g, "_") || "pattern";
+  // Keep Unicode letters/numbers (e.g. Polish ŻÓŁĆ) and basic separators.
+  // Strip only characters that are unsafe in filenames across OSes.
+  return (
+    (name || "pattern")
+      .replace(/[\\/:*?"<>|\x00-\x1f]/g, "")
+      .trim()
+      .replace(/\s+/g, "_") || "pattern"
+  );
 }
 
 function triggerDownload(href: string, filename: string) {

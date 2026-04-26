@@ -1479,19 +1479,7 @@ export function PatternCanvas({
                     }
                     const newW = p.c1 - p.c0 + 1;
                     const newH = p.r1 - p.r0 + 1;
-                    let stamp: (string | null)[][];
-                    if (selResizePreview.mode === "scale") {
-                      stamp = scaleStamp(original, newW, newH);
-                    } else {
-                      stamp = Array.from({ length: newH }, () =>
-                        Array.from({ length: newW }, () => null),
-                      );
-                      const ch = Math.min(newH, original.length);
-                      for (let r = 0; r < ch; r++) {
-                        const cw = Math.min(newW, original[r].length);
-                        for (let c = 0; c < cw; c++) stamp[r][c] = original[r][c];
-                      }
-                    }
+                    const stamp = scaleStamp(original, newW, newH);
                     return (
                       <>
                         <div

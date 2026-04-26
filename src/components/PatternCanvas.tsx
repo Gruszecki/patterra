@@ -870,6 +870,8 @@ export function PatternCanvas({
     },
     [selResizePreview, onResizeSelection],
   );
+
+  const previewCols = resizePreview?.cols ?? cols;
   const previewRows = resizePreview?.rows ?? rows;
   const previewW = cellW * previewCols;
   const previewH = cellH * previewRows;

@@ -31,14 +31,18 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Patterra" },
+      { name: "description", content: "Design and organize your knitting patterns with ease." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Patterra" },
+      { property: "og:description", content: "Design and organize your knitting patterns with ease." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Patterra" },
+      { name: "twitter:description", content: "Design and organize your knitting patterns with ease." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/MMthtxbYcuTCVey4SzebltIYUGg1/social-images/social-1777204104634-ChatGPT_Image_26_kwi_2026,_13_19_18.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/MMthtxbYcuTCVey4SzebltIYUGg1/social-images/social-1777204104634-ChatGPT_Image_26_kwi_2026,_13_19_18.webp" },
     ],
     links: [
       {

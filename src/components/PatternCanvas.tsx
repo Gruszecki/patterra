@@ -1468,6 +1468,123 @@ export function PatternCanvas({
                       transform: moving ? `translate(${dc * cellW}px, ${dr * cellH}px)` : undefined,
                     }}
                   />
+                  {/* Selection-resize: live ghost preview while dragging a handle */}
+                  {selResizePreview && !moving && (() => {
+                    const p = selResizePreview.sel;
+                    const pW = (p.c1 - p.c0 + 1) * cellW;
+                    const pH = (p.r1 - p.r0 + 1) * cellH;
+                    const original: (string | null)[][] = [];
+                    for (let r = norm.r0; r <= norm.r1; r++) {
+                      const row: (string | null)[] = [];
+                      for (let c = norm.c0; c <= norm.c1; c++) {
+                        row.push(grid[r]?.[c] ?? null);
+                      }
+                      original.push(row);
+                    }
+                    const newW = p.c1 - p.c0 + 1;
+                    const newH = p.r1 - p.r0 + 1;
+                    let stamp: (string | null)[][];
+                    if (selResizePreview.mode === "scale") {
+                      stamp = scaleStamp(original, newW, newH);
+                    } else {
+                      stamp = Array.from({ length: newH }, () =>
+                        Array.from({ length: newW }, () => null),
+                      );
+                      const ch = Math.min(newH, original.length);
+                      for (let r = 0; r < ch; r++) {
+                        const cw = Math.min(newW, original[r].length);
+                        for (let c = 0; c < cw; c++) stamp[r][c] = original[r][c];
+                      }
+                    }
+                    return (
+                      <>
+                        <div
+                          className="pointer-events-none absolute opacity-80"
+                          style={{
+                            left: p.c0 * cellW,
+                            top: p.r0 * cellH,
+                            width: pW,
+                            height: pH,
+                            display: "grid",
+                            gridTemplateColumns: `repeat(${newW}, ${cellW}px)`,
+                            gridTemplateRows: `repeat(${newH}, ${cellH}px)`,
+                          }}
+                        >
+                          {Array.from({ length: newW * newH }, (_, i) => {
+                            const rr = Math.floor(i / newW);
+                            const cc = i % newW;
+                            const v = stamp[rr]?.[cc] ?? null;
+                            return (
+                              <div key={i} style={{ background: v ?? "transparent" }} />
+                            );
+                          })}
+                        </div>
+                        <div
+                          className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary"
+                          style={{
+                            left: p.c0 * cellW,
+                            top: p.r0 * cellH,
+                            width: pW,
+                            height: pH,
+                          }}
+                        />
+                      </>
+                    );
+                  })()}
+                  {/* Selection-resize handles (8) — only when not moving */}
+                  {!moving && (() => {
+                    const HS = 10; // handle size in px
+                    const half = HS / 2;
+                    const left = norm.c0 * cellW;
+                    const top = norm.r0 * cellH;
+                    const right = left + selW;
+                    const bottom = top + selH;
+                    const midX = left + selW / 2;
+                    const midY = top + selH / 2;
+                    const baseCls =
+                      "absolute z-30 rounded-sm border border-primary bg-card shadow-sm hover:bg-primary/30";
+                    const handles: Array<{
+                      key: SelResizeHandle;
+                      x: number;
+                      y: number;
+                      cursor: string;
+                      title: string;
+                    }> = [
+                      { key: "nw", x: left, y: top, cursor: "nwse-resize", title: "Resize" },
+                      { key: "n", x: midX, y: top, cursor: "ns-resize", title: "Resize" },
+                      { key: "ne", x: right, y: top, cursor: "nesw-resize", title: "Resize" },
+                      { key: "e", x: right, y: midY, cursor: "ew-resize", title: "Resize" },
+                      { key: "se", x: right, y: bottom, cursor: "nwse-resize", title: "Resize" },
+                      { key: "s", x: midX, y: bottom, cursor: "ns-resize", title: "Resize" },
+                      { key: "sw", x: left, y: bottom, cursor: "nesw-resize", title: "Resize" },
+                      { key: "w", x: left, y: midY, cursor: "ew-resize", title: "Resize" },
+                    ];
+                    return (
+                      <>
+                        {handles.map((h) => (
+                          <div
+                            key={h.key}
+                            role="separator"
+                            aria-label={`Resize selection ${h.key}`}
+                            title="Drag to resize selection · Hold Ctrl to crop/extend · Shift on corner locks aspect"
+                            className={baseCls}
+                            style={{
+                              left: h.x - half,
+                              top: h.y - half,
+                              width: HS,
+                              height: HS,
+                              cursor: h.cursor,
+                              touchAction: "none",
+                            }}
+                            onPointerDown={beginSelResize(h.key)}
+                            onPointerMove={onSelResizeMove}
+                            onPointerUp={endSelResize}
+                            onPointerCancel={endSelResize}
+                          />
+                        ))}
+                      </>
+                    );
+                  })()}
                   {/* Ghost preview of moved cells */}
                   {moving && (
                     <div

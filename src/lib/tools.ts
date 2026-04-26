@@ -197,6 +197,82 @@ export function moveSelection(
   return { grid: next, selection: newSel };
 }
 
+// Nearest-neighbor resample of a 2D stamp to (newW × newH).
+export function scaleStamp(
+  stamp: (string | null)[][],
+  newW: number,
+  newH: number,
+): (string | null)[][] {
+  const h = stamp.length;
+  const w = h > 0 ? stamp[0].length : 0;
+  if (newW <= 0 || newH <= 0 || w === 0 || h === 0) {
+    return Array.from({ length: Math.max(0, newH) }, () =>
+      Array.from({ length: Math.max(0, newW) }, () => null),
+    );
+  }
+  const out: (string | null)[][] = Array.from({ length: newH }, () =>
+    Array.from({ length: newW }, () => null),
+  );
+  for (let r = 0; r < newH; r++) {
+    const sr = Math.min(h - 1, Math.floor((r * h) / newH));
+    for (let c = 0; c < newW; c++) {
+      const sc = Math.min(w - 1, Math.floor((c * w) / newW));
+      out[r][c] = stamp[sr][sc];
+    }
+  }
+  return out;
+}
+
+// Resize a selection's contents into a new rectangle. Two modes:
+//   - "scale":      nearest-neighbor resample of the original cells.
+//   - "cropExtend": keep original cells anchored at newSel's top-left;
+//                   shrinking crops, growing reveals nulls around them.
+// The original selection rectangle is cleared and the produced stamp is
+// pasted into newSel (clipped to grid bounds). Returns new grid + clipped sel.
+export function resizeSelection(
+  grid: (string | null)[][],
+  sel: Selection,
+  newSel: Selection,
+  mode: "scale" | "cropExtend",
+): { grid: (string | null)[][]; selection: Selection } {
+  const rows = grid.length;
+  if (rows === 0) return { grid, selection: sel };
+  const cols = grid[0].length;
+  const oldN = normalizeSelection(sel);
+  const newN = normalizeSelection(newSel);
+  const newW = newN.c1 - newN.c0 + 1;
+  const newH = newN.r1 - newN.r0 + 1;
+  if (newW <= 0 || newH <= 0) return { grid, selection: oldN };
+
+  const original = copySelection(grid, oldN);
+  const stamp =
+    mode === "scale"
+      ? scaleStamp(original, newW, newH)
+      : (() => {
+          const out: (string | null)[][] = Array.from({ length: newH }, () =>
+            Array.from({ length: newW }, () => null),
+          );
+          const copyH = Math.min(newH, original.length);
+          for (let r = 0; r < copyH; r++) {
+            const srcRow = original[r];
+            const copyW = Math.min(newW, srcRow.length);
+            for (let c = 0; c < copyW; c++) out[r][c] = srcRow[c];
+          }
+          return out;
+        })();
+
+  let next = clearSelection(grid, oldN);
+  next = pasteStamp(next, stamp, newN.r0, newN.c0, true);
+
+  const clipped: Selection = {
+    r0: Math.max(0, Math.min(rows - 1, newN.r0)),
+    c0: Math.max(0, Math.min(cols - 1, newN.c0)),
+    r1: Math.max(0, Math.min(rows - 1, newN.r1)),
+    c1: Math.max(0, Math.min(cols - 1, newN.c1)),
+  };
+  return { grid: next, selection: clipped };
+}
+
 // 4-directional flood fill. Returns a new grid with the connected region
 // of cells matching the target color (at row, col) replaced with `replacement`.
 // No-op if target equals replacement.

@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
-import { isCellSelected, normalizeSelection, type Selection, type Tool } from "@/lib/tools";
+import { isCellSelected, normalizeSelection, scaleStamp, type Selection, type Tool } from "@/lib/tools";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
@@ -80,6 +80,7 @@ interface Props {
   onCopySelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
   onMoveSelection: (dRow: number, dCol: number) => void;
+  onResizeSelection: (newSel: Selection, mode: "scale" | "cropExtend") => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;
@@ -114,6 +115,7 @@ export function PatternCanvas({
   onCopySelection,
   onTransformSelection,
   onMoveSelection,
+  onResizeSelection,
   pasteMode,
   pasteStampSize,
   onPasteHover,
@@ -301,6 +303,21 @@ export function PatternCanvas({
   const moveAnchorRef = useRef<{ r: number; c: number } | null>(null);
   const [moveOffset, setMoveOffset] = useState<{ dr: number; dc: number } | null>(null);
 
+  // Selection-resize drag state. `mode` derives from the dragged handle;
+  // modifier (Ctrl/Cmd) flips between scale and crop/extend; Shift on a
+  // corner locks aspect ratio.
+  type SelResizeHandle = "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
+  const selResizeRef = useRef<{
+    handle: SelResizeHandle;
+    startX: number;
+    startY: number;
+    orig: Selection; // normalized
+  } | null>(null);
+  const [selResizePreview, setSelResizePreview] = useState<{
+    sel: Selection; // normalized, clipped to grid
+    mode: "scale" | "cropExtend";
+  } | null>(null);
+
   // Track the last hovered cell so we don't fire duplicate enter events
   // (the canvas-based interaction layer derives cell from pointer position).
   const lastHoverRef = useRef<string | null>(null);
@@ -377,6 +394,10 @@ export function PatternCanvas({
       if (editGuideRef.current) {
         editGuideRef.current = null;
         setLiveEdit(null);
+      }
+      if (selResizeRef.current) {
+        selResizeRef.current = null;
+        setSelResizePreview(null);
       }
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
@@ -763,6 +784,91 @@ export function PatternCanvas({
       onResize(preview.rows, preview.cols, preview.dRow, preview.dCol);
     },
     [resizePreview, onResize],
+  );
+
+  // ---- Selection-resize handlers (8 handles on the selection rectangle) ----
+  const beginSelResize = useCallback(
+    (handle: SelResizeHandle) => (e: React.PointerEvent) => {
+      if (!selection) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const orig = normalizeSelection(selection);
+      selResizeRef.current = {
+        handle,
+        startX: e.clientX,
+        startY: e.clientY,
+        orig,
+      };
+      const mode: "scale" | "cropExtend" = e.ctrlKey || e.metaKey ? "cropExtend" : "scale";
+      setSelResizePreview({ sel: orig, mode });
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    },
+    [selection],
+  );
+
+  const onSelResizeMove = useCallback(
+    (e: React.PointerEvent) => {
+      const r = selResizeRef.current;
+      if (!r) return;
+      const dx = e.clientX - r.startX;
+      const dy = e.clientY - r.startY;
+      const stepsX = Math.round(dx / cellW);
+      const stepsY = Math.round(dy / cellH);
+      const o = r.orig;
+      const oW = o.c1 - o.c0 + 1;
+      const oH = o.r1 - o.r0 + 1;
+
+      const movesLeft = r.handle === "w" || r.handle === "nw" || r.handle === "sw";
+      const movesRight = r.handle === "e" || r.handle === "ne" || r.handle === "se";
+      const movesTop = r.handle === "n" || r.handle === "nw" || r.handle === "ne";
+      const movesBottom = r.handle === "s" || r.handle === "sw" || r.handle === "se";
+
+      let r0 = o.r0;
+      let r1 = o.r1;
+      let c0 = o.c0;
+      let c1 = o.c1;
+      if (movesLeft) c0 = Math.min(o.c1, o.c0 + stepsX);
+      if (movesRight) c1 = Math.max(o.c0, o.c1 + stepsX);
+      if (movesTop) r0 = Math.min(o.r1, o.r0 + stepsY);
+      if (movesBottom) r1 = Math.max(o.r0, o.r1 + stepsY);
+
+      // Shift on a corner locks aspect ratio (uses width-driven sizing).
+      const corner =
+        r.handle === "nw" || r.handle === "ne" || r.handle === "sw" || r.handle === "se";
+      if (e.shiftKey && corner) {
+        const newW = c1 - c0 + 1;
+        const aspect = oH / oW;
+        const newH = Math.max(1, Math.round(newW * aspect));
+        if (movesTop) r0 = r1 - newH + 1;
+        else r1 = r0 + newH - 1;
+      }
+
+      // Clip to grid bounds.
+      r0 = Math.max(0, Math.min(rows - 1, r0));
+      r1 = Math.max(0, Math.min(rows - 1, r1));
+      c0 = Math.max(0, Math.min(cols - 1, c0));
+      c1 = Math.max(0, Math.min(cols - 1, c1));
+
+      const mode: "scale" | "cropExtend" = e.ctrlKey || e.metaKey ? "cropExtend" : "scale";
+      setSelResizePreview({ sel: { r0, c0, r1, c1 }, mode });
+    },
+    [cellW, cellH, rows, cols],
+  );
+
+  const endSelResize = useCallback(
+    (e: React.PointerEvent) => {
+      const r = selResizeRef.current;
+      const preview = selResizePreview;
+      selResizeRef.current = null;
+      (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+      setSelResizePreview(null);
+      if (!r || !preview) return;
+      const o = r.orig;
+      const n = preview.sel;
+      if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
+      onResizeSelection(n, preview.mode);
+    },
+    [selResizePreview, onResizeSelection],
   );
 
   const previewCols = resizePreview?.cols ?? cols;
@@ -1362,6 +1468,123 @@ export function PatternCanvas({
                       transform: moving ? `translate(${dc * cellW}px, ${dr * cellH}px)` : undefined,
                     }}
                   />
+                  {/* Selection-resize: live ghost preview while dragging a handle */}
+                  {selResizePreview && !moving && (() => {
+                    const p = selResizePreview.sel;
+                    const pW = (p.c1 - p.c0 + 1) * cellW;
+                    const pH = (p.r1 - p.r0 + 1) * cellH;
+                    const original: (string | null)[][] = [];
+                    for (let r = norm.r0; r <= norm.r1; r++) {
+                      const row: (string | null)[] = [];
+                      for (let c = norm.c0; c <= norm.c1; c++) {
+                        row.push(grid[r]?.[c] ?? null);
+                      }
+                      original.push(row);
+                    }
+                    const newW = p.c1 - p.c0 + 1;
+                    const newH = p.r1 - p.r0 + 1;
+                    let stamp: (string | null)[][];
+                    if (selResizePreview.mode === "scale") {
+                      stamp = scaleStamp(original, newW, newH);
+                    } else {
+                      stamp = Array.from({ length: newH }, () =>
+                        Array.from({ length: newW }, () => null),
+                      );
+                      const ch = Math.min(newH, original.length);
+                      for (let r = 0; r < ch; r++) {
+                        const cw = Math.min(newW, original[r].length);
+                        for (let c = 0; c < cw; c++) stamp[r][c] = original[r][c];
+                      }
+                    }
+                    return (
+                      <>
+                        <div
+                          className="pointer-events-none absolute opacity-80"
+                          style={{
+                            left: p.c0 * cellW,
+                            top: p.r0 * cellH,
+                            width: pW,
+                            height: pH,
+                            display: "grid",
+                            gridTemplateColumns: `repeat(${newW}, ${cellW}px)`,
+                            gridTemplateRows: `repeat(${newH}, ${cellH}px)`,
+                          }}
+                        >
+                          {Array.from({ length: newW * newH }, (_, i) => {
+                            const rr = Math.floor(i / newW);
+                            const cc = i % newW;
+                            const v = stamp[rr]?.[cc] ?? null;
+                            return (
+                              <div key={i} style={{ background: v ?? "transparent" }} />
+                            );
+                          })}
+                        </div>
+                        <div
+                          className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary"
+                          style={{
+                            left: p.c0 * cellW,
+                            top: p.r0 * cellH,
+                            width: pW,
+                            height: pH,
+                          }}
+                        />
+                      </>
+                    );
+                  })()}
+                  {/* Selection-resize handles (8) — only when not moving */}
+                  {!moving && (() => {
+                    const HS = 10; // handle size in px
+                    const half = HS / 2;
+                    const left = norm.c0 * cellW;
+                    const top = norm.r0 * cellH;
+                    const right = left + selW;
+                    const bottom = top + selH;
+                    const midX = left + selW / 2;
+                    const midY = top + selH / 2;
+                    const baseCls =
+                      "absolute z-30 rounded-sm border border-primary bg-card shadow-sm hover:bg-primary/30";
+                    const handles: Array<{
+                      key: SelResizeHandle;
+                      x: number;
+                      y: number;
+                      cursor: string;
+                      title: string;
+                    }> = [
+                      { key: "nw", x: left, y: top, cursor: "nwse-resize", title: "Resize" },
+                      { key: "n", x: midX, y: top, cursor: "ns-resize", title: "Resize" },
+                      { key: "ne", x: right, y: top, cursor: "nesw-resize", title: "Resize" },
+                      { key: "e", x: right, y: midY, cursor: "ew-resize", title: "Resize" },
+                      { key: "se", x: right, y: bottom, cursor: "nwse-resize", title: "Resize" },
+                      { key: "s", x: midX, y: bottom, cursor: "ns-resize", title: "Resize" },
+                      { key: "sw", x: left, y: bottom, cursor: "nesw-resize", title: "Resize" },
+                      { key: "w", x: left, y: midY, cursor: "ew-resize", title: "Resize" },
+                    ];
+                    return (
+                      <>
+                        {handles.map((h) => (
+                          <div
+                            key={h.key}
+                            role="separator"
+                            aria-label={`Resize selection ${h.key}`}
+                            title="Drag to resize selection · Hold Ctrl to crop/extend · Shift on corner locks aspect"
+                            className={baseCls}
+                            style={{
+                              left: h.x - half,
+                              top: h.y - half,
+                              width: HS,
+                              height: HS,
+                              cursor: h.cursor,
+                              touchAction: "none",
+                            }}
+                            onPointerDown={beginSelResize(h.key)}
+                            onPointerMove={onSelResizeMove}
+                            onPointerUp={endSelResize}
+                            onPointerCancel={endSelResize}
+                          />
+                        ))}
+                      </>
+                    );
+                  })()}
                   {/* Ghost preview of moved cells */}
                   {moving && (
                     <div

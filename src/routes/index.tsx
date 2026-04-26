@@ -20,6 +20,7 @@ import {
   isGuidelineTool,
   moveSelection,
   pasteStamp,
+  resizeSelection,
   transformSelection,
   type Selection,
   type Tool,
@@ -358,6 +359,17 @@ function Index() {
     [selection, state.colors, state.symbols, history],
   );
 
+  const handleResizeSelection = useCallback(
+    (newSel: Selection, resizeMode: "scale" | "cropExtend") => {
+      if (!selection) return;
+      const c = resizeSelection(state.colors, selection, newSel, resizeMode);
+      const s = resizeSelection(state.symbols, selection, newSel, resizeMode);
+      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
+      setSelection(c.selection);
+    },
+    [selection, state.colors, state.symbols, history],
+  );
+
   const startPaste = useCallback(() => {
     if (!clipboard) return;
     setPasteMode(true);
@@ -617,6 +629,7 @@ function Index() {
           onDeleteSelection={handleDeleteSelection}
           onTransformSelection={handleTransformSelection}
           onMoveSelection={handleMoveSelection}
+          onResizeSelection={handleResizeSelection}
           pasteMode={pasteMode}
           pasteStampSize={stampSize}
           onPasteHover={handlePasteHover}

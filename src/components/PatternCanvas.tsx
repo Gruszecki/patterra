@@ -303,6 +303,21 @@ export function PatternCanvas({
   const moveAnchorRef = useRef<{ r: number; c: number } | null>(null);
   const [moveOffset, setMoveOffset] = useState<{ dr: number; dc: number } | null>(null);
 
+  // Selection-resize drag state. `mode` derives from the dragged handle;
+  // modifier (Ctrl/Cmd) flips between scale and crop/extend; Shift on a
+  // corner locks aspect ratio.
+  type SelResizeHandle = "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
+  const selResizeRef = useRef<{
+    handle: SelResizeHandle;
+    startX: number;
+    startY: number;
+    orig: Selection; // normalized
+  } | null>(null);
+  const [selResizePreview, setSelResizePreview] = useState<{
+    sel: Selection; // normalized, clipped to grid
+    mode: "scale" | "cropExtend";
+  } | null>(null);
+
   // Track the last hovered cell so we don't fire duplicate enter events
   // (the canvas-based interaction layer derives cell from pointer position).
   const lastHoverRef = useRef<string | null>(null);

@@ -862,7 +862,7 @@ export function PatternCanvas({
       const o = r.orig;
       const n = preview.sel;
       if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
-      onResizeSelection(n, preview.mode);
+      onResizeSelection(n);
     },
     [selResizePreview, onResizeSelection],
   );

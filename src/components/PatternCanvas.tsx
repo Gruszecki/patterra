@@ -80,6 +80,7 @@ interface Props {
   onCopySelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
   onMoveSelection: (dRow: number, dCol: number) => void;
+  onResizeSelection: (newSel: Selection, mode: "scale" | "cropExtend") => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;
@@ -114,6 +115,7 @@ export function PatternCanvas({
   onCopySelection,
   onTransformSelection,
   onMoveSelection,
+  onResizeSelection,
   pasteMode,
   pasteStampSize,
   onPasteHover,

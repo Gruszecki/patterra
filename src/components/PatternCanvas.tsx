@@ -395,6 +395,10 @@ export function PatternCanvas({
         editGuideRef.current = null;
         setLiveEdit(null);
       }
+      if (selResizeRef.current) {
+        selResizeRef.current = null;
+        setSelResizePreview(null);
+      }
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;

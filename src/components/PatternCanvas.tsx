@@ -786,7 +786,90 @@ export function PatternCanvas({
     [resizePreview, onResize],
   );
 
-  const previewCols = resizePreview?.cols ?? cols;
+  // ---- Selection-resize handlers (8 handles on the selection rectangle) ----
+  const beginSelResize = useCallback(
+    (handle: SelResizeHandle) => (e: React.PointerEvent) => {
+      if (!selection) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const orig = normalizeSelection(selection);
+      selResizeRef.current = {
+        handle,
+        startX: e.clientX,
+        startY: e.clientY,
+        orig,
+      };
+      const mode: "scale" | "cropExtend" = e.ctrlKey || e.metaKey ? "cropExtend" : "scale";
+      setSelResizePreview({ sel: orig, mode });
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    },
+    [selection],
+  );
+
+  const onSelResizeMove = useCallback(
+    (e: React.PointerEvent) => {
+      const r = selResizeRef.current;
+      if (!r) return;
+      const dx = e.clientX - r.startX;
+      const dy = e.clientY - r.startY;
+      const stepsX = Math.round(dx / cellW);
+      const stepsY = Math.round(dy / cellH);
+      const o = r.orig;
+      const oW = o.c1 - o.c0 + 1;
+      const oH = o.r1 - o.r0 + 1;
+
+      const movesLeft = r.handle === "w" || r.handle === "nw" || r.handle === "sw";
+      const movesRight = r.handle === "e" || r.handle === "ne" || r.handle === "se";
+      const movesTop = r.handle === "n" || r.handle === "nw" || r.handle === "ne";
+      const movesBottom = r.handle === "s" || r.handle === "sw" || r.handle === "se";
+
+      let r0 = o.r0;
+      let r1 = o.r1;
+      let c0 = o.c0;
+      let c1 = o.c1;
+      if (movesLeft) c0 = Math.min(o.c1, o.c0 + stepsX);
+      if (movesRight) c1 = Math.max(o.c0, o.c1 + stepsX);
+      if (movesTop) r0 = Math.min(o.r1, o.r0 + stepsY);
+      if (movesBottom) r1 = Math.max(o.r0, o.r1 + stepsY);
+
+      // Shift on a corner locks aspect ratio (uses width-driven sizing).
+      const corner =
+        r.handle === "nw" || r.handle === "ne" || r.handle === "sw" || r.handle === "se";
+      if (e.shiftKey && corner) {
+        const newW = c1 - c0 + 1;
+        const aspect = oH / oW;
+        const newH = Math.max(1, Math.round(newW * aspect));
+        if (movesTop) r0 = r1 - newH + 1;
+        else r1 = r0 + newH - 1;
+      }
+
+      // Clip to grid bounds.
+      r0 = Math.max(0, Math.min(rows - 1, r0));
+      r1 = Math.max(0, Math.min(rows - 1, r1));
+      c0 = Math.max(0, Math.min(cols - 1, c0));
+      c1 = Math.max(0, Math.min(cols - 1, c1));
+
+      const mode: "scale" | "cropExtend" = e.ctrlKey || e.metaKey ? "cropExtend" : "scale";
+      setSelResizePreview({ sel: { r0, c0, r1, c1 }, mode });
+    },
+    [cellW, cellH, rows, cols],
+  );
+
+  const endSelResize = useCallback(
+    (e: React.PointerEvent) => {
+      const r = selResizeRef.current;
+      const preview = selResizePreview;
+      selResizeRef.current = null;
+      (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+      setSelResizePreview(null);
+      if (!r || !preview) return;
+      const o = r.orig;
+      const n = preview.sel;
+      if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
+      onResizeSelection(n, preview.mode);
+    },
+    [selResizePreview, onResizeSelection],
+  );
   const previewRows = resizePreview?.rows ?? rows;
   const previewW = cellW * previewCols;
   const previewH = cellH * previewRows;

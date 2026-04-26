@@ -1899,6 +1899,12 @@ export function PatternCanvas({
                 <span>to snap angle 45°</span>
               </HintPill>
             )}
+            {selResizePreview && (
+              <HintPill active={ctrlDown}>
+                <Kbd>Ctrl</Kbd>
+                <span>on corner to lock aspect ratio</span>
+              </HintPill>
+            )}
             {tool === "text" && !textObject && (
               <HintPill>
                 <span>Click on the canvas to place text</span>

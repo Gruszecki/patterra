@@ -1,5 +1,6 @@
 import { Download, FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import patterraLogo from "@/assets/patterra-logo.png";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -48,11 +49,12 @@ export function TopBar({
   return (
     <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
       <div className="flex items-center gap-3">
-        <div
-          className="flex h-10 w-10 items-center justify-center rounded-2xl shadow-[var(--shadow-soft)]"
-          style={{ background: "var(--gradient-yarn)" }}
-        >
-          <Sparkles className="h-5 w-5 text-primary-foreground" />
+        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-soft)]">
+          <img
+            src={patterraLogo}
+            alt={t.app.title}
+            className="h-full w-full object-contain"
+          />
         </div>
         <div className="leading-tight">
           <h1 className="font-display text-xl font-semibold text-foreground">{t.app.title}</h1>

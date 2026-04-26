@@ -797,8 +797,7 @@ export function PatternCanvas({
         startY: e.clientY,
         orig,
       };
-      const mode: "scale" | "cropExtend" = e.ctrlKey || e.metaKey ? "cropExtend" : "scale";
-      setSelResizePreview({ sel: orig, mode });
+      setSelResizePreview({ sel: orig });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     },
     [selection],

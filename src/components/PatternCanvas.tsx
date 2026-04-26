@@ -832,7 +832,7 @@ export function PatternCanvas({
       // Shift on a corner locks aspect ratio (uses width-driven sizing).
       const corner =
         r.handle === "nw" || r.handle === "ne" || r.handle === "sw" || r.handle === "se";
-      if (e.shiftKey && corner) {
+      if ((e.ctrlKey || e.metaKey) && corner) {
         const newW = c1 - c0 + 1;
         const aspect = oH / oW;
         const newH = Math.max(1, Math.round(newW * aspect));
@@ -846,8 +846,7 @@ export function PatternCanvas({
       c0 = Math.max(0, Math.min(cols - 1, c0));
       c1 = Math.max(0, Math.min(cols - 1, c1));
 
-      const mode: "scale" | "cropExtend" = e.ctrlKey || e.metaKey ? "cropExtend" : "scale";
-      setSelResizePreview({ sel: { r0, c0, r1, c1 }, mode });
+      setSelResizePreview({ sel: { r0, c0, r1, c1 } });
     },
     [cellW, cellH, rows, cols],
   );

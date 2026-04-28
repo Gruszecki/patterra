@@ -41,8 +41,8 @@ export const STITCH_SYMBOLS: StitchSymbol[] = [
   { id: "k", label: "k", name: "Knit", glyph: "│" },
   { id: "p", label: "p", name: "Purl (dash)", glyph: "—" },
   { id: "p-dot", label: "p", name: "Purl (dot)", glyph: "·" },
-  { id: "k2tog", label: "k2tog", name: "K2 together", glyph: "/" },
-  { id: "ssk", label: "ssk", name: "Slip slip knit", glyph: "\\" },
+  { id: "k2tog", label: "k2tog", name: "K2 together", glyph: "⋋" },
+  { id: "ssk", label: "ssk", name: "Slip slip knit", glyph: "⋌" },
   { id: "yo", label: "yo", name: "Yarn over", glyph: "○" },
 ];
 

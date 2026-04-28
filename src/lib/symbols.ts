@@ -125,7 +125,22 @@ export function getSymbol(id: string | null | undefined): StitchSymbol | null {
     const text = customSymbolText(id);
     return { id, label: text || "abc", name: "Custom symbol", glyph: text };
   }
-  return STITCH_SYMBOLS.find((s) => s.id === id) ?? null;
+  const fromBase = STITCH_SYMBOLS.find((s) => s.id === id);
+  if (fromBase) return fromBase;
+  for (const group of SYMBOL_LIBRARY) {
+    const hit = group.symbols.find((s) => s.id === id);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+// Lookup a single symbol from the extended library by id.
+export function getLibrarySymbol(id: string): StitchSymbol | null {
+  for (const group of SYMBOL_LIBRARY) {
+    const hit = group.symbols.find((s) => s.id === id);
+    if (hit) return hit;
+  }
+  return null;
 }
 
 // Pick black or white ink based on background color luminance for legibility.

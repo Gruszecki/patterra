@@ -10,7 +10,7 @@ import { ExportDialog } from "@/components/ExportDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { migrateLocalPatterns, type SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
-import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID } from "@/lib/symbols";
+import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, getLibrarySymbol, type StitchSymbol } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import {
@@ -83,6 +83,29 @@ function Index() {
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
   const [selectedSymbol, setSelectedSymbol] = useState<string>(STITCH_SYMBOLS[0].id);
+  // User-curated active symbol palette. Seeded with the default set; users can
+  // append more from the library or remove any non-default symbol.
+  const [activeSymbols, setActiveSymbols] = useState<StitchSymbol[]>(STITCH_SYMBOLS);
+
+  const handleAddSymbol = useCallback((id: string) => {
+    const sym = getLibrarySymbol(id);
+    if (!sym) return;
+    setActiveSymbols((prev) => {
+      if (prev.some((s) => s.id === id)) return prev;
+      return [...prev, sym];
+    });
+    setSelectedSymbol(id);
+  }, []);
+
+  const handleRemoveSymbol = useCallback(
+    (id: string) => {
+      setActiveSymbols((prev) => prev.filter((s) => s.id !== id));
+      if (selectedSymbol === id) {
+        setSelectedSymbol(STITCH_SYMBOLS[0].id);
+      }
+    },
+    [selectedSymbol],
+  );
   const [mode, setMode] = useState<LayerMode>("color");
   const [tool, setTool] = useState<Tool>("brush");
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -598,6 +621,9 @@ function Index() {
           onSelectColor={setSelectedColor}
           selectedSymbol={selectedSymbol}
           onSelectSymbol={setSelectedSymbol}
+          activeSymbols={activeSymbols}
+          onAddSymbol={handleAddSymbol}
+          onRemoveSymbol={handleRemoveSymbol}
           mode={mode}
           onModeChange={setMode}
           tool={tool}

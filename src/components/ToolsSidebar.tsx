@@ -43,6 +43,7 @@ import { useI18n } from "@/hooks/use-i18n";
 
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
+import type { StitchSymbol } from "@/lib/symbols";
 
 interface PaletteApi {
   palette: string[];
@@ -70,6 +71,9 @@ interface Props {
   onSelectColor: (color: string) => void;
   selectedSymbol: string;
   onSelectSymbol: (id: string) => void;
+  activeSymbols: StitchSymbol[];
+  onAddSymbol: (id: string) => void;
+  onRemoveSymbol: (id: string) => void;
   mode: LayerMode;
   onModeChange: (mode: LayerMode) => void;
   tool: Tool;
@@ -88,6 +92,9 @@ export function ToolsSidebar({
   onSelectColor,
   selectedSymbol,
   onSelectSymbol,
+  activeSymbols,
+  onAddSymbol,
+  onRemoveSymbol,
   mode,
   onModeChange,
   tool,
@@ -211,7 +218,13 @@ export function ToolsSidebar({
             onReset={paletteApi.resetPalette}
           />
         ) : (
-          <SymbolPalette selected={selectedSymbol} onSelect={onSelectSymbol} />
+          <SymbolPalette
+            selected={selectedSymbol}
+            onSelect={onSelectSymbol}
+            activeSymbols={activeSymbols}
+            onAddSymbol={onAddSymbol}
+            onRemoveSymbol={onRemoveSymbol}
+          />
         )}
       </section>
 

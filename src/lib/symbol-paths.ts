@@ -25,12 +25,12 @@ const SHORT_TOP = TOP + (BOT - TOP) * 0.45;
 // top diagonal (30,70)-(68,13).
 const K3_STEM_X = 0.5;
 const K3_STEM_TOP = 0.5;
-const K3_STEM_BOT = 0.9;
-const K3_LEG_X = 0.7;
-const K3_DIAG_X1 = 0.3;
-const K3_DIAG_Y1 = 0.9;
-const K3_DIAG_X2 = 0.68;
-const K3_DIAG_Y2 = 0.13;
+const K3_STEM_BOT = 1.0;
+const K3_LEG_X = 0.8;
+const K3_DIAG_X1 = 0.2;
+const K3_DIAG_Y1 = 1.0;
+const K3_DIAG_X2 = 0.7;
+const K3_DIAG_Y2 = 0.15;
 
 export const SYMBOL_PATHS: Record<string, Segment[]> = {
   // k2tog: single diagonal from top-right to bottom-left

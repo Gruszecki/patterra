@@ -1,37 +1,64 @@
-## Problem
+## Goal
 
-jsPDF's built-in `helvetica` font only supports Latin-1 (WinAnsi) encoding. Polish diacritics like **Ż, ó, ć, ł, ą, ę, ń, ś, ź** are dropped or mangled in the exported PDF (title, subtitle, notes, legend headings, "Row N" labels, captions, stitch counts page).
+Replace Unicode-glyph decreases (`k2tog`, `ssk`, `k3tog`, `sssk`, `s2kp`) with custom vector drawings rendered in a clean, technical chart style — matching the Knitting Unlimited reference (thin, precise, geometric strokes), not hand-drawn.
 
-The PNG-rendered chart tiles are **not affected** — those go through the browser canvas which already supports Unicode. Only the direct `pdf.text(...)` calls are broken.
+## Visual style
 
-## Fix
+- Thin uniform strokes (~1 px at standard cell size, scales with cell)
+- Square line caps, sharp corners (no rounded/wobbly look)
+- Pure black on light backgrounds (uses existing `readableInk` for contrast)
+- Each shape sits centered inside the cell with consistent padding
 
-Embed a Unicode TrueType font (DejaVu Sans, regular + bold) into the jsPDF instance and use it for every `setFont` call in `src/lib/export.ts`.
+## Shape specs (matching the reference chart)
 
-### Steps
+```text
+ k2tog     ssk      k3tog     sssk      s2kp
+   /        \        /|        |\        /|\
+  /          \      / |        | \      / | \
+                                          |
+```
 
-1. **Add font assets**
-   - Download `DejaVuSans.ttf` and `DejaVuSans-Bold.ttf` (open-source, full Polish coverage, ~700 KB each) into `src/assets/fonts/`.
-   - These are bundled via Vite as base64 strings using the `?base64` / inline import pattern, so no runtime fetch is needed and SSR/Worker is unaffected (export only runs in the browser anyway).
+- **k2tog** — single diagonal from top-right to bottom-left
+- **ssk** — single diagonal from top-left to bottom-right (mirror)
+- **k3tog** — k2tog diagonal + short vertical bar on the right at top
+- **sssk** — ssk diagonal + short vertical bar on the left at top
+- **s2kp** — central vertical bar with two diagonals splaying from its top down-left and down-right (the "Λ with a stem" shape)
 
-2. **Create `src/lib/pdf-font.ts`**
-   - Export a `registerUnicodeFont(pdf: jsPDF)` helper that:
-     - Calls `pdf.addFileToVFS("DejaVuSans.ttf", base64)` + `pdf.addFont("DejaVuSans.ttf", "DejaVu", "normal")`.
-     - Same for the bold variant under style `"bold"`.
-   - Lazy-loads the base64 strings via dynamic `import()` so the ~1.4 MB font payload is only pulled in when the user actually exports a PDF (keeps initial bundle slim).
+## Technical changes
 
-3. **Update `src/lib/export.ts`**
-   - At the start of `exportPdf`, `await registerUnicodeFont(pdf)`.
-   - Replace every `pdf.setFont("helvetica", ...)` (12 call sites) with `pdf.setFont("DejaVu", ...)`.
-   - Leave canvas (`ctx.font = ...`) calls untouched — they already render Polish correctly.
+### 1. New file: `src/lib/symbol-paths.ts`
+Single source of truth describing each custom symbol as a list of line segments in a normalized 0–1 box:
+```ts
+export type Segment = { x1:number; y1:number; x2:number; y2:number };
+export const SYMBOL_PATHS: Record<string, Segment[]> = {
+  k2tog: [{x1:0.85,y1:0.15,x2:0.15,y2:0.85}],
+  ssk:   [{x1:0.15,y1:0.15,x2:0.85,y2:0.85}],
+  k3tog: [/* diagonal + right vertical */],
+  sssk:  [/* diagonal + left vertical */],
+  s2kp:  [/* center vertical + two diagonals from top */],
+};
+```
+Plus two helpers:
+- `drawSymbolCanvas(ctx, cx, cy, size, color)` — renders via canvas 2D
+- `symbolSvgPaths(id, size)` — returns `<line>` props for inline SVG
 
-### Files touched
-- `src/assets/fonts/DejaVuSans.ttf` (new)
-- `src/assets/fonts/DejaVuSans-Bold.ttf` (new)
-- `src/lib/pdf-font.ts` (new)
-- `src/lib/export.ts` (swap font name in 12 setFont calls + register font once)
+### 2. `src/lib/symbols.ts`
+Add optional `draw?: string` field to `StitchSymbol`. Set `draw: "k2tog"` etc. on the 5 decrease entries (in both `STITCH_SYMBOLS` and `SYMBOL_LIBRARY`). Leave `glyph` as a harmless fallback char.
 
-### Notes / trade-offs
-- **Bundle impact**: dynamic import keeps it out of the main chunk; only loaded on PDF export.
-- **Alternative font**: if you'd prefer a lighter file, Noto Sans subset to Latin Extended-A is ~120 KB and still covers all Polish characters. Default plan uses DejaVu for full European coverage (also fixes Czech, Hungarian, German, Spanish accents in one go).
-- No UI changes needed — fix is fully internal.
+### 3. `src/components/PatternCanvas.tsx` (~line 596)
+Before the `fillText` call, branch:
+```ts
+if (sym.draw) { drawSymbolCanvas(ctx, cellCenterX, cellCenterY, cellSize*0.8, ink); continue; }
+```
+
+### 4. `src/lib/export.ts` (3 sites: ~174, ~483, ~730/864)
+- PNG / transparent PNG exports: same canvas branch as above.
+- PDF export: use `pdf.line(x1,y1,x2,y2)` with `pdf.setLineWidth(...)` per segment, derived from `SYMBOL_PATHS`.
+- Legend swatch (~864): also render the vector (small SVG-equivalent via `pdf.line`) instead of `pdf.text`.
+
+### 5. `src/components/SymbolPalette.tsx`
+Update `GlyphDisplay` to check `symbol.draw`. If set, render an inline `<svg viewBox="0 0 100 100">` with `<line>` elements built from `SYMBOL_PATHS[draw]` (×100). Stroke uses `currentColor`, width scales with the `lg`/`sm` size variant.
+
+## What stays the same
+- All other symbols (knit, purl dash, purl dot, yo, sl, tbl, no-stitch, increases, cables, texture, custom text) keep their current Unicode glyphs.
+- Symbol ids, labels, names, palette/library structure unchanged → no migration for saved patterns.

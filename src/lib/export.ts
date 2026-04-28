@@ -7,6 +7,7 @@ import { registerUnicodeFont, PDF_FONT_NAME } from "@/lib/pdf-font";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { Guideline } from "@/lib/guidelines";
 import { getSymbol, isCustomSymbol, readableInk } from "@/lib/symbols";
+import { SYMBOL_PATHS, drawSymbolById } from "@/lib/symbol-paths";
 import { rowSegments } from "@/lib/segments";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { sideForRow } from "@/lib/segments";
@@ -171,20 +172,23 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
       const sid = srow[c];
       if (!sid) continue;
       const sym = getSymbol(sid);
-      if (!sym || !sym.glyph) continue;
+      if (!sym || (!sym.glyph && !sym.draw)) continue;
       const bg = grid[r]?.[c] ?? config.backgroundColor;
-      ctx.fillStyle = readableInk(bg ?? null, "#111111");
+      const ink = readableInk(bg ?? null, "#111111");
+      ctx.fillStyle = ink;
       const cellWPx = cellW;
       const cellHPx = cellH;
+      const cx = chartX + c * cellWPx + cellWPx / 2;
+      const cy = chartY + r * cellHPx + cellHPx / 2;
+      if (sym.draw) {
+        drawSymbolById(ctx, sym.draw, cx, cy, Math.min(cellWPx, cellHPx) * 0.78, ink);
+        continue;
+      }
       // Auto-shrink for long custom text up to 3 chars.
       let f = fontPx;
       if (sym.glyph.length > 1) f = fontPx * (sym.glyph.length === 2 ? 0.7 : 0.55);
       ctx.font = `${f}px ui-sans-serif, system-ui, sans-serif`;
-      ctx.fillText(
-        sym.glyph,
-        chartX + c * cellWPx + cellWPx / 2,
-        chartY + r * cellHPx + cellHPx / 2,
-      );
+      ctx.fillText(sym.glyph, cx, cy);
     }
   }
 
@@ -480,17 +484,20 @@ function renderTilePage(
       const sid = srow[c];
       if (!sid) continue;
       const sym = getSymbol(sid);
-      if (!sym || !sym.glyph) continue;
+      if (!sym || (!sym.glyph && !sym.draw)) continue;
       const bg = grid[r]?.[c] ?? config.backgroundColor;
-      ctx.fillStyle = readableInk(bg ?? null, "#111111");
+      const ink = readableInk(bg ?? null, "#111111");
+      ctx.fillStyle = ink;
+      const cx = chartX + (c - tile.c0) * cellW + cellW / 2;
+      const cy = chartY + (r - tile.r0) * cellH + cellH / 2;
+      if (sym.draw) {
+        drawSymbolById(ctx, sym.draw, cx, cy, Math.min(cellW, cellH) * 0.78, ink);
+        continue;
+      }
       let f = fontPx;
       if (sym.glyph.length > 1) f = fontPx * (sym.glyph.length === 2 ? 0.7 : 0.55);
       ctx.font = `${f}px ui-sans-serif, system-ui, sans-serif`;
-      ctx.fillText(
-        sym.glyph,
-        chartX + (c - tile.c0) * cellW + cellW / 2,
-        chartY + (r - tile.r0) * cellH + cellH / 2,
-      );
+      ctx.fillText(sym.glyph, cx, cy);
     }
   }
 
@@ -714,6 +721,7 @@ interface UsedSymbol {
   label: string;
   glyph: string;
   name: string;
+  draw?: string;
 }
 
 function collectUsedSymbols(symbols: (string | null)[][]): UsedSymbol[] {
@@ -723,12 +731,13 @@ function collectUsedSymbols(symbols: (string | null)[][]): UsedSymbol[] {
       if (!id) continue;
       if (seen.has(id)) continue;
       const sym = getSymbol(id);
-      if (!sym || !sym.glyph) continue;
+      if (!sym || (!sym.glyph && !sym.draw)) continue;
       seen.set(id, {
         id,
         label: sym.label,
         glyph: sym.glyph,
         name: isCustomSymbol(id) ? "Custom symbol" : sym.name,
+        draw: sym.draw,
       });
     }
   }
@@ -861,7 +870,21 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         }
         pdf.setDrawColor(180);
         pdf.rect(x, yy, 16, 14);
-        pdf.text(s.glyph, x + 8, yy + 11, { align: "center" });
+        if (s.draw && SYMBOL_PATHS[s.draw]) {
+          const segs = SYMBOL_PATHS[s.draw];
+          const pad = 2;
+          const sz = 14 - pad * 2;
+          const ox = x + (16 - sz) / 2;
+          const oy = yy + (14 - sz) / 2;
+          pdf.setDrawColor(0);
+          pdf.setLineWidth(0.9);
+          for (const seg of segs) {
+            pdf.line(ox + seg.x1 * sz, oy + seg.y1 * sz, ox + seg.x2 * sz, oy + seg.y2 * sz);
+          }
+          pdf.setLineWidth(0.2);
+        } else {
+          pdf.text(s.glyph, x + 8, yy + 11, { align: "center" });
+        }
         pdf.text(`${s.label} — ${s.name}`, x + 22, yy + 11);
         i++;
       }

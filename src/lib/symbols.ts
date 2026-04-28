@@ -8,7 +8,10 @@ export interface StitchSymbol {
   id: string;
   label: string; // short notation e.g. "k", "p"
   name: string; // human name e.g. "Knit"
-  glyph: string; // single-char-ish glyph rendered in the cell
+  glyph: string; // single-char-ish glyph rendered in the cell (fallback)
+  // When set, the renderer draws a custom vector shape via SYMBOL_PATHS[draw]
+  // instead of rendering the glyph text. The glyph stays as a fallback.
+  draw?: string;
 }
 
 // The "empty" symbol is a special pseudo-symbol that erases the symbol layer
@@ -41,8 +44,8 @@ export const STITCH_SYMBOLS: StitchSymbol[] = [
   { id: "k", label: "k", name: "Knit", glyph: "│" },
   { id: "p", label: "p", name: "Purl (dash)", glyph: "—" },
   { id: "p-dot", label: "p", name: "Purl (dot)", glyph: "·" },
-  { id: "k2tog", label: "k2tog", name: "K2 together", glyph: "⋋" },
-  { id: "ssk", label: "ssk", name: "Slip slip knit", glyph: "⋌" },
+  { id: "k2tog", label: "k2tog", name: "K2 together", glyph: "⋋", draw: "k2tog" },
+  { id: "ssk", label: "ssk", name: "Slip slip knit", glyph: "⋌", draw: "ssk" },
   { id: "yo", label: "yo", name: "Yarn over", glyph: "○" },
 ];
 
@@ -76,12 +79,12 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
     id: "decreases",
     name: "Decreases",
     symbols: [
-      { id: "k2tog", label: "k2tog", name: "K2 together (2→1)", glyph: "⋋" },
-      { id: "ssk", label: "ssk", name: "Slip slip knit (2→1)", glyph: "⋌" },
+      { id: "k2tog", label: "k2tog", name: "K2 together (2→1)", glyph: "⋋", draw: "k2tog" },
+      { id: "ssk", label: "ssk", name: "Slip slip knit (2→1)", glyph: "⋌", draw: "ssk" },
       { id: "cdd", label: "cdd", name: "Centered double decrease (3→1)", glyph: "▲" },
-      { id: "k3tog", label: "k3tog", name: "K3 together (3→1)", glyph: "⋋|" },
-      { id: "sssk", label: "sssk", name: "Slip slip slip knit (3→1)", glyph: "|⋌" },
-      { id: "s2kp", label: "s2kp", name: "Slip 2, knit, pass over (3→1)", glyph: "⋏" },
+      { id: "k3tog", label: "k3tog", name: "K3 together (3→1)", glyph: "⋋|", draw: "k3tog" },
+      { id: "sssk", label: "sssk", name: "Slip slip slip knit (3→1)", glyph: "|⋌", draw: "sssk" },
+      { id: "s2kp", label: "s2kp", name: "Slip 2, knit, pass over (3→1)", glyph: "⋏", draw: "s2kp" },
     ],
   },
   {

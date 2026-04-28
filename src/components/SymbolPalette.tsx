@@ -11,6 +11,7 @@ import {
   makeCustomSymbol,
   type StitchSymbol,
 } from "@/lib/symbols";
+import { SYMBOL_PATHS } from "@/lib/symbol-paths";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -30,7 +31,36 @@ interface Props {
 
 // Render the glyph at a size that fits a tile uniformly. Multi-character
 // stitch notations (e.g. "C4F", "kfb") shrink so they don't get squeezed.
-function GlyphDisplay({ glyph, size = "lg" }: { glyph: string; size?: "lg" | "sm" }) {
+function GlyphDisplay({
+  glyph,
+  draw,
+  size = "lg",
+}: {
+  glyph: string;
+  draw?: string;
+  size?: "lg" | "sm";
+}) {
+  if (draw && SYMBOL_PATHS[draw]) {
+    const px = size === "sm" ? 22 : 28;
+    const segs = SYMBOL_PATHS[draw];
+    const sw = size === "sm" ? 1.6 : 2;
+    return (
+      <svg width={px} height={px} viewBox="0 0 100 100" aria-hidden="true">
+        {segs.map((s, i) => (
+          <line
+            key={i}
+            x1={s.x1 * 100}
+            y1={s.y1 * 100}
+            x2={s.x2 * 100}
+            y2={s.y2 * 100}
+            stroke="currentColor"
+            strokeWidth={sw * (100 / px)}
+            strokeLinecap="butt"
+          />
+        ))}
+      </svg>
+    );
+  }
   const len = glyph.length;
   if (size === "sm") {
     if (len <= 1) return <span className="font-mono text-xl leading-none">{glyph}</span>;

@@ -7,6 +7,7 @@ import { registerUnicodeFont, PDF_FONT_NAME } from "@/lib/pdf-font";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { Guideline } from "@/lib/guidelines";
 import { getSymbol, isCustomSymbol, readableInk } from "@/lib/symbols";
+import { SYMBOL_PATHS, drawSymbolById } from "@/lib/symbol-paths";
 import { rowSegments } from "@/lib/segments";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { sideForRow } from "@/lib/segments";
@@ -171,20 +172,23 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
       const sid = srow[c];
       if (!sid) continue;
       const sym = getSymbol(sid);
-      if (!sym || !sym.glyph) continue;
+      if (!sym || (!sym.glyph && !sym.draw)) continue;
       const bg = grid[r]?.[c] ?? config.backgroundColor;
-      ctx.fillStyle = readableInk(bg ?? null, "#111111");
+      const ink = readableInk(bg ?? null, "#111111");
+      ctx.fillStyle = ink;
       const cellWPx = cellW;
       const cellHPx = cellH;
+      const cx = chartX + c * cellWPx + cellWPx / 2;
+      const cy = chartY + r * cellHPx + cellHPx / 2;
+      if (sym.draw) {
+        drawSymbolById(ctx, sym.draw, cx, cy, Math.min(cellWPx, cellHPx) * 0.78, ink);
+        continue;
+      }
       // Auto-shrink for long custom text up to 3 chars.
       let f = fontPx;
       if (sym.glyph.length > 1) f = fontPx * (sym.glyph.length === 2 ? 0.7 : 0.55);
       ctx.font = `${f}px ui-sans-serif, system-ui, sans-serif`;
-      ctx.fillText(
-        sym.glyph,
-        chartX + c * cellWPx + cellWPx / 2,
-        chartY + r * cellHPx + cellHPx / 2,
-      );
+      ctx.fillText(sym.glyph, cx, cy);
     }
   }
 
@@ -480,17 +484,20 @@ function renderTilePage(
       const sid = srow[c];
       if (!sid) continue;
       const sym = getSymbol(sid);
-      if (!sym || !sym.glyph) continue;
+      if (!sym || (!sym.glyph && !sym.draw)) continue;
       const bg = grid[r]?.[c] ?? config.backgroundColor;
-      ctx.fillStyle = readableInk(bg ?? null, "#111111");
+      const ink = readableInk(bg ?? null, "#111111");
+      ctx.fillStyle = ink;
+      const cx = chartX + (c - tile.c0) * cellW + cellW / 2;
+      const cy = chartY + (r - tile.r0) * cellH + cellH / 2;
+      if (sym.draw) {
+        drawSymbolById(ctx, sym.draw, cx, cy, Math.min(cellW, cellH) * 0.78, ink);
+        continue;
+      }
       let f = fontPx;
       if (sym.glyph.length > 1) f = fontPx * (sym.glyph.length === 2 ? 0.7 : 0.55);
       ctx.font = `${f}px ui-sans-serif, system-ui, sans-serif`;
-      ctx.fillText(
-        sym.glyph,
-        chartX + (c - tile.c0) * cellW + cellW / 2,
-        chartY + (r - tile.r0) * cellH + cellH / 2,
-      );
+      ctx.fillText(sym.glyph, cx, cy);
     }
   }
 

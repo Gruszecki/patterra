@@ -142,7 +142,7 @@ export function SymbolPalette({
                   {isEmpty ? (
                     <Ban className="h-5 w-5 opacity-70" />
                   ) : (
-                    <GlyphDisplay glyph={s.glyph} />
+                    <GlyphDisplay glyph={s.glyph} draw={s.draw} />
                   )}
                   <span className="max-w-full truncate text-[10px] font-medium">{s.label}</span>
                 </button>
@@ -235,7 +235,7 @@ export function SymbolPalette({
                           {added && (
                             <Check className="absolute right-0.5 top-0.5 h-2.5 w-2.5 text-primary" />
                           )}
-                          <GlyphDisplay glyph={sym.glyph} size="sm" />
+                          <GlyphDisplay glyph={sym.glyph} draw={sym.draw} size="sm" />
                           <span className="max-w-full truncate text-[9px] font-medium leading-tight">
                             {sym.label}
                           </span>

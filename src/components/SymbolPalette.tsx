@@ -215,29 +215,8 @@ export function SymbolPalette({
           </PopoverContent>
         </Popover>
       </div>
-          </PopoverContent>
-        </Popover>
 
-        {/* Custom symbol tile — always last. */}
-        <button
-          type="button"
-          onClick={handleCustomTileClick}
-          aria-pressed={isCustomActive}
-          title={t.symbols.customTileTitle}
-          className={`${tileBase} ${
-            isCustomActive
-              ? "border-primary/60 bg-primary/10 text-primary"
-              : "border-border/60 text-card-foreground hover:border-primary/40"
-          }`}
-        >
-          {customText ? (
-            <span className="font-mono text-lg font-bold leading-none">{customText}</span>
-          ) : (
-            <Type className="h-5 w-5 opacity-70" />
-          )}
-          <span className="text-[10px] font-medium">{t.symbols.customLabel}</span>
-        </button>
-      </div>
+
 
       {isCustomActive && (
         <div className="mt-3 rounded-xl border border-border/60 bg-card/60 p-3 shadow-[var(--shadow-soft)]">

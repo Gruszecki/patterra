@@ -38,7 +38,7 @@ export function makeCustomSymbol(text: string): string {
 
 export const STITCH_SYMBOLS: StitchSymbol[] = [
   { id: EMPTY_SYMBOL_ID, label: "empty", name: "Empty (erase symbol)", glyph: "" },
-  { id: "k", label: "k", name: "Knit", glyph: "·" },
+  { id: "k", label: "k", name: "Knit", glyph: "│" },
   { id: "p", label: "p", name: "Purl", glyph: "—" },
   { id: "k2tog", label: "k2tog", name: "K2 together", glyph: "/" },
   { id: "ssk", label: "ssk", name: "Slip slip knit", glyph: "\\" },
@@ -62,7 +62,7 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
     id: "basic",
     name: "Basic",
     symbols: [
-      { id: "k", label: "k", name: "Knit", glyph: "·" },
+      { id: "k", label: "k", name: "Knit", glyph: "│" },
       { id: "p", label: "p", name: "Purl", glyph: "—" },
       { id: "sl", label: "sl", name: "Slip stitch", glyph: "V" },
       { id: "yo", label: "yo", name: "Yarn over", glyph: "○" },

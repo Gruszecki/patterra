@@ -471,7 +471,7 @@ const es: Dict = {
     addLabel: "Añadir",
     removeTitle: (name) => `Quitar ${name} de la paleta`,
     libraryTitle: "Biblioteca de símbolos",
-    librarySubtitle: "Elige un símbolo de punto para añadirlo a tu paleta.",
+    librarySubtitle: "Haz clic para activar o desactivar símbolos en tu paleta.",
     alreadyAdded: "Ya en la paleta",
     libraryGroups: {
       basic: "Básicos",

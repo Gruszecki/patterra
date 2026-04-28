@@ -84,8 +84,11 @@ function Index() {
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
   const [selectedSymbol, setSelectedSymbol] = useState<string>(STITCH_SYMBOLS[0].id);
   // User-curated active symbol palette. Seeded with the default set; users can
-  // append more from the library or remove any non-default symbol.
-  const [activeSymbols, setActiveSymbols] = useState<StitchSymbol[]>(STITCH_SYMBOLS);
+  // append more from the library or remove any non-default symbol. Always
+  // kept in canonical library order (empty pinned first).
+  const [activeSymbols, setActiveSymbols] = useState<StitchSymbol[]>(() =>
+    [...STITCH_SYMBOLS].sort((a, b) => symbolLibraryRank(a.id) - symbolLibraryRank(b.id)),
+  );
 
   const handleAddSymbol = useCallback((id: string) => {
     const sym = getLibrarySymbol(id);

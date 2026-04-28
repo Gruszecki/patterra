@@ -92,7 +92,9 @@ function Index() {
     if (!sym) return;
     setActiveSymbols((prev) => {
       if (prev.some((s) => s.id === id)) return prev;
-      return [...prev, sym];
+      const next = [...prev, sym];
+      next.sort((a, b) => symbolLibraryRank(a.id) - symbolLibraryRank(b.id));
+      return next;
     });
     setSelectedSymbol(id);
   }, []);

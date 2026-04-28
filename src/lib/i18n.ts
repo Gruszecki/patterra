@@ -286,7 +286,7 @@ const en: Dict = {
     addLabel: "Add",
     removeTitle: (name) => `Remove ${name} from palette`,
     libraryTitle: "Symbol library",
-    librarySubtitle: "Pick a stitch symbol to add to your palette.",
+    librarySubtitle: "Click to toggle symbols in your palette.",
     alreadyAdded: "Already in palette",
     libraryGroups: {
       basic: "Basic",

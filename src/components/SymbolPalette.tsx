@@ -116,7 +116,27 @@ export function SymbolPalette({
           );
         })}
 
-        {/* Add/Remove tile — opens library popover with toggle behavior. */}
+        {/* Custom symbol tile — comes before the Add/Remove tile. */}
+        <button
+          type="button"
+          onClick={handleCustomTileClick}
+          aria-pressed={isCustomActive}
+          title={t.symbols.customTileTitle}
+          className={`${tileBase} ${
+            isCustomActive
+              ? "border-primary/60 bg-primary/10 text-primary"
+              : "border-border/60 text-card-foreground hover:border-primary/40"
+          }`}
+        >
+          {customText ? (
+            <span className="font-mono text-lg font-bold leading-none">{customText}</span>
+          ) : (
+            <Type className="h-5 w-5 opacity-70" />
+          )}
+          <span className="text-[10px] font-medium">{t.symbols.customLabel}</span>
+        </button>
+
+        {/* Add/Remove tile — always last. Opens library popover with toggle behavior. */}
         <Popover open={libraryOpen} onOpenChange={setLibraryOpen}>
           <PopoverTrigger asChild>
             <button
@@ -132,7 +152,11 @@ export function SymbolPalette({
           <PopoverContent
             side="right"
             align="start"
-            className="w-80 max-h-[70vh] overflow-y-auto p-3"
+            sideOffset={8}
+            avoidCollisions={false}
+            // Always reserve space for the scrollbar so the inner grid never
+            // shifts horizontally as symbols are added/removed.
+            className="w-80 max-h-[70vh] overflow-y-scroll p-3 [scrollbar-gutter:stable]"
           >
             <div className="mb-2">
               <h3 className="font-display text-sm font-semibold">
@@ -190,27 +214,9 @@ export function SymbolPalette({
             </div>
           </PopoverContent>
         </Popover>
-
-        {/* Custom symbol tile — always last. */}
-        <button
-          type="button"
-          onClick={handleCustomTileClick}
-          aria-pressed={isCustomActive}
-          title={t.symbols.customTileTitle}
-          className={`${tileBase} ${
-            isCustomActive
-              ? "border-primary/60 bg-primary/10 text-primary"
-              : "border-border/60 text-card-foreground hover:border-primary/40"
-          }`}
-        >
-          {customText ? (
-            <span className="font-mono text-lg font-bold leading-none">{customText}</span>
-          ) : (
-            <Type className="h-5 w-5 opacity-70" />
-          )}
-          <span className="text-[10px] font-medium">{t.symbols.customLabel}</span>
-        </button>
       </div>
+
+
 
       {isCustomActive && (
         <div className="mt-3 rounded-xl border border-border/60 bg-card/60 p-3 shadow-[var(--shadow-soft)]">

@@ -10,7 +10,7 @@ import { ExportDialog } from "@/components/ExportDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { migrateLocalPatterns, type SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
-import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, getLibrarySymbol, type StitchSymbol } from "@/lib/symbols";
+import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, getLibrarySymbol, symbolLibraryRank, type StitchSymbol } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import {
@@ -84,15 +84,20 @@ function Index() {
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
   const [selectedSymbol, setSelectedSymbol] = useState<string>(STITCH_SYMBOLS[0].id);
   // User-curated active symbol palette. Seeded with the default set; users can
-  // append more from the library or remove any non-default symbol.
-  const [activeSymbols, setActiveSymbols] = useState<StitchSymbol[]>(STITCH_SYMBOLS);
+  // append more from the library or remove any non-default symbol. Always
+  // kept in canonical library order (empty pinned first).
+  const [activeSymbols, setActiveSymbols] = useState<StitchSymbol[]>(() =>
+    [...STITCH_SYMBOLS].sort((a, b) => symbolLibraryRank(a.id) - symbolLibraryRank(b.id)),
+  );
 
   const handleAddSymbol = useCallback((id: string) => {
     const sym = getLibrarySymbol(id);
     if (!sym) return;
     setActiveSymbols((prev) => {
       if (prev.some((s) => s.id === id)) return prev;
-      return [...prev, sym];
+      const next = [...prev, sym];
+      next.sort((a, b) => symbolLibraryRank(a.id) - symbolLibraryRank(b.id));
+      return next;
     });
     setSelectedSymbol(id);
   }, []);

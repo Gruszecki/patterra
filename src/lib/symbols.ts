@@ -143,6 +143,25 @@ export function getLibrarySymbol(id: string): StitchSymbol | null {
   return null;
 }
 
+// Canonical ordering of every symbol id in the library, used to keep the
+// user's active palette in a stable, predictable order regardless of the
+// order in which symbols were added or removed. The special "empty" symbol
+// is always first.
+export const SYMBOL_LIBRARY_ORDER: string[] = (() => {
+  const ids: string[] = [EMPTY_SYMBOL_ID];
+  for (const group of SYMBOL_LIBRARY) {
+    for (const sym of group.symbols) {
+      if (!ids.includes(sym.id)) ids.push(sym.id);
+    }
+  }
+  return ids;
+})();
+
+export function symbolLibraryRank(id: string): number {
+  const i = SYMBOL_LIBRARY_ORDER.indexOf(id);
+  return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+}
+
 // Pick black or white ink based on background color luminance for legibility.
 // Background may be null (use canvas background) or a hex string.
 export function readableInk(hex: string | null | undefined, fallback = "#1a1a1a"): string {

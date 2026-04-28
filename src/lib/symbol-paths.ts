@@ -20,20 +20,34 @@ const MID = 0.5;
 // Short top vertical bar height for k3tog/sssk
 const SHORT_TOP = TOP + (BOT - TOP) * 0.45;
 
+// k3tog/sssk shape coordinates (from reference SVG, normalized from 100×100)
+// Reference k3tog: vertical (50,70)-(50,40), right leg (50,40)-(70,70),
+// top diagonal (30,70)-(68,13).
+const K3_STEM_X = 0.5;
+const K3_STEM_TOP = 0.4;
+const K3_STEM_BOT = 0.7;
+const K3_LEG_X = 0.7;
+const K3_DIAG_X1 = 0.3;
+const K3_DIAG_Y1 = 0.7;
+const K3_DIAG_X2 = 0.68;
+const K3_DIAG_Y2 = 0.13;
+
 export const SYMBOL_PATHS: Record<string, Segment[]> = {
   // k2tog: single diagonal from top-right to bottom-left
   k2tog: [{ x1: RIGHT, y1: TOP, x2: LEFT, y2: BOT }],
   // ssk: mirror — from top-left to bottom-right
   ssk: [{ x1: LEFT, y1: TOP, x2: RIGHT, y2: BOT }],
-  // k3tog: k2tog diagonal + short vertical bar on the right at top
+  // k3tog: central vertical stem with right leg + top diagonal sweeping up-right
   k3tog: [
-    { x1: RIGHT, y1: TOP, x2: LEFT, y2: BOT },
-    { x1: RIGHT, y1: TOP, x2: RIGHT, y2: SHORT_TOP },
+    { x1: K3_STEM_X, y1: K3_STEM_BOT, x2: K3_STEM_X, y2: K3_STEM_TOP },
+    { x1: K3_STEM_X, y1: K3_STEM_TOP, x2: K3_LEG_X, y2: K3_STEM_BOT },
+    { x1: K3_DIAG_X1, y1: K3_DIAG_Y1, x2: K3_DIAG_X2, y2: K3_DIAG_Y2 },
   ],
-  // sssk: ssk diagonal + short vertical bar on the left at top
+  // sssk: mirror of k3tog
   sssk: [
-    { x1: LEFT, y1: TOP, x2: RIGHT, y2: BOT },
-    { x1: LEFT, y1: TOP, x2: LEFT, y2: SHORT_TOP },
+    { x1: 1 - K3_STEM_X, y1: K3_STEM_BOT, x2: 1 - K3_STEM_X, y2: K3_STEM_TOP },
+    { x1: 1 - K3_STEM_X, y1: K3_STEM_TOP, x2: 1 - K3_LEG_X, y2: K3_STEM_BOT },
+    { x1: 1 - K3_DIAG_X1, y1: K3_DIAG_Y1, x2: 1 - K3_DIAG_X2, y2: K3_DIAG_Y2 },
   ],
   // s2kp: central vertical bar with two diagonals splaying from its top
   s2kp: [

@@ -49,23 +49,6 @@ export function hasCustomDraw(id: string | null | undefined): boolean {
 
 // Render a custom symbol to a canvas 2D context, centered at (cx, cy)
 // inside a square of `size` pixels. Color sets the stroke.
-export function drawSymbolCanvas(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  size: number,
-  color: string,
-): void {
-  const segs = SYMBOL_PATHS[ctx.canvas.dataset?.symbolId ?? ""];
-  // The above lookup is unused — caller provides the id via the next overload.
-  void segs;
-  // Real implementation lives in `drawSymbolById`.
-  void cx;
-  void cy;
-  void size;
-  void color;
-}
-
 export function drawSymbolById(
   ctx: CanvasRenderingContext2D,
   id: string,

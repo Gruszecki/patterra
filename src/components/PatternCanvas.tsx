@@ -593,9 +593,16 @@ export function PatternCanvas({
         const id = sRow[c];
         if (!id) continue;
         const sym = getSymbol(id);
-        if (!sym || !sym.glyph) continue;
+        if (!sym || (!sym.glyph && !sym.draw)) continue;
         const bg = cRow?.[c] ?? emptyFill;
-        ctx.fillStyle = readableInk(bg);
+        const ink = readableInk(bg);
+        ctx.fillStyle = ink;
+        const cx = c * cellW + cellW / 2;
+        const cy = r * cellH + cellH / 2;
+        if (sym.draw) {
+          drawSymbolById(ctx, sym.draw, cx, cy, Math.min(cellW, cellH) * 0.78, ink);
+          continue;
+        }
         // Custom text symbols can be 1-3 chars: render bold mono and shrink
         // font size to fit the cell width with a small horizontal margin.
         if (sym.glyph.length > 1) {
@@ -610,7 +617,7 @@ export function PatternCanvas({
         } else {
           ctx.font = `${baseFontPx}px ${monoFamily}`;
         }
-        ctx.fillText(sym.glyph, c * cellW + cellW / 2, r * cellH + cellH / 2 + 1);
+        ctx.fillText(sym.glyph, cx, cy + 1);
       }
     }
   }, [symbols, grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill]);

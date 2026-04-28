@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ban, Plus, Type, X } from "lucide-react";
+import { Ban, Check, Plus, Type } from "lucide-react";
 import {
   getSymbol,
   EMPTY_SYMBOL_ID,
@@ -25,6 +25,20 @@ interface Props {
   activeSymbols: StitchSymbol[];
   onAddSymbol: (id: string) => void;
   onRemoveSymbol: (id: string) => void;
+}
+
+// Render the glyph at a size that fits a tile uniformly. Multi-character
+// stitch notations (e.g. "C4F", "kfb") shrink so they don't get squeezed.
+function GlyphDisplay({ glyph, size = "lg" }: { glyph: string; size?: "lg" | "sm" }) {
+  const len = glyph.length;
+  if (size === "sm") {
+    if (len <= 1) return <span className="font-mono text-xl leading-none">{glyph}</span>;
+    if (len === 2) return <span className="font-mono text-sm font-bold leading-none">{glyph}</span>;
+    return <span className="font-mono text-[11px] font-bold leading-none">{glyph}</span>;
+  }
+  if (len <= 1) return <span className="font-mono text-2xl leading-none">{glyph}</span>;
+  if (len === 2) return <span className="font-mono text-base font-bold leading-none">{glyph}</span>;
+  return <span className="font-mono text-xs font-bold leading-none">{glyph}</span>;
 }
 
 export function SymbolPalette({
@@ -55,13 +69,17 @@ export function SymbolPalette({
   };
 
   const activeIds = new Set(activeSymbols.map((s) => s.id));
-  // Built-in symbols (id "empty" + the seeded ones) are not removable.
+  // Built-in symbols (id "empty") are never removable from the library toggler.
   const REMOVABLE_NEVER = new Set([EMPTY_SYMBOL_ID]);
 
   const groupLabel = (id: string) => {
     const map = t.symbols.libraryGroups as Record<string, string>;
     return map[id] ?? id;
   };
+
+  // Uniform tile classes — fixed height so text-glyph tiles aren't squeezed.
+  const tileBase =
+    "group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 px-1 py-1.5 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] overflow-hidden";
 
   return (
     <div>
@@ -75,55 +93,37 @@ export function SymbolPalette({
         {activeSymbols.map((s) => {
           const isSelected = s.id === selected;
           const isEmpty = s.id === EMPTY_SYMBOL_ID;
-          const canRemove = !REMOVABLE_NEVER.has(s.id);
           return (
-            <div key={s.id} className="relative">
-              <button
-                type="button"
-                onClick={() => onSelect(s.id)}
-                aria-pressed={isSelected}
-                title={`${s.name} (${s.label})`}
-                className={`group flex w-full flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 p-2 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
-                  isSelected
-                    ? "border-primary/60 bg-primary/10 text-primary"
-                    : "border-border/60 text-card-foreground hover:border-primary/40"
-                }`}
-              >
-                {isEmpty ? (
-                  <Ban className="h-5 w-5 opacity-70" />
-                ) : s.glyph.length > 1 ? (
-                  <span className="font-mono text-sm font-bold leading-none">{s.glyph}</span>
-                ) : (
-                  <span className="font-mono text-2xl leading-none">{s.glyph}</span>
-                )}
-                <span className="text-[10px] font-medium">{s.label}</span>
-              </button>
-              {canRemove && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRemoveSymbol(s.id);
-                  }}
-                  title={t.symbols.removeTitle(s.name)}
-                  aria-label={t.symbols.removeTitle(s.name)}
-                  className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-border/70 bg-card text-muted-foreground opacity-0 shadow-sm transition-opacity hover:bg-destructive hover:text-destructive-foreground group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100"
-                >
-                  <X className="h-2.5 w-2.5" />
-                </button>
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => onSelect(s.id)}
+              aria-pressed={isSelected}
+              title={`${s.name} (${s.label})`}
+              className={`${tileBase} ${
+                isSelected
+                  ? "border-primary/60 bg-primary/10 text-primary"
+                  : "border-border/60 text-card-foreground hover:border-primary/40"
+              }`}
+            >
+              {isEmpty ? (
+                <Ban className="h-5 w-5 opacity-70" />
+              ) : (
+                <GlyphDisplay glyph={s.glyph} />
               )}
-            </div>
+              <span className="max-w-full truncate text-[10px] font-medium">{s.label}</span>
+            </button>
           );
         })}
 
-        {/* Add tile — opens library popover. Sits before custom tile. */}
+        {/* Add/Remove tile — opens library popover with toggle behavior. */}
         <Popover open={libraryOpen} onOpenChange={setLibraryOpen}>
           <PopoverTrigger asChild>
             <button
               type="button"
               title={t.symbols.addTitle}
               aria-label={t.symbols.addTitle}
-              className="group flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border/60 bg-card/40 p-2 text-muted-foreground shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary hover:shadow-[var(--shadow-cozy)]"
+              className={`${tileBase} border-dashed border-border/60 bg-card/40 text-muted-foreground hover:border-primary/40 hover:text-primary`}
             >
               <Plus className="h-5 w-5" />
               <span className="text-[10px] font-medium">{t.symbols.addLabel}</span>
@@ -151,36 +151,34 @@ export function SymbolPalette({
                   <div className="grid grid-cols-4 gap-1.5">
                     {group.symbols.map((sym) => {
                       const added = activeIds.has(sym.id);
+                      const locked = added && REMOVABLE_NEVER.has(sym.id);
+                      const handleClick = () => {
+                        if (locked) return;
+                        if (added) onRemoveSymbol(sym.id);
+                        else onAddSymbol(sym.id);
+                      };
                       return (
                         <button
                           key={sym.id}
                           type="button"
-                          disabled={added}
-                          onClick={() => {
-                            onAddSymbol(sym.id);
-                            setLibraryOpen(false);
-                          }}
+                          disabled={locked}
+                          onClick={handleClick}
                           title={
                             added
-                              ? `${sym.name} — ${t.symbols.alreadyAdded}`
+                              ? t.symbols.removeTitle(sym.name)
                               : sym.name
                           }
-                          className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg border p-1 text-card-foreground transition-all ${
+                          className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-card-foreground transition-all overflow-hidden ${
                             added
-                              ? "cursor-not-allowed border-border/40 bg-muted/40 opacity-50"
+                              ? "border-primary/60 bg-primary/10 text-primary"
                               : "border-border/60 bg-card/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5"
-                          }`}
+                          } ${locked ? "cursor-not-allowed opacity-60" : ""}`}
                         >
-                          {sym.glyph.length > 1 ? (
-                            <span className="font-mono text-[11px] font-bold leading-none">
-                              {sym.glyph}
-                            </span>
-                          ) : (
-                            <span className="font-mono text-xl leading-none">
-                              {sym.glyph}
-                            </span>
+                          {added && (
+                            <Check className="absolute right-0.5 top-0.5 h-2.5 w-2.5 text-primary" />
                           )}
-                          <span className="text-[9px] font-medium leading-tight">
+                          <GlyphDisplay glyph={sym.glyph} size="sm" />
+                          <span className="max-w-full truncate text-[9px] font-medium leading-tight">
                             {sym.label}
                           </span>
                         </button>
@@ -199,7 +197,7 @@ export function SymbolPalette({
           onClick={handleCustomTileClick}
           aria-pressed={isCustomActive}
           title={t.symbols.customTileTitle}
-          className={`group flex flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 p-2 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
+          className={`${tileBase} ${
             isCustomActive
               ? "border-primary/60 bg-primary/10 text-primary"
               : "border-border/60 text-card-foreground hover:border-primary/40"

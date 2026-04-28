@@ -286,7 +286,7 @@ const en: Dict = {
     addLabel: "Add",
     removeTitle: (name) => `Remove ${name} from palette`,
     libraryTitle: "Symbol library",
-    librarySubtitle: "Pick a stitch symbol to add to your palette.",
+    librarySubtitle: "Click to toggle symbols in your palette.",
     alreadyAdded: "Already in palette",
     libraryGroups: {
       basic: "Basic",
@@ -471,7 +471,7 @@ const es: Dict = {
     addLabel: "Añadir",
     removeTitle: (name) => `Quitar ${name} de la paleta`,
     libraryTitle: "Biblioteca de símbolos",
-    librarySubtitle: "Elige un símbolo de punto para añadirlo a tu paleta.",
+    librarySubtitle: "Haz clic para activar o desactivar símbolos en tu paleta.",
     alreadyAdded: "Ya en la paleta",
     libraryGroups: {
       basic: "Básicos",
@@ -657,7 +657,7 @@ const de: Dict = {
     addLabel: "Hinzufügen",
     removeTitle: (name) => `${name} aus Palette entfernen`,
     libraryTitle: "Symbolbibliothek",
-    librarySubtitle: "Wähle ein Maschensymbol für deine Palette.",
+    librarySubtitle: "Klicke, um Symbole in deiner Palette ein- oder auszuschalten.",
     alreadyAdded: "Bereits in der Palette",
     libraryGroups: {
       basic: "Grundlagen",
@@ -842,7 +842,7 @@ const pl: Dict = {
     addLabel: "Dodaj",
     removeTitle: (name) => `Usuń ${name} z palety`,
     libraryTitle: "Biblioteka symboli",
-    librarySubtitle: "Wybierz symbol oczka, aby dodać go do palety.",
+    librarySubtitle: "Kliknij, aby włączyć lub wyłączyć symbol w palecie.",
     alreadyAdded: "Już w palecie",
     libraryGroups: {
       basic: "Podstawowe",

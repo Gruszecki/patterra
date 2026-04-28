@@ -153,10 +153,12 @@ export function SymbolPalette({
             side="right"
             align="start"
             sideOffset={8}
-            avoidCollisions={false}
-            // Always reserve space for the scrollbar so the inner grid never
-            // shifts horizontally as symbols are added/removed.
-            className="w-80 max-h-[70vh] overflow-y-scroll p-3 [scrollbar-gutter:stable]"
+            collisionPadding={8}
+            // Reserve scrollbar space so the inner grid never shifts
+            // horizontally as symbols are added/removed. Height is bounded
+            // by the available viewport space (var set by Radix) so the
+            // entire library is reachable on any screen size.
+            className="w-80 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-3 [scrollbar-gutter:stable]"
           >
             <div className="mb-2">
               <h3 className="font-display text-sm font-semibold">

@@ -45,6 +45,80 @@ export const STITCH_SYMBOLS: StitchSymbol[] = [
   { id: "yo", label: "yo", name: "Yarn over", glyph: "○" },
 ];
 
+// Extended library of standard knitting chart symbols. Users can add any of
+// these to their active palette. Multi-stitch symbols (cables, double
+// decreases) are represented by short stitch-notation glyphs (1–3 chars)
+// rendered into a single cell — the renderer auto-shrinks the font to fit.
+//
+// Grouped by category for the picker UI.
+export interface SymbolLibraryGroup {
+  id: string;
+  name: string;
+  symbols: StitchSymbol[];
+}
+
+export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
+  {
+    id: "basic",
+    name: "Basic",
+    symbols: [
+      { id: "k", label: "k", name: "Knit", glyph: "·" },
+      { id: "p", label: "p", name: "Purl", glyph: "—" },
+      { id: "sl", label: "sl", name: "Slip stitch", glyph: "V" },
+      { id: "yo", label: "yo", name: "Yarn over", glyph: "○" },
+      { id: "tbl", label: "tbl", name: "Through back loop", glyph: "Q" },
+      { id: "no-st", label: "no", name: "No stitch", glyph: "▨" },
+    ],
+  },
+  {
+    id: "decreases",
+    name: "Decreases",
+    symbols: [
+      { id: "k2tog", label: "k2tog", name: "K2 together (2→1)", glyph: "/" },
+      { id: "ssk", label: "ssk", name: "Slip slip knit (2→1)", glyph: "\\" },
+      { id: "p2tog", label: "p2tog", name: "P2 together (2→1)", glyph: "/p" },
+      { id: "ssp", label: "ssp", name: "Slip slip purl (2→1)", glyph: "\\p" },
+      { id: "cdd", label: "cdd", name: "Centered double decrease (3→1)", glyph: "▲" },
+      { id: "k3tog", label: "k3tog", name: "K3 together (3→1)", glyph: "/3" },
+      { id: "sssk", label: "sssk", name: "Slip slip slip knit (3→1)", glyph: "\\3" },
+    ],
+  },
+  {
+    id: "increases",
+    name: "Increases",
+    symbols: [
+      { id: "m1", label: "m1", name: "Make 1 (1→2)", glyph: "M" },
+      { id: "m1l", label: "m1l", name: "Make 1 left (1→2)", glyph: "ML" },
+      { id: "m1r", label: "m1r", name: "Make 1 right (1→2)", glyph: "MR" },
+      { id: "kfb", label: "kfb", name: "Knit front & back (1→2)", glyph: "kfb" },
+      { id: "kyk", label: "kyk", name: "K, yo, k in same st (1→3)", glyph: "kyk" },
+    ],
+  },
+  {
+    id: "cables",
+    name: "Cables (multi-stitch)",
+    symbols: [
+      { id: "c2f", label: "C2F", name: "2-st cable, hold front (uses 2 cells)", glyph: "C2F" },
+      { id: "c2b", label: "C2B", name: "2-st cable, hold back (uses 2 cells)", glyph: "C2B" },
+      { id: "c4f", label: "C4F", name: "4-st cable, hold front (uses 4 cells)", glyph: "C4F" },
+      { id: "c4b", label: "C4B", name: "4-st cable, hold back (uses 4 cells)", glyph: "C4B" },
+      { id: "c6f", label: "C6F", name: "6-st cable, hold front (uses 6 cells)", glyph: "C6F" },
+      { id: "c6b", label: "C6B", name: "6-st cable, hold back (uses 6 cells)", glyph: "C6B" },
+      { id: "t2l", label: "T2L", name: "2-st twist left (uses 2 cells)", glyph: "T2L" },
+      { id: "t2r", label: "T2R", name: "2-st twist right (uses 2 cells)", glyph: "T2R" },
+    ],
+  },
+  {
+    id: "texture",
+    name: "Texture",
+    symbols: [
+      { id: "bobble", label: "MB", name: "Make bobble", glyph: "●" },
+      { id: "nupp", label: "nup", name: "Nupp", glyph: "◆" },
+      { id: "wrap", label: "w&t", name: "Wrap & turn", glyph: "w" },
+    ],
+  },
+];
+
 export function getSymbol(id: string | null | undefined): StitchSymbol | null {
   if (!id) return null;
   if (isCustomSymbol(id)) {

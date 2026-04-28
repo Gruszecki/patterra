@@ -218,7 +218,13 @@ export function ToolsSidebar({
             onReset={paletteApi.resetPalette}
           />
         ) : (
-          <SymbolPalette selected={selectedSymbol} onSelect={onSelectSymbol} />
+          <SymbolPalette
+            selected={selectedSymbol}
+            onSelect={onSelectSymbol}
+            activeSymbols={activeSymbols}
+            onAddSymbol={onAddSymbol}
+            onRemoveSymbol={onRemoveSymbol}
+          />
         )}
       </section>
 

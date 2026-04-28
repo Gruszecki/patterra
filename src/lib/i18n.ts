@@ -657,7 +657,7 @@ const de: Dict = {
     addLabel: "Hinzufügen",
     removeTitle: (name) => `${name} aus Palette entfernen`,
     libraryTitle: "Symbolbibliothek",
-    librarySubtitle: "Wähle ein Maschensymbol für deine Palette.",
+    librarySubtitle: "Klicke, um Symbole in deiner Palette ein- oder auszuschalten.",
     alreadyAdded: "Bereits in der Palette",
     libraryGroups: {
       basic: "Grundlagen",

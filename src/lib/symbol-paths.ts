@@ -24,11 +24,11 @@ const SHORT_TOP = TOP + (BOT - TOP) * 0.45;
 // Reference k3tog: vertical (50,70)-(50,40), right leg (50,40)-(70,70),
 // top diagonal (30,70)-(68,13).
 const K3_STEM_X = 0.5;
-const K3_STEM_TOP = 0.4;
-const K3_STEM_BOT = 0.7;
+const K3_STEM_TOP = 0.5;
+const K3_STEM_BOT = 0.9;
 const K3_LEG_X = 0.7;
 const K3_DIAG_X1 = 0.3;
-const K3_DIAG_Y1 = 0.7;
+const K3_DIAG_Y1 = 0.9;
 const K3_DIAG_X2 = 0.68;
 const K3_DIAG_Y2 = 0.13;
 
@@ -92,10 +92,7 @@ export function drawSymbolById(
 }
 
 // Returns SVG <line> attribute objects sized into a `size`×`size` viewBox.
-export function symbolSvgLines(
-  id: string,
-  size: number,
-): Array<{ x1: number; y1: number; x2: number; y2: number }> {
+export function symbolSvgLines(id: string, size: number): Array<{ x1: number; y1: number; x2: number; y2: number }> {
   const segs = SYMBOL_PATHS[id];
   if (!segs) return [];
   return segs.map((s) => ({

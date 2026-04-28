@@ -97,6 +97,19 @@ export type Dict = {
     editHint: string;
     footer: string;
     empty: string;
+    addTitle: string;
+    addLabel: string;
+    removeTitle: (name: string) => string;
+    libraryTitle: string;
+    librarySubtitle: string;
+    alreadyAdded: string;
+    libraryGroups: {
+      basic: string;
+      decreases: string;
+      increases: string;
+      cables: string;
+      texture: string;
+    };
   };
   segments: {
     title: string;

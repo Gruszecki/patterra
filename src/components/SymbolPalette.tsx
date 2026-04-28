@@ -89,77 +89,78 @@ export function SymbolPalette({
         </span>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        {activeSymbols.map((s) => {
-          const isSelected = s.id === selected;
-          const isEmpty = s.id === EMPTY_SYMBOL_ID;
-          return (
+      <Popover open={libraryOpen} onOpenChange={setLibraryOpen}>
+        <PopoverAnchor asChild>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {activeSymbols.map((s) => {
+              const isSelected = s.id === selected;
+              const isEmpty = s.id === EMPTY_SYMBOL_ID;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => onSelect(s.id)}
+                  aria-pressed={isSelected}
+                  title={`${s.name} (${s.label})`}
+                  className={`${tileBase} ${
+                    isSelected
+                      ? "border-primary/60 bg-primary/10 text-primary"
+                      : "border-border/60 text-card-foreground hover:border-primary/40"
+                  }`}
+                >
+                  {isEmpty ? (
+                    <Ban className="h-5 w-5 opacity-70" />
+                  ) : (
+                    <GlyphDisplay glyph={s.glyph} />
+                  )}
+                  <span className="max-w-full truncate text-[10px] font-medium">{s.label}</span>
+                </button>
+              );
+            })}
+
+            {/* Custom symbol tile — comes before the Add/Remove tile. */}
             <button
-              key={s.id}
               type="button"
-              onClick={() => onSelect(s.id)}
-              aria-pressed={isSelected}
-              title={`${s.name} (${s.label})`}
+              onClick={handleCustomTileClick}
+              aria-pressed={isCustomActive}
+              title={t.symbols.customTileTitle}
               className={`${tileBase} ${
-                isSelected
+                isCustomActive
                   ? "border-primary/60 bg-primary/10 text-primary"
                   : "border-border/60 text-card-foreground hover:border-primary/40"
               }`}
             >
-              {isEmpty ? (
-                <Ban className="h-5 w-5 opacity-70" />
+              {customText ? (
+                <span className="font-mono text-lg font-bold leading-none">{customText}</span>
               ) : (
-                <GlyphDisplay glyph={s.glyph} />
+                <Type className="h-5 w-5 opacity-70" />
               )}
-              <span className="max-w-full truncate text-[10px] font-medium">{s.label}</span>
+              <span className="text-[10px] font-medium">{t.symbols.customLabel}</span>
             </button>
-          );
-        })}
 
-        {/* Custom symbol tile — comes before the Add/Remove tile. */}
-        <button
-          type="button"
-          onClick={handleCustomTileClick}
-          aria-pressed={isCustomActive}
-          title={t.symbols.customTileTitle}
-          className={`${tileBase} ${
-            isCustomActive
-              ? "border-primary/60 bg-primary/10 text-primary"
-              : "border-border/60 text-card-foreground hover:border-primary/40"
-          }`}
+            {/* Add/Remove tile — always last. Opens library popover with toggle behavior. */}
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                title={t.symbols.addTitle}
+                aria-label={t.symbols.addTitle}
+                className={`${tileBase} border-dashed border-border/60 bg-card/40 text-muted-foreground hover:border-primary/40 hover:text-primary`}
+              >
+                <Plus className="h-5 w-5" />
+                <span className="text-[10px] font-medium">{t.symbols.addLabel}</span>
+              </button>
+            </PopoverTrigger>
+          </div>
+        </PopoverAnchor>
+        <PopoverContent
+          side="right"
+          align="start"
+          sideOffset={8}
+          collisionPadding={8}
+          // Anchor to the fixed palette grid, not the moving Add/Remove tile,
+          // so the library window doesn't shift as toggles change the tile order.
+          className="w-80 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-3 [scrollbar-gutter:stable]"
         >
-          {customText ? (
-            <span className="font-mono text-lg font-bold leading-none">{customText}</span>
-          ) : (
-            <Type className="h-5 w-5 opacity-70" />
-          )}
-          <span className="text-[10px] font-medium">{t.symbols.customLabel}</span>
-        </button>
-
-        {/* Add/Remove tile — always last. Opens library popover with toggle behavior. */}
-        <Popover open={libraryOpen} onOpenChange={setLibraryOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              title={t.symbols.addTitle}
-              aria-label={t.symbols.addTitle}
-              className={`${tileBase} border-dashed border-border/60 bg-card/40 text-muted-foreground hover:border-primary/40 hover:text-primary`}
-            >
-              <Plus className="h-5 w-5" />
-              <span className="text-[10px] font-medium">{t.symbols.addLabel}</span>
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            side="right"
-            align="start"
-            sideOffset={8}
-            collisionPadding={8}
-            // Reserve scrollbar space so the inner grid never shifts
-            // horizontally as symbols are added/removed. Height is bounded
-            // by the available viewport space (var set by Radix) so the
-            // entire library is reachable on any screen size.
-            className="w-80 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-3 [scrollbar-gutter:stable]"
-          >
             <div className="mb-2">
               <h3 className="font-display text-sm font-semibold">
                 {t.symbols.libraryTitle}
@@ -214,9 +215,8 @@ export function SymbolPalette({
                 </div>
               ))}
             </div>
-          </PopoverContent>
-        </Popover>
-      </div>
+        </PopoverContent>
+      </Popover>
 
 
 

@@ -721,6 +721,7 @@ interface UsedSymbol {
   label: string;
   glyph: string;
   name: string;
+  draw?: string;
 }
 
 function collectUsedSymbols(symbols: (string | null)[][]): UsedSymbol[] {
@@ -730,12 +731,13 @@ function collectUsedSymbols(symbols: (string | null)[][]): UsedSymbol[] {
       if (!id) continue;
       if (seen.has(id)) continue;
       const sym = getSymbol(id);
-      if (!sym || !sym.glyph) continue;
+      if (!sym || (!sym.glyph && !sym.draw)) continue;
       seen.set(id, {
         id,
         label: sym.label,
         glyph: sym.glyph,
         name: isCustomSymbol(id) ? "Custom symbol" : sym.name,
+        draw: sym.draw,
       });
     }
   }
@@ -868,7 +870,21 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         }
         pdf.setDrawColor(180);
         pdf.rect(x, yy, 16, 14);
-        pdf.text(s.glyph, x + 8, yy + 11, { align: "center" });
+        if (s.draw && SYMBOL_PATHS[s.draw]) {
+          const segs = SYMBOL_PATHS[s.draw];
+          const pad = 2;
+          const sz = 14 - pad * 2;
+          const ox = x + (16 - sz) / 2;
+          const oy = yy + (14 - sz) / 2;
+          pdf.setDrawColor(0);
+          pdf.setLineWidth(0.9);
+          for (const seg of segs) {
+            pdf.line(ox + seg.x1 * sz, oy + seg.y1 * sz, ox + seg.x2 * sz, oy + seg.y2 * sz);
+          }
+          pdf.setLineWidth(0.2);
+        } else {
+          pdf.text(s.glyph, x + 8, yy + 11, { align: "center" });
+        }
         pdf.text(`${s.label} — ${s.name}`, x + 22, yy + 11);
         i++;
       }

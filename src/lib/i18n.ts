@@ -842,7 +842,7 @@ const pl: Dict = {
     addLabel: "Dodaj",
     removeTitle: (name) => `Usuń ${name} z palety`,
     libraryTitle: "Biblioteka symboli",
-    librarySubtitle: "Wybierz symbol oczka, aby dodać go do palety.",
+    librarySubtitle: "Kliknij, aby włączyć lub wyłączyć symbol w palecie.",
     alreadyAdded: "Już w palecie",
     libraryGroups: {
       basic: "Podstawowe",

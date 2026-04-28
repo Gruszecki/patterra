@@ -10,7 +10,7 @@ import { ExportDialog } from "@/components/ExportDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { migrateLocalPatterns, type SavedPattern } from "@/lib/patterns";
 import { YARN_PALETTE } from "@/lib/palette";
-import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, getLibrarySymbol, type StitchSymbol } from "@/lib/symbols";
+import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, getLibrarySymbol, symbolLibraryRank, type StitchSymbol } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import {

@@ -282,6 +282,19 @@ const en: Dict = {
     footer:
       'Symbols sit on top of background colors. Pick "empty" to erase symbols without changing the cell color.',
     empty: "empty",
+    addTitle: "Add a symbol from the library",
+    addLabel: "Add",
+    removeTitle: (name) => `Remove ${name} from palette`,
+    libraryTitle: "Symbol library",
+    librarySubtitle: "Pick a stitch symbol to add to your palette.",
+    alreadyAdded: "Already in palette",
+    libraryGroups: {
+      basic: "Basic",
+      decreases: "Decreases",
+      increases: "Increases",
+      cables: "Cables (multi-stitch)",
+      texture: "Texture",
+    },
   },
   segments: {
     title: "Stitch counts",
@@ -454,6 +467,19 @@ const es: Dict = {
     footer:
       'Los símbolos se superponen al color de fondo. Elige "vacío" para borrar símbolos sin cambiar el color de la celda.',
     empty: "vacío",
+    addTitle: "Añadir símbolo de la biblioteca",
+    addLabel: "Añadir",
+    removeTitle: (name) => `Quitar ${name} de la paleta`,
+    libraryTitle: "Biblioteca de símbolos",
+    librarySubtitle: "Elige un símbolo de punto para añadirlo a tu paleta.",
+    alreadyAdded: "Ya en la paleta",
+    libraryGroups: {
+      basic: "Básicos",
+      decreases: "Disminuciones",
+      increases: "Aumentos",
+      cables: "Trenzas (multi-punto)",
+      texture: "Textura",
+    },
   },
   segments: {
     title: "Contador de puntos",
@@ -627,6 +653,19 @@ const de: Dict = {
     footer:
       'Symbole liegen über den Hintergrundfarben. Wähle "leer", um Symbole zu löschen, ohne die Zellfarbe zu ändern.',
     empty: "leer",
+    addTitle: "Symbol aus der Bibliothek hinzufügen",
+    addLabel: "Hinzufügen",
+    removeTitle: (name) => `${name} aus Palette entfernen`,
+    libraryTitle: "Symbolbibliothek",
+    librarySubtitle: "Wähle ein Maschensymbol für deine Palette.",
+    alreadyAdded: "Bereits in der Palette",
+    libraryGroups: {
+      basic: "Grundlagen",
+      decreases: "Abnahmen",
+      increases: "Zunahmen",
+      cables: "Zöpfe (mehrere Maschen)",
+      texture: "Textur",
+    },
   },
   segments: {
     title: "Maschenzählung",
@@ -799,6 +838,19 @@ const pl: Dict = {
     footer:
       'Symbole znajdują się nad kolorami tła. Wybierz "puste", aby usunąć symbole bez zmiany koloru komórki.',
     empty: "puste",
+    addTitle: "Dodaj symbol z biblioteki",
+    addLabel: "Dodaj",
+    removeTitle: (name) => `Usuń ${name} z palety`,
+    libraryTitle: "Biblioteka symboli",
+    librarySubtitle: "Wybierz symbol oczka, aby dodać go do palety.",
+    alreadyAdded: "Już w palecie",
+    libraryGroups: {
+      basic: "Podstawowe",
+      decreases: "Ujęcia",
+      increases: "Naddatki",
+      cables: "Warkocze (wielo-oczkowe)",
+      texture: "Faktura",
+    },
   },
   segments: {
     title: "Liczenie oczek",

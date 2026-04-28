@@ -76,13 +76,12 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
     id: "decreases",
     name: "Decreases",
     symbols: [
-      { id: "k2tog", label: "k2tog", name: "K2 together (2→1)", glyph: "/" },
-      { id: "ssk", label: "ssk", name: "Slip slip knit (2→1)", glyph: "\\" },
-      { id: "p2tog", label: "p2tog", name: "P2 together (2→1)", glyph: "/p" },
-      { id: "ssp", label: "ssp", name: "Slip slip purl (2→1)", glyph: "\\p" },
+      { id: "k2tog", label: "k2tog", name: "K2 together (2→1)", glyph: "⋋" },
+      { id: "ssk", label: "ssk", name: "Slip slip knit (2→1)", glyph: "⋌" },
       { id: "cdd", label: "cdd", name: "Centered double decrease (3→1)", glyph: "▲" },
-      { id: "k3tog", label: "k3tog", name: "K3 together (3→1)", glyph: "/3" },
-      { id: "sssk", label: "sssk", name: "Slip slip slip knit (3→1)", glyph: "\\3" },
+      { id: "k3tog", label: "k3tog", name: "K3 together (3→1)", glyph: "⋋|" },
+      { id: "sssk", label: "sssk", name: "Slip slip slip knit (3→1)", glyph: "|⋌" },
+      { id: "s2kp", label: "s2kp", name: "Slip 2, knit, pass over (3→1)", glyph: "⋏" },
     ],
   },
   {

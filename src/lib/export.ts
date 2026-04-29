@@ -917,7 +917,9 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
           continue;
         }
         pdf.setDrawColor(180);
-        pdf.rect(x, yy, 16, 14);
+        const isSpan = !!(s.draw && SPANNING_SYMBOL_DRAWERS[s.draw]);
+        const boxW = isSpan ? 32 : 16;
+        pdf.rect(x, yy, boxW, 14);
         if (s.draw && SYMBOL_PATHS[s.draw]) {
           const segs = SYMBOL_PATHS[s.draw];
           const pad = 2;
@@ -930,10 +932,26 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
             pdf.line(ox + seg.x1 * sz, oy + seg.y1 * sz, ox + seg.x2 * sz, oy + seg.y2 * sz);
           }
           pdf.setLineWidth(0.2);
+        } else if (isSpan && s.draw) {
+          // Spanning preview: draw a 2-cell-wide cable inside the box.
+          const segs = SPANNING_SYMBOL_DRAWERS[s.draw](2);
+          const padX = 2, padY = 2;
+          const w = boxW - padX * 2;
+          const h = 14 - padY * 2;
+          const ox = x + padX;
+          const oy = yy + padY;
+          pdf.setDrawColor(0);
+          pdf.setLineWidth(0.9);
+          pdf.setLineCap("round");
+          for (const seg of segs) {
+            pdf.line(ox + (seg.x1 / 2) * w, oy + seg.y1 * h, ox + (seg.x2 / 2) * w, oy + seg.y2 * h);
+          }
+          pdf.setLineWidth(0.2);
+          pdf.setLineCap("butt");
         } else {
-          pdf.text(s.glyph, x + 8, yy + 11, { align: "center" });
+          pdf.text(s.glyph, x + boxW / 2, yy + 11, { align: "center" });
         }
-        pdf.text(`${s.label} — ${s.name}`, x + 22, yy + 11);
+        pdf.text(`${s.label} — ${s.name}`, x + boxW + 6, yy + 11);
         i++;
       }
       y += Math.ceil(usedSymbols.length / perRow) * rowH + 8;

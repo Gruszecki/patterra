@@ -816,6 +816,7 @@ const de: Dict = {
     dropzoneHint: "Stitch-Fiddle-Chart-Export, .pdf",
     notes: "Es wird nur das farbige Raster importiert. Symbole, Hilfslinien und Pfeilmarkierungen werden ignoriert. Am besten mit Charts, bei denen Reihen- und Spaltennummern aktiviert sind.",
     parsing: "Chart wird gelesen…",
+    parsingPage: (done, total) => `Seite ${done} von ${total} wird gelesen…`,
     parseFailed: "Dieses PDF konnte nicht als Stitch-Fiddle-Chart gelesen werden.",
     detected: (rows, cols) => `Chart mit ${rows} × ${cols} erkannt`,
     paletteCount: (n) => `${n} Farbe${n === 1 ? "" : "n"} in der Legende gefunden`,

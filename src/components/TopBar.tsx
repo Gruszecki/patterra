@@ -1,4 +1,4 @@
-import { Download, FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import patterraLogo from "@/assets/patterra-logo.png";
 import {
@@ -26,6 +26,7 @@ interface Props {
   onOpenLoad: () => void;
   onSignIn: () => void;
   onExport: () => void;
+  onImport: () => void;
   currentName: string | null;
 }
 
@@ -41,6 +42,7 @@ export function TopBar({
   onOpenLoad,
   onSignIn,
   onExport,
+  onImport,
   currentName,
 }: Props) {
   const { theme, toggle } = useTheme();
@@ -131,6 +133,16 @@ export function TopBar({
         >
           <FolderOpen className="mr-1.5 h-4 w-4" />
           {t.topbar.patterns}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={onImport}
+          aria-label={t.import.button}
+          title={t.import.button}
+          className="rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
+        >
+          <Upload className="mr-1.5 h-4 w-4" />
+          {t.import.button}
         </Button>
         <Button
           variant="outline"

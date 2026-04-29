@@ -517,14 +517,9 @@ function Index() {
     setPatternsOpen(true);
   }, [user, t]);
   const openLoad = useCallback(() => {
-    if (!user) {
-      setAuthOpen(true);
-      toast.info(t.auth.loadRequiresAccount);
-      return;
-    }
     setPatternsMode("load");
     setPatternsOpen(true);
-  }, [user, t]);
+  }, []);
 
   // Migrate any browser-stored patterns into the user's account on first login.
   useEffect(() => {

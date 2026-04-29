@@ -135,6 +135,15 @@ export function hasCustomDraw(id: string | null | undefined): boolean {
   return !!id && id in SYMBOL_PATHS;
 }
 
+// Symbols whose polygon segments form a closed shape that should be FILLED
+// rather than stroked (e.g. the bobble dot). Renderers check this set and
+// either fill the closed path or stroke the segments.
+export const FILLED_SYMBOLS: Set<string> = new Set(["bobble"]);
+
+export function isFilledSymbol(id: string | null | undefined): boolean {
+  return !!id && FILLED_SYMBOLS.has(id);
+}
+
 // ─── Spanning symbols ─────────────────────────────────────────────────────
 // Some symbols (cables) auto-merge across contiguous cells in a row and
 // render as a single shape stretched across the run. Their drawers receive

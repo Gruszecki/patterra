@@ -405,9 +405,9 @@ export async function parseStitchFiddlePdf(
   });
 
   // Allocate the full grid (row 0 = visual top of pattern). Stitch Fiddle
-  // numbers rows from the bottom: absolute row N is the visual top, absolute
-  // row 1 is the visual bottom. Convert with: visualRow = totalRows - absRow.
-  // Columns: column 1 is visually leftmost, so visualCol = absCol - 1.
+  // numbers rows from the bottom (absolute row N at top, row 1 at bottom)
+  // and columns from the right (absolute col N at left, col 1 at right).
+  // Convert with: visualRow = totalRows - absRow, visualCol = totalCols - absCol.
   const grid: (string | null)[][] = Array.from({ length: totalRows }, () =>
     Array<string | null>(totalCols).fill(null),
   );
@@ -424,7 +424,7 @@ export async function parseStitchFiddlePdf(
       if (visualRow < 0 || visualRow >= totalRows) continue;
       for (let pc = 0; pc < geom.cols; pc++) {
         const absCol = geom.colsAscending ? geom.colMin + pc : geom.colMax - pc;
-        const visualCol = absCol - 1;
+        const visualCol = totalCols - absCol;
         if (visualCol < 0 || visualCol >= totalCols) continue;
         const s = samples[pr][pc];
         if (!s) continue;

@@ -736,6 +736,12 @@ function Index() {
         onReplace={handleImportReplace}
         onOpenAsNew={handleImportAsNew}
         canSaveAsNew={!!user}
+        canvasIsEmpty={
+          !history.canUndo &&
+          grid.every((row) => row.every((c) => c == null)) &&
+          symbols.every((row) => row.every((c) => c == null)) &&
+          guidelines.length === 0
+        }
       />
       <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
       <ExportDialog

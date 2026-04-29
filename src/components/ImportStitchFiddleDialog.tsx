@@ -22,6 +22,8 @@ interface Props {
   onOpenAsNew: (result: StitchFiddleImport) => void | Promise<void>;
   /** Whether the user is signed in (controls availability of "Open as new"). */
   canSaveAsNew: boolean;
+  /** When true, skip the Replace/Open-as-new prompt and just replace. */
+  canvasIsEmpty: boolean;
 }
 
 const PREVIEW_MAX = 320;
@@ -32,6 +34,7 @@ export function ImportStitchFiddleDialog({
   onReplace,
   onOpenAsNew,
   canSaveAsNew,
+  canvasIsEmpty,
 }: Props) {
   const { t } = useI18n();
   const [parsing, setParsing] = useState(false);
@@ -83,13 +86,19 @@ export function ImportStitchFiddleDialog({
     setResult(null);
     try {
       const r = await parseStitchFiddlePdf(file);
+      // If the canvas is empty, skip the prompt and just load the import.
+      if (canvasIsEmpty) {
+        onReplace(r);
+        onOpenChange(false);
+        return;
+      }
       setResult(r);
     } catch (e) {
       setError((e as Error).message || t.import.parseFailed);
     } finally {
       setParsing(false);
     }
-  }, [t]);
+  }, [t, canvasIsEmpty, onReplace, onOpenChange]);
 
   const handleReplace = () => {
     if (!result) return;

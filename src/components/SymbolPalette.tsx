@@ -255,7 +255,7 @@ export function SymbolPalette({
                               ? t.symbols.removeTitle(sym.name)
                               : sym.name
                           }
-                          className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-card-foreground transition-all overflow-hidden ${
+                          className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1.5 py-1.5 text-card-foreground transition-all overflow-hidden ${
                             added
                               ? "border-primary/60 bg-primary/10 text-primary"
                               : "border-border/60 bg-card/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5"

@@ -732,6 +732,14 @@ function Index() {
         onSaved={handleSaved}
         onLoad={handleLoad}
         onRequestSignIn={() => setAuthOpen(true)}
+        onImportFromStitchFiddle={() => setImportOpen(true)}
+      />
+      <ImportStitchFiddleDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onReplace={handleImportReplace}
+        onOpenAsNew={handleImportAsNew}
+        canSaveAsNew={!!user}
       />
       <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
       <ExportDialog

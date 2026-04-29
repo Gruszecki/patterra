@@ -93,6 +93,16 @@ export const SYMBOL_PATHS: Record<string, Segment[]> = {
     ...sampleCubic(flipY([30, 30]), flipY([30, 45]), flipY([40, 60]), flipY([80, 95])),
     ...sampleCubic(flipY([70, 30]), flipY([70, 45]), flipY([60, 60]), flipY([20, 95])),
   ],
+  // rli: right-leaning lifted increase — vertical bar with diagonal off its mid
+  rli: [
+    { x1: 0.2, y1: 0.0, x2: 0.2, y2: 1.0 },
+    { x1: 0.2, y1: 0.4, x2: 0.8, y2: 0.0 },
+  ],
+  // lli: left-leaning lifted increase — vertical mirror of rli (y → 1 - y)
+  lli: [
+    { x1: 0.2, y1: 1.0, x2: 0.2, y2: 0.0 },
+    { x1: 0.2, y1: 0.6, x2: 0.8, y2: 1.0 },
+  ],
 };
 
 function flipY(p: [number, number]): [number, number] {

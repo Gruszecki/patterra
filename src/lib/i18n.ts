@@ -1020,6 +1020,7 @@ const pl: Dict = {
     dropzoneHint: "Eksport wzoru ze Stitch Fiddle, .pdf",
     notes: "Importowana jest tylko kolorowa siatka. Symbole, linie pomocnicze i strzałki są pomijane. Najlepsze wyniki dla wzorów z włączonymi numerami rzędów i kolumn.",
     parsing: "Wczytywanie wzoru…",
+    parsingPage: (done, total) => `Wczytywanie strony ${done} z ${total}…`,
     parseFailed: "Nie udało się odczytać tego PDF jako wzoru ze Stitch Fiddle.",
     detected: (rows, cols) => `Wykryto wzór ${rows} × ${cols}`,
     paletteCount: (n) => `Znaleziono ${n} ${n === 1 ? "kolor" : "kolorów"} w legendzie`,

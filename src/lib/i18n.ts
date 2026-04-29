@@ -407,6 +407,7 @@ const en: Dict = {
     dropzoneHint: "Stitch Fiddle chart export, .pdf",
     notes: "Only the colored grid is imported. Symbols, guidelines, and arrow markers are skipped. Best results with charts that have row & column numbers turned on.",
     parsing: "Reading the chart…",
+    parsingPage: (done, total) => `Reading page ${done} of ${total}…`,
     parseFailed: "Couldn't read this PDF as a Stitch Fiddle chart.",
     detected: (rows, cols) => `Detected a ${rows} × ${cols} chart`,
     paletteCount: (n) => `Found ${n} color${n === 1 ? "" : "s"} in the legend`,

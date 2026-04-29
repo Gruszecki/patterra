@@ -95,8 +95,7 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
       { id: "rli", label: "rli", name: "Right-leaning lifted increase (1→2)", glyph: "rli", draw: "rli" },
       { id: "m1l", label: "m1l", name: "Make 1 left (1→2)", glyph: "M1L" },
       { id: "m1r", label: "m1r", name: "Make 1 right (1→2)", glyph: "M1R" },
-      { id: "kfb", label: "kfb", name: "Knit front & back (1→2)", glyph: "kfb" },
-      { id: "kyk", label: "kyk", name: "K, yo, k in same st (1→3)", glyph: "kyk" },
+      { id: "kfb", label: "kfb", name: "Knit front & back (1→2)", glyph: "KFB" },
     ],
   },
   {

@@ -928,8 +928,20 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
           const oy = yy + (14 - sz) / 2;
           pdf.setDrawColor(0);
           pdf.setLineWidth(0.9);
-          for (const seg of segs) {
-            pdf.line(ox + seg.x1 * sz, oy + seg.y1 * sz, ox + seg.x2 * sz, oy + seg.y2 * sz);
+          if (FILLED_SYMBOLS.has(s.draw)) {
+            pdf.setFillColor(0);
+            const pts: Array<[number, number]> = segs.map((seg) => [
+              ox + seg.x1 * sz,
+              oy + seg.y1 * sz,
+            ]);
+            // jsPDF lines() expects relative deltas after a starting point.
+            const start = pts[0];
+            const lines = pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1]] as [number, number]);
+            pdf.lines(lines, start[0], start[1], [1, 1], "F", true);
+          } else {
+            for (const seg of segs) {
+              pdf.line(ox + seg.x1 * sz, oy + seg.y1 * sz, ox + seg.x2 * sz, oy + seg.y2 * sz);
+            }
           }
           pdf.setLineWidth(0.2);
         } else if (isSpan && s.draw) {

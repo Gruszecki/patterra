@@ -1,4 +1,4 @@
-import { Download, FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Sparkles, Undo2, Redo2, Clipboard, X, Moon, Sun, LogIn, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import patterraLogo from "@/assets/patterra-logo.png";
 import {

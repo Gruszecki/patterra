@@ -29,7 +29,7 @@ export function SegmentCountsPanel({ mode, onModeChange, side, onSwitchSide }: P
     <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
       <div className="flex items-baseline justify-between">
         <h2 className="font-display text-sm font-semibold text-foreground">{t.segments.title}</h2>
-        <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+        <span className="font-mono text-xs text-muted-foreground">
           {t.segments.perRow}
         </span>
       </div>

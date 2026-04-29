@@ -6,8 +6,8 @@ import { jsPDF } from "jspdf";
 import { registerUnicodeFont, PDF_FONT_NAME } from "@/lib/pdf-font";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { Guideline } from "@/lib/guidelines";
-import { getSymbol, isCustomSymbol, readableInk } from "@/lib/symbols";
-import { SYMBOL_PATHS, drawSymbolById } from "@/lib/symbol-paths";
+import { findSpanningRuns, getSymbol, isCustomSymbol, readableInk } from "@/lib/symbols";
+import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
 import { rowSegments } from "@/lib/segments";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { sideForRow } from "@/lib/segments";
@@ -168,7 +168,29 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   for (let r = 0; r < rows; r++) {
     const srow = symbols[r];
     if (!srow) continue;
+    const runs = findSpanningRuns(srow, isSpanningDraw);
+    const spanned = new Set<number>();
+    for (const run of runs) {
+      let darkestBg: string | null = null;
+      let darkestLum = Infinity;
+      for (let c = run.c0; c <= run.c1; c++) {
+        const bg = grid[r]?.[c] ?? config.backgroundColor;
+        const m = /^#([0-9a-f]{6})$/i.exec(bg ?? "");
+        let lum = 255;
+        if (m) {
+          const v = parseInt(m[1], 16);
+          lum = 0.2126 * ((v >> 16) & 255) + 0.7152 * ((v >> 8) & 255) + 0.0722 * (v & 255);
+        }
+        if (lum < darkestLum) { darkestLum = lum; darkestBg = bg ?? null; }
+        spanned.add(c);
+      }
+      const ink = readableInk(darkestBg, "#111111");
+      const x0 = chartX + run.c0 * cellW;
+      const y0 = chartY + r * cellH;
+      drawSpanningSymbol(ctx, run.id, x0, y0, (run.c1 - run.c0 + 1) * cellW, cellH, run.c1 - run.c0 + 1, ink);
+    }
     for (let c = 0; c < cols; c++) {
+      if (spanned.has(c)) continue;
       const sid = srow[c];
       if (!sid) continue;
       const sym = getSymbol(sid);
@@ -480,7 +502,33 @@ function renderTilePage(
   for (let r = tile.r0; r < tile.r1; r++) {
     const srow = symbols[r];
     if (!srow) continue;
+    const runs = findSpanningRuns(srow, isSpanningDraw);
+    const spanned = new Set<number>();
+    for (const run of runs) {
+      // Mark spanned columns within tile and skip runs that don't intersect.
+      if (run.c1 < tile.c0 || run.c0 >= tile.c1) continue;
+      for (let c = Math.max(run.c0, tile.c0); c <= Math.min(run.c1, tile.c1 - 1); c++) {
+        spanned.add(c);
+      }
+      let darkestBg: string | null = null;
+      let darkestLum = Infinity;
+      for (let c = run.c0; c <= run.c1; c++) {
+        const bg = grid[r]?.[c] ?? config.backgroundColor;
+        const m = /^#([0-9a-f]{6})$/i.exec(bg ?? "");
+        let lum = 255;
+        if (m) {
+          const v = parseInt(m[1], 16);
+          lum = 0.2126 * ((v >> 16) & 255) + 0.7152 * ((v >> 8) & 255) + 0.0722 * (v & 255);
+        }
+        if (lum < darkestLum) { darkestLum = lum; darkestBg = bg ?? null; }
+      }
+      const ink = readableInk(darkestBg, "#111111");
+      const x0 = chartX + (run.c0 - tile.c0) * cellW;
+      const y0 = chartY + (r - tile.r0) * cellH;
+      drawSpanningSymbol(ctx, run.id, x0, y0, (run.c1 - run.c0 + 1) * cellW, cellH, run.c1 - run.c0 + 1, ink);
+    }
     for (let c = tile.c0; c < tile.c1; c++) {
+      if (spanned.has(c)) continue;
       const sid = srow[c];
       if (!sid) continue;
       const sym = getSymbol(sid);
@@ -869,7 +917,9 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
           continue;
         }
         pdf.setDrawColor(180);
-        pdf.rect(x, yy, 16, 14);
+        const isSpan = !!(s.draw && SPANNING_SYMBOL_DRAWERS[s.draw]);
+        const boxW = isSpan ? 32 : 16;
+        pdf.rect(x, yy, boxW, 14);
         if (s.draw && SYMBOL_PATHS[s.draw]) {
           const segs = SYMBOL_PATHS[s.draw];
           const pad = 2;
@@ -882,10 +932,26 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
             pdf.line(ox + seg.x1 * sz, oy + seg.y1 * sz, ox + seg.x2 * sz, oy + seg.y2 * sz);
           }
           pdf.setLineWidth(0.2);
+        } else if (isSpan && s.draw) {
+          // Spanning preview: draw a 2-cell-wide cable inside the box.
+          const segs = SPANNING_SYMBOL_DRAWERS[s.draw](2);
+          const padX = 2, padY = 2;
+          const w = boxW - padX * 2;
+          const h = 14 - padY * 2;
+          const ox = x + padX;
+          const oy = yy + padY;
+          pdf.setDrawColor(0);
+          pdf.setLineWidth(0.9);
+          pdf.setLineCap("round");
+          for (const seg of segs) {
+            pdf.line(ox + (seg.x1 / 2) * w, oy + seg.y1 * h, ox + (seg.x2 / 2) * w, oy + seg.y2 * h);
+          }
+          pdf.setLineWidth(0.2);
+          pdf.setLineCap("butt");
         } else {
-          pdf.text(s.glyph, x + 8, yy + 11, { align: "center" });
+          pdf.text(s.glyph, x + boxW / 2, yy + 11, { align: "center" });
         }
-        pdf.text(`${s.label} — ${s.name}`, x + 22, yy + 11);
+        pdf.text(`${s.label} — ${s.name}`, x + boxW + 6, yy + 11);
         i++;
       }
       y += Math.ceil(usedSymbols.length / perRow) * rowH + 8;

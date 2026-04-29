@@ -11,7 +11,7 @@ import {
   makeCustomSymbol,
   type StitchSymbol,
 } from "@/lib/symbols";
-import { SYMBOL_PATHS } from "@/lib/symbol-paths";
+import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, isSpanningDraw } from "@/lib/symbol-paths";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -40,6 +40,29 @@ function GlyphDisplay({
   draw?: string;
   size?: "lg" | "sm";
 }) {
+  if (draw && isSpanningDraw(draw)) {
+    // Render a 2-cell-wide cable preview so the crossover is visible.
+    const h = size === "sm" ? 18 : 24;
+    const w = h * 2;
+    const segs = SPANNING_SYMBOL_DRAWERS[draw](2);
+    const sw = size === "sm" ? 1.6 : 2;
+    return (
+      <svg width={w} height={h} viewBox={`0 0 2 1`} aria-hidden="true" style={{ overflow: "visible" }}>
+        {segs.map((s, i) => (
+          <line
+            key={i}
+            x1={s.x1}
+            y1={s.y1}
+            x2={s.x2}
+            y2={s.y2}
+            stroke="currentColor"
+            strokeWidth={(sw / h) * 1}
+            strokeLinecap="round"
+          />
+        ))}
+      </svg>
+    );
+  }
   if (draw && SYMBOL_PATHS[draw]) {
     const px = size === "sm" ? 22 : 28;
     const segs = SYMBOL_PATHS[draw];

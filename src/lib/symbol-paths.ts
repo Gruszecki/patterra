@@ -113,6 +113,141 @@ export function hasCustomDraw(id: string | null | undefined): boolean {
   return !!id && id in SYMBOL_PATHS;
 }
 
+// ─── Spanning symbols ─────────────────────────────────────────────────────
+// Some symbols (cables) auto-merge across contiguous cells in a row and
+// render as a single shape stretched across the run. Their drawers receive
+// the run length N and return segments in a [0..N] × [0..1] coordinate box.
+
+// Build a crossing-cable shape across N cells. `side` controls which strand
+// passes over (front = left-over-right, back = right-over-left). The over
+// strand is drawn as one continuous curve; the under strand has a small gap
+// at the crossover (x = N/2) to indicate it passes behind.
+function buildCable(n: number, side: "front" | "back"): Segment[] {
+  const N = Math.max(1, n);
+  const yTop = 0.08;
+  const yBot = 0.92;
+  const xL = 0.15;
+  const xR = N - 0.15;
+  const mid = N / 2;
+  // Curve handles: pull toward the midpoint to make a smooth S.
+  const handleX = Math.min(0.45 * N, 0.6);
+  // Crossover gap (in N-units). Smaller for narrow runs so the gap is visible.
+  const gap = Math.min(0.18, N * 0.18);
+
+  // Strand A: top-left → bottom-right
+  const aP0: [number, number] = [xL, yTop];
+  const aP1: [number, number] = [xL + handleX, yTop];
+  const aP2: [number, number] = [xR - handleX, yBot];
+  const aP3: [number, number] = [xR, yBot];
+
+  // Strand B: top-right → bottom-left
+  const bP0: [number, number] = [xR, yTop];
+  const bP1: [number, number] = [xR - handleX, yTop];
+  const bP2: [number, number] = [xL + handleX, yBot];
+  const bP3: [number, number] = [xL, yBot];
+
+  // Sample with cubic bezier in [0..N]×[0..1] space (sampleCubic divides by
+  // 100, so we pre-multiply to compensate and rescale back).
+  const sampleN = (
+    p0: [number, number], p1: [number, number], p2: [number, number], p3: [number, number],
+    steps: number,
+  ): Segment[] => {
+    const at = (t: number): [number, number] => {
+      const u = 1 - t;
+      const x = u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0];
+      const y = u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1];
+      return [x, y];
+    };
+    const segs: Segment[] = [];
+    let prev = at(0);
+    for (let i = 1; i <= steps; i++) {
+      const next = at(i / steps);
+      segs.push({ x1: prev[0], y1: prev[1], x2: next[0], y2: next[1] });
+      prev = next;
+    }
+    return segs;
+  };
+
+  const steps = Math.max(20, Math.round(24 * N));
+  const aFull = sampleN(aP0, aP1, aP2, aP3, steps);
+  const bFull = sampleN(bP0, bP1, bP2, bP3, steps);
+
+  // Drop segments of the "under" strand that lie within ±gap of x = mid.
+  const cutNearMid = (segs: Segment[]): Segment[] =>
+    segs.filter((s) => {
+      const xc = (s.x1 + s.x2) / 2;
+      return Math.abs(xc - mid) > gap;
+    });
+
+  if (side === "front") {
+    // Left-leaning strand (a) is on top, b passes behind.
+    return [...cutNearMid(bFull), ...aFull];
+  }
+  // back: right-leaning strand (b) is on top, a passes behind.
+  return [...cutNearMid(aFull), ...bFull];
+}
+
+export const SPANNING_SYMBOL_DRAWERS: Record<string, (n: number) => Segment[]> = {
+  cxf: (n) => buildCable(n, "front"),
+  cxb: (n) => buildCable(n, "back"),
+};
+
+export function isSpanningDraw(id: string | null | undefined): boolean {
+  return !!id && id in SPANNING_SYMBOL_DRAWERS;
+}
+
+// Draw a spanning symbol into a canvas across a horizontal run of cells.
+// `widthPx` is the full run width (n × cellW), `heightPx` is one cellH.
+export function drawSpanningSymbol(
+  ctx: CanvasRenderingContext2D,
+  id: string,
+  x0: number,
+  y0: number,
+  widthPx: number,
+  heightPx: number,
+  n: number,
+  color: string,
+): void {
+  const drawer = SPANNING_SYMBOL_DRAWERS[id];
+  if (!drawer) return;
+  const segs = drawer(n);
+  const sx = widthPx / n; // px per N-unit
+  const sy = heightPx;     // px per 1-unit
+  const lw = Math.max(1, Math.min(heightPx, sx) * 0.11);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  for (const s of segs) {
+    ctx.moveTo(x0 + s.x1 * sx, y0 + s.y1 * sy);
+    ctx.lineTo(x0 + s.x2 * sx, y0 + s.y2 * sy);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Returns SVG <line> attributes for a spanning symbol scaled into a
+// `widthPx × heightPx` viewBox.
+export function spanningSymbolSvgLines(
+  id: string,
+  widthPx: number,
+  heightPx: number,
+  n: number,
+): Array<{ x1: number; y1: number; x2: number; y2: number }> {
+  const drawer = SPANNING_SYMBOL_DRAWERS[id];
+  if (!drawer) return [];
+  const segs = drawer(n);
+  const sx = widthPx / n;
+  return segs.map((s) => ({
+    x1: s.x1 * sx,
+    y1: s.y1 * heightPx,
+    x2: s.x2 * sx,
+    y2: s.y2 * heightPx,
+  }));
+}
+
 // Render a custom symbol to a canvas 2D context, centered at (cx, cy)
 // inside a square of `size` pixels. Color sets the stroke.
 export function drawSymbolById(

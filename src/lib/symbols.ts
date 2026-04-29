@@ -102,14 +102,8 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
     id: "cables",
     name: "Cables (multi-stitch)",
     symbols: [
-      { id: "c2f", label: "C2F", name: "2-st cable, hold front (uses 2 cells)", glyph: "C2F" },
-      { id: "c2b", label: "C2B", name: "2-st cable, hold back (uses 2 cells)", glyph: "C2B" },
-      { id: "c4f", label: "C4F", name: "4-st cable, hold front (uses 4 cells)", glyph: "C4F" },
-      { id: "c4b", label: "C4B", name: "4-st cable, hold back (uses 4 cells)", glyph: "C4B" },
-      { id: "c6f", label: "C6F", name: "6-st cable, hold front (uses 6 cells)", glyph: "C6F" },
-      { id: "c6b", label: "C6B", name: "6-st cable, hold back (uses 6 cells)", glyph: "C6B" },
-      { id: "t2l", label: "T2L", name: "2-st twist left (uses 2 cells)", glyph: "T2L" },
-      { id: "t2r", label: "T2R", name: "2-st twist right (uses 2 cells)", glyph: "T2R" },
+      { id: "cxf", label: "CXF", name: "Cable, hold front (auto-merges adjacent cells)", glyph: "CXF", draw: "cxf" },
+      { id: "cxb", label: "CXB", name: "Cable, hold back (auto-merges adjacent cells)", glyph: "CXB", draw: "cxb" },
     ],
   },
   {
@@ -181,4 +175,29 @@ export function readableInk(hex: string | null | undefined, fallback = "#1a1a1a"
   // Perceived luminance.
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return lum > 150 ? "#1a1a1a" : "#fafafa";
+}
+
+// ─── Spanning-symbol runs ────────────────────────────────────────────────
+// Returns contiguous same-id runs in a row for spanning ids (e.g. cxf/cxb).
+// `isSpanning` tells the caller which ids participate; the helper itself
+// stays decoupled from symbol-paths to avoid a cycle.
+export function findSpanningRuns(
+  row: (string | null)[] | undefined,
+  isSpanning: (id: string) => boolean,
+): Array<{ id: string; c0: number; c1: number }> {
+  const runs: Array<{ id: string; c0: number; c1: number }> = [];
+  if (!row) return runs;
+  let i = 0;
+  while (i < row.length) {
+    const id = row[i];
+    if (id && isSpanning(id)) {
+      let j = i + 1;
+      while (j < row.length && row[j] === id) j++;
+      runs.push({ id, c0: i, c1: j - 1 });
+      i = j;
+    } else {
+      i++;
+    }
+  }
+  return runs;
 }

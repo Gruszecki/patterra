@@ -1,30 +1,54 @@
-## Goal
+## What you're seeing
 
-Change the default set of symbols that appear in the active palette on a fresh load so users see exactly: empty, purl (dot), yo, k2tog, ssk, CXF, CXB.
+The cells are actually painted instantly on click — the apparent delay comes from the **hover highlight overlay** that sits on top of the cell. It uses 100ms CSS transitions on `background-color` and `box-shadow`, so when you click to paint, the tinted overlay fades over the freshly painted cell for a moment, masking the new color underneath.
 
-The Custom tile and Select tile are special UI tiles rendered by the palette itself (not part of the symbol library), so no change is needed for those — they will continue to appear next to the active symbols as today.
+You want two things:
+1. **No delay while painting** — when the brush is actively pressed, the cell color should appear instantly with nothing fading on top.
+2. **Slightly more vibrant hover highlight** — when just hovering (not painting), the tint should pop a bit more.
 
 ## Changes
 
-### `src/lib/symbols.ts`
+All in `src/components/PatternCanvas.tsx`.
 
-Replace the `STITCH_SYMBOLS` default list, which currently is:
+### 1. Hide the hover overlay while actively painting
 
-```text
-empty, k, p (dash), p-dot, k2tog, ssk, yo
+Add `!isPaintingRef.current` to the opacity condition of the hover indicator (~line 1345). When the user is dragging the brush, opacity becomes `0`, so the overlay disappears and the painted cells show through instantly. The glide animation still works fine for normal hovering.
+
+```ts
+opacity:
+  hoverCell &&
+  !pasteMode &&
+  !spaceDown &&
+  !isPaintingRef.current && // NEW: hide while painting
+  tool !== "text" &&
+  tool !== "ruler" &&
+  !isMovingRef.current &&
+  !overSelected
+    ? 1
+    : 0,
 ```
 
-with the new defaults, in canonical library order:
+Note: `isPaintingRef` is a ref, so we'll read it through a small state mirror (`isPainting` boolean) so React re-renders the overlay when painting starts/stops. Set it to `true` in `onPointerDown` right after `isPaintingRef.current = true`, and back to `false` in the existing pointer-up cleanup at line ~376.
 
-```text
-empty, p-dot, yo, k2tog, ssk, cxf, cxb
+### 2. Make the hover tint more vibrant
+
+In `hoverTintFromColor` (~line 49), boost the alpha values and reduce the white-mix so the tint is closer to the actual yarn color:
+
+```ts
+// Mix only 10% toward white (was 25%) → keeps color saturated
+const mix = (c: number) => Math.round(c + (255 - c) * 0.1);
+// ...
+return {
+  bg:   `rgba(${r}, ${g}, ${b}, 0.4)`,   // was 0.22
+  ring: `rgba(${r}, ${g}, ${b}, 0.8)`,   // was 0.55
+};
 ```
 
-All seven items already exist in `SYMBOL_LIBRARY` (purl-dot in Basic, yo in Basic, k2tog/ssk in Decreases, cxf/cxb in Cables), so we simply re-reference their existing definitions — no new symbol metadata required.
+Also bump the eraser tint slightly for consistency (~line 1330):
+```ts
+{ bg: "rgba(244, 143, 177, 0.4)", ring: "rgba(244, 143, 177, 0.8)" }
+```
 
-The existing sort by `symbolLibraryRank` in `src/routes/index.tsx` will keep them in a stable order; no change needed there.
+## Files
 
-## Notes
-
-- Plain knit (`k`) and purl-dash (`p`) are removed from defaults but remain available in the library popover, so users can add them back via the +/− tile.
-- Existing users who have already customized their active palette are unaffected — defaults only apply to fresh sessions / when state hasn't been customized.
+- `src/components/PatternCanvas.tsx` — three small edits: add `isPainting` state synced with `isPaintingRef`, add it to the overlay opacity condition, and bump the tint alphas in `hoverTintFromColor` and the eraser branch.

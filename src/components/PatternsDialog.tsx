@@ -175,6 +175,24 @@ export function PatternsDialog({
               <LogIn className="mr-2 h-4 w-4" />
               {t.auth.signIn}
             </Button>
+            {!isSave && onImportFromStitchFiddle && (
+              <>
+                <div className="my-1 text-xs uppercase tracking-wider text-muted-foreground">
+                  {t.patterns.orDivider ?? "or"}
+                </div>
+                <Button
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={() => {
+                    onOpenChange(false);
+                    onImportFromStitchFiddle();
+                  }}
+                >
+                  <Upload className="mr-2 h-4 w-4" />
+                  {t.import.button}
+                </Button>
+              </>
+            )}
           </div>
         ) : (
           <>

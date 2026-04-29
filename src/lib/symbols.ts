@@ -110,9 +110,8 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
     id: "texture",
     name: "Texture",
     symbols: [
-      { id: "bobble", label: "MB", name: "Make bobble", glyph: "●" },
-      { id: "nupp", label: "nup", name: "Nupp", glyph: "◆" },
-      { id: "wrap", label: "w&t", name: "Wrap & turn", glyph: "w" },
+      { id: "bobble", label: "MB", name: "Make bobble", glyph: "●", draw: "bobble" },
+      { id: "nupp", label: "nupp", name: "Nupp", glyph: "◆" },
     ],
   },
 ];

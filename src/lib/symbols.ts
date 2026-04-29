@@ -71,7 +71,7 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
       { id: "p-dot", label: "p", name: "Purl (dot)", glyph: "·" },
       { id: "sl", label: "sl", name: "Slip stitch", glyph: "V" },
       { id: "yo", label: "yo", name: "Yarn over", glyph: "○" },
-      { id: "tbl", label: "tbl", name: "Through back loop", glyph: "Q" },
+      { id: "tbl", label: "tbl", name: "Through back loop", glyph: "Q", draw: "tbl" },
       { id: "no-st", label: "no", name: "No stitch", glyph: "▨" },
     ],
   },
@@ -81,7 +81,6 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
     symbols: [
       { id: "k2tog", label: "k2tog", name: "K2 together (2→1)", glyph: "⋋", draw: "k2tog" },
       { id: "ssk", label: "ssk", name: "Slip slip knit (2→1)", glyph: "⋌", draw: "ssk" },
-      { id: "cdd", label: "cdd", name: "Centered double decrease (3→1)", glyph: "▲" },
       { id: "k3tog", label: "k3tog", name: "K3 together (3→1)", glyph: "⋋|", draw: "k3tog" },
       { id: "sssk", label: "sssk", name: "Slip slip slip knit (3→1)", glyph: "|⋌", draw: "sssk" },
       { id: "s2kp", label: "s2kp", name: "Slip 2, knit, pass over (3→1)", glyph: "⋏", draw: "s2kp" },

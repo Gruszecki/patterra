@@ -1,64 +1,36 @@
 ## Goal
 
-Replace Unicode-glyph decreases (`k2tog`, `ssk`, `k3tog`, `sssk`, `s2kp`) with custom vector drawings rendered in a clean, technical chart style — matching the Knitting Unlimited reference (thin, precise, geometric strokes), not hand-drawn.
+1. Remove the `cdd` (Centered double decrease) symbol from the library.
+2. Replace the existing `tbl` (Through back loop) glyph with a new vector drawing — a curved "leaf/eye" shape from three cubic Bézier paths.
 
-## Visual style
+## Why curves need special handling
 
-- Thin uniform strokes (~1 px at standard cell size, scales with cell)
-- Square line caps, sharp corners (no rounded/wobbly look)
-- Pure black on light backgrounds (uses existing `readableInk` for contrast)
-- Each shape sits centered inside the cell with consistent padding
+The renderer registry in `src/lib/symbol-paths.ts` only supports straight line segments today (used by canvas, SVG palette preview, and PDF export — all of which call `pdf.line` / `<line>`). The new `tbl` glyph is three cubic Béziers, so I'll sample each curve into a short polyline (~16 segments per curve = 48 segments total). This keeps the renderer model unchanged and produces visually smooth curves in canvas, SVG, and PDF.
 
-## Shape specs (matching the reference chart)
+## Changes
 
-```text
- k2tog     ssk      k3tog     sssk      s2kp
-   /        \        /|        |\        /|\
-  /          \      / |        | \      / | \
-                                          |
-```
-
-- **k2tog** — single diagonal from top-right to bottom-left
-- **ssk** — single diagonal from top-left to bottom-right (mirror)
-- **k3tog** — k2tog diagonal + short vertical bar on the right at top
-- **sssk** — ssk diagonal + short vertical bar on the left at top
-- **s2kp** — central vertical bar with two diagonals splaying from its top down-left and down-right (the "Λ with a stem" shape)
-
-## Technical changes
-
-### 1. New file: `src/lib/symbol-paths.ts`
-Single source of truth describing each custom symbol as a list of line segments in a normalized 0–1 box:
-```ts
-export type Segment = { x1:number; y1:number; x2:number; y2:number };
-export const SYMBOL_PATHS: Record<string, Segment[]> = {
-  k2tog: [{x1:0.85,y1:0.15,x2:0.15,y2:0.85}],
-  ssk:   [{x1:0.15,y1:0.15,x2:0.85,y2:0.85}],
-  k3tog: [/* diagonal + right vertical */],
-  sssk:  [/* diagonal + left vertical */],
-  s2kp:  [/* center vertical + two diagonals from top */],
-};
-```
-Plus two helpers:
-- `drawSymbolCanvas(ctx, cx, cy, size, color)` — renders via canvas 2D
-- `symbolSvgPaths(id, size)` — returns `<line>` props for inline SVG
+### 1. `src/lib/symbol-paths.ts`
+- Add a small helper `sampleCubic(p0, p1, p2, p3, steps)` that returns an array of `Segment`s approximating a cubic Bézier in normalized 0–1 coordinates (input coords given in the original 0–100 space and divided by 100).
+- Add a `tbl` entry to `SYMBOL_PATHS` built from the three reference paths:
+  - Top arc: `M5,30  C30,0  70,0  95,30`
+  - Lower-left curve: `M5,30  C5,40  5,80  95,95`
+  - Lower-right curve: `M95,30  C95,40  95,80  5,95`
+- Each curve sampled with 16 steps for smoothness.
 
 ### 2. `src/lib/symbols.ts`
-Add optional `draw?: string` field to `StitchSymbol`. Set `draw: "k2tog"` etc. on the 5 decrease entries (in both `STITCH_SYMBOLS` and `SYMBOL_LIBRARY`). Leave `glyph` as a harmless fallback char.
+- Mark `tbl` as drawable by adding `draw: "tbl"` to the `tbl` entry inside `SYMBOL_LIBRARY` → `basic` group (so all three renderers pick up the vector path).
+- Remove the `cdd` entry from `SYMBOL_LIBRARY` → `decreases` group.
 
-### 3. `src/components/PatternCanvas.tsx` (~line 596)
-Before the `fillText` call, branch:
-```ts
-if (sym.draw) { drawSymbolCanvas(ctx, cellCenterX, cellCenterY, cellSize*0.8, ink); continue; }
-```
+## Renderers — no changes needed
 
-### 4. `src/lib/export.ts` (3 sites: ~174, ~483, ~730/864)
-- PNG / transparent PNG exports: same canvas branch as above.
-- PDF export: use `pdf.line(x1,y1,x2,y2)` with `pdf.setLineWidth(...)` per segment, derived from `SYMBOL_PATHS`.
-- Legend swatch (~864): also render the vector (small SVG-equivalent via `pdf.line`) instead of `pdf.text`.
+`PatternCanvas.tsx`, `SymbolPalette.tsx`, and `lib/export.ts` already iterate `SYMBOL_PATHS[id]` as line segments. Sampling the curves into segments means they render correctly everywhere automatically (canvas grid, palette swatch preview, PNG export, PDF export).
 
-### 5. `src/components/SymbolPalette.tsx`
-Update `GlyphDisplay` to check `symbol.draw`. If set, render an inline `<svg viewBox="0 0 100 100">` with `<line>` elements built from `SYMBOL_PATHS[draw]` (×100). Stroke uses `currentColor`, width scales with the `lg`/`sm` size variant.
+## Edge cases
 
-## What stays the same
-- All other symbols (knit, purl dash, purl dot, yo, sl, tbl, no-stitch, increases, cables, texture, custom text) keep their current Unicode glyphs.
-- Symbol ids, labels, names, palette/library structure unchanged → no migration for saved patterns.
+- Any saved patterns that reference `cdd` in the symbol layer will simply render as no symbol after the removal (the lookup returns `null`). That matches existing behavior for unknown ids and avoids a migration. If you'd like, I can instead keep `cdd` in `STITCH_SYMBOLS`/lookup as a hidden legacy entry so old patterns keep their glyph — let me know.
+- The `tbl` glyph fallback (`"Q"`) stays in place but is unused once `draw: "tbl"` is set; renderers prefer the vector path.
+
+## Summary of file edits
+
+- `src/lib/symbol-paths.ts` — add `sampleCubic` helper + `tbl` entry.
+- `src/lib/symbols.ts` — add `draw: "tbl"` to `tbl`; remove `cdd` from the decreases group.

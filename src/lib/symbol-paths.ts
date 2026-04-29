@@ -20,6 +20,31 @@ const MID = 0.5;
 // Short top vertical bar height for k3tog/sssk
 const SHORT_TOP = TOP + (BOT - TOP) * 0.45;
 
+// Sample a cubic Bézier curve into a polyline of `steps` segments.
+// Inputs are in raw 0–100 SVG coordinates; output is normalized to 0–1.
+function sampleCubic(
+  p0: [number, number],
+  p1: [number, number],
+  p2: [number, number],
+  p3: [number, number],
+  steps = 16,
+): Segment[] {
+  const segs: Segment[] = [];
+  const at = (t: number): [number, number] => {
+    const u = 1 - t;
+    const x = u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0];
+    const y = u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1];
+    return [x / 100, y / 100];
+  };
+  let prev = at(0);
+  for (let i = 1; i <= steps; i++) {
+    const next = at(i / steps);
+    segs.push({ x1: prev[0], y1: prev[1], x2: next[0], y2: next[1] });
+    prev = next;
+  }
+  return segs;
+}
+
 // k3tog/sssk shape coordinates (from reference SVG, normalized from 100×100)
 // Reference k3tog: vertical (50,70)-(50,40), right leg (50,40)-(70,70),
 // top diagonal (30,70)-(68,13).
@@ -54,6 +79,13 @@ export const SYMBOL_PATHS: Record<string, Segment[]> = {
     { x1: MID, y1: TOP, x2: MID, y2: BOT },
     { x1: MID, y1: TOP, x2: LEFT, y2: BOT },
     { x1: MID, y1: TOP, x2: RIGHT, y2: BOT },
+  ],
+  // tbl: through back loop — leaf/eye shape from three cubic Bézier curves
+  // (sampled to polylines so all renderers stay segment-based).
+  tbl: [
+    ...sampleCubic([5, 30], [30, 0], [70, 0], [95, 30]),
+    ...sampleCubic([5, 30], [5, 40], [5, 80], [95, 95]),
+    ...sampleCubic([95, 30], [95, 40], [95, 80], [5, 95]),
   ],
 };
 

@@ -176,3 +176,28 @@ export function readableInk(hex: string | null | undefined, fallback = "#1a1a1a"
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return lum > 150 ? "#1a1a1a" : "#fafafa";
 }
+
+// ─── Spanning-symbol runs ────────────────────────────────────────────────
+// Returns contiguous same-id runs in a row for spanning ids (e.g. cxf/cxb).
+// `isSpanning` tells the caller which ids participate; the helper itself
+// stays decoupled from symbol-paths to avoid a cycle.
+export function findSpanningRuns(
+  row: (string | null)[] | undefined,
+  isSpanning: (id: string) => boolean,
+): Array<{ id: string; c0: number; c1: number }> {
+  const runs: Array<{ id: string; c0: number; c1: number }> = [];
+  if (!row) return runs;
+  let i = 0;
+  while (i < row.length) {
+    const id = row[i];
+    if (id && isSpanning(id)) {
+      let j = i + 1;
+      while (j < row.length && row[j] === id) j++;
+      runs.push({ id, c0: i, c1: j - 1 });
+      i = j;
+    } else {
+      i++;
+    }
+  }
+  return runs;
+}

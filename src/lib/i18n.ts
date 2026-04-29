@@ -282,8 +282,8 @@ const en: Dict = {
     footer:
       'Symbols sit on top of background colors. Pick "empty" to erase symbols without changing the cell color.',
     empty: "empty",
-    addTitle: "Add a symbol from the library",
-    addLabel: "Add/Remove",
+    addTitle: "Select symbols from the library",
+    addLabel: "Select",
     removeTitle: (name) => `Remove ${name} from palette`,
     libraryTitle: "Symbol library",
     librarySubtitle: "Click to toggle symbols in your palette.",
@@ -467,8 +467,8 @@ const es: Dict = {
     footer:
       'Los símbolos se superponen al color de fondo. Elige "vacío" para borrar símbolos sin cambiar el color de la celda.',
     empty: "vacío",
-    addTitle: "Añadir símbolo de la biblioteca",
-    addLabel: "Añadir/Quitar",
+    addTitle: "Seleccionar símbolos de la biblioteca",
+    addLabel: "Seleccionar",
     removeTitle: (name) => `Quitar ${name} de la paleta`,
     libraryTitle: "Biblioteca de símbolos",
     librarySubtitle: "Haz clic para activar o desactivar símbolos en tu paleta.",
@@ -653,8 +653,8 @@ const de: Dict = {
     footer:
       'Symbole liegen über den Hintergrundfarben. Wähle "leer", um Symbole zu löschen, ohne die Zellfarbe zu ändern.',
     empty: "leer",
-    addTitle: "Symbol aus der Bibliothek hinzufügen",
-    addLabel: "Hinzu/Entfernen",
+    addTitle: "Symbole aus der Bibliothek auswählen",
+    addLabel: "Auswählen",
     removeTitle: (name) => `${name} aus Palette entfernen`,
     libraryTitle: "Symbolbibliothek",
     librarySubtitle: "Klicke, um Symbole in deiner Palette ein- oder auszuschalten.",
@@ -838,8 +838,8 @@ const pl: Dict = {
     footer:
       'Symbole znajdują się nad kolorami tła. Wybierz "puste", aby usunąć symbole bez zmiany koloru komórki.',
     empty: "puste",
-    addTitle: "Dodaj symbol z biblioteki",
-    addLabel: "Dodaj/Usuń",
+    addTitle: "Wybierz symbole z biblioteki",
+    addLabel: "Wybierz",
     removeTitle: (name) => `Usuń ${name} z palety`,
     libraryTitle: "Biblioteka symboli",
     librarySubtitle: "Kliknij, aby włączyć lub wyłączyć symbol w palecie.",

@@ -590,7 +590,32 @@ export function PatternCanvas({
       const sRow = symbols[r];
       const cRow = grid[r];
       if (!sRow) continue;
+      // Find spanning runs (cables) and render them as one stretched shape.
+      const runs = findSpanningRuns(sRow, isSpanningDraw);
+      const spanned = new Set<number>();
+      for (const run of runs) {
+        // Pick ink against the darkest bg in the run for legibility.
+        let darkestBg: string | null = null;
+        let darkestLum = Infinity;
+        for (let c = run.c0; c <= run.c1; c++) {
+          const bg = cRow?.[c] ?? emptyFill;
+          const m = /^#([0-9a-f]{6})$/i.exec(bg ?? "");
+          let lum = 255;
+          if (m) {
+            const v = parseInt(m[1], 16);
+            lum = 0.2126 * ((v >> 16) & 255) + 0.7152 * ((v >> 8) & 255) + 0.0722 * (v & 255);
+          }
+          if (lum < darkestLum) { darkestLum = lum; darkestBg = bg; }
+          spanned.add(c);
+        }
+        const ink = readableInk(darkestBg);
+        const x0 = run.c0 * cellW;
+        const y0 = r * cellH;
+        const widthPx = (run.c1 - run.c0 + 1) * cellW;
+        drawSpanningSymbol(ctx, run.id, x0, y0, widthPx, cellH, run.c1 - run.c0 + 1, ink);
+      }
       for (let c = 0; c < cols; c++) {
+        if (spanned.has(c)) continue;
         const id = sRow[c];
         if (!id) continue;
         const sym = getSymbol(id);

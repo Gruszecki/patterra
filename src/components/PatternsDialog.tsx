@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FolderOpen, Save, Trash2, Loader2, LogIn } from "lucide-react";
+import { FolderOpen, Save, Trash2, Loader2, LogIn, Upload } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +33,7 @@ interface Props {
   onSaved: (pattern: SavedPattern) => void;
   onLoad: (pattern: SavedPattern) => void;
   onRequestSignIn: () => void;
+  onImportFromStitchFiddle?: () => void;
 }
 
 function formatDate(ts: number) {
@@ -56,6 +57,7 @@ export function PatternsDialog({
   onSaved,
   onLoad,
   onRequestSignIn,
+  onImportFromStitchFiddle,
 }: Props) {
   const { t } = useI18n();
   const { user } = useAuth();

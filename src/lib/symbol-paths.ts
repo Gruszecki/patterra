@@ -103,9 +103,10 @@ export const SYMBOL_PATHS: Record<string, Segment[]> = {
     { x1: 0.8, y1: 0.0, x2: 0.8, y2: 1.0 },
     { x1: 0.8, y1: 0.4, x2: 0.2, y2: 0.0 },
   ],
-  // bobble (MB): a circle of radius 0.25 centered at (0.5, 0.5),
-  // approximated as a many-sided polygon so it works through the
-  // existing segment-only renderers (canvas/SVG/PDF).
+  // bobble (MB): a filled black circle of radius 0.25 centered at (0.5, 0.5).
+  // Approximated as a 32-sided polygon so segment-based renderers can also
+  // render an outline; renderers that support fills (see FILLED_SYMBOLS) will
+  // fill the polygon as a closed shape instead of stroking it.
   bobble: (() => {
     const segs: Segment[] = [];
     const cx = 0.5;

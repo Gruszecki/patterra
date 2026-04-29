@@ -929,7 +929,7 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
           pdf.setDrawColor(0);
           pdf.setLineWidth(0.9);
           if (FILLED_SYMBOLS.has(s.draw)) {
-            pdf.setFillColor(0);
+            pdf.setFillColor(0, 0, 0);
             const pts: Array<[number, number]> = segs.map((seg) => [
               ox + seg.x1 * sz,
               oy + seg.y1 * sz,

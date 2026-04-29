@@ -281,21 +281,6 @@ export function PatternsDialog({
               </DialogFooter>
             )}
 
-            {!isSave && onImportFromStitchFiddle && (
-              <DialogFooter className="gap-2 sm:gap-2">
-                <Button
-                  variant="outline"
-                  className="rounded-full"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onImportFromStitchFiddle();
-                  }}
-                >
-                  <Upload className="mr-2 h-4 w-4" />
-                  {t.import.button}
-                </Button>
-              </DialogFooter>
-            )}
           </>
         )}
       </DialogContent>

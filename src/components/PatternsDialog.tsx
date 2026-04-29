@@ -178,7 +178,7 @@ export function PatternsDialog({
             {!isSave && onImportFromStitchFiddle && (
               <>
                 <div className="my-1 text-xs uppercase tracking-wider text-muted-foreground">
-                  {t.patterns.orDivider ?? "or"}
+                  {"—"}
                 </div>
                 <Button
                   variant="outline"

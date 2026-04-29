@@ -7,7 +7,7 @@ import { registerUnicodeFont, PDF_FONT_NAME } from "@/lib/pdf-font";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { Guideline } from "@/lib/guidelines";
 import { findSpanningRuns, getSymbol, isCustomSymbol, readableInk } from "@/lib/symbols";
-import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
+import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, FILLED_SYMBOLS, drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
 import { rowSegments } from "@/lib/segments";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { sideForRow } from "@/lib/segments";

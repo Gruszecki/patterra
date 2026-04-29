@@ -11,7 +11,7 @@ import {
   makeCustomSymbol,
   type StitchSymbol,
 } from "@/lib/symbols";
-import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, isSpanningDraw } from "@/lib/symbol-paths";
+import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, isSpanningDraw, isFilledSymbol } from "@/lib/symbol-paths";
 import { Input } from "@/components/ui/input";
 import {
   Popover,

@@ -26,6 +26,7 @@ interface Props {
   onOpenLoad: () => void;
   onSignIn: () => void;
   onExport: () => void;
+  onImport: () => void;
   currentName: string | null;
 }
 

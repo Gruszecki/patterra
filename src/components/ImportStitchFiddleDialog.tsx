@@ -17,9 +17,9 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Replace the active canvas + palette with the imported chart. */
-  onReplace: (result: StitchFiddleImport) => void;
+  onReplace: (result: StitchFiddleImport, fileName?: string) => void;
   /** Save the imported chart as a new pattern (without disturbing the active canvas). */
-  onOpenAsNew: (result: StitchFiddleImport) => void | Promise<void>;
+  onOpenAsNew: (result: StitchFiddleImport, fileName?: string) => void | Promise<void>;
   /** Whether the user is signed in (controls availability of "Save as new"). */
   canSaveAsNew: boolean;
   /** When true, skip the Replace/Save-as-new prompt and just replace. */
@@ -134,7 +134,7 @@ export function ImportStitchFiddleDialog({
 
       // Single file + canvas empty → load it directly (legacy fast-path).
       if (parsed.length === 1 && errs.length === 0 && canvasIsEmpty) {
-        onReplace(parsed[0].result);
+        onReplace(parsed[0].result, parsed[0].fileName);
         onOpenChange(false);
         return;
       }
@@ -149,7 +149,7 @@ export function ImportStitchFiddleDialog({
 
   const handleReplaceSingle = () => {
     if (items.length !== 1) return;
-    onReplace(items[0].result);
+    onReplace(items[0].result, items[0].fileName);
     onOpenChange(false);
   };
 
@@ -158,7 +158,7 @@ export function ImportStitchFiddleDialog({
     setSavingAsNew(true);
     try {
       for (const item of items) {
-        await onOpenAsNew(item.result);
+        await onOpenAsNew(item.result, item.fileName);
       }
       onOpenChange(false);
     } catch (e) {

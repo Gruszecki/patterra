@@ -559,9 +559,16 @@ function Index() {
     [history, t],
   );
 
+  // Strip the .pdf extension and trim — fall back to the i18n default if blank.
+  const nameFromFile = (fileName?: string): string => {
+    if (!fileName) return t.import.defaultImportedName;
+    const base = fileName.replace(/\.pdf$/i, "").trim();
+    return base.length > 0 ? base : t.import.defaultImportedName;
+  };
+
   // Replace the active canvas with an imported Stitch Fiddle chart.
   const handleImportReplace = useCallback(
-    (r: StitchFiddleImport) => {
+    (r: StitchFiddleImport, fileName?: string) => {
       paletteApi.replacePalette(r.palette);
       // Update selectedColor to first non-empty color from import.
       const firstColor = r.palette[0];
@@ -575,7 +582,7 @@ function Index() {
       history.reset({ colors, symbols, guidelines: [] });
       setSelectedGuidelineId(null);
       setCurrentId(null);
-      setCurrentName(t.import.defaultImportedName);
+      setCurrentName(nameFromFile(fileName));
       toast.success(t.import.importedReplaced);
     },
     [history, paletteApi, t],
@@ -583,8 +590,8 @@ function Index() {
 
   // Save an imported chart as a brand-new pattern without touching the active canvas.
   const handleImportAsNew = useCallback(
-    async (r: StitchFiddleImport) => {
-      const name = t.import.defaultImportedName;
+    async (r: StitchFiddleImport, fileName?: string) => {
+      const name = nameFromFile(fileName);
       const importedConfig: CanvasConfig = {
         ...config,
         rows: r.rows,

@@ -48,21 +48,21 @@ function parseHex(hex: string): { r: number; g: number; b: number } | null {
 // when the color is too light (near-white) or unparseable.
 function hoverTintFromColor(color: string): { bg: string; ring: string } {
   const FALLBACK = {
-    bg: "rgba(244, 143, 177, 0.22)",
-    ring: "rgba(244, 143, 177, 0.5)",
+    bg: "rgba(244, 143, 177, 0.4)",
+    ring: "rgba(244, 143, 177, 0.8)",
   };
   const rgb = parseHex(color);
   if (!rgb) return FALLBACK;
   const lum = 0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b;
   if (lum > 235) return FALLBACK;
-  // Lighten by mixing 25% toward white for better visibility on dark cells.
-  const mix = (c: number) => Math.round(c + (255 - c) * 0.25);
+  // Lighten by mixing 10% toward white — keeps the tint vibrant.
+  const mix = (c: number) => Math.round(c + (255 - c) * 0.1);
   const r = mix(rgb.r);
   const g = mix(rgb.g);
   const b = mix(rgb.b);
   return {
-    bg: `rgba(${r}, ${g}, ${b}, 0.22)`,
-    ring: `rgba(${r}, ${g}, ${b}, 0.55)`,
+    bg: `rgba(${r}, ${g}, ${b}, 0.4)`,
+    ring: `rgba(${r}, ${g}, ${b}, 0.8)`,
   };
 }
 
@@ -293,6 +293,7 @@ export function PatternCanvas({
 
   // Drag-paint state.
   const isPaintingRef = useRef(false);
+  const [isPainting, setIsPainting] = useState(false);
   const lastCellRef = useRef<string | null>(null);
 
   // Selection drag state.
@@ -374,6 +375,7 @@ export function PatternCanvas({
   useEffect(() => {
     const stop = () => {
       isPaintingRef.current = false;
+      setIsPainting(false);
       lastCellRef.current = null;
       isSelectingRef.current = false;
       selectAnchorRef.current = null;
@@ -1191,6 +1193,7 @@ export function PatternCanvas({
                   return;
                 }
                 isPaintingRef.current = true;
+                setIsPainting(true);
                 lastCellRef.current = null;
                 lastHoverRef.current = `${r}:${c}`;
                 paintFromEvent(r, c, false);
@@ -1327,8 +1330,8 @@ export function PatternCanvas({
               const tint =
                 tool === "eraser"
                   ? {
-                      bg: "rgba(244, 143, 177, 0.22)",
-                      ring: "rgba(244, 143, 177, 0.5)",
+                      bg: "rgba(244, 143, 177, 0.4)",
+                      ring: "rgba(244, 143, 177, 0.8)",
                     }
                   : hoverTintFromColor(selectedColor);
               return (
@@ -1346,6 +1349,7 @@ export function PatternCanvas({
                       hoverCell &&
                       !pasteMode &&
                       !spaceDown &&
+                      !isPainting &&
                       tool !== "text" &&
                       tool !== "ruler" &&
                       !isMovingRef.current &&

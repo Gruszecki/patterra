@@ -424,7 +424,7 @@ export async function parseStitchFiddlePdf(
       if (visualRow < 0 || visualRow >= totalRows) continue;
       for (let pc = 0; pc < geom.cols; pc++) {
         const absCol = geom.colsAscending ? geom.colMin + pc : geom.colMax - pc;
-        const visualCol = absCol - 1;
+        const visualCol = totalCols - absCol;
         if (visualCol < 0 || visualCol >= totalCols) continue;
         const s = samples[pr][pc];
         if (!s) continue;

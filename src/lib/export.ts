@@ -502,7 +502,33 @@ function renderTilePage(
   for (let r = tile.r0; r < tile.r1; r++) {
     const srow = symbols[r];
     if (!srow) continue;
+    const runs = findSpanningRuns(srow, isSpanningDraw);
+    const spanned = new Set<number>();
+    for (const run of runs) {
+      // Mark spanned columns within tile and skip runs that don't intersect.
+      if (run.c1 < tile.c0 || run.c0 >= tile.c1) continue;
+      for (let c = Math.max(run.c0, tile.c0); c <= Math.min(run.c1, tile.c1 - 1); c++) {
+        spanned.add(c);
+      }
+      let darkestBg: string | null = null;
+      let darkestLum = Infinity;
+      for (let c = run.c0; c <= run.c1; c++) {
+        const bg = grid[r]?.[c] ?? config.backgroundColor;
+        const m = /^#([0-9a-f]{6})$/i.exec(bg ?? "");
+        let lum = 255;
+        if (m) {
+          const v = parseInt(m[1], 16);
+          lum = 0.2126 * ((v >> 16) & 255) + 0.7152 * ((v >> 8) & 255) + 0.0722 * (v & 255);
+        }
+        if (lum < darkestLum) { darkestLum = lum; darkestBg = bg ?? null; }
+      }
+      const ink = readableInk(darkestBg, "#111111");
+      const x0 = chartX + (run.c0 - tile.c0) * cellW;
+      const y0 = chartY + (r - tile.r0) * cellH;
+      drawSpanningSymbol(ctx, run.id, x0, y0, (run.c1 - run.c0 + 1) * cellW, cellH, run.c1 - run.c0 + 1, ink);
+    }
     for (let c = tile.c0; c < tile.c1; c++) {
+      if (spanned.has(c)) continue;
       const sid = srow[c];
       if (!sid) continue;
       const sym = getSymbol(sid);

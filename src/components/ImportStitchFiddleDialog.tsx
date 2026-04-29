@@ -22,6 +22,8 @@ interface Props {
   onOpenAsNew: (result: StitchFiddleImport) => void | Promise<void>;
   /** Whether the user is signed in (controls availability of "Open as new"). */
   canSaveAsNew: boolean;
+  /** When true, skip the Replace/Open-as-new prompt and just replace. */
+  canvasIsEmpty: boolean;
 }
 
 const PREVIEW_MAX = 320;

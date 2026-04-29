@@ -564,6 +564,49 @@ function Index() {
     [history, t],
   );
 
+  // Replace the active canvas with an imported Stitch Fiddle chart.
+  const handleImportReplace = useCallback(
+    (r: StitchFiddleImport) => {
+      paletteApi.replacePalette(r.palette);
+      // Update selectedColor to first non-empty color from import.
+      const firstColor = r.palette[0];
+      if (firstColor) setSelectedColor(firstColor);
+      setConfig((cfg) => ({ ...cfg, rows: r.rows, cols: r.cols }));
+      setSelection(null);
+      setPasteMode(false);
+      setPasteHover(null);
+      const colors = r.grid.map((row) => row.slice());
+      const symbols = makeLayer(r.rows, r.cols);
+      history.reset({ colors, symbols, guidelines: [] });
+      setSelectedGuidelineId(null);
+      setCurrentId(null);
+      setCurrentName(t.import.defaultImportedName);
+      toast.success(t.import.importedReplaced);
+    },
+    [history, paletteApi, t],
+  );
+
+  // Save an imported chart as a brand-new pattern without touching the active canvas.
+  const handleImportAsNew = useCallback(
+    async (r: StitchFiddleImport) => {
+      const name = t.import.defaultImportedName;
+      const importedConfig: CanvasConfig = {
+        ...config,
+        rows: r.rows,
+        cols: r.cols,
+      };
+      const symbols = makeLayer(r.rows, r.cols);
+      const saved = await savePattern({
+        name,
+        config: importedConfig,
+        grid: r.grid,
+        symbols,
+      });
+      toast.success(t.import.importedAsNew(saved.name));
+    },
+    [config, t],
+  );
+
   // Tool selection shortcuts (B/E/F/S/T). Disabled while typing or editing text.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

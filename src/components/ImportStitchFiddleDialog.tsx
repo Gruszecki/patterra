@@ -34,6 +34,7 @@ export function ImportStitchFiddleDialog({
   onReplace,
   onOpenAsNew,
   canSaveAsNew,
+  canvasIsEmpty,
 }: Props) {
   const { t } = useI18n();
   const [parsing, setParsing] = useState(false);

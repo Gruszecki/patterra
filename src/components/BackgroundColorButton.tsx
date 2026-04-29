@@ -29,7 +29,7 @@ export function BackgroundColorButton({ color, onChange }: Props) {
           />
         </label>
       </div>
-      <p className="mt-2 whitespace-nowrap text-[10px] uppercase tracking-wider text-muted-foreground">
+      <p className="mt-2 whitespace-nowrap text-[10px] tracking-wider text-muted-foreground">
         {t.background.hint}
       </p>
     </section>

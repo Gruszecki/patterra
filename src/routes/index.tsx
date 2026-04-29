@@ -5,10 +5,12 @@ import { TopBar } from "@/components/TopBar";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { PatternsDialog } from "@/components/PatternsDialog";
+import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
 import { AuthDialog } from "@/components/AuthDialog";
 import { ExportDialog } from "@/components/ExportDialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
-import { migrateLocalPatterns, type SavedPattern } from "@/lib/patterns";
+import { migrateLocalPatterns, savePattern, type SavedPattern } from "@/lib/patterns";
+import type { StitchFiddleImport } from "@/lib/stitch-fiddle-import";
 import { YARN_PALETTE } from "@/lib/palette";
 import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, getLibrarySymbol, symbolLibraryRank, type StitchSymbol } from "@/lib/symbols";
 import type { LayerMode } from "@/lib/layers";
@@ -79,6 +81,7 @@ function Index() {
   const { user } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
@@ -561,6 +564,49 @@ function Index() {
     [history, t],
   );
 
+  // Replace the active canvas with an imported Stitch Fiddle chart.
+  const handleImportReplace = useCallback(
+    (r: StitchFiddleImport) => {
+      paletteApi.replacePalette(r.palette);
+      // Update selectedColor to first non-empty color from import.
+      const firstColor = r.palette[0];
+      if (firstColor) setSelectedColor(firstColor);
+      setConfig((cfg) => ({ ...cfg, rows: r.rows, cols: r.cols }));
+      setSelection(null);
+      setPasteMode(false);
+      setPasteHover(null);
+      const colors = r.grid.map((row) => row.slice());
+      const symbols = makeLayer(r.rows, r.cols);
+      history.reset({ colors, symbols, guidelines: [] });
+      setSelectedGuidelineId(null);
+      setCurrentId(null);
+      setCurrentName(t.import.defaultImportedName);
+      toast.success(t.import.importedReplaced);
+    },
+    [history, paletteApi, t],
+  );
+
+  // Save an imported chart as a brand-new pattern without touching the active canvas.
+  const handleImportAsNew = useCallback(
+    async (r: StitchFiddleImport) => {
+      const name = t.import.defaultImportedName;
+      const importedConfig: CanvasConfig = {
+        ...config,
+        rows: r.rows,
+        cols: r.cols,
+      };
+      const symbols = makeLayer(r.rows, r.cols);
+      const saved = await savePattern({
+        name,
+        config: importedConfig,
+        grid: r.grid,
+        symbols,
+      });
+      toast.success(t.import.importedAsNew(saved.name));
+    },
+    [config, t],
+  );
+
   // Tool selection shortcuts (B/E/F/S/T). Disabled while typing or editing text.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -686,6 +732,14 @@ function Index() {
         onSaved={handleSaved}
         onLoad={handleLoad}
         onRequestSignIn={() => setAuthOpen(true)}
+        onImportFromStitchFiddle={() => setImportOpen(true)}
+      />
+      <ImportStitchFiddleDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onReplace={handleImportReplace}
+        onOpenAsNew={handleImportAsNew}
+        canSaveAsNew={!!user}
       />
       <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
       <ExportDialog

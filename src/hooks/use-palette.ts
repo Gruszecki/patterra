@@ -93,7 +93,24 @@ export function usePalette() {
     setPalette([...YARN_PALETTE]);
   }, []);
 
-  return { palette, addColor, removeColor, updateColor, resetPalette, normalizeHex };
+  // Replace the entire palette in one step (used by importers, e.g. from a
+  // Stitch Fiddle PDF). De-duplicates, normalizes, and clamps to PALETTE_MAX.
+  const replacePalette = useCallback((colors: string[]) => {
+    const seen = new Set<string>();
+    const cleaned: string[] = [];
+    for (const c of colors) {
+      const hex = normalizeHex(c);
+      if (!hex || seen.has(hex)) continue;
+      seen.add(hex);
+      cleaned.push(hex);
+      if (cleaned.length >= PALETTE_MAX) break;
+    }
+    if (cleaned.length < PALETTE_MIN) return false;
+    setPalette(cleaned);
+    return true;
+  }, []);
+
+  return { palette, addColor, removeColor, updateColor, resetPalette, replacePalette, normalizeHex };
 }
 
 export { normalizeHex };

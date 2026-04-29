@@ -86,13 +86,19 @@ export function ImportStitchFiddleDialog({
     setResult(null);
     try {
       const r = await parseStitchFiddlePdf(file);
+      // If the canvas is empty, skip the prompt and just load the import.
+      if (canvasIsEmpty) {
+        onReplace(r);
+        onOpenChange(false);
+        return;
+      }
       setResult(r);
     } catch (e) {
       setError((e as Error).message || t.import.parseFailed);
     } finally {
       setParsing(false);
     }
-  }, [t]);
+  }, [t, canvasIsEmpty, onReplace, onOpenChange]);
 
   const handleReplace = () => {
     if (!result) return;

@@ -118,7 +118,10 @@ export function ImportStitchFiddleDialog({
       const errs: ParseError[] = [];
       for (const file of files) {
         try {
-          const r = await parseStitchFiddlePdf(file);
+          setProgress({ file: file.name, done: 0, total: 1 });
+          const r = await parseStitchFiddlePdf(file, ({ done, total }) => {
+            setProgress({ file: file.name, done, total });
+          });
           parsed.push({
             id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
             fileName: file.name,
@@ -132,6 +135,7 @@ export function ImportStitchFiddleDialog({
         }
       }
       setParsing(false);
+      setProgress(null);
       setErrors(errs);
 
       // Single file + canvas empty → load it directly (legacy fast-path).

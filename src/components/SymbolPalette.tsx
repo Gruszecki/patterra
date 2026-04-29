@@ -11,7 +11,7 @@ import {
   makeCustomSymbol,
   type StitchSymbol,
 } from "@/lib/symbols";
-import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, isSpanningDraw } from "@/lib/symbol-paths";
+import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, isSpanningDraw, isFilledSymbol } from "@/lib/symbol-paths";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -73,20 +73,28 @@ function GlyphDisplay({
     const px = size === "sm" ? 22 : 28;
     const segs = SYMBOL_PATHS[draw];
     const sw = size === "sm" ? 1.6 : 2;
+    const filled = isFilledSymbol(draw);
     return (
       <svg width={px} height={px} viewBox="0 0 100 100" aria-hidden="true">
-        {segs.map((s, i) => (
-          <line
-            key={i}
-            x1={s.x1 * 100}
-            y1={s.y1 * 100}
-            x2={s.x2 * 100}
-            y2={s.y2 * 100}
-            stroke="currentColor"
-            strokeWidth={sw * (100 / px)}
-            strokeLinecap="butt"
+        {filled ? (
+          <polygon
+            points={segs.map((s) => `${s.x1 * 100},${s.y1 * 100}`).join(" ")}
+            fill="currentColor"
           />
-        ))}
+        ) : (
+          segs.map((s, i) => (
+            <line
+              key={i}
+              x1={s.x1 * 100}
+              y1={s.y1 * 100}
+              x2={s.x2 * 100}
+              y2={s.y2 * 100}
+              stroke="currentColor"
+              strokeWidth={sw * (100 / px)}
+              strokeLinecap="butt"
+            />
+          ))
+        )}
       </svg>
     );
   }

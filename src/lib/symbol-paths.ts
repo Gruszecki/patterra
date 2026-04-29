@@ -103,9 +103,10 @@ export const SYMBOL_PATHS: Record<string, Segment[]> = {
     { x1: 0.8, y1: 0.0, x2: 0.8, y2: 1.0 },
     { x1: 0.8, y1: 0.4, x2: 0.2, y2: 0.0 },
   ],
-  // bobble (MB): a circle of radius 0.25 centered at (0.5, 0.5),
-  // approximated as a many-sided polygon so it works through the
-  // existing segment-only renderers (canvas/SVG/PDF).
+  // bobble (MB): a filled black circle of radius 0.25 centered at (0.5, 0.5).
+  // Approximated as a 32-sided polygon so segment-based renderers can also
+  // render an outline; renderers that support fills (see FILLED_SYMBOLS) will
+  // fill the polygon as a closed shape instead of stroking it.
   bobble: (() => {
     const segs: Segment[] = [];
     const cx = 0.5;
@@ -132,6 +133,15 @@ function flipY(p: [number, number]): [number, number] {
 
 export function hasCustomDraw(id: string | null | undefined): boolean {
   return !!id && id in SYMBOL_PATHS;
+}
+
+// Symbols whose polygon segments form a closed shape that should be FILLED
+// rather than stroked (e.g. the bobble dot). Renderers check this set and
+// either fill the closed path or stroke the segments.
+export const FILLED_SYMBOLS: Set<string> = new Set(["bobble"]);
+
+export function isFilledSymbol(id: string | null | undefined): boolean {
+  return !!id && FILLED_SYMBOLS.has(id);
 }
 
 // ─── Spanning symbols ─────────────────────────────────────────────────────
@@ -253,19 +263,33 @@ export function drawSymbolById(
   if (!segs) return;
   const x0 = cx - size / 2;
   const y0 = cy - size / 2;
+  const filled = FILLED_SYMBOLS.has(id);
   // Stroke width scales with cell; min 1 for crispness on tiny cells.
   const lw = Math.max(1, size * 0.09);
   ctx.save();
   ctx.strokeStyle = color;
+  ctx.fillStyle = color;
   ctx.lineWidth = lw;
   ctx.lineCap = "butt";
   ctx.lineJoin = "miter";
   ctx.beginPath();
-  for (const s of segs) {
-    ctx.moveTo(x0 + s.x1 * size, y0 + s.y1 * size);
-    ctx.lineTo(x0 + s.x2 * size, y0 + s.y2 * size);
+  if (filled) {
+    // Treat segments as a single closed polygon and fill it.
+    if (segs.length > 0) {
+      ctx.moveTo(x0 + segs[0].x1 * size, y0 + segs[0].y1 * size);
+      for (const s of segs) {
+        ctx.lineTo(x0 + s.x2 * size, y0 + s.y2 * size);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else {
+    for (const s of segs) {
+      ctx.moveTo(x0 + s.x1 * size, y0 + s.y1 * size);
+      ctx.lineTo(x0 + s.x2 * size, y0 + s.y2 * size);
+    }
+    ctx.stroke();
   }
-  ctx.stroke();
   ctx.restore();
 }
 

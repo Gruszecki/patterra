@@ -90,7 +90,7 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
     id: "increases",
     name: "Increases",
     symbols: [
-      { id: "m1", label: "m1", name: "Make 1 (1→2)", glyph: "M" },
+      { id: "m1", label: "m1", name: "Make 1 (1→2)", glyph: "M", draw: "m1" },
       { id: "m1l", label: "m1l", name: "Make 1 left (1→2)", glyph: "ML" },
       { id: "m1r", label: "m1r", name: "Make 1 right (1→2)", glyph: "MR" },
       { id: "kfb", label: "kfb", name: "Knit front & back (1→2)", glyph: "kfb" },

@@ -87,7 +87,17 @@ export const SYMBOL_PATHS: Record<string, Segment[]> = {
     ...sampleCubic([30, 30], [30, 45], [40, 60], [80, 95]),
     ...sampleCubic([70, 30], [70, 45], [60, 60], [20, 95]),
   ],
+  // m1: make 1 — vertical mirror of tbl (same coords with y → 100 - y).
+  m1: [
+    ...sampleCubic(flipY([30, 30]), flipY([30, 0]), flipY([70, 0]), flipY([70, 30])),
+    ...sampleCubic(flipY([30, 30]), flipY([30, 45]), flipY([40, 60]), flipY([80, 95])),
+    ...sampleCubic(flipY([70, 30]), flipY([70, 45]), flipY([60, 60]), flipY([20, 95])),
+  ],
 };
+
+function flipY(p: [number, number]): [number, number] {
+  return [p[0], 100 - p[1]];
+}
 
 export function hasCustomDraw(id: string | null | undefined): boolean {
   return !!id && id in SYMBOL_PATHS;

@@ -611,6 +611,7 @@ const es: Dict = {
     dropzoneHint: "Exportación de gráfico de Stitch Fiddle, .pdf",
     notes: "Solo se importa la cuadrícula de colores. Los símbolos, guías y marcadores se ignoran. Mejor con gráficos que tengan números de filas y columnas.",
     parsing: "Leyendo el gráfico…",
+    parsingPage: (done, total) => `Leyendo página ${done} de ${total}…`,
     parseFailed: "No se pudo leer este PDF como un gráfico de Stitch Fiddle.",
     detected: (rows, cols) => `Detectado un gráfico de ${rows} × ${cols}`,
     paletteCount: (n) => `Se encontraron ${n} color${n === 1 ? "" : "es"} en la leyenda`,

@@ -139,7 +139,7 @@ export function SymbolPalette({
 
   // Uniform tile classes — fixed height so text-glyph tiles aren't squeezed.
   const tileBase =
-    "group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 px-1 py-1.5 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] overflow-hidden";
+    "group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 px-1.5 py-1.5 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] overflow-hidden";
 
   return (
     <div className="mx-[0px] my-[4px] py-[0px] px-[4px]">

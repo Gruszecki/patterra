@@ -91,6 +91,7 @@ export function ImportStitchFiddleDialog({
 }: Props) {
   const { t } = useI18n();
   const [parsing, setParsing] = useState(false);
+  const [progress, setProgress] = useState<{ file: string; done: number; total: number } | null>(null);
   const [items, setItems] = useState<ParsedItem[]>([]);
   const [errors, setErrors] = useState<ParseError[]>([]);
   const [savingAsNew, setSavingAsNew] = useState(false);
@@ -102,6 +103,7 @@ export function ImportStitchFiddleDialog({
       setItems([]);
       setErrors([]);
       setParsing(false);
+      setProgress(null);
       setSavingAsNew(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }

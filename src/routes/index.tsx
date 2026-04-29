@@ -657,6 +657,7 @@ function Index() {
         onOpenLoad={openLoad}
         onSignIn={() => setAuthOpen(true)}
         onExport={() => setExportOpen(true)}
+        onImport={() => setImportOpen(true)}
         currentName={currentName}
       />
       <div className="flex flex-1 overflow-hidden">

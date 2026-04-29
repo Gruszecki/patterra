@@ -1,12 +1,16 @@
 // Client-side importer for Stitch Fiddle PDF chart exports.
 //
-// The export typically has two pages:
-//   1. Color legend  — colored swatches + text labels (one per row)
-//   2. Chart         — colored grid with numeric row/column labels on all 4 sides
+// Stitch Fiddle exports a chart either as:
+//   - a single chart page, or
+//   - many tiled pages, each printing a sub-rectangle of the full grid with
+//     the *absolute* row numbers down the side and *absolute* column numbers
+//     across the top/bottom (e.g. cols 141..106 on page 1, 105..70 on page 2,
+//     and rows 196..N on each).
 //
-// We render each page to a canvas with pdf.js, use the PDF's text layer to
-// locate the row/column number ribbons (no OCR needed), then sample each
-// cell's center pixel and snap it to the closest legend color.
+// We render every page, run our chart-locator on each, read the absolute row
+// and column ranges from the printed number ribbons, and stitch the sampled
+// cells into one big grid. A unified palette is built from samples across all
+// pages. Pages without a chart (e.g. legend-only) are skipped.
 
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import pdfjsWorkerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
@@ -26,10 +30,17 @@ export interface StitchFiddleImport {
   cols: number;
   /** Row 0 = top of chart. null = empty (white/background). */
   grid: (string | null)[][];
-  /** Hex colors derived from the legend (ordered as printed). */
+  /** Hex colors derived from the chart (clustered across all pages). */
   palette: string[];
-  /** Optional friendly names from the legend, parallel to `palette`. */
+  /** Friendly names parallel to `palette` (auto-generated). */
   paletteNames: string[];
+}
+
+export interface ParseProgress {
+  /** Pages read so far (1-based). */
+  done: number;
+  /** Total pages in the PDF. */
+  total: number;
 }
 
 const RENDER_SCALE = 2; // upscale for crisper sampling
@@ -169,70 +180,6 @@ async function renderPage(
   return { canvas, data: img.data, width: canvas.width, height: canvas.height, text };
 }
 
-// --- Legend page parsing ----------------------------------------------------
-
-interface LegendEntry {
-  hex: string;
-  name: string;
-}
-
-// Parse the legend page: cluster text items into rows; for each row find the
-// swatch (a non-white rectangle to the left of the text) and sample its color.
-function parseLegend(page: RenderedPage): LegendEntry[] {
-  const items = page.text.slice().sort((a, b) => a.y - b.y);
-  if (items.length === 0) return [];
-
-  // Group items into rows by y-coordinate.
-  type Row = { y: number; items: TextItem[] };
-  const rows: Row[] = [];
-  for (const it of items) {
-    const last = rows[rows.length - 1];
-    if (last && Math.abs(it.y - last.y) < it.h * 0.8) {
-      last.items.push(it);
-      last.y = (last.y + it.y) / 2;
-    } else {
-      rows.push({ y: it.y, items: [it] });
-    }
-  }
-
-  const entries: LegendEntry[] = [];
-  for (const row of rows) {
-    // Skip footer/page-number style rows (very short single-token, near bottom edge).
-    const text = row.items
-      .map((i) => i.str)
-      .join(" ")
-      .trim();
-    if (!text || /^page\s*\d+$/i.test(text) || /designed with/i.test(text)) continue;
-
-    // Find the leftmost text item — swatch sits just to its left, on the same row.
-    const leftmost = row.items.reduce((a, b) => (a.x < b.x ? a : b));
-    const sampleY = Math.round(row.y + leftmost.h * 0.4);
-
-    // Walk left from the text, find the first run of non-white pixels.
-    let foundColor: { r: number; g: number; b: number } | null = null;
-    for (let x = Math.floor(leftmost.x) - 4; x > 0; x--) {
-      const i = (sampleY * page.width + x) * 4;
-      const r = page.data[i], g = page.data[i + 1], b = page.data[i + 2];
-      if (!isNearWhite(r, g, b)) {
-        // Step a few px further into the swatch and average.
-        foundColor = sampleAverage(page.data, page.width, page.height, x - 6, sampleY, 4);
-        break;
-      }
-    }
-    if (!foundColor) continue;
-
-    const name = row.items
-      .slice()
-      .sort((a, b) => a.x - b.x)
-      .map((i) => i.str)
-      .join(" ")
-      .trim();
-    entries.push({ hex: rgbToHex(foundColor.r, foundColor.g, foundColor.b), name });
-  }
-
-  return entries;
-}
-
 // --- Chart page parsing -----------------------------------------------------
 
 interface ChartGeometry {
@@ -241,22 +188,34 @@ interface ChartGeometry {
   top: number;
   right: number;
   bottom: number;
+  /** Number of rows visible on this page. */
   rows: number;
+  /** Number of cols visible on this page. */
   cols: number;
+  /** Absolute row range printed in the side ribbons (1-based, inclusive). */
+  rowMin: number;
+  rowMax: number;
+  /** Absolute column range printed in the top/bottom ribbons (1-based, inclusive). */
+  colMin: number;
+  colMax: number;
+  /** Are row numbers printed top-to-bottom ascending? Stitch Fiddle prints
+   *  them descending (row N at top, row 1 at bottom), so this is normally false. */
+  rowsAscending: boolean;
+  /** Are column numbers printed left-to-right ascending? Stitch Fiddle's main
+   *  charts print them descending; tile pages may print either way. */
+  colsAscending: boolean;
 }
 
-// Find the chart bounding box and dimensions using the printed row/column
-// numbers. Stitch Fiddle prints 1..N on all four sides — top/bottom rows are
-// column numbers, left/right columns are row numbers.
+// Find the chart bounding box and absolute row/column ranges using the
+// printed row/column numbers. Stitch Fiddle prints row numbers down both
+// sides and column numbers across top + bottom; on tiled exports each page
+// shows only its own slice of the full numbering.
 function findChartGeometry(page: RenderedPage): ChartGeometry | null {
   // Numeric text items only.
   const numbers = page.text.filter((t) => /^\d+$/.test(t.str));
   if (numbers.length < 8) return null;
 
-  // The column numbers run along the top and bottom — they share x-positions
-  // across two y-bands. The row numbers run along the left and right — they
-  // share y-positions across two x-bands.
-  // Cluster by y to find the two horizontal "ribbons" (top + bottom number rows).
+  // Cluster by y to find horizontal "ribbons" (top + bottom column-number rows).
   const byY = numbers.slice().sort((a, b) => a.y - b.y);
   type Band = { center: number; items: TextItem[] };
   const yBands: Band[] = [];
@@ -270,7 +229,6 @@ function findChartGeometry(page: RenderedPage): ChartGeometry | null {
       yBands.push({ center: t.y, items: [t] });
     }
   }
-  // Take the two most populous bands as top/bottom column-number ribbons.
   const horizBands = yBands.slice().sort((a, b) => b.items.length - a.items.length).slice(0, 2);
   if (horizBands.length < 2) return null;
   horizBands.sort((a, b) => a.center - b.center);
@@ -296,14 +254,33 @@ function findChartGeometry(page: RenderedPage): ChartGeometry | null {
   const leftBand = vertBands[0];
   const rightBand = vertBands[1];
 
-  // Grid size = max number found in any of the ribbons.
-  const maxIn = (b: Band) => Math.max(...b.items.map((t) => parseInt(t.str, 10)));
-  const cols = Math.max(maxIn(topBand), maxIn(bottomBand));
-  const rows = Math.max(maxIn(leftBand), maxIn(rightBand));
+  // Read absolute number ranges from the ribbons.
+  const colsBand = topBand; // either ribbon works; use top.
+  const rowsBand = leftBand;
+  const colNums = colsBand.items.map((t) => parseInt(t.str, 10));
+  const rowNums = rowsBand.items.map((t) => parseInt(t.str, 10));
+  if (colNums.length < 2 || rowNums.length < 2) return null;
+
+  const colMin = Math.min(...colNums);
+  const colMax = Math.max(...colNums);
+  const rowMin = Math.min(...rowNums);
+  const rowMax = Math.max(...rowNums);
+  const cols = colMax - colMin + 1;
+  const rows = rowMax - rowMin + 1;
   if (rows < 2 || cols < 2) return null;
 
+  // Determine print direction by checking the leftmost vs rightmost item in
+  // each ribbon.
+  const colsAscending = (() => {
+    const sorted = colsBand.items.slice().sort((a, b) => a.x - b.x);
+    return parseInt(sorted[0].str, 10) < parseInt(sorted[sorted.length - 1].str, 10);
+  })();
+  const rowsAscending = (() => {
+    const sorted = rowsBand.items.slice().sort((a, b) => a.y - b.y);
+    return parseInt(sorted[0].str, 10) < parseInt(sorted[sorted.length - 1].str, 10);
+  })();
+
   // Grid bounds: just inside the number ribbons.
-  // Top of grid = bottom of top number band. Bottom of grid = top of bottom number band.
   const topOfGrid = Math.max(...topBand.items.map((t) => t.y + t.h)) + 2;
   const bottomOfGrid = Math.min(...bottomBand.items.map((t) => t.y)) - 2;
   const leftOfGrid = Math.max(...leftBand.items.map((t) => t.x + t.w)) + 2;
@@ -320,40 +297,33 @@ function findChartGeometry(page: RenderedPage): ChartGeometry | null {
     bottom: bottomOfGrid,
     rows,
     cols,
+    rowMin,
+    rowMax,
+    colMin,
+    colMax,
+    rowsAscending,
+    colsAscending,
   };
 }
 
-// Sample each cell's center color, snap to palette. Stitch Fiddle numbers
-// rows from the bottom (row 1 at bottom, row N at top); we return a grid where
-// grid[0] is the visual top row.
-function sampleChart(
+// Sample each cell's average color and return a `rows × cols` grid of raw
+// RGB samples (or null for empty cells), in the page's *visual* order
+// (top-to-bottom, left-to-right in pixel space).
+function sampleChartColors(
   page: RenderedPage,
   geom: ChartGeometry,
-  palette: string[],
-): (string | null)[][] {
+): ({ r: number; g: number; b: number } | null)[][] {
   const cellW = (geom.right - geom.left) / geom.cols;
   const cellH = (geom.bottom - geom.top) / geom.rows;
   const sampleHalf = Math.max(2, Math.min(cellW, cellH) * 0.25);
 
-  const paletteLabs = palette.map((hex) => {
-    const m = /^#?([0-9a-f]{6})$/i.exec(hex);
-    if (!m) return [0, 0, 0] as [number, number, number];
-    const n = parseInt(m[1], 16);
-    return srgbToLab((n >> 16) & 255, (n >> 8) & 255, n & 255);
-  });
-
-  const grid: (string | null)[][] = [];
+  const grid: ({ r: number; g: number; b: number } | null)[][] = [];
   for (let r = 0; r < geom.rows; r++) {
-    const row: (string | null)[] = [];
+    const row: ({ r: number; g: number; b: number } | null)[] = [];
     for (let c = 0; c < geom.cols; c++) {
       const cx = geom.left + (c + 0.5) * cellW;
       const cy = geom.top + (r + 0.5) * cellH;
-      const sample = sampleAverage(page.data, page.width, page.height, cx, cy, sampleHalf);
-      if (!sample) {
-        row.push(null);
-      } else {
-        row.push(snapToPalette(sample, paletteLabs, palette));
-      }
+      row.push(sampleAverage(page.data, page.width, page.height, cx, cy, sampleHalf));
     }
     grid.push(row);
   }
@@ -362,7 +332,16 @@ function sampleChart(
 
 // --- Public entry point -----------------------------------------------------
 
-export async function parseStitchFiddlePdf(file: File | Blob): Promise<StitchFiddleImport> {
+interface PageTile {
+  geom: ChartGeometry;
+  /** Raw color samples in visual (pixel) order, [pageRow][pageCol]. */
+  samples: ({ r: number; g: number; b: number } | null)[][];
+}
+
+export async function parseStitchFiddlePdf(
+  file: File | Blob,
+  onProgress?: (p: ParseProgress) => void,
+): Promise<StitchFiddleImport> {
   const buf = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({
     data: new Uint8Array(buf),
@@ -370,64 +349,93 @@ export async function parseStitchFiddlePdf(file: File | Blob): Promise<StitchFid
   } as Parameters<typeof pdfjsLib.getDocument>[0]).promise;
   if (pdf.numPages < 1) throw new Error("PDF has no pages");
 
-  // The chart is on the last page; the legend (if present) is page 1.
-  const chartPageNum = pdf.numPages;
-  const chartPage = await renderPage(pdf, chartPageNum);
+  // Render every page and try to find a chart on it. Skip pages without one
+  // (e.g. legend-only first page).
+  const tiles: PageTile[] = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    onProgress?.({ done: i, total: pdf.numPages });
+    const rendered = await renderPage(pdf, i);
+    const geom = findChartGeometry(rendered);
+    if (!geom) continue;
+    const samples = sampleChartColors(rendered, geom);
+    tiles.push({ geom, samples });
+  }
 
-  const geometry = findChartGeometry(chartPage);
-  if (!geometry) {
+  if (tiles.length === 0) {
     throw new Error(
       "Couldn't find a Stitch Fiddle chart in this PDF. Make sure it was exported with row & column numbers.",
     );
   }
 
-  // Always derive the palette directly from the chart canvas — the legend
-  // sometimes lists colors that don't appear in the chart, or uses slightly
-  // different swatch tones than the rendered cells.
-  let palette: string[] = [];
-  let paletteNames: string[] = [];
+  // Total pattern size = max printed coordinates across all tiles.
+  const totalRows = Math.max(...tiles.map((t) => t.geom.rowMax));
+  const totalCols = Math.max(...tiles.map((t) => t.geom.colMax));
 
-  if (palette.length === 0) {
-    // Fallback: cluster unique colors from the chart itself.
-    const sampled = new Map<string, { r: number; g: number; b: number; n: number }>();
-    const stepX = (geometry.right - geometry.left) / geometry.cols;
-    const stepY = (geometry.bottom - geometry.top) / geometry.rows;
-    for (let r = 0; r < geometry.rows; r++) {
-      for (let c = 0; c < geometry.cols; c++) {
-        const cx = geometry.left + (c + 0.5) * stepX;
-        const cy = geometry.top + (r + 0.5) * stepY;
-        const s = sampleAverage(chartPage.data, chartPage.width, chartPage.height, cx, cy, 3);
+  // Build a unified palette by quantizing all non-empty samples and ranking
+  // by frequency. This gives us a single palette to snap every page against.
+  const buckets = new Map<string, { r: number; g: number; b: number; n: number }>();
+  for (const tile of tiles) {
+    for (const row of tile.samples) {
+      for (const s of row) {
         if (!s) continue;
-        // Quantize to 32-step buckets to merge near-identical colors.
         const key = `${Math.round(s.r / 16) * 16},${Math.round(s.g / 16) * 16},${Math.round(s.b / 16) * 16}`;
-        const ex = sampled.get(key);
+        const ex = buckets.get(key);
         if (ex) {
           ex.r += s.r; ex.g += s.g; ex.b += s.b; ex.n++;
         } else {
-          sampled.set(key, { r: s.r, g: s.g, b: s.b, n: 1 });
+          buckets.set(key, { r: s.r, g: s.g, b: s.b, n: 1 });
         }
       }
     }
-    const ranked = Array.from(sampled.values())
-      .sort((a, b) => b.n - a.n)
-      .slice(0, 24)
-      .map((c) => rgbToHex(c.r / c.n, c.g / c.n, c.b / c.n));
-    palette = ranked;
-    paletteNames = ranked.map((_, i) => `Color ${i + 1}`);
   }
+  const palette = Array.from(buckets.values())
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 24)
+    .map((c) => rgbToHex(c.r / c.n, c.g / c.n, c.b / c.n));
 
   if (palette.length === 0) {
     throw new Error("Couldn't extract any colors from the chart.");
   }
+  const paletteNames = palette.map((_, i) => `Color ${i + 1}`);
+  const paletteLabs: [number, number, number][] = palette.map((hex) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+    if (!m) return [0, 0, 0];
+    const n = parseInt(m[1], 16);
+    return srgbToLab((n >> 16) & 255, (n >> 8) & 255, n & 255);
+  });
 
-  // Stitch Fiddle prints row 1 at the bottom — the visual top row corresponds
-  // to row N. Our internal grid uses row 0 = visual top, so sampleChart already
-  // matches that orientation (we sample top-to-bottom in pixel space).
-  const grid = sampleChart(chartPage, geometry, palette);
+  // Allocate the full grid (row 0 = visual top of pattern). Stitch Fiddle
+  // numbers rows from the bottom: absolute row N is the visual top, absolute
+  // row 1 is the visual bottom. Convert with: visualRow = totalRows - absRow.
+  // Columns: column 1 is visually leftmost, so visualCol = absCol - 1.
+  const grid: (string | null)[][] = Array.from({ length: totalRows }, () =>
+    Array<string | null>(totalCols).fill(null),
+  );
+
+  for (const tile of tiles) {
+    const { geom, samples } = tile;
+    for (let pr = 0; pr < geom.rows; pr++) {
+      // Page row pr is at visual y = pr (top of the page = pr 0). The absolute
+      // row number printed at that visual position depends on rowsAscending:
+      //  - descending (default Stitch Fiddle): pr 0 → rowMax, pr last → rowMin
+      //  - ascending: pr 0 → rowMin, pr last → rowMax
+      const absRow = geom.rowsAscending ? geom.rowMin + pr : geom.rowMax - pr;
+      const visualRow = totalRows - absRow; // 0-based, top of full pattern = 0
+      if (visualRow < 0 || visualRow >= totalRows) continue;
+      for (let pc = 0; pc < geom.cols; pc++) {
+        const absCol = geom.colsAscending ? geom.colMin + pc : geom.colMax - pc;
+        const visualCol = absCol - 1;
+        if (visualCol < 0 || visualCol >= totalCols) continue;
+        const s = samples[pr][pc];
+        if (!s) continue;
+        grid[visualRow][visualCol] = snapToPalette(s, paletteLabs, palette);
+      }
+    }
+  }
 
   return {
-    rows: geometry.rows,
-    cols: geometry.cols,
+    rows: totalRows,
+    cols: totalCols,
     grid,
     palette,
     paletteNames,

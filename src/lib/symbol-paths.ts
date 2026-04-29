@@ -263,19 +263,33 @@ export function drawSymbolById(
   if (!segs) return;
   const x0 = cx - size / 2;
   const y0 = cy - size / 2;
+  const filled = FILLED_SYMBOLS.has(id);
   // Stroke width scales with cell; min 1 for crispness on tiny cells.
   const lw = Math.max(1, size * 0.09);
   ctx.save();
   ctx.strokeStyle = color;
+  ctx.fillStyle = color;
   ctx.lineWidth = lw;
   ctx.lineCap = "butt";
   ctx.lineJoin = "miter";
   ctx.beginPath();
-  for (const s of segs) {
-    ctx.moveTo(x0 + s.x1 * size, y0 + s.y1 * size);
-    ctx.lineTo(x0 + s.x2 * size, y0 + s.y2 * size);
+  if (filled) {
+    // Treat segments as a single closed polygon and fill it.
+    if (segs.length > 0) {
+      ctx.moveTo(x0 + segs[0].x1 * size, y0 + segs[0].y1 * size);
+      for (const s of segs) {
+        ctx.lineTo(x0 + s.x2 * size, y0 + s.y2 * size);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else {
+    for (const s of segs) {
+      ctx.moveTo(x0 + s.x1 * size, y0 + s.y1 * size);
+      ctx.lineTo(x0 + s.x2 * size, y0 + s.y2 * size);
+    }
+    ctx.stroke();
   }
-  ctx.stroke();
   ctx.restore();
 }
 

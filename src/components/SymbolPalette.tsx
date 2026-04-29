@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ban, Check, Plus, Type } from "lucide-react";
+import { Ban, Check, Type } from "lucide-react";
 import {
   getSymbol,
   EMPTY_SYMBOL_ID,

@@ -200,7 +200,7 @@ export function SymbolPalette({
                 aria-label={t.symbols.addTitle}
                 className={`${tileBase} border-dashed border-border/60 bg-card/40 text-muted-foreground hover:border-primary/40 hover:text-primary`}
               >
-                <Plus className="h-5 w-5" />
+                <span className="font-mono text-base font-bold leading-none">+/−</span>
                 <span className="text-[10px] font-medium">{t.symbols.addLabel}</span>
               </button>
             </PopoverTrigger>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, Upload, FileWarning, FilePlus2, Replace } from "lucide-react";
+import { Loader2, Upload, FileWarning, FilePlus2, Replace, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -20,49 +20,42 @@ interface Props {
   onReplace: (result: StitchFiddleImport) => void;
   /** Save the imported chart as a new pattern (without disturbing the active canvas). */
   onOpenAsNew: (result: StitchFiddleImport) => void | Promise<void>;
-  /** Whether the user is signed in (controls availability of "Open as new"). */
+  /** Whether the user is signed in (controls availability of "Save as new"). */
   canSaveAsNew: boolean;
-  /** When true, skip the Replace/Open-as-new prompt and just replace. */
+  /** When true, skip the Replace/Save-as-new prompt and just replace. */
   canvasIsEmpty: boolean;
 }
 
-const PREVIEW_MAX = 320;
+const PREVIEW_MAX = 240;
+const THUMB_MAX = 96;
 
-export function ImportStitchFiddleDialog({
-  open,
-  onOpenChange,
-  onReplace,
-  onOpenAsNew,
-  canSaveAsNew,
-  canvasIsEmpty,
-}: Props) {
-  const { t } = useI18n();
-  const [parsing, setParsing] = useState(false);
-  const [result, setResult] = useState<StitchFiddleImport | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [savingAsNew, setSavingAsNew] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+interface ParsedItem {
+  id: string;
+  fileName: string;
+  result: StitchFiddleImport;
+}
 
-  // Reset when closed.
+interface ParseError {
+  fileName: string;
+  message: string;
+}
+
+function ChartPreview({
+  result,
+  size,
+  className,
+}: {
+  result: StitchFiddleImport;
+  size: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (!open) {
-      setResult(null);
-      setError(null);
-      setParsing(false);
-      setSavingAsNew(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-  }, [open]);
-
-  // Render preview to canvas whenever a result lands.
-  useEffect(() => {
-    if (!result) return;
-    const cvs = previewCanvasRef.current;
+    const cvs = ref.current;
     if (!cvs) return;
     const cellSize = Math.max(
-      2,
-      Math.floor(Math.min(PREVIEW_MAX / result.cols, PREVIEW_MAX / result.rows)),
+      1,
+      Math.floor(Math.min(size / result.cols, size / result.rows)),
     );
     cvs.width = result.cols * cellSize;
     cvs.height = result.rows * cellSize;
@@ -78,39 +71,95 @@ export function ImportStitchFiddleDialog({
         ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
       }
     }
-  }, [result]);
+  }, [result, size]);
+  return (
+    <canvas
+      ref={ref}
+      className={className}
+      style={{ imageRendering: "pixelated", maxWidth: size, maxHeight: size }}
+    />
+  );
+}
 
-  const handleFile = useCallback(async (file: File) => {
-    setParsing(true);
-    setError(null);
-    setResult(null);
-    try {
-      const r = await parseStitchFiddlePdf(file);
-      // If the canvas is empty, skip the prompt and just load the import.
-      if (canvasIsEmpty) {
-        onReplace(r);
+export function ImportStitchFiddleDialog({
+  open,
+  onOpenChange,
+  onReplace,
+  onOpenAsNew,
+  canSaveAsNew,
+  canvasIsEmpty,
+}: Props) {
+  const { t } = useI18n();
+  const [parsing, setParsing] = useState(false);
+  const [items, setItems] = useState<ParsedItem[]>([]);
+  const [errors, setErrors] = useState<ParseError[]>([]);
+  const [savingAsNew, setSavingAsNew] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Reset when closed.
+  useEffect(() => {
+    if (!open) {
+      setItems([]);
+      setErrors([]);
+      setParsing(false);
+      setSavingAsNew(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }, [open]);
+
+  const handleFiles = useCallback(
+    async (files: File[]) => {
+      if (files.length === 0) return;
+      setParsing(true);
+      setErrors([]);
+      const parsed: ParsedItem[] = [];
+      const errs: ParseError[] = [];
+      for (const file of files) {
+        try {
+          const r = await parseStitchFiddlePdf(file);
+          parsed.push({
+            id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
+            fileName: file.name,
+            result: r,
+          });
+        } catch (e) {
+          errs.push({
+            fileName: file.name,
+            message: (e as Error).message || t.import.parseFailed,
+          });
+        }
+      }
+      setParsing(false);
+      setErrors(errs);
+
+      // Single file + canvas empty → load it directly (legacy fast-path).
+      if (parsed.length === 1 && errs.length === 0 && canvasIsEmpty) {
+        onReplace(parsed[0].result);
         onOpenChange(false);
         return;
       }
-      setResult(r);
-    } catch (e) {
-      setError((e as Error).message || t.import.parseFailed);
-    } finally {
-      setParsing(false);
-    }
-  }, [t, canvasIsEmpty, onReplace, onOpenChange]);
+      setItems(parsed);
+    },
+    [t, canvasIsEmpty, onReplace, onOpenChange],
+  );
 
-  const handleReplace = () => {
-    if (!result) return;
-    onReplace(result);
+  const removeItem = (id: string) => {
+    setItems((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const handleReplaceSingle = () => {
+    if (items.length !== 1) return;
+    onReplace(items[0].result);
     onOpenChange(false);
   };
 
-  const handleSaveAsNew = async () => {
-    if (!result) return;
+  const handleSaveAllAsNew = async () => {
+    if (items.length === 0) return;
     setSavingAsNew(true);
     try {
-      await onOpenAsNew(result);
+      for (const item of items) {
+        await onOpenAsNew(item.result);
+      }
       onOpenChange(false);
     } catch (e) {
       toast.error((e as Error).message);
@@ -118,6 +167,15 @@ export function ImportStitchFiddleDialog({
       setSavingAsNew(false);
     }
   };
+
+  const reset = () => {
+    setItems([]);
+    setErrors([]);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const showResults = items.length > 0;
+  const isMulti = items.length > 1;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -130,7 +188,7 @@ export function ImportStitchFiddleDialog({
           <DialogDescription>{t.import.description}</DialogDescription>
         </DialogHeader>
 
-        {!result && !parsing && (
+        {!showResults && !parsing && (
           <div className="space-y-3">
             <label
               htmlFor="stitch-fiddle-pdf"
@@ -145,16 +203,26 @@ export function ImportStitchFiddleDialog({
               id="stitch-fiddle-pdf"
               type="file"
               accept="application/pdf,.pdf"
+              multiple
               className="sr-only"
               onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleFile(f);
+                const fs = Array.from(e.target.files ?? []);
+                if (fs.length) handleFiles(fs);
               }}
             />
-            {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                <FileWarning className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <p>{error}</p>
+            {errors.length > 0 && (
+              <div className="space-y-1.5">
+                {errors.map((err, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                  >
+                    <FileWarning className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <p className="min-w-0 break-words">
+                      <span className="font-medium">{err.fileName}:</span> {err.message}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
             <p className="text-[11px] leading-relaxed text-muted-foreground">
@@ -170,36 +238,35 @@ export function ImportStitchFiddleDialog({
           </div>
         )}
 
-        {result && (
-          <div className="space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        {showResults && !isMulti && (
+          <div className="min-w-0 space-y-4">
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start">
               <div className="flex shrink-0 items-center justify-center rounded-xl border border-border/60 bg-card/40 p-2">
-                <canvas
-                  ref={previewCanvasRef}
-                  className="rounded-md"
-                  style={{ imageRendering: "pixelated", maxWidth: PREVIEW_MAX, maxHeight: PREVIEW_MAX }}
-                />
+                <ChartPreview result={items[0].result} size={PREVIEW_MAX} className="rounded-md" />
               </div>
               <div className="min-w-0 flex-1 space-y-2">
+                <p className="truncate text-xs text-muted-foreground" title={items[0].fileName}>
+                  {items[0].fileName}
+                </p>
                 <p className="text-sm font-medium text-foreground">
-                  {t.import.detected(result.rows, result.cols)}
+                  {t.import.detected(items[0].result.rows, items[0].result.cols)}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {t.import.paletteCount(result.palette.length)}
+                  {t.import.paletteCount(items[0].result.palette.length)}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {result.palette.map((hex, i) => (
+                <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto pr-1">
+                  {items[0].result.palette.map((hex, i) => (
                     <div
                       key={i}
-                      className="flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2 py-1 text-[11px]"
-                      title={result.paletteNames[i] ?? hex}
+                      className="flex max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2 py-1 text-[11px]"
+                      title={items[0].result.paletteNames[i] ?? hex}
                     >
                       <span
-                        className="inline-block h-3 w-3 rounded-full border border-border/60"
+                        className="inline-block h-3 w-3 shrink-0 rounded-full border border-border/60"
                         style={{ background: hex }}
                       />
-                      <span className="font-mono text-muted-foreground">
-                        {result.paletteNames[i] || hex}
+                      <span className="truncate font-mono text-muted-foreground">
+                        {items[0].result.paletteNames[i] || hex}
                       </span>
                     </div>
                   ))}
@@ -207,23 +274,31 @@ export function ImportStitchFiddleDialog({
               </div>
             </div>
 
-            <DialogFooter className="gap-2 sm:gap-2">
-              <Button
-                variant="outline"
-                className="rounded-full"
-                onClick={() => {
-                  setResult(null);
-                  setError(null);
-                  if (fileInputRef.current) fileInputRef.current.value = "";
-                }}
-              >
+            {errors.length > 0 && (
+              <div className="space-y-1.5">
+                {errors.map((err, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                  >
+                    <FileWarning className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <p className="min-w-0 break-words">
+                      <span className="font-medium">{err.fileName}:</span> {err.message}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <DialogFooter className="flex-wrap gap-2 sm:gap-2">
+              <Button variant="outline" className="rounded-full" onClick={reset}>
                 {t.import.chooseDifferent}
               </Button>
               {canSaveAsNew && (
                 <Button
                   variant="outline"
                   className="rounded-full"
-                  onClick={handleSaveAsNew}
+                  onClick={handleSaveAllAsNew}
                   disabled={savingAsNew}
                 >
                   {savingAsNew ? (
@@ -234,10 +309,90 @@ export function ImportStitchFiddleDialog({
                   {t.import.openAsNew}
                 </Button>
               )}
-              <Button className="rounded-full" onClick={handleReplace}>
+              <Button className="rounded-full" onClick={handleReplaceSingle}>
                 <Replace className="mr-2 h-4 w-4" />
                 {t.import.replaceCanvas}
               </Button>
+            </DialogFooter>
+          </div>
+        )}
+
+        {showResults && isMulti && (
+          <div className="min-w-0 space-y-4">
+            <p className="text-sm font-medium text-foreground">
+              {items.length} {items.length === 1 ? "file" : "files"} ready
+            </p>
+            <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+              {items.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card/40 p-2"
+                >
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md bg-card/60">
+                    <ChartPreview result={item.result} size={THUMB_MAX} className="rounded-sm" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground" title={item.fileName}>
+                      {item.fileName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t.import.detected(item.result.rows, item.result.cols)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t.import.paletteCount(item.result.palette.length)}
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="shrink-0 rounded-full"
+                    onClick={() => removeItem(item.id)}
+                    aria-label="Remove"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+
+            {errors.length > 0 && (
+              <div className="space-y-1.5">
+                {errors.map((err, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                  >
+                    <FileWarning className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <p className="min-w-0 break-words">
+                      <span className="font-medium">{err.fileName}:</span> {err.message}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <DialogFooter className="flex-wrap gap-2 sm:gap-2">
+              <Button variant="outline" className="rounded-full" onClick={reset}>
+                {t.import.chooseDifferent}
+              </Button>
+              {canSaveAsNew ? (
+                <Button
+                  className="rounded-full"
+                  onClick={handleSaveAllAsNew}
+                  disabled={savingAsNew}
+                >
+                  {savingAsNew ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <FilePlus2 className="mr-2 h-4 w-4" />
+                  )}
+                  {t.import.openAsNew}
+                </Button>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {t.import.notes}
+                </p>
+              )}
             </DialogFooter>
           </div>
         )}

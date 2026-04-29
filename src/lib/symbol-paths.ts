@@ -122,51 +122,39 @@ export function hasCustomDraw(id: string | null | undefined): boolean {
 // passes over (front = left-over-right, back = right-over-left). The over
 // strand is drawn as one continuous curve; the under strand has a small gap
 // at the crossover (x = N/2) to indicate it passes behind.
+// Reference shape (per user spec, viewBox 0..100 × 0..100):
+//   line (0,0)   → (50,100)   — left over-strand (top-left to bottom-center)
+//   line (50,0)  → (100,100)  — right over-strand (top-center to bottom-right)
+//   line (0,100) → (25,50)    — left under-stub (bottom-left up toward center)
+//   line (100,0) → (75,50)    — right under-stub (top-right down toward center)
+// For N>1 cells, x-coordinates scale proportionally so the shape stretches
+// across the full run width while keeping the same visual proportions.
 function buildCable(n: number, side: "front" | "back"): Segment[] {
   const N = Math.max(1, n);
-  const yTop = 0.1;
-  const yBot = 0.9;
-  const xL = 0.05;
-  const xR = N - 0.05;
-  const mid = N / 2;
-  const yMid = 0.5;
-  // Crossover gap (in N-units) for the "under" strand at the center.
-  const gap = Math.min(0.12, N * 0.12);
-  const xGapL = mid - gap;
-  const xGapR = mid + gap;
-  // Interpolate y on a straight line between (x0,y0) and (x1,y1) at x.
-  const yAt = (x0: number, y0: number, x1: number, y1: number, x: number) =>
-    y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  // Map reference x in [0..100] → [0..N]; reference y in [0..100] → [0..1].
+  const X = (rx: number) => (rx / 100) * N;
+  const Y = (ry: number) => ry / 100;
 
-  // Strand A: top-left → bottom-right (straight line).
-  const aFull: Segment[] = [{ x1: xL, y1: yTop, x2: xR, y2: yBot }];
-  // Strand B: top-right → bottom-left (straight line, broken at center).
-  const bLeft: Segment = {
-    x1: xR, y1: yTop,
-    x2: xGapR, y2: yAt(xR, yTop, xL, yBot, xGapR),
-  };
-  const bRight: Segment = {
-    x1: xGapL, y1: yAt(xR, yTop, xL, yBot, xGapL),
-    x2: xL, y2: yBot,
-  };
-  // Same logic for cutting strand A when it passes behind.
-  const aLeft: Segment = {
-    x1: xL, y1: yTop,
-    x2: xGapL, y2: yAt(xL, yTop, xR, yBot, xGapL),
-  };
-  const aRight: Segment = {
-    x1: xGapR, y1: yAt(xL, yTop, xR, yBot, xGapR),
-    x2: xR, y2: yBot,
-  };
-  const bFull: Segment[] = [{ x1: xR, y1: yTop, x2: xL, y2: yBot }];
+  // Over-strands: two diagonals forming a V meeting at bottom-center,
+  // and an inverted V meeting at top-center — together they look like the
+  // two cable strands that pass in front.
+  const overLeft: Segment  = { x1: X(0),   y1: Y(0),   x2: X(50),  y2: Y(100) };
+  const overRight: Segment = { x1: X(50),  y1: Y(0),   x2: X(100), y2: Y(100) };
+  // Under-stubs: short segments coming from the opposite corners, stopping
+  // before the crossover so the over-strands appear to pass on top.
+  const underLeft: Segment  = { x1: X(0),   y1: Y(100), x2: X(25),  y2: Y(50) };
+  const underRight: Segment = { x1: X(100), y1: Y(0),   x2: X(75),  y2: Y(50) };
 
-  void yMid;
   if (side === "front") {
-    // a (↘) on top, b (↙) broken behind.
-    return [bLeft, bRight, ...aFull];
+    return [underLeft, underRight, overLeft, overRight];
   }
-  // back: b (↙) on top, a (↘) broken behind.
-  return [aLeft, aRight, ...bFull];
+  // back: swap which strands are over vs. under (mirror over Y so the
+  // crossing direction inverts).
+  const flipBack: Segment = { x1: X(0),   y1: Y(100), x2: X(50),  y2: Y(0)   };
+  const flipFwd: Segment  = { x1: X(50),  y1: Y(100), x2: X(100), y2: Y(0)   };
+  const flipUnderL: Segment = { x1: X(0),   y1: Y(0),   x2: X(25),  y2: Y(50) };
+  const flipUnderR: Segment = { x1: X(100), y1: Y(100), x2: X(75),  y2: Y(50) };
+  return [flipUnderL, flipUnderR, flipBack, flipFwd];
 }
 
 export const SPANNING_SYMBOL_DRAWERS: Record<string, (n: number) => Segment[]> = {

@@ -102,14 +102,8 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
     id: "cables",
     name: "Cables (multi-stitch)",
     symbols: [
-      { id: "c2f", label: "C2F", name: "2-st cable, hold front (uses 2 cells)", glyph: "C2F" },
-      { id: "c2b", label: "C2B", name: "2-st cable, hold back (uses 2 cells)", glyph: "C2B" },
-      { id: "c4f", label: "C4F", name: "4-st cable, hold front (uses 4 cells)", glyph: "C4F" },
-      { id: "c4b", label: "C4B", name: "4-st cable, hold back (uses 4 cells)", glyph: "C4B" },
-      { id: "c6f", label: "C6F", name: "6-st cable, hold front (uses 6 cells)", glyph: "C6F" },
-      { id: "c6b", label: "C6B", name: "6-st cable, hold back (uses 6 cells)", glyph: "C6B" },
-      { id: "t2l", label: "T2L", name: "2-st twist left (uses 2 cells)", glyph: "T2L" },
-      { id: "t2r", label: "T2R", name: "2-st twist right (uses 2 cells)", glyph: "T2R" },
+      { id: "cxf", label: "CXF", name: "Cable, hold front (auto-merges adjacent cells)", glyph: "CXF", draw: "cxf" },
+      { id: "cxb", label: "CXB", name: "Cable, hold back (auto-merges adjacent cells)", glyph: "CXB", draw: "cxb" },
     ],
   },
   {

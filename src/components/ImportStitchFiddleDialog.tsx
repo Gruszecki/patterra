@@ -240,7 +240,12 @@ export function ImportStitchFiddleDialog({
         {parsing && (
           <div className="flex flex-col items-center justify-center gap-3 py-10 text-sm text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" />
-            {t.import.parsing}
+            <p>{progress ? t.import.parsingPage(progress.done, progress.total) : t.import.parsing}</p>
+            {progress && (
+              <p className="max-w-full truncate text-xs text-muted-foreground/80" title={progress.file}>
+                {progress.file}
+              </p>
+            )}
           </div>
         )}
 

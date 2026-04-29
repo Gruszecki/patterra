@@ -550,13 +550,30 @@ function Index() {
       setPasteHover(null);
       const colors = p.grid.map((row) => row.slice());
       const sym = p.symbols ? p.symbols.map((row) => row.slice()) : makeLayer(p.config.rows, p.config.cols);
+      // Collect unique colors used in the pattern and replace the palette so
+      // it matches the loaded canvas instead of whatever palette was active.
+      const used: string[] = [];
+      const seen = new Set<string>();
+      for (const row of p.grid) {
+        for (const c of row) {
+          if (!c) continue;
+          const key = c.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          used.push(c);
+        }
+      }
+      if (used.length > 0) {
+        const replaced = paletteApi.replacePalette(used);
+        if (replaced) setSelectedColor(used[0]);
+      }
       history.reset({ colors, symbols: sym, guidelines: [] });
       setSelectedGuidelineId(null);
       setCurrentId(p.id);
       setCurrentName(p.name);
       toast.success(t.toasts.loaded(p.name));
     },
-    [history, t],
+    [history, paletteApi, t],
   );
 
   // Strip the .pdf extension and trim — fall back to the i18n default if blank.

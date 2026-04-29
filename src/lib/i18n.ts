@@ -195,6 +195,24 @@ export type Dict = {
     exportFailed: string;
     defaultName: string;
   };
+  import: {
+    button: string;
+    title: string;
+    description: string;
+    dropzone: string;
+    dropzoneHint: string;
+    notes: string;
+    parsing: string;
+    parseFailed: string;
+    detected: (rows: number, cols: number) => string;
+    paletteCount: (n: number) => string;
+    chooseDifferent: string;
+    openAsNew: string;
+    replaceCanvas: string;
+    importedAsNew: (name: string) => string;
+    importedReplaced: string;
+    defaultImportedName: string;
+  };
 };
 
 const en: Dict = {
@@ -380,6 +398,24 @@ const en: Dict = {
     exportFailed: "Export failed",
     defaultName: "Untitled pattern",
   },
+  import: {
+    button: "Import from Stitch Fiddle",
+    title: "Import from Stitch Fiddle",
+    description: "Drop in a Stitch Fiddle PDF chart export — we'll rebuild the grid and palette here.",
+    dropzone: "Drop a PDF here or click to browse",
+    dropzoneHint: "Stitch Fiddle chart export, .pdf",
+    notes: "Only the colored grid is imported. Symbols, guidelines, and arrow markers are skipped. Best results with charts that have row & column numbers turned on.",
+    parsing: "Reading the chart…",
+    parseFailed: "Couldn't read this PDF as a Stitch Fiddle chart.",
+    detected: (rows, cols) => `Detected a ${rows} × ${cols} chart`,
+    paletteCount: (n) => `Found ${n} color${n === 1 ? "" : "s"} in the legend`,
+    chooseDifferent: "Choose a different file",
+    openAsNew: "Open as new pattern",
+    replaceCanvas: "Replace current canvas",
+    importedAsNew: (name) => `Imported "${name}" into your patterns`,
+    importedReplaced: "Chart imported into the canvas",
+    defaultImportedName: "Imported from Stitch Fiddle",
+  },
 };
 
 const es: Dict = {
@@ -564,6 +600,24 @@ const es: Dict = {
     exportedPng: "PNG exportado",
     exportFailed: "Error al exportar",
     defaultName: "Patrón sin título",
+  },
+  import: {
+    button: "Importar de Stitch Fiddle",
+    title: "Importar de Stitch Fiddle",
+    description: "Suelta un PDF exportado por Stitch Fiddle — reconstruiremos la cuadrícula y la paleta aquí.",
+    dropzone: "Suelta un PDF aquí o haz clic para buscar",
+    dropzoneHint: "Exportación de gráfico de Stitch Fiddle, .pdf",
+    notes: "Solo se importa la cuadrícula de colores. Los símbolos, guías y marcadores se ignoran. Mejor con gráficos que tengan números de filas y columnas.",
+    parsing: "Leyendo el gráfico…",
+    parseFailed: "No se pudo leer este PDF como un gráfico de Stitch Fiddle.",
+    detected: (rows, cols) => `Detectado un gráfico de ${rows} × ${cols}`,
+    paletteCount: (n) => `Se encontraron ${n} color${n === 1 ? "" : "es"} en la leyenda`,
+    chooseDifferent: "Elegir otro archivo",
+    openAsNew: "Abrir como patrón nuevo",
+    replaceCanvas: "Reemplazar el lienzo actual",
+    importedAsNew: (name) => `Se importó «${name}» a tus patrones`,
+    importedReplaced: "Gráfico importado al lienzo",
+    defaultImportedName: "Importado de Stitch Fiddle",
   },
 };
 
@@ -751,6 +805,24 @@ const de: Dict = {
     exportFailed: "Export fehlgeschlagen",
     defaultName: "Unbenanntes Muster",
   },
+  import: {
+    button: "Aus Stitch Fiddle importieren",
+    title: "Aus Stitch Fiddle importieren",
+    description: "Lege ein Stitch-Fiddle-PDF hier ab — wir rekonstruieren das Raster und die Palette.",
+    dropzone: "PDF hier ablegen oder klicken zum Auswählen",
+    dropzoneHint: "Stitch-Fiddle-Chart-Export, .pdf",
+    notes: "Es wird nur das farbige Raster importiert. Symbole, Hilfslinien und Pfeilmarkierungen werden ignoriert. Am besten mit Charts, bei denen Reihen- und Spaltennummern aktiviert sind.",
+    parsing: "Chart wird gelesen…",
+    parseFailed: "Dieses PDF konnte nicht als Stitch-Fiddle-Chart gelesen werden.",
+    detected: (rows, cols) => `Chart mit ${rows} × ${cols} erkannt`,
+    paletteCount: (n) => `${n} Farbe${n === 1 ? "" : "n"} in der Legende gefunden`,
+    chooseDifferent: "Andere Datei wählen",
+    openAsNew: "Als neues Muster öffnen",
+    replaceCanvas: "Aktuelle Leinwand ersetzen",
+    importedAsNew: (name) => `„${name}" zu deinen Mustern importiert`,
+    importedReplaced: "Chart in die Leinwand importiert",
+    defaultImportedName: "Aus Stitch Fiddle importiert",
+  },
 };
 
 const pl: Dict = {
@@ -935,6 +1007,24 @@ const pl: Dict = {
     exportedPng: "PNG wyeksportowany",
     exportFailed: "Eksport nie powiódł się",
     defaultName: "Wzór bez nazwy",
+  },
+  import: {
+    button: "Importuj ze Stitch Fiddle",
+    title: "Importuj ze Stitch Fiddle",
+    description: "Upuść tu plik PDF wyeksportowany ze Stitch Fiddle — odtworzymy siatkę i paletę.",
+    dropzone: "Upuść PDF tutaj lub kliknij, aby wybrać",
+    dropzoneHint: "Eksport wzoru ze Stitch Fiddle, .pdf",
+    notes: "Importowana jest tylko kolorowa siatka. Symbole, linie pomocnicze i strzałki są pomijane. Najlepsze wyniki dla wzorów z włączonymi numerami rzędów i kolumn.",
+    parsing: "Wczytywanie wzoru…",
+    parseFailed: "Nie udało się odczytać tego PDF jako wzoru ze Stitch Fiddle.",
+    detected: (rows, cols) => `Wykryto wzór ${rows} × ${cols}`,
+    paletteCount: (n) => `Znaleziono ${n} ${n === 1 ? "kolor" : "kolorów"} w legendzie`,
+    chooseDifferent: "Wybierz inny plik",
+    openAsNew: "Otwórz jako nowy wzór",
+    replaceCanvas: "Zastąp bieżące płótno",
+    importedAsNew: (name) => `Zaimportowano „${name}" do twoich wzorów`,
+    importedReplaced: "Wzór zaimportowany do płótna",
+    defaultImportedName: "Zaimportowano ze Stitch Fiddle",
   },
 };
 

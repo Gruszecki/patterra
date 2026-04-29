@@ -124,67 +124,49 @@ export function hasCustomDraw(id: string | null | undefined): boolean {
 // at the crossover (x = N/2) to indicate it passes behind.
 function buildCable(n: number, side: "front" | "back"): Segment[] {
   const N = Math.max(1, n);
-  const yTop = 0.08;
-  const yBot = 0.92;
-  const xL = 0.15;
-  const xR = N - 0.15;
+  const yTop = 0.1;
+  const yBot = 0.9;
+  const xL = 0.05;
+  const xR = N - 0.05;
   const mid = N / 2;
-  // Curve handles: pull toward the midpoint to make a smooth S.
-  const handleX = Math.min(0.45 * N, 0.6);
-  // Crossover gap (in N-units). Smaller for narrow runs so the gap is visible.
-  const gap = Math.min(0.18, N * 0.18);
+  const yMid = 0.5;
+  // Crossover gap (in N-units) for the "under" strand at the center.
+  const gap = Math.min(0.12, N * 0.12);
+  const xGapL = mid - gap;
+  const xGapR = mid + gap;
+  // Interpolate y on a straight line between (x0,y0) and (x1,y1) at x.
+  const yAt = (x0: number, y0: number, x1: number, y1: number, x: number) =>
+    y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
 
-  // Strand A: top-left → bottom-right
-  const aP0: [number, number] = [xL, yTop];
-  const aP1: [number, number] = [xL + handleX, yTop];
-  const aP2: [number, number] = [xR - handleX, yBot];
-  const aP3: [number, number] = [xR, yBot];
-
-  // Strand B: top-right → bottom-left
-  const bP0: [number, number] = [xR, yTop];
-  const bP1: [number, number] = [xR - handleX, yTop];
-  const bP2: [number, number] = [xL + handleX, yBot];
-  const bP3: [number, number] = [xL, yBot];
-
-  // Sample with cubic bezier in [0..N]×[0..1] space (sampleCubic divides by
-  // 100, so we pre-multiply to compensate and rescale back).
-  const sampleN = (
-    p0: [number, number], p1: [number, number], p2: [number, number], p3: [number, number],
-    steps: number,
-  ): Segment[] => {
-    const at = (t: number): [number, number] => {
-      const u = 1 - t;
-      const x = u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0];
-      const y = u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1];
-      return [x, y];
-    };
-    const segs: Segment[] = [];
-    let prev = at(0);
-    for (let i = 1; i <= steps; i++) {
-      const next = at(i / steps);
-      segs.push({ x1: prev[0], y1: prev[1], x2: next[0], y2: next[1] });
-      prev = next;
-    }
-    return segs;
+  // Strand A: top-left → bottom-right (straight line).
+  const aFull: Segment[] = [{ x1: xL, y1: yTop, x2: xR, y2: yBot }];
+  // Strand B: top-right → bottom-left (straight line, broken at center).
+  const bLeft: Segment = {
+    x1: xR, y1: yTop,
+    x2: xGapR, y2: yAt(xR, yTop, xL, yBot, xGapR),
   };
+  const bRight: Segment = {
+    x1: xGapL, y1: yAt(xR, yTop, xL, yBot, xGapL),
+    x2: xL, y2: yBot,
+  };
+  // Same logic for cutting strand A when it passes behind.
+  const aLeft: Segment = {
+    x1: xL, y1: yTop,
+    x2: xGapL, y2: yAt(xL, yTop, xR, yBot, xGapL),
+  };
+  const aRight: Segment = {
+    x1: xGapR, y1: yAt(xL, yTop, xR, yBot, xGapR),
+    x2: xR, y2: yBot,
+  };
+  const bFull: Segment[] = [{ x1: xR, y1: yTop, x2: xL, y2: yBot }];
 
-  const steps = Math.max(20, Math.round(24 * N));
-  const aFull = sampleN(aP0, aP1, aP2, aP3, steps);
-  const bFull = sampleN(bP0, bP1, bP2, bP3, steps);
-
-  // Drop segments of the "under" strand that lie within ±gap of x = mid.
-  const cutNearMid = (segs: Segment[]): Segment[] =>
-    segs.filter((s) => {
-      const xc = (s.x1 + s.x2) / 2;
-      return Math.abs(xc - mid) > gap;
-    });
-
+  void yMid;
   if (side === "front") {
-    // Left-leaning strand (a) is on top, b passes behind.
-    return [...cutNearMid(bFull), ...aFull];
+    // a (↘) on top, b (↙) broken behind.
+    return [bLeft, bRight, ...aFull];
   }
-  // back: right-leaning strand (b) is on top, a passes behind.
-  return [...cutNearMid(aFull), ...bFull];
+  // back: b (↙) on top, a (↘) broken behind.
+  return [aLeft, aRight, ...bFull];
 }
 
 export const SPANNING_SYMBOL_DRAWERS: Record<string, (n: number) => Segment[]> = {

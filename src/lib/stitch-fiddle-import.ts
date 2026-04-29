@@ -365,7 +365,10 @@ function sampleChart(
 
 export async function parseStitchFiddlePdf(file: File | Blob): Promise<StitchFiddleImport> {
   const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+  const pdf = await pdfjsLib.getDocument({
+    data: new Uint8Array(buf),
+    disableWorker: true,
+  } as Parameters<typeof pdfjsLib.getDocument>[0]).promise;
   if (pdf.numPages < 1) throw new Error("PDF has no pages");
 
   // The chart is on the last page; the legend (if present) is page 1.

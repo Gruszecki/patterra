@@ -84,8 +84,8 @@ export const SYMBOL_PATHS: Record<string, Segment[]> = {
   // (sampled to polylines so all renderers stay segment-based).
   tbl: [
     ...sampleCubic([30, 30], [30, 0], [70, 0], [70, 30]),
-    ...sampleCubic([30, 30], [30, 40], [40, 50], [80, 95]),
-    ...sampleCubic([70, 30], [70, 40], [60, 50], [20, 95]),
+    ...sampleCubic([30, 30], [30, 45], [40, 60], [80, 95]),
+    ...sampleCubic([70, 30], [70, 45], [60, 60], [20, 95]),
   ],
 };
 

@@ -41,12 +41,12 @@ export function makeCustomSymbol(text: string): string {
 
 export const STITCH_SYMBOLS: StitchSymbol[] = [
   { id: EMPTY_SYMBOL_ID, label: "empty", name: "Empty (erase symbol)", glyph: "" },
-  { id: "k", label: "k", name: "Knit", glyph: "│" },
-  { id: "p", label: "p", name: "Purl (dash)", glyph: "—" },
   { id: "p-dot", label: "p", name: "Purl (dot)", glyph: "·" },
+  { id: "yo", label: "yo", name: "Yarn over", glyph: "○" },
   { id: "k2tog", label: "k2tog", name: "K2 together", glyph: "⋋", draw: "k2tog" },
   { id: "ssk", label: "ssk", name: "Slip slip knit", glyph: "⋌", draw: "ssk" },
-  { id: "yo", label: "yo", name: "Yarn over", glyph: "○" },
+  { id: "cxf", label: "CXF", name: "Cable, hold front (auto-merges adjacent cells)", glyph: "CXF", draw: "cxf" },
+  { id: "cxb", label: "CXB", name: "Cable, hold back (auto-merges adjacent cells)", glyph: "CXB", draw: "cxb" },
 ];
 
 // Extended library of standard knitting chart symbols. Users can add any of

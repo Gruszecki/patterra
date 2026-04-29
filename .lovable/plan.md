@@ -1,44 +1,30 @@
 ## Goal
 
-Ensure every symbol glyph (text glyphs, custom-draw SVGs, and spanning cable SVGs) sits at least 4px away from the border of its palette tile. This keeps the CXF/CXB cables from feeling oversized and gives all symbols consistent breathing room.
+Change the default set of symbols that appear in the active palette on a fresh load so users see exactly: empty, purl (dot), yo, k2tog, ssk, CXF, CXB.
 
-## Change
+The Custom tile and Select tile are special UI tiles rendered by the palette itself (not part of the symbol library), so no change is needed for those — they will continue to appear next to the active symbols as today.
 
-In `src/components/SymbolPalette.tsx`, increase the inner padding of the tile container so glyph content can never touch the tile border.
+## Changes
 
-`tileBase` currently uses `px-1 py-1.5` (4px horizontal, 6px vertical). Bump padding to a minimum of 4px on every side and add a small inner gap between the glyph and its label so neither hugs the edge:
+### `src/lib/symbols.ts`
 
-- Change `px-1 py-1.5` → `p-1.5` (6px all sides — already ≥ 4px).
-- Wrap the glyph itself in a flex-1 centering container with `p-1` (4px) so even tall SVGs (like the 24×48 cable preview) get clipped/scaled inside a 4px-inset region rather than running to the tile edge horizontally.
+Replace the `STITCH_SYMBOLS` default list, which currently is:
 
-Concretely, two adjustments inside `GlyphDisplay`:
-
-1. **Spanning cables (CXF/CXB)** — the SVG is currently 24×48 (lg) / 18×36 (sm). Reduce to fit within the tile minus 8px horizontal margin so it's always ≥ 4px from each side. Use `maxWidth: '100%'` and add `style={{ margin: 4 }}` so the cable shrinks proportionally and never touches the border.
-2. **Other glyphs** — already small (≤ 28px) and centered with the tile's padding, but bump the tile's effective inner padding by changing `px-1` → `px-1.5` (6px) to give text glyphs ≥ 4px clearance too.
-
-## Technical detail
-
-In `src/components/SymbolPalette.tsx`:
-
-```tsx
-// tileBase: bump horizontal padding from px-1 to px-1.5
-const tileBase =
-  "group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 px-1.5 py-1.5 shadow-[var(--shadow-soft)] ... overflow-hidden";
-
-// GlyphDisplay — spanning-symbol branch: cap width and inset by 4px
-return (
-  <svg
-    width={w}
-    height={h}
-    viewBox={`0 0 2 1`}
-    aria-hidden="true"
-    style={{ overflow: "visible", margin: 4, maxWidth: "calc(100% - 8px)" }}
-  >
-    {/* ...lines... */}
-  </svg>
-);
+```text
+empty, k, p (dash), p-dot, k2tog, ssk, yo
 ```
 
-The library popover tile (separate `className` near line 252) already uses `px-1 py-1`; bump it to `px-1.5 py-1.5` for the same 4px-minimum guarantee in the small previews.
+with the new defaults, in canonical library order:
 
-No changes to the canvas/grid renderer or export logic — the 4px clearance is purely a palette/library button concern.
+```text
+empty, p-dot, yo, k2tog, ssk, cxf, cxb
+```
+
+All seven items already exist in `SYMBOL_LIBRARY` (purl-dot in Basic, yo in Basic, k2tog/ssk in Decreases, cxf/cxb in Cables), so we simply re-reference their existing definitions — no new symbol metadata required.
+
+The existing sort by `symbolLibraryRank` in `src/routes/index.tsx` will keep them in a stable order; no change needed there.
+
+## Notes
+
+- Plain knit (`k`) and purl-dash (`p`) are removed from defaults but remain available in the library popover, so users can add them back via the +/− tile.
+- Existing users who have already customized their active palette are unaffected — defaults only apply to fresh sessions / when state hasn't been customized.

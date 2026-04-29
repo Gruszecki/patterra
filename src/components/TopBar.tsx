@@ -136,6 +136,16 @@ export function TopBar({
         </Button>
         <Button
           variant="outline"
+          onClick={onImport}
+          aria-label={t.import.button}
+          title={t.import.button}
+          className="rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
+        >
+          <Upload className="mr-1.5 h-4 w-4" />
+          {t.import.button}
+        </Button>
+        <Button
+          variant="outline"
           onClick={onExport}
           aria-label={t.export.button}
           title={t.export.title}

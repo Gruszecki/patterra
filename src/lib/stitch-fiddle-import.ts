@@ -12,11 +12,14 @@ import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 
 // Run pdf.js entirely on the main thread — avoids needing to ship a separate
 // worker file. PDF chart exports are tiny (1–2 pages), so this is fine.
-type PdfjsConfig = { disableWorker?: boolean; GlobalWorkerOptions?: { workerSrc: string } };
-const pdfjsConfig = pdfjsLib as unknown as PdfjsConfig;
-pdfjsConfig.disableWorker = true;
-if (pdfjsConfig.GlobalWorkerOptions) {
-  pdfjsConfig.GlobalWorkerOptions.workerSrc = "";
+// The pdfjs ESM namespace is frozen, so we can't set `disableWorker` on it
+// directly; instead we pass the option per-call via getDocument({ disableWorker: true }).
+try {
+  if (pdfjsLib.GlobalWorkerOptions) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "";
+  }
+} catch {
+  /* frozen in some bundles — we still pass disableWorker per call below */
 }
 
 export interface StitchFiddleImport {
@@ -362,7 +365,10 @@ function sampleChart(
 
 export async function parseStitchFiddlePdf(file: File | Blob): Promise<StitchFiddleImport> {
   const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+  const pdf = await pdfjsLib.getDocument({
+    data: new Uint8Array(buf),
+    disableWorker: true,
+  } as Parameters<typeof pdfjsLib.getDocument>[0]).promise;
   if (pdf.numPages < 1) throw new Error("PDF has no pages");
 
   // The chart is on the last page; the legend (if present) is page 1.

@@ -83,9 +83,9 @@ export const SYMBOL_PATHS: Record<string, Segment[]> = {
   // tbl: through back loop — leaf/eye shape from three cubic Bézier curves
   // (sampled to polylines so all renderers stay segment-based).
   tbl: [
-    ...sampleCubic([5, 30], [30, 0], [70, 0], [95, 30]),
-    ...sampleCubic([5, 30], [5, 40], [5, 80], [95, 95]),
-    ...sampleCubic([95, 30], [95, 40], [95, 80], [5, 95]),
+    ...sampleCubic([30, 30], [30, 0], [70, 0], [70, 30]),
+    ...sampleCubic([30, 30], [30, 40], [40, 50], [80, 95]),
+    ...sampleCubic([70, 30], [70, 40], [60, 50], [20, 95]),
   ],
 };
 

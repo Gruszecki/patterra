@@ -103,6 +103,27 @@ export const SYMBOL_PATHS: Record<string, Segment[]> = {
     { x1: 0.8, y1: 0.0, x2: 0.8, y2: 1.0 },
     { x1: 0.8, y1: 0.4, x2: 0.2, y2: 0.0 },
   ],
+  // bobble (MB): a circle of radius 0.25 centered at (0.5, 0.5),
+  // approximated as a many-sided polygon so it works through the
+  // existing segment-only renderers (canvas/SVG/PDF).
+  bobble: (() => {
+    const segs: Segment[] = [];
+    const cx = 0.5;
+    const cy = 0.5;
+    const r = 0.25;
+    const N = 32;
+    for (let i = 0; i < N; i++) {
+      const a0 = (i / N) * Math.PI * 2;
+      const a1 = ((i + 1) / N) * Math.PI * 2;
+      segs.push({
+        x1: cx + Math.cos(a0) * r,
+        y1: cy + Math.sin(a0) * r,
+        x2: cx + Math.cos(a1) * r,
+        y2: cy + Math.sin(a1) * r,
+      });
+    }
+    return segs;
+  })(),
 };
 
 function flipY(p: [number, number]): [number, number] {

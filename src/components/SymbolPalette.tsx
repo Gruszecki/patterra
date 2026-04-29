@@ -47,7 +47,13 @@ function GlyphDisplay({
     const segs = SPANNING_SYMBOL_DRAWERS[draw](2);
     const sw = size === "sm" ? 1.6 : 2;
     return (
-      <svg width={w} height={h} viewBox={`0 0 2 1`} aria-hidden="true" style={{ overflow: "visible" }}>
+      <svg
+        width={w}
+        height={h}
+        viewBox={`0 0 2 1`}
+        aria-hidden="true"
+        style={{ overflow: "visible", margin: 4, maxWidth: "calc(100% - 8px)" }}
+      >
         {segs.map((s, i) => (
           <line
             key={i}
@@ -133,7 +139,7 @@ export function SymbolPalette({
 
   // Uniform tile classes — fixed height so text-glyph tiles aren't squeezed.
   const tileBase =
-    "group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 px-1 py-1.5 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] overflow-hidden";
+    "group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 px-1.5 py-1.5 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] overflow-hidden";
 
   return (
     <div className="mx-[0px] my-[4px] py-[0px] px-[4px]">
@@ -249,7 +255,7 @@ export function SymbolPalette({
                               ? t.symbols.removeTitle(sym.name)
                               : sym.name
                           }
-                          className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1 text-card-foreground transition-all overflow-hidden ${
+                          className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1.5 py-1.5 text-card-foreground transition-all overflow-hidden ${
                             added
                               ? "border-primary/60 bg-primary/10 text-primary"
                               : "border-border/60 bg-card/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5"

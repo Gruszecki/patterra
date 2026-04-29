@@ -9,17 +9,16 @@
 // cell's center pixel and snap it to the closest legend color.
 
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
+import pdfjsWorkerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 
-// Run pdf.js entirely on the main thread — avoids needing to ship a separate
-// worker file. PDF chart exports are tiny (1–2 pages), so this is fine.
-// The pdfjs ESM namespace is frozen, so we can't set `disableWorker` on it
-// directly; instead we pass the option per-call via getDocument({ disableWorker: true }).
+// Configure the pdf.js worker. The ESM namespace itself is frozen, but
+// GlobalWorkerOptions is a plain object whose properties we can assign.
 try {
   if (pdfjsLib.GlobalWorkerOptions) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
   }
 } catch {
-  /* frozen in some bundles — we still pass disableWorker per call below */
+  /* if assignment fails, getDocument will throw a clear error */
 }
 
 export interface StitchFiddleImport {

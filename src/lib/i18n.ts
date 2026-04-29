@@ -203,6 +203,7 @@ export type Dict = {
     dropzoneHint: string;
     notes: string;
     parsing: string;
+    parsingPage: (done: number, total: number) => string;
     parseFailed: string;
     detected: (rows: number, cols: number) => string;
     paletteCount: (n: number) => string;
@@ -406,6 +407,7 @@ const en: Dict = {
     dropzoneHint: "Stitch Fiddle chart export, .pdf",
     notes: "Only the colored grid is imported. Symbols, guidelines, and arrow markers are skipped. Best results with charts that have row & column numbers turned on.",
     parsing: "Reading the chart…",
+    parsingPage: (done, total) => `Reading page ${done} of ${total}…`,
     parseFailed: "Couldn't read this PDF as a Stitch Fiddle chart.",
     detected: (rows, cols) => `Detected a ${rows} × ${cols} chart`,
     paletteCount: (n) => `Found ${n} color${n === 1 ? "" : "s"} in the legend`,
@@ -609,6 +611,7 @@ const es: Dict = {
     dropzoneHint: "Exportación de gráfico de Stitch Fiddle, .pdf",
     notes: "Solo se importa la cuadrícula de colores. Los símbolos, guías y marcadores se ignoran. Mejor con gráficos que tengan números de filas y columnas.",
     parsing: "Leyendo el gráfico…",
+    parsingPage: (done, total) => `Leyendo página ${done} de ${total}…`,
     parseFailed: "No se pudo leer este PDF como un gráfico de Stitch Fiddle.",
     detected: (rows, cols) => `Detectado un gráfico de ${rows} × ${cols}`,
     paletteCount: (n) => `Se encontraron ${n} color${n === 1 ? "" : "es"} en la leyenda`,
@@ -813,6 +816,7 @@ const de: Dict = {
     dropzoneHint: "Stitch-Fiddle-Chart-Export, .pdf",
     notes: "Es wird nur das farbige Raster importiert. Symbole, Hilfslinien und Pfeilmarkierungen werden ignoriert. Am besten mit Charts, bei denen Reihen- und Spaltennummern aktiviert sind.",
     parsing: "Chart wird gelesen…",
+    parsingPage: (done, total) => `Seite ${done} von ${total} wird gelesen…`,
     parseFailed: "Dieses PDF konnte nicht als Stitch-Fiddle-Chart gelesen werden.",
     detected: (rows, cols) => `Chart mit ${rows} × ${cols} erkannt`,
     paletteCount: (n) => `${n} Farbe${n === 1 ? "" : "n"} in der Legende gefunden`,
@@ -1016,6 +1020,7 @@ const pl: Dict = {
     dropzoneHint: "Eksport wzoru ze Stitch Fiddle, .pdf",
     notes: "Importowana jest tylko kolorowa siatka. Symbole, linie pomocnicze i strzałki są pomijane. Najlepsze wyniki dla wzorów z włączonymi numerami rzędów i kolumn.",
     parsing: "Wczytywanie wzoru…",
+    parsingPage: (done, total) => `Wczytywanie strony ${done} z ${total}…`,
     parseFailed: "Nie udało się odczytać tego PDF jako wzoru ze Stitch Fiddle.",
     detected: (rows, cols) => `Wykryto wzór ${rows} × ${cols}`,
     paletteCount: (n) => `Znaleziono ${n} ${n === 1 ? "kolor" : "kolorów"} w legendzie`,

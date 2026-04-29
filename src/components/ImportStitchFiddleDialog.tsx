@@ -91,6 +91,7 @@ export function ImportStitchFiddleDialog({
 }: Props) {
   const { t } = useI18n();
   const [parsing, setParsing] = useState(false);
+  const [progress, setProgress] = useState<{ file: string; done: number; total: number } | null>(null);
   const [items, setItems] = useState<ParsedItem[]>([]);
   const [errors, setErrors] = useState<ParseError[]>([]);
   const [savingAsNew, setSavingAsNew] = useState(false);
@@ -102,6 +103,7 @@ export function ImportStitchFiddleDialog({
       setItems([]);
       setErrors([]);
       setParsing(false);
+      setProgress(null);
       setSavingAsNew(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -116,7 +118,10 @@ export function ImportStitchFiddleDialog({
       const errs: ParseError[] = [];
       for (const file of files) {
         try {
-          const r = await parseStitchFiddlePdf(file);
+          setProgress({ file: file.name, done: 0, total: 1 });
+          const r = await parseStitchFiddlePdf(file, ({ done, total }) => {
+            setProgress({ file: file.name, done, total });
+          });
           parsed.push({
             id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
             fileName: file.name,
@@ -130,6 +135,7 @@ export function ImportStitchFiddleDialog({
         }
       }
       setParsing(false);
+      setProgress(null);
       setErrors(errs);
 
       // Single file + canvas empty → load it directly (legacy fast-path).
@@ -234,7 +240,12 @@ export function ImportStitchFiddleDialog({
         {parsing && (
           <div className="flex flex-col items-center justify-center gap-3 py-10 text-sm text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" />
-            {t.import.parsing}
+            <p>{progress ? t.import.parsingPage(progress.done, progress.total) : t.import.parsing}</p>
+            {progress && (
+              <p className="max-w-full truncate text-xs text-muted-foreground/80" title={progress.file}>
+                {progress.file}
+              </p>
+            )}
           </div>
         )}
 

@@ -47,7 +47,13 @@ function GlyphDisplay({
     const segs = SPANNING_SYMBOL_DRAWERS[draw](2);
     const sw = size === "sm" ? 1.6 : 2;
     return (
-      <svg width={w} height={h} viewBox={`0 0 2 1`} aria-hidden="true" style={{ overflow: "visible" }}>
+      <svg
+        width={w}
+        height={h}
+        viewBox={`0 0 2 1`}
+        aria-hidden="true"
+        style={{ overflow: "visible", margin: 4, maxWidth: "calc(100% - 8px)" }}
+      >
         {segs.map((s, i) => (
           <line
             key={i}

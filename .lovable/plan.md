@@ -1,36 +1,44 @@
 ## Goal
 
-1. Remove the `cdd` (Centered double decrease) symbol from the library.
-2. Replace the existing `tbl` (Through back loop) glyph with a new vector drawing — a curved "leaf/eye" shape from three cubic Bézier paths.
+Ensure every symbol glyph (text glyphs, custom-draw SVGs, and spanning cable SVGs) sits at least 4px away from the border of its palette tile. This keeps the CXF/CXB cables from feeling oversized and gives all symbols consistent breathing room.
 
-## Why curves need special handling
+## Change
 
-The renderer registry in `src/lib/symbol-paths.ts` only supports straight line segments today (used by canvas, SVG palette preview, and PDF export — all of which call `pdf.line` / `<line>`). The new `tbl` glyph is three cubic Béziers, so I'll sample each curve into a short polyline (~16 segments per curve = 48 segments total). This keeps the renderer model unchanged and produces visually smooth curves in canvas, SVG, and PDF.
+In `src/components/SymbolPalette.tsx`, increase the inner padding of the tile container so glyph content can never touch the tile border.
 
-## Changes
+`tileBase` currently uses `px-1 py-1.5` (4px horizontal, 6px vertical). Bump padding to a minimum of 4px on every side and add a small inner gap between the glyph and its label so neither hugs the edge:
 
-### 1. `src/lib/symbol-paths.ts`
-- Add a small helper `sampleCubic(p0, p1, p2, p3, steps)` that returns an array of `Segment`s approximating a cubic Bézier in normalized 0–1 coordinates (input coords given in the original 0–100 space and divided by 100).
-- Add a `tbl` entry to `SYMBOL_PATHS` built from the three reference paths:
-  - Top arc: `M5,30  C30,0  70,0  95,30`
-  - Lower-left curve: `M5,30  C5,40  5,80  95,95`
-  - Lower-right curve: `M95,30  C95,40  95,80  5,95`
-- Each curve sampled with 16 steps for smoothness.
+- Change `px-1 py-1.5` → `p-1.5` (6px all sides — already ≥ 4px).
+- Wrap the glyph itself in a flex-1 centering container with `p-1` (4px) so even tall SVGs (like the 24×48 cable preview) get clipped/scaled inside a 4px-inset region rather than running to the tile edge horizontally.
 
-### 2. `src/lib/symbols.ts`
-- Mark `tbl` as drawable by adding `draw: "tbl"` to the `tbl` entry inside `SYMBOL_LIBRARY` → `basic` group (so all three renderers pick up the vector path).
-- Remove the `cdd` entry from `SYMBOL_LIBRARY` → `decreases` group.
+Concretely, two adjustments inside `GlyphDisplay`:
 
-## Renderers — no changes needed
+1. **Spanning cables (CXF/CXB)** — the SVG is currently 24×48 (lg) / 18×36 (sm). Reduce to fit within the tile minus 8px horizontal margin so it's always ≥ 4px from each side. Use `maxWidth: '100%'` and add `style={{ margin: 4 }}` so the cable shrinks proportionally and never touches the border.
+2. **Other glyphs** — already small (≤ 28px) and centered with the tile's padding, but bump the tile's effective inner padding by changing `px-1` → `px-1.5` (6px) to give text glyphs ≥ 4px clearance too.
 
-`PatternCanvas.tsx`, `SymbolPalette.tsx`, and `lib/export.ts` already iterate `SYMBOL_PATHS[id]` as line segments. Sampling the curves into segments means they render correctly everywhere automatically (canvas grid, palette swatch preview, PNG export, PDF export).
+## Technical detail
 
-## Edge cases
+In `src/components/SymbolPalette.tsx`:
 
-- Any saved patterns that reference `cdd` in the symbol layer will simply render as no symbol after the removal (the lookup returns `null`). That matches existing behavior for unknown ids and avoids a migration. If you'd like, I can instead keep `cdd` in `STITCH_SYMBOLS`/lookup as a hidden legacy entry so old patterns keep their glyph — let me know.
-- The `tbl` glyph fallback (`"Q"`) stays in place but is unused once `draw: "tbl"` is set; renderers prefer the vector path.
+```tsx
+// tileBase: bump horizontal padding from px-1 to px-1.5
+const tileBase =
+  "group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 px-1.5 py-1.5 shadow-[var(--shadow-soft)] ... overflow-hidden";
 
-## Summary of file edits
+// GlyphDisplay — spanning-symbol branch: cap width and inset by 4px
+return (
+  <svg
+    width={w}
+    height={h}
+    viewBox={`0 0 2 1`}
+    aria-hidden="true"
+    style={{ overflow: "visible", margin: 4, maxWidth: "calc(100% - 8px)" }}
+  >
+    {/* ...lines... */}
+  </svg>
+);
+```
 
-- `src/lib/symbol-paths.ts` — add `sampleCubic` helper + `tbl` entry.
-- `src/lib/symbols.ts` — add `draw: "tbl"` to `tbl`; remove `cdd` from the decreases group.
+The library popover tile (separate `className` near line 252) already uses `px-1 py-1`; bump it to `px-1.5 py-1.5` for the same 4px-minimum guarantee in the small previews.
+
+No changes to the canvas/grid renderer or export logic — the 4px clearance is purely a palette/library button concern.

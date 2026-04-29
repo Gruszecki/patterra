@@ -203,6 +203,7 @@ export type Dict = {
     dropzoneHint: string;
     notes: string;
     parsing: string;
+    parsingPage: (done: number, total: number) => string;
     parseFailed: string;
     detected: (rows: number, cols: number) => string;
     paletteCount: (n: number) => string;

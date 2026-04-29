@@ -381,25 +381,11 @@ export async function parseStitchFiddlePdf(file: File | Blob): Promise<StitchFid
     );
   }
 
-  // Build palette from legend page if available, else cluster colors from chart.
+  // Always derive the palette directly from the chart canvas — the legend
+  // sometimes lists colors that don't appear in the chart, or uses slightly
+  // different swatch tones than the rendered cells.
   let palette: string[] = [];
   let paletteNames: string[] = [];
-  if (pdf.numPages >= 2) {
-    try {
-      const legendPage = await renderPage(pdf, 1);
-      const legend = parseLegend(legendPage);
-      const seen = new Set<string>();
-      for (const e of legend) {
-        const hex = e.hex.toLowerCase();
-        if (seen.has(hex)) continue;
-        seen.add(hex);
-        palette.push(hex);
-        paletteNames.push(e.name);
-      }
-    } catch {
-      // If legend parsing fails, we'll fall back to chart-derived palette.
-    }
-  }
 
   if (palette.length === 0) {
     // Fallback: cluster unique colors from the chart itself.

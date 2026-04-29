@@ -98,10 +98,10 @@ export const SYMBOL_PATHS: Record<string, Segment[]> = {
     { x1: 0.2, y1: 0.0, x2: 0.2, y2: 1.0 },
     { x1: 0.2, y1: 0.4, x2: 0.8, y2: 0.0 },
   ],
-  // lli: left-leaning lifted increase — vertical mirror of rli (y → 1 - y)
+  // lli: left-leaning lifted increase — horizontal mirror of rli (x → 1 - x)
   lli: [
-    { x1: 0.2, y1: 1.0, x2: 0.2, y2: 0.0 },
-    { x1: 0.2, y1: 0.6, x2: 0.8, y2: 1.0 },
+    { x1: 0.8, y1: 0.0, x2: 0.8, y2: 1.0 },
+    { x1: 0.8, y1: 0.4, x2: 0.2, y2: 0.0 },
   ],
 };
 

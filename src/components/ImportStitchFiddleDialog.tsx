@@ -17,9 +17,9 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Replace the active canvas + palette with the imported chart. */
-  onReplace: (result: StitchFiddleImport) => void;
+  onReplace: (result: StitchFiddleImport, fileName?: string) => void;
   /** Save the imported chart as a new pattern (without disturbing the active canvas). */
-  onOpenAsNew: (result: StitchFiddleImport) => void | Promise<void>;
+  onOpenAsNew: (result: StitchFiddleImport, fileName?: string) => void | Promise<void>;
   /** Whether the user is signed in (controls availability of "Save as new"). */
   canSaveAsNew: boolean;
   /** When true, skip the Replace/Save-as-new prompt and just replace. */

@@ -889,6 +889,7 @@ const pl: Dict = {
     patterns: "Wzory",
     savePattern: "Zapisz wzór",
     language: "Język",
+    settings: "Ustawienia",
   },
   tools: {
     title: "Narzędzia",
@@ -901,8 +902,13 @@ const pl: Dict = {
     ruler: "Linijka",
     guidelineSolid: "Linia",
     guidelineDashed: "Przerywana",
+    copy: "Kopiuj",
+    paste: "Wklej",
+    cancelPaste: "Anuluj",
     colorOnlyHint: "tylko w trybie koloru",
     selectHint: "Przeciągnij, aby zaznaczyć obszar · Przeciągnij w środku, aby przesunąć · Przeciągnij uchwyt, aby zmienić rozmiar · Przytrzymaj Shift, aby dopasować zaznaczenie",
+    copyHint: "Najpierw zaznacz obszar",
+    pasteHint: "Najpierw coś skopiuj",
   },
   guidelines: {
     title: "Linie pomocnicze",

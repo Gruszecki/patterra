@@ -1,4 +1,4 @@
-import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import patterraLogo from "@/assets/patterra-logo.png";
 import {
@@ -28,6 +28,9 @@ interface Props {
   onExport: () => void;
   onImport: () => void;
   currentName: string | null;
+  canPaste: boolean;
+  pasteActive: boolean;
+  onTogglePaste: () => void;
 }
 
 export function TopBar({
@@ -41,6 +44,9 @@ export function TopBar({
   onExport,
   onImport,
   currentName,
+  canPaste,
+  pasteActive,
+  onTogglePaste,
 }: Props) {
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
@@ -85,6 +91,23 @@ export function TopBar({
           className="rounded-full border-border/60 bg-card/60 shadow-[var(--shadow-soft)] hover:bg-card disabled:opacity-40"
         >
           <Redo2 className="h-4 w-4" />
+        </Button>
+        {/* Subtle paste icon — discoverable but visually quiet. Toggles paste-mode. */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onTogglePaste}
+          disabled={!canPaste && !pasteActive}
+          aria-pressed={pasteActive}
+          aria-label={pasteActive ? t.topbar.cancelPaste : t.tools.paste}
+          title={pasteActive ? t.topbar.cancelPaste : t.tools.paste}
+          className={`rounded-full disabled:opacity-40 ${
+            pasteActive
+              ? "text-primary hover:bg-primary/10"
+              : "text-muted-foreground hover:bg-card"
+          }`}
+        >
+          {pasteActive ? <X className="h-4 w-4" /> : <Clipboard className="h-4 w-4" />}
         </Button>
         <Button
           variant="outline"

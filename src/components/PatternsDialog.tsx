@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FolderOpen, Save, Trash2, Loader2, LogIn, Upload } from "lucide-react";
+import { renderPatternThumbnail } from "@/lib/pattern-thumbnail";
 import {
   Dialog,
   DialogContent,

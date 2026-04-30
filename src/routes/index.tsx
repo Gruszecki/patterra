@@ -62,6 +62,9 @@ interface GridState {
   colors: CellLayer;
   symbols: CellLayer;
   guidelines: Guideline[];
+  // Selection rectangle is part of history so undo/redo restores it after
+  // operations that mutate selected cells (rotate, flip, move, resize).
+  selection: Selection | null;
 }
 
 function makeLayer(rows: number, cols: number, prev?: CellLayer): CellLayer {
@@ -73,6 +76,7 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
     colors: makeLayer(rows, cols, prev?.colors),
     symbols: makeLayer(rows, cols, prev?.symbols),
     guidelines: prev?.guidelines ?? [],
+    selection: null,
   };
 }
 
@@ -116,7 +120,9 @@ function Index() {
   );
   const [mode, setMode] = useState<LayerMode>("color");
   const [tool, setTool] = useState<Tool>("brush");
-  const [selection, setSelection] = useState<Selection | null>(null);
+  // Selection lives inside history (see GridState). Live drag updates use
+  // setSelection (no history); operations that mutate cells fold the new
+  // selection into the same history.commit so undo restores both.
   // Clipboard captures both layers so paste preserves color + symbols together.
   const [clipboard, setClipboard] = useState<{ colors: CellLayer; symbols: CellLayer } | null>(null);
   const [pasteMode, setPasteMode] = useState(false);
@@ -138,6 +144,21 @@ function Index() {
   const grid = state.colors;
   const symbols = state.symbols;
   const guidelines = state.guidelines;
+  const selection = state.selection;
+
+  // Update selection without recording history (used for live drag, tool
+  // switches, escape, paste-mode, load/import, etc). Operations that mutate
+  // cells fold the new selection into their own history.commit instead.
+  const setSelection = useCallback(
+    (next: Selection | null | ((prev: Selection | null) => Selection | null)) => {
+      history.setWithoutHistory((prev) => {
+        const value = typeof next === "function" ? (next as (p: Selection | null) => Selection | null)(prev.selection) : next;
+        if (Object.is(value, prev.selection)) return prev;
+        return { ...prev, selection: value };
+      });
+    },
+    [history],
+  );
 
   const handleGuidelinesChange = useCallback(
     (next: Guideline[]) => {
@@ -198,8 +219,8 @@ function Index() {
               g.y1 >= 0 &&
               g.y1 <= nextRows,
           ),
+        selection: null,
       });
-      setSelection(null);
     },
     [grid, symbols, guidelines, history],
   );
@@ -374,8 +395,12 @@ function Index() {
       if (!selection) return;
       const c = transformSelection(state.colors, selection, kind);
       const s = transformSelection(state.symbols, selection, kind);
-      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
-      setSelection(c.selection);
+      history.commit((prev) => ({
+        ...prev,
+        colors: c.grid,
+        symbols: s.grid,
+        selection: c.selection,
+      }));
     },
     [selection, state.colors, state.symbols, history],
   );
@@ -385,8 +410,12 @@ function Index() {
       if (!selection) return;
       const c = moveSelection(state.colors, selection, dRow, dCol);
       const s = moveSelection(state.symbols, selection, dRow, dCol);
-      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
-      setSelection(c.selection);
+      history.commit((prev) => ({
+        ...prev,
+        colors: c.grid,
+        symbols: s.grid,
+        selection: c.selection,
+      }));
     },
     [selection, state.colors, state.symbols, history],
   );
@@ -396,8 +425,12 @@ function Index() {
       if (!selection) return;
       const c = resizeSelection(state.colors, selection, newSel, "scale");
       const s = resizeSelection(state.symbols, selection, newSel, "scale");
-      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
-      setSelection(c.selection);
+      history.commit((prev) => ({
+        ...prev,
+        colors: c.grid,
+        symbols: s.grid,
+        selection: c.selection,
+      }));
     },
     [selection, state.colors, state.symbols, history],
   );
@@ -567,7 +600,7 @@ function Index() {
         const replaced = paletteApi.replacePalette(used);
         if (replaced) setSelectedColor(used[0]);
       }
-      history.reset({ colors, symbols: sym, guidelines: [] });
+      history.reset({ colors, symbols: sym, guidelines: [], selection: null });
       setSelectedGuidelineId(null);
       setCurrentId(p.id);
       setCurrentName(p.name);
@@ -596,7 +629,7 @@ function Index() {
       setPasteHover(null);
       const colors = r.grid.map((row) => row.slice());
       const symbols = makeLayer(r.rows, r.cols);
-      history.reset({ colors, symbols, guidelines: [] });
+      history.reset({ colors, symbols, guidelines: [], selection: null });
       setSelectedGuidelineId(null);
       setCurrentId(null);
       setCurrentName(nameFromFile(fileName));

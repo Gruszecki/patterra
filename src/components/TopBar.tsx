@@ -105,7 +105,7 @@ export function TopBar({
           {t.topbar.savePattern}
         </Button>
 
-        {/* Settings menu — language, theme, import, export. Replaces the
+        {/* Settings menu — lang, theme, import, export. Replaces the
             individual icon/buttons that used to live here. */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -128,20 +128,20 @@ export function TopBar({
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
                 <Globe className="mr-2 h-4 w-4" />
-                {t.topbar.language}
+                {t.topbar.lang}
                 <span className="ml-auto text-xs text-muted-foreground">
-                  {LANGUAGES.find((l) => l.id === language)?.abbr}
+                  {LANGUAGES.find((l) => l.id === lang)?.abbr}
                 </span>
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 {LANGUAGES.map((lang) => (
                   <DropdownMenuItem
                     key={lang.id}
-                    onClick={() => setLanguage(lang.id as Language)}
+                    onClick={() => setLang(lang.id as Language)}
                   >
                     <span className="mr-2 text-base leading-none">{lang.flag}</span>
                     <span>{lang.label}</span>
-                    {language === lang.id ? (
+                    {lang === lang.id ? (
                       <Check className="ml-auto h-4 w-4 text-primary" />
                     ) : null}
                   </DropdownMenuItem>

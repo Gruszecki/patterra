@@ -1216,7 +1216,7 @@ export function PatternCanvas({
                       else if (nearLeft) handle = "w";
                       else if (nearRight) handle = "e";
                       if (handle) {
-                        beginSelResize(handle)(e);
+                        beginSelResize(handle, true)(e);
                         return;
                       }
                     }

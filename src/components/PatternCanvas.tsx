@@ -909,13 +909,14 @@ export function PatternCanvas({
       if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
       if (r.adjustOnly) {
         // Shift-drag on selection edge: change bounds only, do not scale cells.
-        onSelectionChange(n);
+        // Commit so undo restores the previous selection rectangle.
+        onCommitSelection(n);
       } else {
         // Handle drag: scale the underlying cells to the new rectangle.
         onResizeSelection(n);
       }
     },
-    [selResizePreview, onSelectionChange, onResizeSelection],
+    [selResizePreview, onCommitSelection, onResizeSelection],
   );
 
   const previewCols = resizePreview?.cols ?? cols;

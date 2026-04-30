@@ -209,7 +209,7 @@ export function ToolsSidebar({
               : "border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card"
           } rounded-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0`}
         >
-          <span className={`absolute right-1 top-1 text-[8px] font-semibold leading-none mx-[5px] my-[4px] ${pasteActive ? "text-primary/70" : "text-muted-foreground/60"}`}>V</span>
+          
           {pasteActive ? (
             <X className={`h-4 w-4 transition-colors text-primary`} />
           ) : (

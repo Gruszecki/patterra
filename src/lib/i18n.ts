@@ -25,6 +25,7 @@ export type Dict = {
     patterns: string;
     savePattern: string;
     language: string;
+    settings: string;
   };
   tools: {
     title: string;
@@ -37,8 +38,13 @@ export type Dict = {
     ruler: string;
     guidelineSolid: string;
     guidelineDashed: string;
+    copy: string;
+    paste: string;
+    cancelPaste: string;
     colorOnlyHint: string;
     selectHint: string;
+    copyHint: string;
+    pasteHint: string;
   };
   guidelines: {
     title: string;

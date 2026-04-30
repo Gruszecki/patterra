@@ -456,6 +456,7 @@ const es: Dict = {
     patterns: "Patrones",
     savePattern: "Guardar patrón",
     language: "Idioma",
+    settings: "Ajustes",
   },
   tools: {
     title: "Herramientas",
@@ -468,8 +469,13 @@ const es: Dict = {
     ruler: "Regla",
     guidelineSolid: "Línea",
     guidelineDashed: "Discontinua",
+    copy: "Copiar",
+    paste: "Pegar",
+    cancelPaste: "Cancelar",
     colorOnlyHint: "solo en modo color",
     selectHint: "Arrastra para seleccionar un área · Arrastra dentro para mover · Arrastra un tirador para redimensionar · Mantén Shift para ajustar la selección",
+    copyHint: "Selecciona un área primero",
+    pasteHint: "Copia algo primero",
   },
   guidelines: {
     title: "Guías",

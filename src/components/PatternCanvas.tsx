@@ -1303,7 +1303,11 @@ export function PatternCanvas({
                 if (!cell) return;
                 queueMove(cell.r, cell.c);
               }}
-              onPointerUp={() => {
+              onPointerUp={(e) => {
+                if (selResizeRef.current) {
+                  endSelResize(e);
+                  return;
+                }
                 if (isDrawingGuideRef.current) {
                   isDrawingGuideRef.current = false;
                   const draft = guideDraft;

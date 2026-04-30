@@ -219,8 +219,8 @@ function Index() {
               g.y1 >= 0 &&
               g.y1 <= nextRows,
           ),
+        selection: null,
       });
-      setSelection(null);
     },
     [grid, symbols, guidelines, history],
   );

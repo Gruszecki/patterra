@@ -57,11 +57,11 @@ const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }>; 
   { id: "brush", icon: Brush, shortcut: "B" },
   { id: "eraser", icon: Eraser, shortcut: "E" },
   { id: "fill", icon: PaintBucket, shortcut: "F" },
-  { id: "select", icon: BoxSelect, shortcut: "S" },
-  { id: "text", icon: Type, shortcut: "T" },
-  { id: "ruler", icon: Ruler, shortcut: "R" },
   { id: "guideline-solid", icon: SolidLineIcon, shortcut: "L" },
   { id: "guideline-dashed", icon: DashedLineIcon, shortcut: "D" },
+  { id: "text", icon: Type, shortcut: "T" },
+  { id: "select", icon: BoxSelect, shortcut: "S" },
+  { id: "ruler", icon: Ruler, shortcut: "R" },
 ];
 
 interface Props {

@@ -217,7 +217,7 @@ export type Dict = {
 };
 
 const en: Dict = {
-  app: { title: "Patterra", tagline: "Knitting pattern studio" },
+  app: { title: "Patterra", tagline: "Knitting pattern workspace" },
   topbar: {
     toggleThemeLight: "Switch to light mode",
     toggleThemeDark: "Switch to dark mode",
@@ -421,7 +421,7 @@ const en: Dict = {
 };
 
 const es: Dict = {
-  app: { title: "Patterra", tagline: "Estudio de patrones de tejido" },
+  app: { title: "Patterra", tagline: "Espacio de patrones de tejido" },
   topbar: {
     toggleThemeLight: "Cambiar a modo claro",
     toggleThemeDark: "Cambiar a modo oscuro",
@@ -625,7 +625,7 @@ const es: Dict = {
 };
 
 const de: Dict = {
-  app: { title: "Patterra", tagline: "Strickmuster-Studio" },
+  app: { title: "Patterra", tagline: "Strickmuster-Arbeitsbereich" },
   topbar: {
     toggleThemeLight: "Zum hellen Modus wechseln",
     toggleThemeDark: "Zum dunklen Modus wechseln",
@@ -830,7 +830,7 @@ const de: Dict = {
 };
 
 const pl: Dict = {
-  app: { title: "Patterra", tagline: "Studio wzorów dziewiarskich" },
+  app: { title: "Patterra", tagline: "Przestrzeń wzorów dziewiarskich" },
   topbar: {
     toggleThemeLight: "Przełącz na tryb jasny",
     toggleThemeDark: "Przełącz na tryb ciemny",

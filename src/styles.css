@@ -246,6 +246,20 @@
   --yarn-outline: oklch(0.85 0.04 60);
 }
 
+/* SVG yarn-ball stop & stroke colors. Using class selectors in the stylesheet
+   so the colors resolve reliably regardless of var()-in-SVG-attribute support. */
+.yarn-stop-light { stop-color: var(--yarn-light); }
+.yarn-stop-mid { stop-color: var(--yarn-mid); }
+.yarn-stop-dark { stop-color: var(--yarn-dark); }
+.yarn-stop-highlight { stop-color: var(--yarn-highlight); }
+
+.yarn-stroke-a { stroke: var(--yarn-strand-a); }
+.yarn-stroke-a-light { stroke: var(--yarn-strand-a-light); }
+.yarn-stroke-b { stroke: var(--yarn-strand-b); }
+.yarn-stroke-b-light { stroke: var(--yarn-strand-b-light); }
+.yarn-stroke-c { stroke: var(--yarn-strand-c); }
+.yarn-stroke-outline { stroke: var(--yarn-outline); }
+
 .yarn-item {
   position: absolute;
   top: 50%;

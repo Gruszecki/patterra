@@ -83,12 +83,6 @@ interface Props {
   onSegmentModeChange: (mode: SegmentCountMode) => void;
   segmentSide: SegmentSide;
   onSegmentSwitchSide: () => void;
-  // Clipboard actions surfaced as tool-grid buttons.
-  canCopy: boolean;
-  canPaste: boolean;
-  pasteActive: boolean;
-  onCopy: () => void;
-  onTogglePaste: () => void;
 }
 
 export function ToolsSidebar({

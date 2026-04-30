@@ -742,6 +742,11 @@ function Index() {
           onSegmentModeChange={setSegmentMode}
           segmentSide={segmentSide}
           onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
+          canCopy={!!selection}
+          canPaste={!!clipboard}
+          pasteActive={pasteMode}
+          onCopy={handleCopySelection}
+          onTogglePaste={pasteMode ? cancelPaste : startPaste}
         />
         <PatternCanvas
           config={config}

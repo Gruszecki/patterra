@@ -629,7 +629,7 @@ function Index() {
       setPasteHover(null);
       const colors = r.grid.map((row) => row.slice());
       const symbols = makeLayer(r.rows, r.cols);
-      history.reset({ colors, symbols, guidelines: [] });
+      history.reset({ colors, symbols, guidelines: [], selection: null });
       setSelectedGuidelineId(null);
       setCurrentId(null);
       setCurrentName(nameFromFile(fileName));

@@ -1660,7 +1660,7 @@ export function PatternCanvas({
                               cursor: h.cursor,
                               touchAction: "none",
                             }}
-                            onPointerDown={beginSelResize(h.key)}
+                            onPointerDown={(e) => beginSelResize(h.key, e.shiftKey)(e)}
                             onPointerMove={onSelResizeMove}
                             onPointerUp={endSelResize}
                             onPointerCancel={endSelResize}

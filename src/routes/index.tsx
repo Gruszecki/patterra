@@ -668,7 +668,7 @@ function Index() {
   }, [openSave]);
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="relative flex h-screen flex-col">
       <TopBar
         onUndo={undo}
         onRedo={redo}

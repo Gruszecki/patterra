@@ -201,10 +201,9 @@
 
 /* ----------------------------------------------------------------------------
  * Yarn-ball menu
- * A CSS-only spherical menu. The wrapper sets the 3D perspective; the sphere
- * rotates as a single rigid body; menu items are children positioned on the
- * sphere surface via translateZ(R), and counter-rotated so labels face the
- * camera. The visible "yarn" texture is a stack of conic + radial gradients.
+ * The sphere is an inline SVG illustration (see YarnBallSphere.tsx). This file
+ * just provides the rotation/perspective scaffolding plus the warm color
+ * tokens the SVG reads via var(...).
  * ------------------------------------------------------------------------- */
 .yarn-scene {
   perspective: 1100px;
@@ -213,100 +212,38 @@
 
 .yarn-sphere {
   position: relative;
-  border-radius: 50%;
   transform-style: preserve-3d;
   will-change: transform;
-  /* Yarn texture: a warm radial highlight + diagonal striped fibers */
-  background:
-    radial-gradient(
-      circle at 32% 28%,
-      oklch(0.99 0.02 75 / 0.85) 0%,
-      oklch(0.92 0.05 30 / 0.6) 18%,
-      transparent 45%
-    ),
-    repeating-conic-gradient(
-      from 35deg at 50% 50%,
-      oklch(0.78 0.08 25) 0deg,
-      oklch(0.84 0.06 35) 6deg,
-      oklch(0.72 0.09 20) 12deg
-    ),
-    radial-gradient(
-      circle at 50% 50%,
-      oklch(0.82 0.08 25) 0%,
-      oklch(0.62 0.1 20) 100%
-    );
-  background-blend-mode: screen, multiply, normal;
-  box-shadow:
-    inset -20px -28px 60px oklch(0.3 0.05 25 / 0.45),
-    inset 18px 22px 40px oklch(0.99 0.02 75 / 0.4),
-    0 30px 60px -20px oklch(0.3 0.05 25 / 0.45);
+  /* SVG provides its own drop shadow, but a tiny extra ground shadow helps
+     anchor the ball on every theme. */
+  filter: drop-shadow(0 24px 28px oklch(0.2 0.04 25 / 0.18));
 }
 
-.dark .yarn-sphere {
-  background:
-    radial-gradient(
-      circle at 32% 28%,
-      oklch(0.78 0.08 30 / 0.55) 0%,
-      oklch(0.55 0.1 25 / 0.45) 20%,
-      transparent 48%
-    ),
-    repeating-conic-gradient(
-      from 35deg at 50% 50%,
-      oklch(0.4 0.08 25) 0deg,
-      oklch(0.5 0.09 35) 6deg,
-      oklch(0.34 0.07 20) 12deg
-    ),
-    radial-gradient(
-      circle at 50% 50%,
-      oklch(0.45 0.08 25) 0%,
-      oklch(0.22 0.05 20) 100%
-    );
-  box-shadow:
-    inset -20px -28px 60px oklch(0 0 0 / 0.6),
-    inset 18px 22px 40px oklch(0.78 0.08 30 / 0.25),
-    0 30px 60px -20px oklch(0 0 0 / 0.7);
+/* Yarn color palette — hand-drawn warm wool */
+:root {
+  --yarn-light: oklch(0.95 0.04 70);       /* highlight cream */
+  --yarn-mid: oklch(0.83 0.08 35);         /* warm rose-caramel */
+  --yarn-dark: oklch(0.6 0.11 25);         /* deep terracotta edge */
+  --yarn-highlight: oklch(0.98 0.025 80);  /* specular sheen */
+  --yarn-strand-a: oklch(0.55 0.12 25);    /* main wrap, dark rust */
+  --yarn-strand-a-light: oklch(0.78 0.09 35);
+  --yarn-strand-b: oklch(0.62 0.1 35);     /* cross wrap */
+  --yarn-strand-b-light: oklch(0.82 0.07 50);
+  --yarn-strand-c: oklch(0.5 0.1 22);      /* sparse accent */
+  --yarn-outline: oklch(0.32 0.05 25);
 }
 
-/* A second pass of cross-hatched fibers, rendered as a wrapping ring */
-.yarn-sphere::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  background:
-    repeating-conic-gradient(
-      from -22deg at 50% 50%,
-      transparent 0deg,
-      oklch(0.3 0.05 25 / 0.18) 4deg,
-      transparent 8deg
-    );
-  mix-blend-mode: multiply;
-}
-
-.dark .yarn-sphere::before {
-  background:
-    repeating-conic-gradient(
-      from -22deg at 50% 50%,
-      transparent 0deg,
-      oklch(0 0 0 / 0.35) 4deg,
-      transparent 8deg
-    );
-  mix-blend-mode: multiply;
-}
-
-/* Specular highlight */
-.yarn-sphere::after {
-  content: "";
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at 30% 22%,
-    oklch(0.99 0.02 75 / 0.5) 0%,
-    transparent 38%
-  );
+.dark {
+  --yarn-light: oklch(0.55 0.09 30);
+  --yarn-mid: oklch(0.4 0.08 25);
+  --yarn-dark: oklch(0.22 0.05 20);
+  --yarn-highlight: oklch(0.85 0.07 60);
+  --yarn-strand-a: oklch(0.32 0.07 25);
+  --yarn-strand-a-light: oklch(0.6 0.1 35);
+  --yarn-strand-b: oklch(0.4 0.08 35);
+  --yarn-strand-b-light: oklch(0.65 0.09 50);
+  --yarn-strand-c: oklch(0.28 0.06 22);
+  --yarn-outline: oklch(0.85 0.04 60);
 }
 
 .yarn-item {
@@ -314,12 +251,10 @@
   top: 50%;
   left: 50%;
   transform-style: preserve-3d;
-  /* Hide items on the back half of the sphere */
   backface-visibility: hidden;
 }
 
 .yarn-item-inner {
-  /* counter-rotation is applied inline; this just provides the visual chip */
   transform: translate(-50%, -50%);
   transform-origin: center;
 }

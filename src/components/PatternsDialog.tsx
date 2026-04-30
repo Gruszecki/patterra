@@ -67,6 +67,16 @@ export function PatternsDialog({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const thumbnails = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const p of patterns) {
+      map[p.id] = renderPatternThumbnail(p, 240);
+    }
+    return map;
+    // Regenerate when set of patterns or any updatedAt changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patterns.map((p) => `${p.id}:${p.updatedAt}`).join("|")]);
+
   useEffect(() => {
     if (!open) return;
     setName(currentName || t.patterns.untitled);

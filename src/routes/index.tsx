@@ -395,8 +395,12 @@ function Index() {
       if (!selection) return;
       const c = transformSelection(state.colors, selection, kind);
       const s = transformSelection(state.symbols, selection, kind);
-      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
-      setSelection(c.selection);
+      history.commit((prev) => ({
+        ...prev,
+        colors: c.grid,
+        symbols: s.grid,
+        selection: c.selection,
+      }));
     },
     [selection, state.colors, state.symbols, history],
   );
@@ -406,8 +410,12 @@ function Index() {
       if (!selection) return;
       const c = moveSelection(state.colors, selection, dRow, dCol);
       const s = moveSelection(state.symbols, selection, dRow, dCol);
-      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
-      setSelection(c.selection);
+      history.commit((prev) => ({
+        ...prev,
+        colors: c.grid,
+        symbols: s.grid,
+        selection: c.selection,
+      }));
     },
     [selection, state.colors, state.symbols, history],
   );
@@ -417,8 +425,12 @@ function Index() {
       if (!selection) return;
       const c = resizeSelection(state.colors, selection, newSel, "scale");
       const s = resizeSelection(state.symbols, selection, newSel, "scale");
-      history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid }));
-      setSelection(c.selection);
+      history.commit((prev) => ({
+        ...prev,
+        colors: c.grid,
+        symbols: s.grid,
+        selection: c.selection,
+      }));
     },
     [selection, state.colors, state.symbols, history],
   );

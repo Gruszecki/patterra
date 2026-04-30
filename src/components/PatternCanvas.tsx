@@ -317,6 +317,7 @@ export function PatternCanvas({
     startX: number;
     startY: number;
     orig: Selection; // normalized
+    adjustOnly: boolean; // true = adjust bounds only; false = scale cells
   } | null>(null);
   const [selResizePreview, setSelResizePreview] = useState<{
     sel: Selection; // normalized, clipped to grid
@@ -825,7 +826,7 @@ export function PatternCanvas({
 
   // ---- Selection-resize handlers (8 handles on the selection rectangle) ----
   const beginSelResize = useCallback(
-    (handle: SelResizeHandle) => (e: React.PointerEvent) => {
+    (handle: SelResizeHandle, adjustOnly = false) => (e: React.PointerEvent) => {
       if (!selection) return;
       e.preventDefault();
       e.stopPropagation();
@@ -835,6 +836,7 @@ export function PatternCanvas({
         startX: e.clientX,
         startY: e.clientY,
         orig,
+        adjustOnly,
       };
       setSelResizePreview({ sel: orig });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -901,10 +903,15 @@ export function PatternCanvas({
       const o = r.orig;
       const n = preview.sel;
       if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
-      // Adjust selection bounds only — do NOT scale the underlying cells.
-      onSelectionChange(n);
+      if (r.adjustOnly) {
+        // Shift-drag on selection edge: change bounds only, do not scale cells.
+        onSelectionChange(n);
+      } else {
+        // Handle drag: scale the underlying cells to the new rectangle.
+        onResizeSelection(n);
+      }
     },
-    [selResizePreview, onSelectionChange],
+    [selResizePreview, onSelectionChange, onResizeSelection],
   );
 
   const previewCols = resizePreview?.cols ?? cols;
@@ -1209,7 +1216,7 @@ export function PatternCanvas({
                       else if (nearLeft) handle = "w";
                       else if (nearRight) handle = "e";
                       if (handle) {
-                        beginSelResize(handle)(e);
+                        beginSelResize(handle, true)(e);
                         return;
                       }
                     }
@@ -1543,21 +1550,69 @@ export function PatternCanvas({
                       transform: moving ? `translate(${dc * cellW}px, ${dr * cellH}px)` : undefined,
                     }}
                   />
-                  {/* Selection-resize: outline-only preview while adjusting bounds */}
+                  {/* Selection-resize preview: outline only when adjusting bounds (Shift-drag); scaled ghost when scaling via handles. */}
                   {selResizePreview && !moving && (() => {
                     const p = selResizePreview.sel;
                     const pW = (p.c1 - p.c0 + 1) * cellW;
                     const pH = (p.r1 - p.r0 + 1) * cellH;
+                    const adjustOnly = selResizeRef.current?.adjustOnly ?? false;
+                    if (adjustOnly) {
+                      return (
+                        <div
+                          className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary"
+                          style={{
+                            left: p.c0 * cellW,
+                            top: p.r0 * cellH,
+                            width: pW,
+                            height: pH,
+                          }}
+                        />
+                      );
+                    }
+                    const original: (string | null)[][] = [];
+                    for (let r = norm.r0; r <= norm.r1; r++) {
+                      const row: (string | null)[] = [];
+                      for (let c = norm.c0; c <= norm.c1; c++) {
+                        row.push(grid[r]?.[c] ?? null);
+                      }
+                      original.push(row);
+                    }
+                    const newW = p.c1 - p.c0 + 1;
+                    const newH = p.r1 - p.r0 + 1;
+                    const stamp = scaleStamp(original, newW, newH);
                     return (
-                      <div
-                        className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary"
-                        style={{
-                          left: p.c0 * cellW,
-                          top: p.r0 * cellH,
-                          width: pW,
-                          height: pH,
-                        }}
-                      />
+                      <>
+                        <div
+                          className="pointer-events-none absolute opacity-80"
+                          style={{
+                            left: p.c0 * cellW,
+                            top: p.r0 * cellH,
+                            width: pW,
+                            height: pH,
+                            display: "grid",
+                            gridTemplateColumns: `repeat(${newW}, ${cellW}px)`,
+                            gridTemplateRows: `repeat(${newH}, ${cellH}px)`,
+                          }}
+                        >
+                          {Array.from({ length: newW * newH }, (_, i) => {
+                            const rr = Math.floor(i / newW);
+                            const cc = i % newW;
+                            const v = stamp[rr]?.[cc] ?? null;
+                            return (
+                              <div key={i} style={{ background: v ?? "transparent" }} />
+                            );
+                          })}
+                        </div>
+                        <div
+                          className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary"
+                          style={{
+                            left: p.c0 * cellW,
+                            top: p.r0 * cellH,
+                            width: pW,
+                            height: pH,
+                          }}
+                        />
+                      </>
                     );
                   })()}
                   {/* Selection-resize handles (8) — only when not moving */}

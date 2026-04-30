@@ -175,48 +175,6 @@ export function ToolsSidebar({
             </button>
           );
         })}
-        {/* Clipboard actions live in the same grid so they feel like tools.
-            Copy fires immediately on click; Paste toggles paste-mode (active
-            state mirrors the canvas pasteMode). Neither changes `tool`. */}
-        <button
-          type="button"
-          disabled={!canCopy}
-          onClick={onCopy}
-          title={canCopy ? `${t.tools.copy} (Ctrl/Cmd+C)` : `${t.tools.copy} — ${t.tools.copyHint}`}
-          aria-keyshortcuts="C"
-          className="group relative flex aspect-square flex-col items-center justify-center gap-1.5 border p-2 px-[8px] shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card rounded-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
-        >
-          
-          <Copy className="h-4 w-4 transition-colors text-muted-foreground group-hover:text-primary" />
-          <span className="text-[10px] font-medium">{t.tools.copy}</span>
-        </button>
-        <button
-          type="button"
-          aria-pressed={pasteActive}
-          disabled={!canPaste && !pasteActive}
-          onClick={onTogglePaste}
-          title={
-            pasteActive
-              ? t.topbar.cancelPaste
-              : canPaste
-                ? `${t.tools.paste} (Ctrl/Cmd+V)`
-                : `${t.tools.paste} — ${t.tools.pasteHint}`
-          }
-          aria-keyshortcuts="V"
-          className={`group relative flex aspect-square flex-col items-center justify-center gap-1.5 border p-2 px-[8px] shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] ${
-            pasteActive
-              ? "border-primary/60 bg-primary/15 text-primary"
-              : "border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card"
-          } rounded-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0`}
-        >
-          
-          {pasteActive ? (
-            <X className={`h-4 w-4 transition-colors text-primary`} />
-          ) : (
-            <Clipboard className={`h-4 w-4 transition-colors text-muted-foreground group-hover:text-primary`} />
-          )}
-          <span className="text-[10px] font-medium">{pasteActive ? t.tools.cancelPaste : t.tools.paste}</span>
-        </button>
       </div>
 
       <CanvasConfigPanel config={config} onChange={onConfigChange} />

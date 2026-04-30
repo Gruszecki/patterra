@@ -667,7 +667,7 @@ const de: Dict = {
     guidelineSolid: "Linie",
     guidelineDashed: "Gestrichelt",
     colorOnlyHint: "nur im Farbmodus",
-    selectHint: "Ziehen, um einen Bereich auszuwählen · Innen ziehen zum Verschieben · Shift halten und Kante oder Ecke ziehen, um die Größe zu ändern",
+    selectHint: "Ziehen, um einen Bereich auszuwählen · Innen ziehen zum Verschieben · Griff ziehen zum Skalieren · Shift halten, um die Auswahl anzupassen",
   },
   guidelines: {
     title: "Hilfslinien",

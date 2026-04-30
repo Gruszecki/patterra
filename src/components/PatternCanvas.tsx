@@ -77,6 +77,9 @@ interface Props {
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;
   selection: Selection | null;
   onSelectionChange: (sel: Selection | null) => void;
+  /** Records the current selection rectangle as an undoable step (called at
+   * the end of selection-creation or shift-drag bounds adjustments). */
+  onCommitSelection: (sel: Selection | null) => void;
   onDeleteSelection: () => void;
   onCopySelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;

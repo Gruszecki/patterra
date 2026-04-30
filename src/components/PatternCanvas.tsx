@@ -897,9 +897,10 @@ export function PatternCanvas({
       const o = r.orig;
       const n = preview.sel;
       if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
-      onResizeSelection(n);
+      // Adjust selection bounds only — do NOT scale the underlying cells.
+      onSelectionChange(n);
     },
-    [selResizePreview, onResizeSelection],
+    [selResizePreview, onSelectionChange],
   );
 
   const previewCols = resizePreview?.cols ?? cols;

@@ -757,7 +757,7 @@ function Index() {
           onCellInteract={handleCellInteract}
           selection={selection}
           onSelectionChange={setSelection}
-          onCommitSelection={commitSelection}
+          onBeginSelectionStep={beginSelectionStep}
           onCopySelection={handleCopySelection}
           onDeleteSelection={handleDeleteSelection}
           onTransformSelection={handleTransformSelection}

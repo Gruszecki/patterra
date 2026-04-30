@@ -905,6 +905,24 @@ const de: Dict = {
     importedReplaced: "Chart in die Leinwand importiert",
     defaultImportedName: "Aus Stitch Fiddle importiert",
   },
+  menu: {
+    open: "Menü öffnen",
+    title: "Menü",
+    description: "Roll den Wollknäuel, um zu finden, was du brauchst.",
+    dragHint: "Bewege den Cursor oder ziehe, um den Knäuel zu rollen",
+    sectionSettings: "Einstellungen",
+    sectionFiles: "Dateien",
+    sectionAccount: "Konto",
+    sectionAbout: "Über",
+    languageItem: (current) => `Sprache · ${current}`,
+    themeLight: "Heller Modus",
+    themeDark: "Dunkler Modus",
+    about: "Über Patterra",
+    aboutTitle: "Über Patterra",
+    aboutBody: "Ein gemütlicher Arbeitsbereich für Strickmuster.",
+    github: "GitHub",
+    feedback: "Feedback senden",
+  },
 };
 
 const pl: Dict = {

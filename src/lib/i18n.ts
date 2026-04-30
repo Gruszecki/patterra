@@ -448,6 +448,24 @@ const en: Dict = {
     importedReplaced: "Chart imported into the canvas",
     defaultImportedName: "Imported from Stitch Fiddle",
   },
+  menu: {
+    open: "Open menu",
+    title: "Menu",
+    description: "Roll the yarn ball to find what you need.",
+    dragHint: "Move your cursor or drag to roll the ball",
+    sectionSettings: "Settings",
+    sectionFiles: "Files",
+    sectionAccount: "Account",
+    sectionAbout: "About",
+    languageItem: (current) => `Language · ${current}`,
+    themeLight: "Light mode",
+    themeDark: "Dark mode",
+    about: "About Patterra",
+    aboutTitle: "About Patterra",
+    aboutBody: "A cozy workspace for designing knitting patterns.",
+    github: "GitHub",
+    feedback: "Send feedback",
+  },
 };
 
 const es: Dict = {

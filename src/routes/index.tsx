@@ -160,18 +160,13 @@ function Index() {
     [history],
   );
 
-  // Record a selection-rectangle change as its own undoable step. Used at the
-  // end of a user gesture that creates or adjusts the selection (drag-select,
-  // shift-drag bounds adjust). Live drag updates use setSelection (no history).
-  const commitSelection = useCallback(
-    (next: Selection | null) => {
-      history.commit((prev) => {
-        if (Object.is(next, prev.selection)) return prev;
-        return { ...prev, selection: next };
-      });
-    },
-    [history],
-  );
+  // Snapshot the current state into history at the start of a user gesture
+  // that will mutate the selection rectangle (drag-select, shift-drag bounds
+  // adjust). Live drag updates use setSelection (no history) so the snapshot
+  // captures the pre-drag selection. Undo then restores it.
+  const beginSelectionStep = useCallback(() => {
+    history.beginStep();
+  }, [history]);
 
   const handleGuidelinesChange = useCallback(
     (next: Guideline[]) => {

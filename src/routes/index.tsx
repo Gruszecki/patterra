@@ -160,6 +160,14 @@ function Index() {
     [history],
   );
 
+  // Snapshot the current state into history at the start of a user gesture
+  // that will mutate the selection rectangle (drag-select, shift-drag bounds
+  // adjust). Live drag updates use setSelection (no history) so the snapshot
+  // captures the pre-drag selection. Undo then restores it.
+  const beginSelectionStep = useCallback(() => {
+    history.beginStep();
+  }, [history]);
+
   const handleGuidelinesChange = useCallback(
     (next: Guideline[]) => {
       history.commit((prev) => ({ ...prev, guidelines: next }));
@@ -749,6 +757,7 @@ function Index() {
           onCellInteract={handleCellInteract}
           selection={selection}
           onSelectionChange={setSelection}
+          onBeginSelectionStep={beginSelectionStep}
           onCopySelection={handleCopySelection}
           onDeleteSelection={handleDeleteSelection}
           onTransformSelection={handleTransformSelection}

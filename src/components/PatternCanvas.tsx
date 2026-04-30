@@ -77,6 +77,9 @@ interface Props {
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;
   selection: Selection | null;
   onSelectionChange: (sel: Selection | null) => void;
+  /** Snapshot the current state into history before a live selection drag
+   * begins so undo can return to the pre-drag selection rectangle. */
+  onBeginSelectionStep: () => void;
   onDeleteSelection: () => void;
   onCopySelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
@@ -112,6 +115,7 @@ export function PatternCanvas({
   onCellInteract,
   selection,
   onSelectionChange,
+  onBeginSelectionStep,
   onDeleteSelection,
   onCopySelection,
   onTransformSelection,
@@ -831,6 +835,10 @@ export function PatternCanvas({
       e.preventDefault();
       e.stopPropagation();
       const orig = normalizeSelection(selection);
+      // Shift-drag (adjustOnly) only changes the rectangle bounds — snapshot
+      // the prior selection so undo returns to it. The cell-scaling path
+      // commits via onResizeSelection which already records history.
+      if (adjustOnly) onBeginSelectionStep();
       selResizeRef.current = {
         handle,
         startX: e.clientX,
@@ -841,7 +849,7 @@ export function PatternCanvas({
       setSelResizePreview({ sel: orig });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     },
-    [selection],
+    [selection, onBeginSelectionStep],
   );
 
   const onSelResizeMove = useCallback(
@@ -904,7 +912,9 @@ export function PatternCanvas({
       const n = preview.sel;
       if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
       if (r.adjustOnly) {
-        // Shift-drag on selection edge: change bounds only, do not scale cells.
+        // Shift-drag on selection edge: change bounds only, do not scale
+        // cells. History was already snapshotted at drag start via
+        // onBeginSelectionStep, so a plain setSelection is enough.
         onSelectionChange(n);
       } else {
         // Handle drag: scale the underlying cells to the new rectangle.
@@ -1204,6 +1214,9 @@ export function PatternCanvas({
                   }
                   isSelectingRef.current = true;
                   selectAnchorRef.current = { r, c };
+                  // Snapshot prior state so undo can return to the previous
+                  // selection rectangle (or null) after this drag.
+                  onBeginSelectionStep();
                   onSelectionChange({ r0: r, c0: c, r1: r, c1: c });
                   return;
                 }
@@ -1339,6 +1352,14 @@ export function PatternCanvas({
                   if (off && (off.dr !== 0 || off.dc !== 0)) {
                     onMoveSelection(off.dr, off.dc);
                   }
+                  return;
+                }
+                if (isSelectingRef.current) {
+                  // Selection drag finished. History was snapshotted at drag
+                  // start via onBeginSelectionStep, so undo will restore the
+                  // previous selection rectangle (or null) automatically.
+                  isSelectingRef.current = false;
+                  selectAnchorRef.current = null;
                 }
               }}
               onPointerLeave={() => {

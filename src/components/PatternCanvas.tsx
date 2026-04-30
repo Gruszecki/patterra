@@ -174,6 +174,7 @@ export function PatternCanvas({
   // Pan mode (hold Space).
   const [spaceDown, setSpaceDown] = useState(false);
   const [ctrlDown, setCtrlDown] = useState(false);
+  const [shiftDown, setShiftDown] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const panStartRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const [hasZoomed, setHasZoomed] = useState(false);
@@ -205,13 +206,16 @@ export function PatternCanvas({
         panStartRef.current = null;
       }
       if (!e.ctrlKey && !e.metaKey) setCtrlDown(false);
+      if (!e.shiftKey) setShiftDown(false);
     };
     const trackCtrl = (e: KeyboardEvent) => {
       setCtrlDown(e.ctrlKey || e.metaKey);
+      setShiftDown(e.shiftKey);
     };
     const blur = () => {
       setSpaceDown(false);
       setCtrlDown(false);
+      setShiftDown(false);
       setIsPanning(false);
       panStartRef.current = null;
     };
@@ -897,9 +901,10 @@ export function PatternCanvas({
       const o = r.orig;
       const n = preview.sel;
       if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
-      onResizeSelection(n);
+      // Adjust selection bounds only — do NOT scale the underlying cells.
+      onSelectionChange(n);
     },
-    [selResizePreview, onResizeSelection],
+    [selResizePreview, onSelectionChange],
   );
 
   const previewCols = resizePreview?.cols ?? cols;
@@ -1966,6 +1971,12 @@ export function PatternCanvas({
               <Kbd>Space</Kbd>
               <span>to move canvas</span>
             </HintPill>
+            {tool === "select" && selection && !selResizePreview && (
+              <HintPill active={shiftDown}>
+                <Kbd>Shift</Kbd>
+                <span>to adjust selection</span>
+              </HintPill>
+            )}
             {tool === "text" && textObject && (
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>

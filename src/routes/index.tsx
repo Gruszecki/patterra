@@ -600,7 +600,7 @@ function Index() {
         const replaced = paletteApi.replacePalette(used);
         if (replaced) setSelectedColor(used[0]);
       }
-      history.reset({ colors, symbols: sym, guidelines: [] });
+      history.reset({ colors, symbols: sym, guidelines: [], selection: null });
       setSelectedGuidelineId(null);
       setCurrentId(p.id);
       setCurrentName(p.name);

@@ -1228,6 +1228,10 @@ export function PatternCanvas({
                 paintFromEvent(r, c, false);
               }}
               onPointerMove={(e) => {
+                if (selResizeRef.current) {
+                  onSelResizeMove(e);
+                  return;
+                }
                 if (isDrawingGuideRef.current && guideDraft) {
                   const f = fractionalCellFromEvent(e);
                   const constrained = constrainEndpoint(

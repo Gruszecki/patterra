@@ -317,6 +317,7 @@ export function PatternCanvas({
     startX: number;
     startY: number;
     orig: Selection; // normalized
+    adjustOnly: boolean; // true = adjust bounds only; false = scale cells
   } | null>(null);
   const [selResizePreview, setSelResizePreview] = useState<{
     sel: Selection; // normalized, clipped to grid

@@ -92,6 +92,23 @@ export function TopBar({
         >
           <Redo2 className="h-4 w-4" />
         </Button>
+        {/* Subtle paste icon — discoverable but visually quiet. Toggles paste-mode. */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onTogglePaste}
+          disabled={!canPaste && !pasteActive}
+          aria-pressed={pasteActive}
+          aria-label={pasteActive ? t.topbar.cancelPaste : t.tools.paste}
+          title={pasteActive ? t.topbar.cancelPaste : t.tools.paste}
+          className={`rounded-full disabled:opacity-40 ${
+            pasteActive
+              ? "text-primary hover:bg-primary/10"
+              : "text-muted-foreground hover:bg-card"
+          }`}
+        >
+          {pasteActive ? <X className="h-4 w-4" /> : <Clipboard className="h-4 w-4" />}
+        </Button>
         <Button
           variant="outline"
           onClick={onOpenLoad}

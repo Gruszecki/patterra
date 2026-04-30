@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, Upload, FileWarning, FilePlus2, Replace, X } from "lucide-react";
+import { Loader2, Upload, FileWarning, FilePlus2, Replace, X, Lightbulb } from "lucide-react";
 import {
   Dialog,
   DialogContent,

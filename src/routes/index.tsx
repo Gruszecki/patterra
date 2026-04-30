@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { TopBar } from "@/components/TopBar";
-import { YarnBallMenu } from "@/components/YarnBallMenu";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { PatternsDialog } from "@/components/PatternsDialog";
@@ -83,7 +82,6 @@ function Index() {
   const [authOpen, setAuthOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
@@ -679,17 +677,12 @@ function Index() {
         canPaste={!!clipboard}
         pasteActive={pasteMode}
         onPaste={pasteMode ? cancelPaste : startPaste}
-        onOpenMenu={() => setMenuOpen(true)}
-        currentName={currentName}
-      />
-      <YarnBallMenu
-        open={menuOpen}
-        onOpenChange={setMenuOpen}
+        onSave={openSave}
         onOpenLoad={openLoad}
         onSignIn={() => setAuthOpen(true)}
         onExport={() => setExportOpen(true)}
         onImport={() => setImportOpen(true)}
-        onSave={openSave}
+        currentName={currentName}
       />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar

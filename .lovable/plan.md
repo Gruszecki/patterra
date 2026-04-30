@@ -1,78 +1,44 @@
-## Goal
+## Problem
 
-Replace the current flat conic-gradient yarn ball with a proper 3D, hand-drawn, cozy yarn ball — something that genuinely looks like a soft ball of wool sketched in a children's-book style, not a flat striped disc.
+The current behavior is reversed from what you described:
 
-## What's wrong today
+- The 8 selection handles (corners/edges of the selection box) currently always call `beginSelResize(h.key)` with `adjustOnly=false`, so they always scale — but they don't read `e.shiftKey`. This means **Shift + drag handle still scales the pattern**, which is what you're seeing.
+- Adjust-only (bounds-only) mode is currently only reachable by Shift-clicking on the canvas *near* the selection edge (not on a handle). The handles sit on top with `z-30` and intercept the pointer, so in practice Shift + handle never reaches that path.
+- The hint text in `i18n.ts` (`selectHint`) currently says "Hold Shift and drag an edge or corner to resize", which is also wrong for the intended design.
 
-The current sphere is a stack of `conic-gradient` rings on a single `<div>`. Conic gradients are flat 2D pies — they always face the camera and don't wrap around the sphere, so when the ball rotates the "fibers" slide weirdly across the surface and the ball reads as a flat coaster, not a 3D object. There's also no hand-drawn quality: edges are mathematically clean and the colors are uniform.
+## Desired behavior (confirmed)
 
-## Approach: layered SVG yarn strands with painterly shading
+- Drag any handle (corner/edge) of selection → scale the pattern inside, show scaled ghost preview. (default)
+- Hold **Shift**, then drag any handle (corner/edge) → only adjust selection bounds, no scaled ghost, just a dashed outline preview.
 
-Instead of CSS gradients, render the yarn ball as an inline **SVG** with multiple hand-drawn-looking yarn strand paths, then apply painterly highlights and shadow on top. SVG gives us:
-- Real curved strand paths that wrap around the sphere shape (using elliptical arcs whose curvature varies with position, faking the wrap).
-- Wobbly, slightly imperfect stroke geometry — the "hand-drawn" feel.
-- A subtle pencil/crayon stroke filter (`feTurbulence` + `feDisplacementMap`) that gives every line a soft jittery edge, like it was sketched.
-- Layered drop-shadow + inner glow for cozy depth.
+## Changes
 
-The whole SVG sits inside the existing rotating `.yarn-sphere` `<div>`, so the rotation logic, item placement, drag, and cursor-follow all keep working unchanged. Only the visual skin of the ball changes.
+### 1. `src/components/PatternCanvas.tsx`
 
-### Visual recipe
-
-```
-[ ambient drop shadow under ball ]
-  └─ [ SVG, viewBox 0 0 200 200, circle clip ]
-       ├─ base sphere fill: radial gradient (warm cream → caramel)
-       ├─ ~14 yarn strand paths (elliptical arcs, varying tilt 0–180°)
-       │    stroke: warm wool color, width ~6, round caps
-       │    filter: gentle displacement (hand-drawn jitter)
-       ├─ ~14 cross-hatch strands (perpendicular bundle, slightly thinner & lighter)
-       ├─ a few darker "shadow strands" tucked in the lower-right
-       ├─ a few lighter "highlight strands" near upper-left
-       ├─ soft inner shadow ring (radial gradient, bottom-right)
-       ├─ soft specular highlight blob (upper-left, elliptical, blurred)
-       └─ optional: tiny loose yarn end curling off the top-right
-```
-
-The strands are not full great-circles wrapping a real 3D sphere — that would need WebGL. They are **elliptical arcs whose minor axis varies smoothly across the ball**, which is the standard 2D illustration trick for "ball of yarn" and reads as 3D once paired with the radial shading.
-
-### Hand-drawn feel
-
-- Every strand stroke uses a shared SVG filter:
+- In the handles rendering (around line 1648–1668), change the handle's `onPointerDown` to read the Shift key from the event and pass it to `beginSelResize`:
+  ```ts
+  onPointerDown={(e) => beginSelResize(h.key, e.shiftKey)(e)}
   ```
-  <filter id="wobble">
-    <feTurbulence baseFrequency="0.9" numOctaves="2" seed="3" />
-    <feDisplacementMap in="SourceGraphic" scale="1.2" />
-  </filter>
-  ```
-  This gives lines a hand-sketched jitter without animation cost.
-- Stroke colors use the existing warm theme tokens (cream/caramel/rose in light, deep mauve/rust in dark), with each strand slightly varying in shade so the ball reads as many threads, not one solid color.
-- A faint paper-grain overlay (very low-opacity SVG noise) on top sells the cozy illustration feel.
+  This makes Shift + handle drag = adjust-only, and plain handle drag = scale.
 
-### 3D when rotating
+- Remove (or keep dormant) the duplicate "Shift + click near selection edge in canvas area" path at lines ~1195–1223. It's redundant once handles handle Shift correctly, and it's currently unreachable because handles cover the edges anyway. Removing keeps the code simple.
 
-Since it's still inside the rotated `.yarn-sphere` div, the whole SVG tilts with `rotateX/rotateY` exactly like before. To fight the "flat coaster" problem more, the SVG also gets a subtle rim darkening around its circular edge (inner shadow), which keeps the silhouette reading as a sphere from any rotation angle.
+- The preview branch (lines 1554–1617) already does the right thing based on `selResizeRef.current?.adjustOnly`: dashed outline when adjusting, scaled ghost when scaling. No change needed there.
 
-### Light vs dark mode
+- `endSelResize` (lines 895–915) already branches correctly on `r.adjustOnly` between `onSelectionChange(n)` and `onResizeSelection(n)`. No change needed.
 
-Two color sets stored as CSS custom properties on `.yarn-sphere`, so the SVG strokes pick them up via `currentColor` and `var(...)`. Light: warm cream + dusty rose + caramel highlights. Dark: deep mulberry + rust + rose-gold highlights.
+### 2. `src/lib/i18n.ts`
 
-### Trigger button
+Update `selectHint` in every locale to reflect the new model. Proposed English copy:
 
-The small yarn-ball icon in the TopBar (`YarnBallButton`) currently uses the same flat gradients. Replace its inner span with a tiny version of the same SVG (no strands filter, just 4–5 strokes for clarity at 32px) so the button matches the menu.
+> "Drag to select an area · Drag inside to move · Drag a handle to resize · Hold Shift to adjust selection"
 
-## Files to change
+Translate equivalently for `es`, `de`, `pl`, and any other locales already containing `selectHint`.
 
-- **`src/components/YarnBallMenu.tsx`** — replace the empty `<div className="yarn-sphere">` with a `<YarnBallSphere />` component that renders the SVG. Rotation transform stays on the same div.
-- **`src/components/YarnBallSphere.tsx`** *(new)* — the SVG illustration. Pure presentational, accepts a `size` prop. Strand path data is generated once at module load (deterministic seeded randomness so it looks hand-drawn but not jittering on each render).
-- **`src/components/YarnBallButton.tsx`** — swap the gradient `<span>` for a small inline SVG variant of the same illustration.
-- **`src/styles.css`** — strip the conic-gradient `.yarn-sphere` background, `::before`, and `::after` rules. Keep the box (border-radius, transform-style, drop shadow) so the rotation/perspective scaffolding still works. Add the warm/dark color custom properties the SVG reads.
+### 3. Stale runtime error
+
+The build snapshot mentions a syntax error at `PatternCanvas.tsx:1768`. Reading the file shows that line is currently valid (`)}` closing the toolbar block). The error is leftover from a previously-broken save and will clear on the next successful build after the changes above are applied. No extra fix needed; if it persists I'll re-investigate.
 
 ## Out of scope
 
-- True great-circle yarn wrapping a real 3D sphere (would require Three.js — explicitly ruled out earlier).
-- Animating the strands (e.g. unraveling on click). Can be added later.
-- Replacing the menu chips' look — they keep the current style.
-
-## Risk / fallback
-
-If the `feDisplacementMap` filter is too expensive on low-end devices, it's gated behind `prefers-reduced-motion: no-preference` (or simply removed if QA shows jank) — strands still look hand-drawn enough thanks to slight per-path randomization in the geometry itself.
+No changes to keyboard shortcuts, no changes to `onResizeSelection` / `onSelectionChange` signatures, no changes to the selection toolbar.

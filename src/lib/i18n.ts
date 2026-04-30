@@ -220,24 +220,6 @@ export type Dict = {
     importedReplaced: string;
     defaultImportedName: string;
   };
-  menu: {
-    open: string;
-    title: string;
-    description: string;
-    dragHint: string;
-    sectionSettings: string;
-    sectionFiles: string;
-    sectionAccount: string;
-    sectionAbout: string;
-    languageItem: (current: string) => string;
-    themeLight: string;
-    themeDark: string;
-    about: string;
-    aboutTitle: string;
-    aboutBody: string;
-    github: string;
-    feedback: string;
-  };
 };
 
 const en: Dict = {
@@ -448,24 +430,6 @@ const en: Dict = {
     importedReplaced: "Chart imported into the canvas",
     defaultImportedName: "Imported from Stitch Fiddle",
   },
-  menu: {
-    open: "Open menu",
-    title: "Menu",
-    description: "Roll the yarn ball to find what you need.",
-    dragHint: "Move your cursor or drag to roll the ball",
-    sectionSettings: "Settings",
-    sectionFiles: "Files",
-    sectionAccount: "Account",
-    sectionAbout: "About",
-    languageItem: (current) => `Language · ${current}`,
-    themeLight: "Light mode",
-    themeDark: "Dark mode",
-    about: "About Patterra",
-    aboutTitle: "About Patterra",
-    aboutBody: "A cozy workspace for designing knitting patterns.",
-    github: "GitHub",
-    feedback: "Send feedback",
-  },
 };
 
 const es: Dict = {
@@ -675,24 +639,6 @@ const es: Dict = {
     importedAsNew: (name) => `Se importó «${name}» a tus patrones`,
     importedReplaced: "Gráfico importado al lienzo",
     defaultImportedName: "Importado de Stitch Fiddle",
-  },
-  menu: {
-    open: "Abrir menú",
-    title: "Menú",
-    description: "Haz rodar la bola de lana para encontrar lo que necesitas.",
-    dragHint: "Mueve el cursor o arrastra para rodar la bola",
-    sectionSettings: "Ajustes",
-    sectionFiles: "Archivos",
-    sectionAccount: "Cuenta",
-    sectionAbout: "Información",
-    languageItem: (current) => `Idioma · ${current}`,
-    themeLight: "Modo claro",
-    themeDark: "Modo oscuro",
-    about: "Acerca de Patterra",
-    aboutTitle: "Acerca de Patterra",
-    aboutBody: "Un espacio acogedor para diseñar patrones de tejido.",
-    github: "GitHub",
-    feedback: "Enviar comentarios",
   },
 };
 
@@ -905,24 +851,6 @@ const de: Dict = {
     importedReplaced: "Chart in die Leinwand importiert",
     defaultImportedName: "Aus Stitch Fiddle importiert",
   },
-  menu: {
-    open: "Menü öffnen",
-    title: "Menü",
-    description: "Roll den Wollknäuel, um zu finden, was du brauchst.",
-    dragHint: "Bewege den Cursor oder ziehe, um den Knäuel zu rollen",
-    sectionSettings: "Einstellungen",
-    sectionFiles: "Dateien",
-    sectionAccount: "Konto",
-    sectionAbout: "Über",
-    languageItem: (current) => `Sprache · ${current}`,
-    themeLight: "Heller Modus",
-    themeDark: "Dunkler Modus",
-    about: "Über Patterra",
-    aboutTitle: "Über Patterra",
-    aboutBody: "Ein gemütlicher Arbeitsbereich für Strickmuster.",
-    github: "GitHub",
-    feedback: "Feedback senden",
-  },
 };
 
 const pl: Dict = {
@@ -1132,24 +1060,6 @@ const pl: Dict = {
     importedAsNew: (name) => `Zaimportowano „${name}" do twoich wzorów`,
     importedReplaced: "Wzór zaimportowany do płótna",
     defaultImportedName: "Zaimportowano ze Stitch Fiddle",
-  },
-  menu: {
-    open: "Otwórz menu",
-    title: "Menu",
-    description: "Obróć kłębek włóczki, aby znaleźć to, czego potrzebujesz.",
-    dragHint: "Poruszaj kursorem lub przeciągnij, aby obrócić kłębek",
-    sectionSettings: "Ustawienia",
-    sectionFiles: "Pliki",
-    sectionAccount: "Konto",
-    sectionAbout: "O aplikacji",
-    languageItem: (current) => `Język · ${current}`,
-    themeLight: "Tryb jasny",
-    themeDark: "Tryb ciemny",
-    about: "O Patterze",
-    aboutTitle: "O Patterze",
-    aboutBody: "Przytulna przestrzeń do projektowania wzorów dziewiarskich.",
-    github: "GitHub",
-    feedback: "Wyślij opinię",
   },
 };
 

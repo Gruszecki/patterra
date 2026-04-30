@@ -457,7 +457,7 @@ const es: Dict = {
     guidelineSolid: "Línea",
     guidelineDashed: "Discontinua",
     colorOnlyHint: "solo en modo color",
-    selectHint: "Arrastra para seleccionar un área · Arrastra dentro para mover · Mantén Shift y arrastra un borde o esquina para redimensionar",
+    selectHint: "Arrastra para seleccionar un área · Arrastra dentro para mover · Arrastra un tirador para redimensionar · Mantén Shift para ajustar la selección",
   },
   guidelines: {
     title: "Guías",

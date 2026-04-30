@@ -44,6 +44,9 @@ export function TopBar({
   onExport,
   onImport,
   currentName,
+  canPaste,
+  pasteActive,
+  onTogglePaste,
 }: Props) {
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();

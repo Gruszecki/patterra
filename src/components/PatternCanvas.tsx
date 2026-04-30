@@ -1344,6 +1344,14 @@ export function PatternCanvas({
                   if (off && (off.dr !== 0 || off.dc !== 0)) {
                     onMoveSelection(off.dr, off.dc);
                   }
+                  return;
+                }
+                if (isSelectingRef.current) {
+                  // Selection drag finished — commit the new rectangle so
+                  // undo restores the previous selection (or null).
+                  isSelectingRef.current = false;
+                  selectAnchorRef.current = null;
+                  onCommitSelection(selection);
                 }
               }}
               onPointerLeave={() => {

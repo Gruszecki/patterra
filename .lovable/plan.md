@@ -1,35 +1,19 @@
-## Goal
+# Fix: remove scaled "ghost pattern" while adjusting selection
 
-When importing from Stitch Fiddle, surface clear guidance about which export options give the best result, based on the user's screenshot of the Stitch Fiddle "Download chart" dialog.
+## Problem
+When the user holds Shift (or drags a selection handle) to adjust the selection rectangle, a ghost preview of the underlying pattern is rendered scaled to the new rectangle size. This visually suggests the contents are being scaled — but the operation only changes the selection bounds (no scaling, per previous fix to `endSelResize`).
 
-## What to add
+## Cause
+In `src/components/PatternCanvas.tsx` (around lines 1547–1596), the live preview computes `scaleStamp(original, newW, newH)` and renders a grid of colored cells inside the new rectangle. This is leftover from when adjusting handles actually scaled the cells.
 
-A small, prominent tips panel inside the import dialog (visible on the initial dropzone view), listing recommended Stitch Fiddle export settings:
+## Change
+In `src/components/PatternCanvas.tsx`, replace the scaled-stamp ghost block (lines 1547–1596) with just a dashed-border rectangle showing the new selection bounds — no inner cell rendering. The original cells stay in place visually because they're already painted by the canvas layer underneath.
 
-- **File type**: PDF
-- **Size**: pick the **largest available** option (e.g. 12 pages over 6/2/1) — bigger pages = sharper color sampling
-- **Legend**: any (we ignore it)
-- **Grid lines**: turn **off** — extra lines confuse cell color detection
-- **Symbols / stitch markers**: turn **off** — overlays distort the sampled colors
-- **Row & column numbers**: keep **on** — we need them to stitch tiled pages together
+Resulting preview (while resizing):
+- Dashed primary-colored border at the new `p.r0/c0 → p.r1/c1` rectangle
+- No scaled color fill inside
 
-Also keep the existing shorter `notes` line at the bottom for fallback context.
+The 8 resize handles, `beginSelResize` / `onSelResizeMove` / `endSelResize` logic, and Shift-drag detection remain unchanged.
 
-## Implementation
-
-1. **`src/lib/i18n.ts`** — extend the `import` dict shape with new keys and translate for en/es/de/pl:
-   - `tipsTitle` — e.g. "For best results in Stitch Fiddle"
-   - `tipFileType` — "Export as PDF"
-   - `tipSize` — "Choose the largest size (e.g. 12 pages) — more pages give sharper colors"
-   - `tipGrid` — "Turn off grid lines"
-   - `tipSymbols` — "Turn off symbols / stitch markers"
-   - `tipNumbers` — "Keep row & column numbers on"
-
-2. **`src/components/ImportStitchFiddleDialog.tsx`** — in the `!showResults && !parsing` branch, above the dropzone, render a styled tips card (rounded border, muted background, `Lightbulb` or `Info` icon from `lucide-react`) listing the tips as a bulleted list. Keep the existing `notes` paragraph below the dropzone unchanged.
-
-## Files touched
-
-- `src/lib/i18n.ts`
-- `src/components/ImportStitchFiddleDialog.tsx`
-
-No logic, parser, or schema changes — purely UI/copy.
+## Files
+- `src/components/PatternCanvas.tsx` — simplify the `selResizePreview` JSX block (lines ~1547–1596) to render only the dashed outline.

@@ -1359,11 +1359,11 @@ export function PatternCanvas({
                   return;
                 }
                 if (isSelectingRef.current) {
-                  // Selection drag finished — commit the new rectangle so
-                  // undo restores the previous selection (or null).
+                  // Selection drag finished. History was snapshotted at drag
+                  // start via onBeginSelectionStep, so undo will restore the
+                  // previous selection rectangle (or null) automatically.
                   isSelectingRef.current = false;
                   selectAnchorRef.current = null;
-                  onCommitSelection(selection);
                 }
               }}
               onPointerLeave={() => {

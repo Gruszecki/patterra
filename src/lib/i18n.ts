@@ -672,6 +672,7 @@ const de: Dict = {
     patterns: "Muster",
     savePattern: "Muster speichern",
     language: "Sprache",
+    settings: "Einstellungen",
   },
   tools: {
     title: "Werkzeuge",
@@ -684,8 +685,13 @@ const de: Dict = {
     ruler: "Lineal",
     guidelineSolid: "Linie",
     guidelineDashed: "Gestrichelt",
+    copy: "Kopieren",
+    paste: "Einfügen",
+    cancelPaste: "Abbrechen",
     colorOnlyHint: "nur im Farbmodus",
     selectHint: "Ziehen, um einen Bereich auszuwählen · Innen ziehen zum Verschieben · Griff ziehen zum Skalieren · Shift halten, um die Auswahl anzupassen",
+    copyHint: "Bereich zuerst auswählen",
+    pasteHint: "Zuerst etwas kopieren",
   },
   guidelines: {
     title: "Hilfslinien",

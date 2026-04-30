@@ -916,15 +916,16 @@ export function PatternCanvas({
       const n = preview.sel;
       if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
       if (r.adjustOnly) {
-        // Shift-drag on selection edge: change bounds only, do not scale cells.
-        // Commit so undo restores the previous selection rectangle.
-        onCommitSelection(n);
+        // Shift-drag on selection edge: change bounds only, do not scale
+        // cells. History was already snapshotted at drag start via
+        // onBeginSelectionStep, so a plain setSelection is enough.
+        onSelectionChange(n);
       } else {
         // Handle drag: scale the underlying cells to the new rectangle.
         onResizeSelection(n);
       }
     },
-    [selResizePreview, onCommitSelection, onResizeSelection],
+    [selResizePreview, onSelectionChange, onResizeSelection],
   );
 
   const previewCols = resizePreview?.cols ?? cols;

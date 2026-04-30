@@ -1614,6 +1614,7 @@ export function PatternCanvas({
                         />
                       </>
                     );
+                  })()}
                   {/* Selection-resize handles (8) — only when not moving */}
                   {!moving && (() => {
                     const HS = 10; // handle size in px

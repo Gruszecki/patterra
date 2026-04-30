@@ -206,13 +206,16 @@ export function PatternCanvas({
         panStartRef.current = null;
       }
       if (!e.ctrlKey && !e.metaKey) setCtrlDown(false);
+      if (!e.shiftKey) setShiftDown(false);
     };
     const trackCtrl = (e: KeyboardEvent) => {
       setCtrlDown(e.ctrlKey || e.metaKey);
+      setShiftDown(e.shiftKey);
     };
     const blur = () => {
       setSpaceDown(false);
       setCtrlDown(false);
+      setShiftDown(false);
       setIsPanning(false);
       panStartRef.current = null;
     };

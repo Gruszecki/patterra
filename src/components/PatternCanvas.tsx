@@ -115,7 +115,6 @@ export function PatternCanvas({
   onCellInteract,
   selection,
   onSelectionChange,
-  onCommitSelection,
   onBeginSelectionStep,
   onDeleteSelection,
   onCopySelection,

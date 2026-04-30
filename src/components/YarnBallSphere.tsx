@@ -126,10 +126,8 @@ export function YarnBallSphere({ size = 330, compact = false, className }: Props
       className={className}
       role="img"
       aria-hidden
-      style={{ display: "block" }}
+      style={{ display: "block", overflow: "visible" }}
     >
-      <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="red" />
-      <defs>{/* DEBUG: minimal SVG to confirm rendering */}</defs>
       <defs>
         {/* Hand-drawn jitter applied to every stroke */}
         <filter id={wobbleId} x="-10%" y="-10%" width="120%" height="120%">

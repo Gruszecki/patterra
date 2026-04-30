@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, Upload, FileWarning, FilePlus2, Replace, X } from "lucide-react";
+import { Loader2, Upload, FileWarning, FilePlus2, Replace, X, Lightbulb } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -196,6 +196,18 @@ export function ImportStitchFiddleDialog({
 
         {!showResults && !parsing && (
           <div className="space-y-3">
+            <div className="rounded-2xl border border-primary/30 bg-primary/5 p-3 text-xs leading-relaxed text-foreground/90">
+              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary">
+                <Lightbulb className="h-3.5 w-3.5" />
+                {t.import.tipsTitle}
+              </div>
+              <ul className="ml-1 list-disc space-y-1 pl-4 text-muted-foreground marker:text-primary/60">
+                <li>{t.import.tipSize}</li>
+                <li>{t.import.tipSymbols}</li>
+                <li>{t.import.tipGrid}</li>
+                <li>{t.import.tipNumbers}</li>
+              </ul>
+            </div>
             <label
               htmlFor="stitch-fiddle-pdf"
               className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border/70 bg-card/40 px-6 py-10 text-center transition-colors hover:border-primary/60 hover:bg-card/60"

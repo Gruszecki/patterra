@@ -202,6 +202,11 @@ export type Dict = {
     dropzone: string;
     dropzoneHint: string;
     notes: string;
+    tipsTitle: string;
+    tipSize: string;
+    tipSymbols: string;
+    tipGrid: string;
+    tipNumbers: string;
     parsing: string;
     parsingPage: (done: number, total: number) => string;
     parseFailed: string;
@@ -406,6 +411,11 @@ const en: Dict = {
     dropzone: "Drop a PDF here or click to browse",
     dropzoneHint: "Stitch Fiddle chart export, .pdf",
     notes: "Only the colored grid is imported. Symbols, guidelines, and arrow markers are skipped. Best results with charts that have row & column numbers turned on.",
+    tipsTitle: "For best results in Stitch Fiddle",
+    tipSize: "Choose the largest available size (e.g. 12 pages over 6 / 2 / 1) — bigger pages give sharper colors.",
+    tipSymbols: "Turn off symbols and stitch markers — overlays distort the imported colors.",
+    tipGrid: "Turn off grid lines — extra lines confuse cell detection.",
+    tipNumbers: "Keep row & column numbers on — we use them to stitch tiled pages together.",
     parsing: "Reading the chart…",
     parsingPage: (done, total) => `Reading page ${done} of ${total}…`,
     parseFailed: "Couldn't read this PDF as a Stitch Fiddle chart.",
@@ -610,6 +620,11 @@ const es: Dict = {
     dropzone: "Suelta un PDF aquí o haz clic para buscar",
     dropzoneHint: "Exportación de gráfico de Stitch Fiddle, .pdf",
     notes: "Solo se importa la cuadrícula de colores. Los símbolos, guías y marcadores se ignoran. Mejor con gráficos que tengan números de filas y columnas.",
+    tipsTitle: "Para mejores resultados en Stitch Fiddle",
+    tipSize: "Elige el mayor tamaño disponible (p. ej. 12 páginas en lugar de 6 / 2 / 1) — más páginas dan colores más nítidos.",
+    tipSymbols: "Desactiva los símbolos y marcadores — las superposiciones distorsionan los colores importados.",
+    tipGrid: "Desactiva las líneas de la cuadrícula — confunden la detección de celdas.",
+    tipNumbers: "Mantén activados los números de filas y columnas — los usamos para unir las páginas.",
     parsing: "Leyendo el gráfico…",
     parsingPage: (done, total) => `Leyendo página ${done} de ${total}…`,
     parseFailed: "No se pudo leer este PDF como un gráfico de Stitch Fiddle.",
@@ -815,6 +830,11 @@ const de: Dict = {
     dropzone: "PDF hier ablegen oder klicken zum Auswählen",
     dropzoneHint: "Stitch-Fiddle-Chart-Export, .pdf",
     notes: "Es wird nur das farbige Raster importiert. Symbole, Hilfslinien und Pfeilmarkierungen werden ignoriert. Am besten mit Charts, bei denen Reihen- und Spaltennummern aktiviert sind.",
+    tipsTitle: "Für beste Ergebnisse in Stitch Fiddle",
+    tipSize: "Wähle die größte verfügbare Größe (z. B. 12 Seiten statt 6 / 2 / 1) — mehr Seiten ergeben schärfere Farben.",
+    tipSymbols: "Symbole und Stichmarkierungen deaktivieren — Überlagerungen verfälschen die importierten Farben.",
+    tipGrid: "Rasterlinien deaktivieren — zusätzliche Linien stören die Zellerkennung.",
+    tipNumbers: "Reihen- und Spaltennummern aktiviert lassen — wir verwenden sie, um die Seiten zusammenzufügen.",
     parsing: "Chart wird gelesen…",
     parsingPage: (done, total) => `Seite ${done} von ${total} wird gelesen…`,
     parseFailed: "Dieses PDF konnte nicht als Stitch-Fiddle-Chart gelesen werden.",
@@ -1019,6 +1039,11 @@ const pl: Dict = {
     dropzone: "Upuść PDF tutaj lub kliknij, aby wybrać",
     dropzoneHint: "Eksport wzoru ze Stitch Fiddle, .pdf",
     notes: "Importowana jest tylko kolorowa siatka. Symbole, linie pomocnicze i strzałki są pomijane. Najlepsze wyniki dla wzorów z włączonymi numerami rzędów i kolumn.",
+    tipsTitle: "Dla najlepszych efektów w Stitch Fiddle",
+    tipSize: "Wybierz największy dostępny rozmiar (np. 12 stron zamiast 6 / 2 / 1) — więcej stron daje wyraźniejsze kolory.",
+    tipSymbols: "Wyłącz symbole i znaczniki oczek — nakładki zniekształcają importowane kolory.",
+    tipGrid: "Wyłącz linie siatki — dodatkowe linie utrudniają wykrywanie komórek.",
+    tipNumbers: "Pozostaw włączone numery rzędów i kolumn — używamy ich do łączenia stron w całość.",
     parsing: "Wczytywanie wzoru…",
     parsingPage: (done, total) => `Wczytywanie strony ${done} z ${total}…`,
     parseFailed: "Nie udało się odczytać tego PDF jako wzoru ze Stitch Fiddle.",

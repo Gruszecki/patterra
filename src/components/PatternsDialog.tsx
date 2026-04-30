@@ -150,7 +150,7 @@ export function PatternsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2">
             {isSave ? <Save className="h-4 w-4" /> : <FolderOpen className="h-4 w-4" />}

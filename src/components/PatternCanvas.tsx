@@ -1744,7 +1744,10 @@ export function PatternCanvas({
               );
             })()}
 
-            {/* Resize handles — drag any edge or corner to expand/shrink the canvas */}
+            {/* Resize handles — drag any edge or corner to expand/shrink the canvas.
+                Hidden in select tool so they don't intercept selection-edge drags. */}
+            {tool !== "select" && (
+              <>
             {/* Edges */}
             <div
               role="separator"
@@ -1843,6 +1846,8 @@ export function PatternCanvas({
               className="absolute z-20 h-3 w-3 cursor-nesw-resize rounded-sm border border-primary/40 bg-primary/20 opacity-50 transition-opacity hover:opacity-100 hover:bg-primary/40"
               style={{ left: -8, top: gridH - 4, touchAction: "none" }}
             />
+              </>
+            )}
 
             {/* Resize preview outline (anchored relative to current grid origin) */}
             {resizePreview && (

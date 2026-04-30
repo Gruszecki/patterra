@@ -668,7 +668,7 @@ function Index() {
   }, [openSave]);
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="relative flex h-screen flex-col">
       <TopBar
         onUndo={undo}
         onRedo={redo}
@@ -740,6 +740,13 @@ function Index() {
           onSelectGuideline={setSelectedGuidelineId}
         />
       </div>
+      {tool === "select" && (
+        <div className="pointer-events-none absolute bottom-3 left-1/2 z-40 -translate-x-1/2">
+          <div className="rounded-full border border-border/60 bg-card/95 px-3 py-1.5 text-xs text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur">
+            {t.tools.selectHint}
+          </div>
+        </div>
+      )}
       <PatternsDialog
         open={patternsOpen}
         mode={patternsMode}

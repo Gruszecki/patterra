@@ -38,6 +38,7 @@ export type Dict = {
     guidelineSolid: string;
     guidelineDashed: string;
     colorOnlyHint: string;
+    selectHint: string;
   };
   guidelines: {
     title: string;
@@ -246,6 +247,7 @@ const en: Dict = {
     guidelineSolid: "Line",
     guidelineDashed: "Dashed",
     colorOnlyHint: "color mode only",
+    selectHint: "Drag to select an area · Drag inside to move · Hold Shift and drag an edge or corner to resize",
   },
   guidelines: {
     title: "Guidelines",
@@ -455,6 +457,7 @@ const es: Dict = {
     guidelineSolid: "Línea",
     guidelineDashed: "Discontinua",
     colorOnlyHint: "solo en modo color",
+    selectHint: "Arrastra para seleccionar un área · Arrastra dentro para mover · Mantén Shift y arrastra un borde o esquina para redimensionar",
   },
   guidelines: {
     title: "Guías",
@@ -664,6 +667,7 @@ const de: Dict = {
     guidelineSolid: "Linie",
     guidelineDashed: "Gestrichelt",
     colorOnlyHint: "nur im Farbmodus",
+    selectHint: "Ziehen, um einen Bereich auszuwählen · Innen ziehen zum Verschieben · Shift halten und Kante oder Ecke ziehen, um die Größe zu ändern",
   },
   guidelines: {
     title: "Hilfslinien",
@@ -874,6 +878,7 @@ const pl: Dict = {
     guidelineSolid: "Linia",
     guidelineDashed: "Przerywana",
     colorOnlyHint: "tylko w trybie koloru",
+    selectHint: "Przeciągnij, aby zaznaczyć obszar · Przeciągnij w środku, aby przesunąć · Przytrzymaj Shift i przeciągnij krawędź lub róg, aby zmienić rozmiar",
   },
   guidelines: {
     title: "Linie pomocnicze",

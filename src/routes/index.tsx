@@ -62,6 +62,9 @@ interface GridState {
   colors: CellLayer;
   symbols: CellLayer;
   guidelines: Guideline[];
+  // Selection rectangle is part of history so undo/redo restores it after
+  // operations that mutate selected cells (rotate, flip, move, resize).
+  selection: Selection | null;
 }
 
 function makeLayer(rows: number, cols: number, prev?: CellLayer): CellLayer {
@@ -73,6 +76,7 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
     colors: makeLayer(rows, cols, prev?.colors),
     symbols: makeLayer(rows, cols, prev?.symbols),
     guidelines: prev?.guidelines ?? [],
+    selection: null,
   };
 }
 

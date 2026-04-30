@@ -1971,6 +1971,12 @@ export function PatternCanvas({
               <Kbd>Space</Kbd>
               <span>to move canvas</span>
             </HintPill>
+            {tool === "select" && selection && !selResizePreview && (
+              <HintPill active={shiftDown}>
+                <Kbd>Shift</Kbd>
+                <span>to adjust selection</span>
+              </HintPill>
+            )}
             {tool === "text" && textObject && (
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>

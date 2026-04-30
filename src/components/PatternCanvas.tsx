@@ -80,6 +80,9 @@ interface Props {
   /** Records the current selection rectangle as an undoable step (called at
    * the end of selection-creation or shift-drag bounds adjustments). */
   onCommitSelection: (sel: Selection | null) => void;
+  /** Snapshot the current state into history before a live drag begins so
+   * undo can return to the pre-drag selection rectangle. */
+  onBeginSelectionStep: () => void;
   onDeleteSelection: () => void;
   onCopySelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;

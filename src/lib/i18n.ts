@@ -220,6 +220,24 @@ export type Dict = {
     importedReplaced: string;
     defaultImportedName: string;
   };
+  menu: {
+    open: string;
+    title: string;
+    description: string;
+    dragHint: string;
+    sectionSettings: string;
+    sectionFiles: string;
+    sectionAccount: string;
+    sectionAbout: string;
+    languageItem: (current: string) => string;
+    themeLight: string;
+    themeDark: string;
+    about: string;
+    aboutTitle: string;
+    aboutBody: string;
+    github: string;
+    feedback: string;
+  };
 };
 
 const en: Dict = {

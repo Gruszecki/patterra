@@ -186,7 +186,7 @@ export function ToolsSidebar({
           aria-keyshortcuts="C"
           className="group relative flex aspect-square flex-col items-center justify-center gap-1.5 border p-2 px-[8px] shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card rounded-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
         >
-          <span className="absolute right-1 top-1 text-[8px] font-semibold leading-none mx-[5px] my-[4px] text-muted-foreground/60">C</span>
+          
           <Copy className="h-4 w-4 transition-colors text-muted-foreground group-hover:text-primary" />
           <span className="text-[10px] font-medium">{t.tools.copy}</span>
         </button>

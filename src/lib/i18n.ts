@@ -878,6 +878,7 @@ const pl: Dict = {
     guidelineSolid: "Linia",
     guidelineDashed: "Przerywana",
     colorOnlyHint: "tylko w trybie koloru",
+    selectHint: "Przeciągnij, aby zaznaczyć obszar · Przeciągnij w środku, aby przesunąć · Przytrzymaj Shift i przeciągnij krawędź lub róg, aby zmienić rozmiar",
   },
   guidelines: {
     title: "Linie pomocnicze",

@@ -174,6 +174,7 @@ export function ToolsSidebar({
               <span className="text-[10px] font-medium">{label}</span>
             </button>
           );
+        })}
         {/* Clipboard actions live in the same grid so they feel like tools.
             Copy fires immediately on click; Paste toggles paste-mode (active
             state mirrors the canvas pasteMode). Neither changes `tool`. */}

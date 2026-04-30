@@ -674,6 +674,7 @@ const es: Dict = {
     replaceCanvas: "Reemplazar el lienzo actual",
     importedAsNew: (name) => `Se importó «${name}» a tus patrones`,
     importedReplaced: "Gráfico importado al lienzo",
+    defaultImportedName: "Importado de Stitch Fiddle",
   },
   menu: {
     open: "Abrir menú",

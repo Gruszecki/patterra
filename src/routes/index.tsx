@@ -715,9 +715,6 @@ function Index() {
         onRedo={redo}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
-        canPaste={!!clipboard}
-        pasteActive={pasteMode}
-        onPaste={pasteMode ? cancelPaste : startPaste}
         onSave={openSave}
         onOpenLoad={openLoad}
         onSignIn={() => setAuthOpen(true)}
@@ -745,6 +742,11 @@ function Index() {
           onSegmentModeChange={setSegmentMode}
           segmentSide={segmentSide}
           onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
+          canCopy={!!selection}
+          canPaste={!!clipboard}
+          pasteActive={pasteMode}
+          onCopy={handleCopySelection}
+          onTogglePaste={pasteMode ? cancelPaste : startPaste}
         />
         <PatternCanvas
           config={config}

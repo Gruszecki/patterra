@@ -25,6 +25,7 @@ export type Dict = {
     patterns: string;
     savePattern: string;
     language: string;
+    settings: string;
   };
   tools: {
     title: string;
@@ -37,8 +38,13 @@ export type Dict = {
     ruler: string;
     guidelineSolid: string;
     guidelineDashed: string;
+    copy: string;
+    paste: string;
+    cancelPaste: string;
     colorOnlyHint: string;
     selectHint: string;
+    copyHint: string;
+    pasteHint: string;
   };
   guidelines: {
     title: string;
@@ -234,6 +240,7 @@ const en: Dict = {
     patterns: "Patterns",
     savePattern: "Save pattern",
     language: "Language",
+    settings: "Settings",
   },
   tools: {
     title: "Tools",
@@ -246,8 +253,13 @@ const en: Dict = {
     ruler: "Ruler",
     guidelineSolid: "Line",
     guidelineDashed: "Dashed",
+    copy: "Copy",
+    paste: "Paste",
+    cancelPaste: "Cancel",
     colorOnlyHint: "color mode only",
     selectHint: "Drag to select an area · Drag inside to move · Drag a handle to resize · Hold Shift to adjust selection",
+    copyHint: "Select an area first",
+    pasteHint: "Copy something first",
   },
   guidelines: {
     title: "Guidelines",
@@ -444,6 +456,7 @@ const es: Dict = {
     patterns: "Patrones",
     savePattern: "Guardar patrón",
     language: "Idioma",
+    settings: "Ajustes",
   },
   tools: {
     title: "Herramientas",
@@ -456,8 +469,13 @@ const es: Dict = {
     ruler: "Regla",
     guidelineSolid: "Línea",
     guidelineDashed: "Discontinua",
+    copy: "Copiar",
+    paste: "Pegar",
+    cancelPaste: "Cancelar",
     colorOnlyHint: "solo en modo color",
     selectHint: "Arrastra para seleccionar un área · Arrastra dentro para mover · Arrastra un tirador para redimensionar · Mantén Shift para ajustar la selección",
+    copyHint: "Selecciona un área primero",
+    pasteHint: "Copia algo primero",
   },
   guidelines: {
     title: "Guías",
@@ -654,6 +672,7 @@ const de: Dict = {
     patterns: "Muster",
     savePattern: "Muster speichern",
     language: "Sprache",
+    settings: "Einstellungen",
   },
   tools: {
     title: "Werkzeuge",
@@ -666,8 +685,13 @@ const de: Dict = {
     ruler: "Lineal",
     guidelineSolid: "Linie",
     guidelineDashed: "Gestrichelt",
+    copy: "Kopieren",
+    paste: "Einfügen",
+    cancelPaste: "Abbrechen",
     colorOnlyHint: "nur im Farbmodus",
     selectHint: "Ziehen, um einen Bereich auszuwählen · Innen ziehen zum Verschieben · Griff ziehen zum Skalieren · Shift halten, um die Auswahl anzupassen",
+    copyHint: "Bereich zuerst auswählen",
+    pasteHint: "Zuerst etwas kopieren",
   },
   guidelines: {
     title: "Hilfslinien",
@@ -865,6 +889,7 @@ const pl: Dict = {
     patterns: "Wzory",
     savePattern: "Zapisz wzór",
     language: "Język",
+    settings: "Ustawienia",
   },
   tools: {
     title: "Narzędzia",
@@ -877,8 +902,13 @@ const pl: Dict = {
     ruler: "Linijka",
     guidelineSolid: "Linia",
     guidelineDashed: "Przerywana",
+    copy: "Kopiuj",
+    paste: "Wklej",
+    cancelPaste: "Anuluj",
     colorOnlyHint: "tylko w trybie koloru",
     selectHint: "Przeciągnij, aby zaznaczyć obszar · Przeciągnij w środku, aby przesunąć · Przeciągnij uchwyt, aby zmienić rozmiar · Przytrzymaj Shift, aby dopasować zaznaczenie",
+    copyHint: "Najpierw zaznacz obszar",
+    pasteHint: "Najpierw coś skopiuj",
   },
   guidelines: {
     title: "Linie pomocnicze",

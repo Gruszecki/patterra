@@ -32,6 +32,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { LANGUAGES, type Language } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { YarnBallSphere } from "./YarnBallSphere";
 
 interface Props {
   open: boolean;

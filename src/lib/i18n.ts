@@ -1133,6 +1133,24 @@ const pl: Dict = {
     importedReplaced: "Wzór zaimportowany do płótna",
     defaultImportedName: "Zaimportowano ze Stitch Fiddle",
   },
+  menu: {
+    open: "Otwórz menu",
+    title: "Menu",
+    description: "Obróć kłębek włóczki, aby znaleźć to, czego potrzebujesz.",
+    dragHint: "Poruszaj kursorem lub przeciągnij, aby obrócić kłębek",
+    sectionSettings: "Ustawienia",
+    sectionFiles: "Pliki",
+    sectionAccount: "Konto",
+    sectionAbout: "O aplikacji",
+    languageItem: (current) => `Język · ${current}`,
+    themeLight: "Tryb jasny",
+    themeDark: "Tryb ciemny",
+    about: "O Patterze",
+    aboutTitle: "O Patterze",
+    aboutBody: "Przytulna przestrzeń do projektowania wzorów dziewiarskich.",
+    github: "GitHub",
+    feedback: "Wyślij opinię",
+  },
 };
 
 export const DICTIONARIES: Record<Language, Dict> = { en, es, de, pl };

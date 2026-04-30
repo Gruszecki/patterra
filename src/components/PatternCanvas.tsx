@@ -1213,6 +1213,9 @@ export function PatternCanvas({
                   }
                   isSelectingRef.current = true;
                   selectAnchorRef.current = { r, c };
+                  // Snapshot prior state so undo can return to the previous
+                  // selection rectangle (or null) after this drag.
+                  onBeginSelectionStep();
                   onSelectionChange({ r0: r, c0: c, r1: r, c1: c });
                   return;
                 }

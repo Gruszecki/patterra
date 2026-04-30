@@ -120,7 +120,9 @@ function Index() {
   );
   const [mode, setMode] = useState<LayerMode>("color");
   const [tool, setTool] = useState<Tool>("brush");
-  const [selection, setSelection] = useState<Selection | null>(null);
+  // Selection lives inside history (see GridState). Live drag updates use
+  // setSelection (no history); operations that mutate cells fold the new
+  // selection into the same history.commit so undo restores both.
   // Clipboard captures both layers so paste preserves color + symbols together.
   const [clipboard, setClipboard] = useState<{ colors: CellLayer; symbols: CellLayer } | null>(null);
   const [pasteMode, setPasteMode] = useState(false);

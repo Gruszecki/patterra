@@ -1,304 +1,206 @@
 /**
- * Hand-drawn, cozy 3D-looking yarn ball, rendered as inline SVG.
+ * Real 3D yarn ball, rendered with three.js via @react-three/fiber.
  *
- * The illustration is a stack of:
- *   1. a warm radial base fill (the wool color),
- *   2. many elliptical-arc "strand" paths in two crossing bundles,
- *   3. a few extra darker shadow strands and lighter highlight strands,
- *   4. a soft inner rim shadow + specular highlight,
- *   5. a tiny loose yarn end curling off the top.
+ * The "ball of wool" look is built from a long procedurally-wound yarn strand:
+ * a single TubeGeometry traced along a curve that spirals around a sphere with
+ * fast longitude rotation and a slow latitude oscillation. A second strand
+ * with a different phase adds the cross-wound feel. A solid inner sphere hides
+ * any gaps between windings.
  *
- * Every stroke goes through a shared feTurbulence/feDisplacementMap "wobble"
- * filter so lines look hand-sketched. Strand geometry is generated once at
- * module load with a deterministic PRNG so the ball looks organic but doesn't
- * re-jitter every render.
+ * Rotation is driven externally — the parent passes `rx` / `ry` (radians) and
+ * the scene group's rotation is updated every frame so it stays in lockstep
+ * with the menu chips that orbit it as HTML.
  */
 
-import { useId } from "react";
-
-const VIEW = 200; // viewBox size — square
-const CENTER = VIEW / 2;
-const RADIUS = 92; // sphere radius inside viewBox
-
-// --- deterministic PRNG so the strands look hand-drawn but stable ---------
-function mulberry32(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-interface Strand {
-  d: string;
-  width: number;
-  shade: number; // 0..1, drives stroke color picking
-  opacity: number;
-}
-
-/**
- * Build an elliptical-arc strand path that visually wraps around the sphere.
- * `t` is the strand position in its bundle (0..1), `tilt` rotates the whole
- * bundle, and `bundleAxis` ("major"/"minor") chooses which axis varies.
- */
-function buildStrand(
-  rng: () => number,
-  t: number,
-  tilt: number,
-  rxBase: number,
-): Strand {
-  // Strand minor radius shrinks as we move away from the equator of the bundle,
-  // exactly like lines of longitude on a sphere viewed from the side.
-  const offset = (t - 0.5) * 2; // -1..1
-  const ry = RADIUS - 1; // major axis ~ sphere radius
-  const rx = Math.max(2, rxBase * Math.sqrt(Math.max(0, 1 - offset * offset)));
-
-  // Small jitter so two strands at the same t aren't identical.
-  const jitterRx = rx + (rng() - 0.5) * 3;
-  const jitterRy = ry + (rng() - 0.5) * 2;
-  const jitterTilt = tilt + (rng() - 0.5) * 4;
-
-  // Endpoints: top and bottom of the ellipse, then arc all the way round.
-  // We draw two arcs so the full ellipse is one closed-ish path.
-  const x1 = CENTER;
-  const y1 = CENTER - jitterRy;
-  const x2 = CENTER;
-  const y2 = CENTER + jitterRy;
-  const d =
-    `M ${x1.toFixed(2)} ${y1.toFixed(2)} ` +
-    `A ${jitterRx.toFixed(2)} ${jitterRy.toFixed(2)} ${jitterTilt.toFixed(2)} 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} ` +
-    `A ${jitterRx.toFixed(2)} ${jitterRy.toFixed(2)} ${jitterTilt.toFixed(2)} 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-
-  return {
-    d,
-    width: 2.6 + rng() * 1.2,
-    shade: rng(),
-    opacity: 0.78 + rng() * 0.2,
-  };
-}
-
-interface Bundle {
-  strands: Strand[];
-}
-
-function buildBundle(seed: number, count: number, tilt: number, rxBase: number): Bundle {
-  const rng = mulberry32(seed);
-  const strands: Strand[] = [];
-  for (let i = 0; i < count; i++) {
-    const t = (i + 0.5) / count;
-    strands.push(buildStrand(rng, t, tilt, rxBase));
-  }
-  return { strands };
-}
-
-// Two main crossing bundles, plus a third sparser diagonal bundle.
-const BUNDLE_A = buildBundle(11, 14, -22, RADIUS); // tilted left
-const BUNDLE_B = buildBundle(29, 14, 28, RADIUS * 0.96); // tilted right
-const BUNDLE_C = buildBundle(53, 8, 70, RADIUS * 0.7); // near-horizontal accents
+import { useMemo, useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 
 interface Props {
   size?: number;
-  /** When true, render a simplified version (for the small TopBar button). */
-  compact?: boolean;
-  className?: string;
+  rxRef: { current: number };
+  ryRef: { current: number };
 }
 
-export function YarnBallSphere({ size = 330, compact = false, className }: Props) {
-  // Unique IDs per render so multiple sphere instances don't collide.
-  // Deterministic across SSR/client by deriving from a stable counter:
-  // we use a module-level counter for the filter id.
-  const uid = useUid();
-  const wobbleId = `yarn-wobble-${uid}`;
-  const baseId = `yarn-base-${uid}`;
-  const rimId = `yarn-rim-${uid}`;
-  const specId = `yarn-spec-${uid}`;
-  const grainId = `yarn-grain-${uid}`;
-  const clipId = `yarn-clip-${uid}`;
+const SPHERE_RADIUS = 1; // world units; pixel size is set on the <Canvas>
+
+/**
+ * A curve that walks around the sphere `windsLong` times longitudinally
+ * while sweeping latitude back and forth `windsLat` times. The result is the
+ * familiar "ball of yarn" winding pattern — many threads stacked at slightly
+ * different angles cover the whole sphere.
+ */
+class YarnWindCurve extends THREE.Curve<THREE.Vector3> {
+  constructor(
+    private readonly radius: number,
+    private readonly windsLong: number,
+    private readonly windsLat: number,
+    private readonly phase: number,
+    private readonly latPhase: number,
+  ) {
+    super();
+  }
+
+  getPoint(t: number, target = new THREE.Vector3()): THREE.Vector3 {
+    // Latitude oscillates from pole to pole; cosine gives a smooth turnaround.
+    const phi = Math.acos(Math.cos(t * Math.PI * this.windsLat + this.latPhase));
+    const theta = t * Math.PI * 2 * this.windsLong + this.phase;
+    const sinPhi = Math.sin(phi);
+    target.set(
+      this.radius * sinPhi * Math.cos(theta),
+      this.radius * Math.cos(phi),
+      this.radius * sinPhi * Math.sin(theta),
+    );
+    return target;
+  }
+}
+
+interface StrandProps {
+  radius: number;
+  windsLong: number;
+  windsLat: number;
+  phase: number;
+  latPhase: number;
+  tubeRadius: number;
+  color: string;
+  roughness?: number;
+}
+
+function Strand({
+  radius,
+  windsLong,
+  windsLat,
+  phase,
+  latPhase,
+  tubeRadius,
+  color,
+  roughness = 0.95,
+}: StrandProps) {
+  const geometry = useMemo(() => {
+    const curve = new YarnWindCurve(radius, windsLong, windsLat, phase, latPhase);
+    return new THREE.TubeGeometry(curve, 1400, tubeRadius, 6, false);
+  }, [radius, windsLong, windsLat, phase, latPhase, tubeRadius]);
 
   return (
-    <svg
-      viewBox={`0 0 ${VIEW} ${VIEW}`}
-      width={size}
-      height={size}
-      className={className}
-      role="img"
-      aria-hidden
-      style={{ display: "block", overflow: "visible" }}
-    >
-      <defs>
-        {/* Hand-drawn jitter applied to every stroke */}
-        <filter id={wobbleId} x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.9"
-            numOctaves="2"
-            seed="3"
-            result="noise"
-          />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale={compact ? 0.6 : 1.4} />
-        </filter>
-
-        {/* Warm wool base — radial highlight upper-left, deeper edge */}
-        <radialGradient id={baseId} cx="32%" cy="28%" r="78%">
-          <stop offset="0%" className="yarn-stop-light" />
-          <stop offset="55%" className="yarn-stop-mid" />
-          <stop offset="100%" className="yarn-stop-dark" />
-        </radialGradient>
-
-        {/* Soft inner rim shadow — keeps the silhouette reading as a sphere */}
-        <radialGradient id={rimId} cx="50%" cy="50%" r="50%">
-          <stop offset="70%" stopColor="#000" stopOpacity="0" />
-          <stop offset="100%" stopColor="#1a0a05" stopOpacity="0.45" />
-        </radialGradient>
-
-        {/* Specular highlight blob */}
-        <radialGradient id={specId} cx="32%" cy="24%" r="28%">
-          <stop offset="0%" className="yarn-stop-highlight" stopOpacity="0.85" />
-          <stop offset="100%" className="yarn-stop-highlight" stopOpacity="0" />
-        </radialGradient>
-
-        {/* Paper grain overlay */}
-        <filter id={grainId}>
-          <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" />
-          <feColorMatrix
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.07 0"
-          />
-        </filter>
-
-        {/* Clip everything to the sphere circle */}
-        <clipPath id={clipId}>
-          <circle cx={CENTER} cy={CENTER} r={RADIUS} />
-        </clipPath>
-      </defs>
-
-      {/* Ambient drop shadow under the ball */}
-      <ellipse
-        cx={CENTER}
-        cy={CENTER + RADIUS - 4}
-        rx={RADIUS * 0.85}
-        ry={RADIUS * 0.18}
-        fill="oklch(0.25 0.04 25 / 0.3)"
-        filter="blur(6px)"
-      />
-
-      <g clipPath={`url(#${clipId})`}>
-        {/* Base wool fill */}
-        <circle cx={CENTER} cy={CENTER} r={RADIUS} fill={`url(#${baseId})`} />
-
-        {/* Bundle A: main wrap, tilted left */}
-        <g
-          fill="none"
-          strokeLinecap="round"
-          filter={compact ? undefined : `url(#${wobbleId})`}
-        >
-          {BUNDLE_A.strands.map((s, i) => (
-            <path
-              key={`a${i}`}
-              d={s.d}
-              strokeWidth={s.width}
-              opacity={s.opacity}
-              className={s.shade > 0.6 ? "yarn-stroke-a-light" : "yarn-stroke-a"}
-            />
-          ))}
-        </g>
-
-        {/* Bundle B: cross wrap, tilted right */}
-        <g
-          fill="none"
-          strokeLinecap="round"
-          filter={compact ? undefined : `url(#${wobbleId})`}
-        >
-          {BUNDLE_B.strands.map((s, i) => (
-            <path
-              key={`b${i}`}
-              d={s.d}
-              strokeWidth={s.width * 0.85}
-              opacity={s.opacity * 0.9}
-              className={s.shade > 0.55 ? "yarn-stroke-b-light" : "yarn-stroke-b"}
-            />
-          ))}
-        </g>
-
-        {/* Bundle C: sparse accent strands */}
-        {!compact && (
-          <g
-            fill="none"
-            strokeLinecap="round"
-            filter={`url(#${wobbleId})`}
-            opacity="0.55"
-          >
-            {BUNDLE_C.strands.map((s, i) => (
-              <path key={`c${i}`} d={s.d} strokeWidth={s.width * 0.7} className="yarn-stroke-c" />
-            ))}
-          </g>
-        )}
-
-        {/* Lower-right shadow tucked between strands */}
-        <ellipse
-          cx={CENTER + RADIUS * 0.35}
-          cy={CENTER + RADIUS * 0.4}
-          rx={RADIUS * 0.7}
-          ry={RADIUS * 0.5}
-          fill="#3a1f12"
-          opacity="0.18"
-          style={{ mixBlendMode: "multiply" }}
-        />
-
-        {/* Specular highlight blob */}
-        <ellipse
-          cx={CENTER - RADIUS * 0.32}
-          cy={CENTER - RADIUS * 0.38}
-          rx={RADIUS * 0.45}
-          ry={RADIUS * 0.32}
-          fill={`url(#${specId})`}
-        />
-
-        {/* Inner rim shadow */}
-        <circle cx={CENTER} cy={CENTER} r={RADIUS} fill={`url(#${rimId})`} />
-
-        {/* Paper grain (very subtle) */}
-        {!compact && (
-          <rect width={VIEW} height={VIEW} filter={`url(#${grainId})`} opacity="0.6" />
-        )}
-      </g>
-
-      {/* Sphere outline — soft pencil edge */}
-      <circle
-        cx={CENTER}
-        cy={CENTER}
-        r={RADIUS}
-        fill="none"
-        className="yarn-stroke-outline"
-        strokeWidth="1.2"
-        opacity="0.35"
-        filter={compact ? undefined : `url(#${wobbleId})`}
-      />
-
-      {/* Loose yarn end curling off the top-right */}
-      {!compact && (
-        <path
-          d={`M ${CENTER + RADIUS * 0.55} ${CENTER - RADIUS * 0.78}
-              C ${CENTER + RADIUS * 0.85} ${CENTER - RADIUS * 1.05},
-                ${CENTER + RADIUS * 1.1} ${CENTER - RADIUS * 0.7},
-                ${CENTER + RADIUS * 0.95} ${CENTER - RADIUS * 0.45}`}
-          fill="none"
-          className="yarn-stroke-a"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          opacity="0.85"
-          filter={`url(#${wobbleId})`}
-        />
-      )}
-    </svg>
+    <mesh geometry={geometry}>
+      <meshStandardMaterial color={color} roughness={roughness} metalness={0} />
+    </mesh>
   );
 }
 
-// --- tiny stable per-instance id (avoids extra deps) ----------------------
-function useUid(): string {
-  // useId gives us an SSR-stable unique id; strip colons for safe URL ref use.
-  return useId().replace(/:/g, "");
+interface SceneProps {
+  rxRef: { current: number };
+  ryRef: { current: number };
+  colors: { base: string; strandA: string; strandB: string; strandC: string };
+}
+
+function YarnScene({ rxRef, ryRef, colors }: SceneProps) {
+  const groupRef = useRef<THREE.Group>(null);
+
+  useFrame(() => {
+    const g = groupRef.current;
+    if (!g) return;
+    g.rotation.x = -rxRef.current;
+    g.rotation.y = ryRef.current;
+  });
+
+  return (
+    <group ref={groupRef}>
+      {/* Inner sphere fills any gaps between the windings so we never see
+          through the ball to the dialog background. */}
+      <mesh>
+        <sphereGeometry args={[SPHERE_RADIUS * 0.97, 48, 48]} />
+        <meshStandardMaterial color={colors.base} roughness={0.95} metalness={0} />
+      </mesh>
+
+      {/* Main wound strand */}
+      <Strand
+        radius={SPHERE_RADIUS}
+        windsLong={70}
+        windsLat={3}
+        phase={0}
+        latPhase={0}
+        tubeRadius={SPHERE_RADIUS * 0.025}
+        color={colors.strandA}
+      />
+
+      {/* Cross-wound strand, different phase + tilt */}
+      <Strand
+        radius={SPHERE_RADIUS * 1.005}
+        windsLong={60}
+        windsLat={4}
+        phase={Math.PI * 0.7}
+        latPhase={Math.PI * 0.5}
+        tubeRadius={SPHERE_RADIUS * 0.022}
+        color={colors.strandB}
+      />
+
+      {/* Sparser accent strand */}
+      <Strand
+        radius={SPHERE_RADIUS * 1.01}
+        windsLong={45}
+        windsLat={5}
+        phase={Math.PI * 1.3}
+        latPhase={Math.PI * 0.25}
+        tubeRadius={SPHERE_RADIUS * 0.018}
+        color={colors.strandC}
+      />
+
+      {/* Lights — warm key from upper-left, cool fill, gentle ambient. */}
+      <ambientLight intensity={0.55} color="#fff1de" />
+      <directionalLight position={[-3, 4, 3]} intensity={1.4} color="#fff1d6" />
+      <directionalLight position={[3, -2, -2]} intensity={0.35} color="#cfdcff" />
+    </group>
+  );
+}
+
+/**
+ * Warm wool palette for the 3D yarn. We can't read the CSS oklch variables
+ * directly because three.js's Color parser doesn't accept oklch() strings —
+ * so we keep a hand-tuned warm palette here that matches the app's cozy theme,
+ * and swap to a deeper set in dark mode.
+ */
+function useThemeColors() {
+  return useMemo(() => {
+    const isDark =
+      typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+    if (isDark) {
+      return {
+        base: "#5a3322",
+        strandA: "#8a4a30",
+        strandB: "#a8624a",
+        strandC: "#6f3a26",
+      };
+    }
+    return {
+      base: "#c98a6a",
+      strandA: "#a85d3e",
+      strandB: "#d68a64",
+      strandC: "#8a4a30",
+    };
+  }, []);
+}
+
+export function YarnBallSphere({ size = 330, rxRef, ryRef }: Props) {
+  const colors = useThemeColors();
+
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        // The ground shadow lives in CSS so we don't need a real shadow plane.
+        filter: "drop-shadow(0 22px 26px rgba(40, 18, 8, 0.35))",
+      }}
+    >
+      <Canvas
+        camera={{ position: [0, 0, 3], fov: 35 }}
+        dpr={[1, 2]}
+        gl={{ antialias: true, alpha: true }}
+        style={{ width: "100%", height: "100%", background: "transparent" }}
+      >
+        <YarnScene rxRef={rxRef} ryRef={ryRef} colors={colors} />
+      </Canvas>
+    </div>
+  );
 }

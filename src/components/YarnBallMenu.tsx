@@ -368,7 +368,7 @@ export function YarnBallMenu({
                     transform: sphereTransform,
                   }}
                 >
-                  <YarnBallSphere size={SPHERE_RADIUS * 2} />
+                  <YarnBallSphere size={SPHERE_RADIUS * 2} rxRef={rxRef} ryRef={ryRef} />
                 </div>
 
                 {/* Items, projected to 2D screen positions */}

@@ -721,6 +721,9 @@ function Index() {
         onExport={() => setExportOpen(true)}
         onImport={() => setImportOpen(true)}
         currentName={currentName}
+        canPaste={!!clipboard}
+        pasteActive={pasteMode}
+        onTogglePaste={pasteMode ? cancelPaste : startPaste}
       />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar
@@ -742,11 +745,6 @@ function Index() {
           onSegmentModeChange={setSegmentMode}
           segmentSide={segmentSide}
           onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
-          canCopy={!!selection}
-          canPaste={!!clipboard}
-          pasteActive={pasteMode}
-          onCopy={handleCopySelection}
-          onTogglePaste={pasteMode ? cancelPaste : startPaste}
         />
         <PatternCanvas
           config={config}

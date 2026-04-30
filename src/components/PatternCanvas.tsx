@@ -77,11 +77,8 @@ interface Props {
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;
   selection: Selection | null;
   onSelectionChange: (sel: Selection | null) => void;
-  /** Records the current selection rectangle as an undoable step (called at
-   * the end of selection-creation or shift-drag bounds adjustments). */
-  onCommitSelection: (sel: Selection | null) => void;
-  /** Snapshot the current state into history before a live drag begins so
-   * undo can return to the pre-drag selection rectangle. */
+  /** Snapshot the current state into history before a live selection drag
+   * begins so undo can return to the pre-drag selection rectangle. */
   onBeginSelectionStep: () => void;
   onDeleteSelection: () => void;
   onCopySelection: () => void;

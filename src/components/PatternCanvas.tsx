@@ -826,7 +826,7 @@ export function PatternCanvas({
 
   // ---- Selection-resize handlers (8 handles on the selection rectangle) ----
   const beginSelResize = useCallback(
-    (handle: SelResizeHandle) => (e: React.PointerEvent) => {
+    (handle: SelResizeHandle, adjustOnly = false) => (e: React.PointerEvent) => {
       if (!selection) return;
       e.preventDefault();
       e.stopPropagation();
@@ -836,6 +836,7 @@ export function PatternCanvas({
         startX: e.clientX,
         startY: e.clientY,
         orig,
+        adjustOnly,
       };
       setSelResizePreview({ sel: orig });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);

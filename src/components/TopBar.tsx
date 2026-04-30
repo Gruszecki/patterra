@@ -28,6 +28,9 @@ interface Props {
   onExport: () => void;
   onImport: () => void;
   currentName: string | null;
+  canPaste: boolean;
+  pasteActive: boolean;
+  onTogglePaste: () => void;
 }
 
 export function TopBar({

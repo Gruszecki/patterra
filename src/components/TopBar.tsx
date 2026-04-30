@@ -128,20 +128,20 @@ export function TopBar({
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
                 <Globe className="mr-2 h-4 w-4" />
-                {t.topbar.lang}
+                {t.topbar.language}
                 <span className="ml-auto text-xs text-muted-foreground">
                   {LANGUAGES.find((l) => l.id === lang)?.abbr}
                 </span>
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
-                {LANGUAGES.map((lang) => (
+                {LANGUAGES.map((l) => (
                   <DropdownMenuItem
-                    key={lang.id}
-                    onClick={() => setLang(lang.id as Language)}
+                    key={l.id}
+                    onClick={() => setLang(l.id as Language)}
                   >
-                    <span className="mr-2 text-base leading-none">{lang.flag}</span>
-                    <span>{lang.label}</span>
-                    {lang === lang.id ? (
+                    <span className="mr-2 text-base leading-none">{l.flag}</span>
+                    <span>{l.label}</span>
+                    {lang === l.id ? (
                       <Check className="ml-auto h-4 w-4 text-primary" />
                     ) : null}
                   </DropdownMenuItem>

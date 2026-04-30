@@ -144,6 +144,21 @@ function Index() {
   const grid = state.colors;
   const symbols = state.symbols;
   const guidelines = state.guidelines;
+  const selection = state.selection;
+
+  // Update selection without recording history (used for live drag, tool
+  // switches, escape, paste-mode, load/import, etc). Operations that mutate
+  // cells fold the new selection into their own history.commit instead.
+  const setSelection = useCallback(
+    (next: Selection | null | ((prev: Selection | null) => Selection | null)) => {
+      history.setWithoutHistory((prev) => {
+        const value = typeof next === "function" ? (next as (p: Selection | null) => Selection | null)(prev.selection) : next;
+        if (Object.is(value, prev.selection)) return prev;
+        return { ...prev, selection: value };
+      });
+    },
+    [history],
+  );
 
   const handleGuidelinesChange = useCallback(
     (next: Guideline[]) => {

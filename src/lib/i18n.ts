@@ -247,7 +247,7 @@ const en: Dict = {
     guidelineSolid: "Line",
     guidelineDashed: "Dashed",
     colorOnlyHint: "color mode only",
-    selectHint: "Drag to select an area · Drag inside to move · Hold Shift and drag an edge or corner to resize",
+    selectHint: "Drag to select an area · Drag inside to move · Drag a handle to resize · Hold Shift to adjust selection",
   },
   guidelines: {
     title: "Guidelines",
@@ -457,7 +457,7 @@ const es: Dict = {
     guidelineSolid: "Línea",
     guidelineDashed: "Discontinua",
     colorOnlyHint: "solo en modo color",
-    selectHint: "Arrastra para seleccionar un área · Arrastra dentro para mover · Mantén Shift y arrastra un borde o esquina para redimensionar",
+    selectHint: "Arrastra para seleccionar un área · Arrastra dentro para mover · Arrastra un tirador para redimensionar · Mantén Shift para ajustar la selección",
   },
   guidelines: {
     title: "Guías",
@@ -667,7 +667,7 @@ const de: Dict = {
     guidelineSolid: "Linie",
     guidelineDashed: "Gestrichelt",
     colorOnlyHint: "nur im Farbmodus",
-    selectHint: "Ziehen, um einen Bereich auszuwählen · Innen ziehen zum Verschieben · Shift halten und Kante oder Ecke ziehen, um die Größe zu ändern",
+    selectHint: "Ziehen, um einen Bereich auszuwählen · Innen ziehen zum Verschieben · Griff ziehen zum Skalieren · Shift halten, um die Auswahl anzupassen",
   },
   guidelines: {
     title: "Hilfslinien",
@@ -878,7 +878,7 @@ const pl: Dict = {
     guidelineSolid: "Linia",
     guidelineDashed: "Przerywana",
     colorOnlyHint: "tylko w trybie koloru",
-    selectHint: "Przeciągnij, aby zaznaczyć obszar · Przeciągnij w środku, aby przesunąć · Przytrzymaj Shift i przeciągnij krawędź lub róg, aby zmienić rozmiar",
+    selectHint: "Przeciągnij, aby zaznaczyć obszar · Przeciągnij w środku, aby przesunąć · Przeciągnij uchwyt, aby zmienić rozmiar · Przytrzymaj Shift, aby dopasować zaznaczenie",
   },
   guidelines: {
     title: "Linie pomocnicze",

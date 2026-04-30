@@ -1192,35 +1192,9 @@ export function PatternCanvas({
                   return;
                 }
                 if (tool === "select") {
-                  // Shift + drag near a selection edge/corner = resize selection.
-                  if (e.shiftKey && selection) {
-                    const f = fractionalCellFromEvent(e);
-                    const n = normalizeSelection(selection);
-                    // Edge thresholds in fractional-cell units.
-                    const TOL = 0.6;
-                    // Allow a small margin outside the selection too.
-                    const inX = f.x >= n.c0 - TOL && f.x <= n.c1 + 1 + TOL;
-                    const inY = f.y >= n.r0 - TOL && f.y <= n.r1 + 1 + TOL;
-                    if (inX && inY) {
-                      const nearLeft = Math.abs(f.x - n.c0) <= TOL;
-                      const nearRight = Math.abs(f.x - (n.c1 + 1)) <= TOL;
-                      const nearTop = Math.abs(f.y - n.r0) <= TOL;
-                      const nearBottom = Math.abs(f.y - (n.r1 + 1)) <= TOL;
-                      let handle: SelResizeHandle | null = null;
-                      if (nearTop && nearLeft) handle = "nw";
-                      else if (nearTop && nearRight) handle = "ne";
-                      else if (nearBottom && nearLeft) handle = "sw";
-                      else if (nearBottom && nearRight) handle = "se";
-                      else if (nearTop) handle = "n";
-                      else if (nearBottom) handle = "s";
-                      else if (nearLeft) handle = "w";
-                      else if (nearRight) handle = "e";
-                      if (handle) {
-                        beginSelResize(handle, true)(e);
-                        return;
-                      }
-                    }
-                  }
+                  // Selection resize (with optional Shift = adjust-bounds-only)
+                  // is handled by the 8 handle elements rendered on top of the
+                  // selection. No edge-detection on the canvas surface needed.
                   // If clicking inside an existing selection, start a move drag.
                   if (selection && isCellSelected(selection, r, c)) {
                     isMovingRef.current = true;
@@ -1660,7 +1634,7 @@ export function PatternCanvas({
                               cursor: h.cursor,
                               touchAction: "none",
                             }}
-                            onPointerDown={beginSelResize(h.key)}
+                            onPointerDown={(e) => beginSelResize(h.key, e.shiftKey)(e)}
                             onPointerMove={onSelResizeMove}
                             onPointerUp={endSelResize}
                             onPointerCancel={endSelResize}

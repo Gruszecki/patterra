@@ -142,21 +142,21 @@ export function YarnBallSphere({ size = 330, compact = false, className }: Props
 
         {/* Warm wool base — radial highlight upper-left, deeper edge */}
         <radialGradient id={baseId} cx="32%" cy="28%" r="78%">
-          <stop offset="0%" stopColor="var(--yarn-light)" />
-          <stop offset="55%" stopColor="var(--yarn-mid)" />
-          <stop offset="100%" stopColor="var(--yarn-dark)" />
+          <stop offset="0%" className="yarn-stop-light" />
+          <stop offset="55%" className="yarn-stop-mid" />
+          <stop offset="100%" className="yarn-stop-dark" />
         </radialGradient>
 
         {/* Soft inner rim shadow — keeps the silhouette reading as a sphere */}
         <radialGradient id={rimId} cx="50%" cy="50%" r="50%">
-          <stop offset="70%" stopColor="oklch(0 0 0 / 0)" />
-          <stop offset="100%" stopColor="oklch(0.2 0.03 25 / 0.45)" />
+          <stop offset="70%" stopColor="#000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#1a0a05" stopOpacity="0.45" />
         </radialGradient>
 
         {/* Specular highlight blob */}
         <radialGradient id={specId} cx="32%" cy="24%" r="28%">
-          <stop offset="0%" stopColor="var(--yarn-highlight)" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="var(--yarn-highlight)" stopOpacity="0" />
+          <stop offset="0%" className="yarn-stop-highlight" stopOpacity="0.85" />
+          <stop offset="100%" className="yarn-stop-highlight" stopOpacity="0" />
         </radialGradient>
 
         {/* Paper grain overlay */}

@@ -190,7 +190,6 @@ export function YarnBallSphere({ size = 330, compact = false, className }: Props
 
         {/* Bundle A: main wrap, tilted left */}
         <g
-          stroke="var(--yarn-strand-a)"
           fill="none"
           strokeLinecap="round"
           filter={compact ? undefined : `url(#${wobbleId})`}
@@ -201,16 +200,13 @@ export function YarnBallSphere({ size = 330, compact = false, className }: Props
               d={s.d}
               strokeWidth={s.width}
               opacity={s.opacity}
-              stroke={
-                s.shade > 0.6 ? "var(--yarn-strand-a-light)" : "var(--yarn-strand-a)"
-              }
+              className={s.shade > 0.6 ? "yarn-stroke-a-light" : "yarn-stroke-a"}
             />
           ))}
         </g>
 
         {/* Bundle B: cross wrap, tilted right */}
         <g
-          stroke="var(--yarn-strand-b)"
           fill="none"
           strokeLinecap="round"
           filter={compact ? undefined : `url(#${wobbleId})`}
@@ -221,9 +217,7 @@ export function YarnBallSphere({ size = 330, compact = false, className }: Props
               d={s.d}
               strokeWidth={s.width * 0.85}
               opacity={s.opacity * 0.9}
-              stroke={
-                s.shade > 0.55 ? "var(--yarn-strand-b-light)" : "var(--yarn-strand-b)"
-              }
+              className={s.shade > 0.55 ? "yarn-stroke-b-light" : "yarn-stroke-b"}
             />
           ))}
         </g>
@@ -231,14 +225,13 @@ export function YarnBallSphere({ size = 330, compact = false, className }: Props
         {/* Bundle C: sparse accent strands */}
         {!compact && (
           <g
-            stroke="var(--yarn-strand-c)"
             fill="none"
             strokeLinecap="round"
             filter={`url(#${wobbleId})`}
             opacity="0.55"
           >
             {BUNDLE_C.strands.map((s, i) => (
-              <path key={`c${i}`} d={s.d} strokeWidth={s.width * 0.7} />
+              <path key={`c${i}`} d={s.d} strokeWidth={s.width * 0.7} className="yarn-stroke-c" />
             ))}
           </g>
         )}
@@ -249,7 +242,8 @@ export function YarnBallSphere({ size = 330, compact = false, className }: Props
           cy={CENTER + RADIUS * 0.4}
           rx={RADIUS * 0.7}
           ry={RADIUS * 0.5}
-          fill="oklch(0.25 0.05 25 / 0.18)"
+          fill="#3a1f12"
+          opacity="0.18"
           style={{ mixBlendMode: "multiply" }}
         />
 
@@ -277,7 +271,7 @@ export function YarnBallSphere({ size = 330, compact = false, className }: Props
         cy={CENTER}
         r={RADIUS}
         fill="none"
-        stroke="var(--yarn-outline)"
+        className="yarn-stroke-outline"
         strokeWidth="1.2"
         opacity="0.35"
         filter={compact ? undefined : `url(#${wobbleId})`}
@@ -291,7 +285,7 @@ export function YarnBallSphere({ size = 330, compact = false, className }: Props
                 ${CENTER + RADIUS * 1.1} ${CENTER - RADIUS * 0.7},
                 ${CENTER + RADIUS * 0.95} ${CENTER - RADIUS * 0.45}`}
           fill="none"
-          stroke="var(--yarn-strand-a)"
+          className="yarn-stroke-a"
           strokeWidth="2.4"
           strokeLinecap="round"
           opacity="0.85"

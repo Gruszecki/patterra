@@ -32,6 +32,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { LANGUAGES, type Language } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { YarnBallSphere } from "./YarnBallSphere";
 
 interface Props {
   open: boolean;
@@ -355,7 +356,7 @@ export function YarnBallMenu({
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
               >
-                {/* Sphere body */}
+                {/* Sphere body — hand-drawn SVG yarn ball, rotated with the scene. */}
                 <div
                   aria-hidden
                   className="yarn-sphere absolute"
@@ -366,7 +367,9 @@ export function YarnBallMenu({
                     top: SCENE_SIZE / 2 - SPHERE_RADIUS,
                     transform: sphereTransform,
                   }}
-                />
+                >
+                  <YarnBallSphere size={SPHERE_RADIUS * 2} />
+                </div>
 
                 {/* Items, projected to 2D screen positions */}
                 {items.map((item, i) => {

@@ -247,7 +247,7 @@ const en: Dict = {
     guidelineSolid: "Line",
     guidelineDashed: "Dashed",
     colorOnlyHint: "color mode only",
-    selectHint: "Drag to select an area · Drag inside to move · Hold Shift and drag an edge or corner to resize",
+    selectHint: "Drag to select an area · Drag inside to move · Drag a handle to resize · Hold Shift to adjust selection",
   },
   guidelines: {
     title: "Guidelines",

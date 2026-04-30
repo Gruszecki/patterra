@@ -1,4 +1,4 @@
-import { Brush, Eraser, PaintBucket, BoxSelect, Type, Ruler } from "lucide-react";
+import { Brush, Eraser, PaintBucket, BoxSelect, Type, Ruler, Copy, Clipboard, X } from "lucide-react";
 
 // Custom icons drawing an actual solid/dashed diagonal line.
 const SolidLineIcon = ({ className }: { className?: string }) => (

@@ -839,6 +839,10 @@ export function PatternCanvas({
       e.preventDefault();
       e.stopPropagation();
       const orig = normalizeSelection(selection);
+      // Shift-drag (adjustOnly) only changes the rectangle bounds — snapshot
+      // the prior selection so undo returns to it. The cell-scaling path
+      // commits via onResizeSelection which already records history.
+      if (adjustOnly) onBeginSelectionStep();
       selResizeRef.current = {
         handle,
         startX: e.clientX,
@@ -849,7 +853,7 @@ export function PatternCanvas({
       setSelResizePreview({ sel: orig });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     },
-    [selection],
+    [selection, onBeginSelectionStep],
   );
 
   const onSelResizeMove = useCallback(

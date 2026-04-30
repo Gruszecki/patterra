@@ -715,9 +715,6 @@ function Index() {
         onRedo={redo}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
-        canPaste={!!clipboard}
-        pasteActive={pasteMode}
-        onPaste={pasteMode ? cancelPaste : startPaste}
         onSave={openSave}
         onOpenLoad={openLoad}
         onSignIn={() => setAuthOpen(true)}

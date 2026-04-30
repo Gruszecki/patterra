@@ -104,11 +104,6 @@ export function ToolsSidebar({
   onSegmentModeChange,
   segmentSide,
   onSegmentSwitchSide,
-  canCopy,
-  canPaste,
-  pasteActive,
-  onCopy,
-  onTogglePaste,
 }: Props) {
   const { t } = useI18n();
   const toolLabel: Record<Tool, string> = {

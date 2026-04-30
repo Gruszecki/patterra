@@ -38,6 +38,7 @@ export type Dict = {
     guidelineSolid: string;
     guidelineDashed: string;
     colorOnlyHint: string;
+    selectHint: string;
   };
   guidelines: {
     title: string;

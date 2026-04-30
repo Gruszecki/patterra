@@ -202,6 +202,11 @@ export type Dict = {
     dropzone: string;
     dropzoneHint: string;
     notes: string;
+    tipsTitle: string;
+    tipSize: string;
+    tipSymbols: string;
+    tipGrid: string;
+    tipNumbers: string;
     parsing: string;
     parsingPage: (done: number, total: number) => string;
     parseFailed: string;

@@ -155,31 +155,29 @@ function YarnScene({ rxRef, ryRef, colors }: SceneProps) {
 }
 
 /**
- * Read the warm wool colors from the closest CSS context. We sample the body
- * computed style so light/dark theme is automatic. SSR-safe: returns sensible
- * defaults when window is undefined.
+ * Warm wool palette for the 3D yarn. We can't read the CSS oklch variables
+ * directly because three.js's Color parser doesn't accept oklch() strings —
+ * so we keep a hand-tuned warm palette here that matches the app's cozy theme,
+ * and swap to a deeper set in dark mode.
  */
 function useThemeColors() {
   return useMemo(() => {
-    if (typeof window === "undefined") {
+    const isDark =
+      typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+    if (isDark) {
       return {
-        base: "#c98a6a",
-        strandA: "#a85d3e",
-        strandB: "#c97a55",
-        strandC: "#8a4a32",
+        base: "#5a3322",
+        strandA: "#8a4a30",
+        strandB: "#a8624a",
+        strandC: "#6f3a26",
       };
     }
-    const style = getComputedStyle(document.body);
-    const get = (name: string, fallback: string) =>
-      style.getPropertyValue(name).trim() || fallback;
     return {
-      base: get("--yarn-mid", "#c98a6a"),
-      strandA: get("--yarn-strand-a", "#a85d3e"),
-      strandB: get("--yarn-strand-b", "#c97a55"),
-      strandC: get("--yarn-strand-c", "#8a4a32"),
+      base: "#c98a6a",
+      strandA: "#a85d3e",
+      strandB: "#d68a64",
+      strandC: "#8a4a30",
     };
-    // Re-evaluated on every mount, which is enough for our use (the menu
-    // remounts when it reopens).
   }, []);
 }
 

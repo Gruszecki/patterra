@@ -57,11 +57,11 @@ const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }>; 
   { id: "brush", icon: Brush, shortcut: "B" },
   { id: "eraser", icon: Eraser, shortcut: "E" },
   { id: "fill", icon: PaintBucket, shortcut: "F" },
-  { id: "select", icon: BoxSelect, shortcut: "S" },
-  { id: "text", icon: Type, shortcut: "T" },
-  { id: "ruler", icon: Ruler, shortcut: "R" },
   { id: "guideline-solid", icon: SolidLineIcon, shortcut: "L" },
   { id: "guideline-dashed", icon: DashedLineIcon, shortcut: "D" },
+  { id: "text", icon: Type, shortcut: "T" },
+  { id: "select", icon: BoxSelect, shortcut: "S" },
+  { id: "ruler", icon: Ruler, shortcut: "R" },
 ];
 
 interface Props {
@@ -186,7 +186,7 @@ export function ToolsSidebar({
           aria-keyshortcuts="C"
           className="group relative flex aspect-square flex-col items-center justify-center gap-1.5 border p-2 px-[8px] shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card rounded-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
         >
-          <span className="absolute right-1 top-1 text-[8px] font-semibold leading-none mx-[5px] my-[4px] text-muted-foreground/60">C</span>
+          
           <Copy className="h-4 w-4 transition-colors text-muted-foreground group-hover:text-primary" />
           <span className="text-[10px] font-medium">{t.tools.copy}</span>
         </button>
@@ -209,7 +209,7 @@ export function ToolsSidebar({
               : "border-border/60 bg-card/60 text-card-foreground hover:border-primary/40 hover:bg-card"
           } rounded-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0`}
         >
-          <span className={`absolute right-1 top-1 text-[8px] font-semibold leading-none mx-[5px] my-[4px] ${pasteActive ? "text-primary/70" : "text-muted-foreground/60"}`}>V</span>
+          
           {pasteActive ? (
             <X className={`h-4 w-4 transition-colors text-primary`} />
           ) : (

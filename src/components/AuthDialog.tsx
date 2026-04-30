@@ -96,6 +96,32 @@ export function AuthDialog({ open, onOpenChange }: Props) {
 
         {step === "email" ? (
           <div className="space-y-3">
+            <label className="text-sm font-medium text-foreground">{t.auth.emailLabel}</label>
+            <Input
+              type="email"
+              autoComplete="email"
+              autoFocus
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSendCode();
+              }}
+              disabled={busy}
+            />
+            <Button
+              className="w-full rounded-full"
+              onClick={handleSendCode}
+              disabled={busy}
+            >
+              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {t.auth.sendCode}
+            </Button>
+            <div className="flex items-center gap-2">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">or</span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
             <Button
               type="button"
               variant="outline"
@@ -123,32 +149,6 @@ export function AuthDialog({ open, onOpenChange }: Props) {
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
               </svg>
               Continue with Google
-            </Button>
-            <div className="flex items-center gap-2">
-              <div className="h-px flex-1 bg-border" />
-              <span className="text-xs text-muted-foreground">or</span>
-              <div className="h-px flex-1 bg-border" />
-            </div>
-            <label className="text-sm font-medium text-foreground">{t.auth.emailLabel}</label>
-            <Input
-              type="email"
-              autoComplete="email"
-              autoFocus
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSendCode();
-              }}
-              disabled={busy}
-            />
-            <Button
-              className="w-full rounded-full"
-              onClick={handleSendCode}
-              disabled={busy}
-            >
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {t.auth.sendCode}
             </Button>
           </div>
         ) : (

@@ -1,44 +1,61 @@
-## Problem
+## Goal
 
-The current behavior is reversed from what you described:
+In the Patterns dialog (load/save mode), replace the current vertical list of saved patterns with a gallery of cards. Each card shows a small thumbnail preview of the pattern, the name, key details (size and gauge), and Load + Delete buttons.
 
-- The 8 selection handles (corners/edges of the selection box) currently always call `beginSelResize(h.key)` with `adjustOnly=false`, so they always scale — but they don't read `e.shiftKey`. This means **Shift + drag handle still scales the pattern**, which is what you're seeing.
-- Adjust-only (bounds-only) mode is currently only reachable by Shift-clicking on the canvas *near* the selection edge (not on a handle). The handles sit on top with `z-30` and intercept the pointer, so in practice Shift + handle never reaches that path.
-- The hint text in `i18n.ts` (`selectHint`) currently says "Hold Shift and drag an edge or corner to resize", which is also wrong for the intended design.
+## What changes
 
-## Desired behavior (confirmed)
+### 1. New helper: lightweight thumbnail renderer
 
-- Drag any handle (corner/edge) of selection → scale the pattern inside, show scaled ghost preview. (default)
-- Hold **Shift**, then drag any handle (corner/edge) → only adjust selection bounds, no scaled ghost, just a dashed outline preview.
+Create `src/lib/pattern-thumbnail.ts` with a small pure-canvas function:
 
-## Changes
+- `renderPatternThumbnail(pattern: SavedPattern, maxPx = 240): string` — returns a PNG data URL.
+- Computes cell aspect from `stitchGauge` / `rowGauge`, fits the whole chart inside a `maxPx × maxPx` box preserving aspect ratio, paints the background color, then fills each cell with its grid color (skipping nulls). No labels, no segment counts, no symbols — pure color preview, fast even for 200×200 grids.
+- Returns the canvas `toDataURL("image/png")`. Safe to call client-side only (guards `typeof document`).
 
-### 1. `src/components/PatternCanvas.tsx`
+We don't reuse `renderChartCanvas` from `src/lib/export.ts` because it draws labels, gutters, symbols, and assumes large cell sizes — wrong scale and far too expensive for a gallery.
 
-- In the handles rendering (around line 1648–1668), change the handle's `onPointerDown` to read the Shift key from the event and pass it to `beginSelResize`:
-  ```ts
-  onPointerDown={(e) => beginSelResize(h.key, e.shiftKey)(e)}
-  ```
-  This makes Shift + handle drag = adjust-only, and plain handle drag = scale.
+### 2. Update `PatternsDialog` to gallery layout
 
-- Remove (or keep dormant) the duplicate "Shift + click near selection edge in canvas area" path at lines ~1195–1223. It's redundant once handles handle Shift correctly, and it's currently unreachable because handles cover the edges anyway. Removing keeps the code simple.
+In `src/components/PatternsDialog.tsx`:
 
-- The preview branch (lines 1554–1617) already does the right thing based on `selResizeRef.current?.adjustOnly`: dashed outline when adjusting, scaled ghost when scaling. No change needed there.
+- After `patterns` is loaded, compute thumbnails in a `useMemo` keyed by `p.id` + `p.updatedAt` so they regenerate when a pattern changes but are stable across re-renders.
+- Replace the `<ul className="divide-y ...">` with a responsive grid: `grid grid-cols-2 sm:grid-cols-3 gap-3 p-3` inside the existing scroll container. Increase the container height a bit (`max-h-[28rem]`) to accommodate cards.
+- Each card:
+  - Rounded tile with border, subtle hover ring.
+  - Thumbnail area with fixed aspect (use `aspect-square` with the image `object-contain` and centered, on a muted background) so cards align even if patterns have different aspect ratios.
+  - "Current" badge overlaid top-right when `p.id === currentId`.
+  - Below thumbnail: pattern name (truncated, 1 line, medium weight), details line (`{rows}×{cols} · gauge {stitchGauge}/{rowGauge} · {date}`) in muted small text.
+  - Action row: in load mode, a primary "Load" button that fills width; a Trash icon button next to it. In save mode, only the Trash icon button (consistent with current behavior — saving uses the input + footer buttons, list is for reference / deletion).
+- Empty and loading states stay the same (centered message inside the container).
 
-- `endSelResize` (lines 895–915) already branches correctly on `r.adjustOnly` between `onSelectionChange(n)` and `onResizeSelection(n)`. No change needed.
+### 3. Dialog width
 
-### 2. `src/lib/i18n.ts`
+The dialog is currently `max-w-lg`. Bump to `max-w-2xl` so 3 columns breathe on desktop while still working on mobile (2 columns at small widths).
 
-Update `selectHint` in every locale to reflect the new model. Proposed English copy:
+### 4. No other files affected
 
-> "Drag to select an area · Drag inside to move · Drag a handle to resize · Hold Shift to adjust selection"
+- No DB / schema changes.
+- No i18n string changes (existing keys cover name, details, load, delete, current, empty, header).
+- `src/lib/patterns.ts` unchanged — `SavedPattern` already carries everything the thumbnail needs.
 
-Translate equivalently for `es`, `de`, `pl`, and any other locales already containing `selectHint`.
+## Layout sketch
 
-### 3. Stale runtime error
+```text
+┌──────────────────────────── Load pattern ─┐
+│ Saved (5)                                  │
+│ ┌──────┐ ┌──────┐ ┌──────┐                 │
+│ │ thumb│ │ thumb│ │ thumb│   ← gallery     │
+│ │      │ │ [now]│ │      │                 │
+│ ├──────┤ ├──────┤ ├──────┤                 │
+│ │Name  │ │Name  │ │Name  │                 │
+│ │40x30 │ │24x24 │ │60x40 │                 │
+│ │[Load]│ │[Load]│ │[Load]│ 🗑              │
+│ └──────┘ └──────┘ └──────┘                 │
+└────────────────────────────────────────────┘
+```
 
-The build snapshot mentions a syntax error at `PatternCanvas.tsx:1768`. Reading the file shows that line is currently valid (`)}` closing the toolbar block). The error is leftover from a previously-broken save and will clear on the next successful build after the changes above are applied. No extra fix needed; if it persists I'll re-investigate.
+## Technical notes
 
-## Out of scope
-
-No changes to keyboard shortcuts, no changes to `onResizeSelection` / `onSelectionChange` signatures, no changes to the selection toolbar.
+- Thumbnail rendering runs in the browser only; guard with `typeof document !== "undefined"` and return an empty string on the server (cards render with the muted background fallback until hydration).
+- Thumbnails are generated synchronously on render; for typical pattern sizes (≤200×200) this is sub-millisecond. If a user has many patterns the work is cached via `useMemo`.
+- Keep `image-rendering: pixelated` on the `<img>` so the small color cells stay crisp instead of being blurred by browser smoothing.

@@ -678,12 +678,17 @@ function Index() {
         canPaste={!!clipboard}
         pasteActive={pasteMode}
         onPaste={pasteMode ? cancelPaste : startPaste}
-        onSave={openSave}
+        onOpenMenu={() => setMenuOpen(true)}
+        currentName={currentName}
+      />
+      <YarnBallMenu
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
         onOpenLoad={openLoad}
         onSignIn={() => setAuthOpen(true)}
         onExport={() => setExportOpen(true)}
         onImport={() => setImportOpen(true)}
-        currentName={currentName}
+        onSave={openSave}
       />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar

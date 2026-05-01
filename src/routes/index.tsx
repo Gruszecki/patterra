@@ -760,6 +760,7 @@ function Index() {
         canRedo={history.canRedo}
         onSave={openSave}
         onOpenLoad={openLoad}
+        onNewPattern={handleNewPattern}
         onSignIn={() => setAuthOpen(true)}
         onExport={() => setExportOpen(true)}
         onImport={() => setImportOpen(true)}

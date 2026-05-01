@@ -1041,8 +1041,8 @@ const pl: Dict = {
   patterns: {
     saveTitle: "Zapisz wzór",
     loadTitle: "Twoje wzory",
-    saveDesc: "Wzory są zapisywane lokalnie w przeglądarce.",
-    loadDesc: "Wczytaj lub usuń wzory zapisane w tej przeglądarce.",
+    saveDesc: "Wzory są zapisywane na Twoim koncie.",
+    loadDesc: "Wczytaj lub usuń wzory zapisane na Twoim koncie.",
     nameLabel: "Nazwa wzoru",
     namePlaceholder: "Mój przytulny wzór",
     savedHeader: (n) => `Zapisane wzory (${n})`,

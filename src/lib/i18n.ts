@@ -495,6 +495,9 @@ const es: Dict = {
     confirmNewBody: "Tu patrón actual tiene cambios sin guardar. Crear uno nuevo los descartará.",
     confirmNewConfirm: "Crear nuevo",
     confirmNewCancel: "Cancelar",
+    confirmLoadTitle: "¿Abrir este patrón?",
+    confirmLoadBody: (name: string) => `Tu patrón actual tiene cambios sin guardar. Abrir "${name}" los descartará.`,
+    confirmLoadConfirm: "Abrir patrón",
   },
   tools: {
     title: "Herramientas",

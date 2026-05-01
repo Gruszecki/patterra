@@ -1,4 +1,4 @@
-import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import patterraLogo from "@/assets/patterra-logo.png";
 import {
@@ -24,6 +24,7 @@ interface Props {
   canRedo: boolean;
   onSave: () => void;
   onOpenLoad: () => void;
+  onNewPattern: () => void;
   onSignIn: () => void;
   onExport: () => void;
   onImport: () => void;
@@ -40,6 +41,7 @@ export function TopBar({
   canRedo,
   onSave,
   onOpenLoad,
+  onNewPattern,
   onSignIn,
   onExport,
   onImport,
@@ -109,15 +111,54 @@ export function TopBar({
         >
           {pasteActive ? <X className="h-4 w-4" /> : <Clipboard className="h-4 w-4" />}
         </Button>
+
+        {/* Pattern menu — File-style menu grouping pattern-level actions. */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              aria-label={t.topbar.pattern}
+              title={t.topbar.pattern}
+              className="ml-1 rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
+            >
+              {t.topbar.pattern}
+              <ChevronDown className="ml-1.5 h-4 w-4 opacity-70" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem onClick={onNewPattern}>
+              <FilePlus className="mr-2 h-4 w-4" />
+              {t.topbar.newPattern}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onSave}>
+              <Save className="mr-2 h-4 w-4" />
+              {t.topbar.savePattern}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onOpenLoad}>
+              <FolderOpen className="mr-2 h-4 w-4" />
+              {t.topbar.openLibrary}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={onImport}>
+              <Upload className="mr-2 h-4 w-4" />
+              {t.import.button}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onExport}>
+              <Download className="mr-2 h-4 w-4" />
+              {t.export.button}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         <Button
           variant="outline"
           onClick={onOpenLoad}
-          aria-label={t.topbar.patterns}
-          title={t.topbar.patterns}
+          aria-label={t.topbar.library}
+          title={t.topbar.library}
           className="rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
         >
           <FolderOpen className="mr-1.5 h-4 w-4" />
-          {t.topbar.patterns}
+          {t.topbar.library}
         </Button>
         <Button
           onClick={onSave}
@@ -128,8 +169,7 @@ export function TopBar({
           {t.topbar.savePattern}
         </Button>
 
-        {/* Settings menu — lang, theme, import, export. Replaces the
-            individual icon/buttons that used to live here. */}
+        {/* Settings menu — language and theme only. Import/Export moved to the Pattern menu. */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -179,17 +219,6 @@ export function TopBar({
                 <Moon className="mr-2 h-4 w-4" />
               )}
               {theme === "dark" ? t.topbar.toggleThemeLight : t.topbar.toggleThemeDark}
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem onClick={onImport}>
-              <Upload className="mr-2 h-4 w-4" />
-              {t.import.button}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onExport}>
-              <Download className="mr-2 h-4 w-4" />
-              {t.export.button}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

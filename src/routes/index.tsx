@@ -788,17 +788,19 @@ function Index() {
     return () => window.removeEventListener("keydown", onKey);
   }, [textObject, mode]);
 
-  // Ctrl/Cmd+S to open save dialog.
+  // Ctrl/Cmd+S triggers a quick save (updates the current pattern in place,
+  // or opens the Save dialog if there's no current pattern yet).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        openSave();
+        void quickSave();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openSave]);
+  }, [quickSave]);
+
 
   return (
     <div className="relative flex h-screen flex-col">

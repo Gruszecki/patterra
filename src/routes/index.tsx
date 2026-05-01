@@ -150,6 +150,7 @@ function Index() {
   const [selectedGuidelineId, setSelectedGuidelineId] = useState<string | null>(null);
 
   const [confirmNewOpen, setConfirmNewOpen] = useState(false);
+  const [pendingLoad, setPendingLoad] = useState<SavedPattern | null>(null);
 
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;

@@ -23,6 +23,7 @@ interface Props {
   canUndo: boolean;
   canRedo: boolean;
   onSave: () => void;
+  onSaveAs: () => void;
   onOpenLoad: () => void;
   onNewPattern: () => void;
   onSignIn: () => void;
@@ -40,6 +41,7 @@ export function TopBar({
   canUndo,
   canRedo,
   onSave,
+  onSaveAs,
   onOpenLoad,
   onNewPattern,
   onSignIn,
@@ -132,7 +134,12 @@ export function TopBar({
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onSave}>
               <Save className="mr-2 h-4 w-4" />
-              {t.topbar.savePattern}
+              <span>{t.topbar.savePattern}</span>
+              <span className="ml-auto text-xs text-muted-foreground">⌘S</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onSaveAs}>
+              <Save className="mr-2 h-4 w-4" />
+              {t.topbar.saveAs}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onOpenLoad}>
               <FolderOpen className="mr-2 h-4 w-4" />

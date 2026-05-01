@@ -25,6 +25,7 @@ export type Dict = {
     patterns: string;
     library: string;
     savePattern: string;
+    saveAs: string;
     language: string;
     settings: string;
     pattern: string;
@@ -255,6 +256,7 @@ const en: Dict = {
     patterns: "Patterns",
     library: "Library",
     savePattern: "Save pattern",
+    saveAs: "Save as…",
     language: "Language",
     settings: "Settings",
     pattern: "Pattern",
@@ -486,6 +488,7 @@ const es: Dict = {
     patterns: "Patrones",
     library: "Biblioteca",
     savePattern: "Guardar patrón",
+    saveAs: "Guardar como…",
     language: "Idioma",
     settings: "Ajustes",
     pattern: "Patrón",
@@ -717,6 +720,7 @@ const de: Dict = {
     patterns: "Muster",
     library: "Bibliothek",
     savePattern: "Muster speichern",
+    saveAs: "Speichern unter…",
     language: "Sprache",
     settings: "Einstellungen",
     pattern: "Muster",
@@ -949,6 +953,7 @@ const pl: Dict = {
     patterns: "Wzory",
     library: "Biblioteka",
     savePattern: "Zapisz wzór",
+    saveAs: "Zapisz jako…",
     language: "Język",
     settings: "Ustawienia",
     pattern: "Wzór",

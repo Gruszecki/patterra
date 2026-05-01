@@ -575,6 +575,37 @@ function Index() {
     setPatternsOpen(true);
   }, []);
 
+  // Quick-save: update the current pattern in place if one is loaded;
+  // otherwise fall back to opening the Save dialog so the user can name it.
+  const quickSave = useCallback(async () => {
+    if (!user) {
+      setAuthOpen(true);
+      toast.info(t.auth.saveRequiresAccount);
+      return;
+    }
+    if (!currentId) {
+      setPatternsMode("save");
+      setPatternsOpen(true);
+      return;
+    }
+    try {
+      const saved = await savePattern({
+        id: currentId,
+        name: currentName ?? t.patterns.untitled,
+        config,
+        grid,
+        symbols,
+      });
+      setCurrentId(saved.id);
+      setCurrentName(saved.name);
+      history.markClean();
+      toast.success(t.toasts.saved(saved.name));
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }, [user, currentId, currentName, config, grid, symbols, history, t]);
+
+
   // True when the canvas has any user content. Used to decide whether starting
   // a new pattern needs a confirmation prompt.
   const isCanvasEmpty = useCallback(() => {
@@ -599,12 +630,13 @@ function Index() {
   }, [history]);
 
   const handleNewPattern = useCallback(() => {
-    if (isCanvasEmpty()) {
+    if (isCanvasEmpty() || !history.dirty) {
       resetToNewPattern();
       return;
     }
     setConfirmNewOpen(true);
-  }, [isCanvasEmpty, resetToNewPattern]);
+  }, [isCanvasEmpty, resetToNewPattern, history.dirty]);
+
 
   // Migrate any browser-stored patterns into the user's account on first login.
   useEffect(() => {
@@ -622,10 +654,12 @@ function Index() {
     (p: SavedPattern) => {
       setCurrentId(p.id);
       setCurrentName(p.name);
+      history.markClean();
       toast.success(t.toasts.saved(p.name));
     },
-    [t],
+    [history, t],
   );
+
 
   const handleLoad = useCallback(
     (p: SavedPattern) => {
@@ -663,15 +697,16 @@ function Index() {
 
   const requestLoad = useCallback(
     (p: SavedPattern) => {
-      // If the pattern being opened is already loaded, or the canvas is empty,
-      // load immediately. Otherwise prompt before discarding unsaved changes.
-      if (p.id === currentId || isCanvasEmpty()) {
+      // If the pattern being opened is already loaded, the canvas is empty, or
+      // the loaded pattern hasn't been modified since load/save, swap immediately.
+      // Otherwise prompt before discarding unsaved changes.
+      if (p.id === currentId || isCanvasEmpty() || !history.dirty) {
         handleLoad(p);
         return;
       }
       setPendingLoad(p);
     },
-    [currentId, isCanvasEmpty, handleLoad],
+    [currentId, isCanvasEmpty, handleLoad, history.dirty],
   );
 
   // Strip the .pdf extension and trim — fall back to the i18n default if blank.
@@ -753,17 +788,19 @@ function Index() {
     return () => window.removeEventListener("keydown", onKey);
   }, [textObject, mode]);
 
-  // Ctrl/Cmd+S to open save dialog.
+  // Ctrl/Cmd+S triggers a quick save (updates the current pattern in place,
+  // or opens the Save dialog if there's no current pattern yet).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        openSave();
+        void quickSave();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openSave]);
+  }, [quickSave]);
+
 
   return (
     <div className="relative flex h-screen flex-col">
@@ -772,7 +809,8 @@ function Index() {
         onRedo={redo}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
-        onSave={openSave}
+        onSave={() => void quickSave()}
+        onSaveAs={openSave}
         onOpenLoad={openLoad}
         onNewPattern={handleNewPattern}
         onSignIn={() => setAuthOpen(true)}

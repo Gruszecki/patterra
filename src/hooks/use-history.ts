@@ -6,6 +6,7 @@ export function useHistory<T>(initial: T) {
   const [present, setPresent] = useState<T>(initial);
   const pastRef = useRef<T[]>([]);
   const futureRef = useRef<T[]>([]);
+  const [dirty, setDirty] = useState(false);
   const [, force] = useState(0);
   const tick = () => force((n) => n + 1);
 
@@ -19,13 +20,19 @@ export function useHistory<T>(initial: T) {
       tick();
       return value;
     });
+    setDirty(true);
   }, []);
 
   // Replace present without recording history (used for in-progress strokes).
   const setWithoutHistory = useCallback((next: T | ((prev: T) => T)) => {
-    setPresent((prev) =>
-      typeof next === "function" ? (next as (p: T) => T)(prev) : next,
-    );
+    setPresent((prev) => {
+      const value = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+      if (!Object.is(value, prev)) {
+        // Defer to avoid set-state-during-render warnings; mark dirty on real mutation.
+        queueMicrotask(() => setDirty(true));
+      }
+      return value;
+    });
   }, []);
 
   // Snapshot current state into past (call at the start of a stroke).
@@ -36,6 +43,7 @@ export function useHistory<T>(initial: T) {
       tick();
       return prev;
     });
+    setDirty(true);
   }, []);
 
   const undo = useCallback(() => {
@@ -48,6 +56,7 @@ export function useHistory<T>(initial: T) {
       tick();
       return previous;
     });
+    setDirty(true);
   }, []);
 
   const redo = useCallback(() => {
@@ -60,6 +69,7 @@ export function useHistory<T>(initial: T) {
       tick();
       return next;
     });
+    setDirty(true);
   }, []);
 
   // Reset history with a new baseline (no undo across reset).
@@ -67,7 +77,13 @@ export function useHistory<T>(initial: T) {
     pastRef.current = [];
     futureRef.current = [];
     setPresent(value);
+    setDirty(false);
     tick();
+  }, []);
+
+  // Mark current state as the clean baseline (e.g. after saving).
+  const markClean = useCallback(() => {
+    setDirty(false);
   }, []);
 
   return {
@@ -78,6 +94,8 @@ export function useHistory<T>(initial: T) {
     undo,
     redo,
     reset,
+    markClean,
+    dirty,
     canUndo: pastRef.current.length > 0,
     canRedo: futureRef.current.length > 0,
   };

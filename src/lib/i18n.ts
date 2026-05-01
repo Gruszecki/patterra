@@ -34,6 +34,9 @@ export type Dict = {
     confirmNewBody: string;
     confirmNewConfirm: string;
     confirmNewCancel: string;
+    confirmLoadTitle: string;
+    confirmLoadBody: (name: string) => string;
+    confirmLoadConfirm: string;
   };
   tools: {
     title: string;

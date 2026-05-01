@@ -159,12 +159,17 @@ export function PatternsDialog({
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
     try {
-      await deletePattern(id);
+      await deletePattern(pendingDelete.id);
       await refresh();
+      setPendingDelete(null);
     } catch (e) {
       toast.error((e as Error).message);
+    } finally {
+      setDeleting(false);
     }
   };
 

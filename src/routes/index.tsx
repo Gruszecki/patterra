@@ -809,7 +809,8 @@ function Index() {
         onRedo={redo}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
-        onSave={openSave}
+        onSave={() => void quickSave()}
+        onSaveAs={openSave}
         onOpenLoad={openLoad}
         onNewPattern={handleNewPattern}
         onSignIn={() => setAuthOpen(true)}

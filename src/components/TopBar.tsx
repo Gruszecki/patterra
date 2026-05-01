@@ -135,7 +135,7 @@ export function TopBar({
             <DropdownMenuItem onClick={onSave}>
               <Save className="mr-2 h-4 w-4" />
               <span>{t.topbar.savePattern}</span>
-              <span className="ml-auto text-xs text-muted-foreground">⌘S</span>
+              <span className="ml-auto text-xs text-muted-foreground">Ctrl+S</span>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onSaveAs}>
               <Save className="mr-2 h-4 w-4" />

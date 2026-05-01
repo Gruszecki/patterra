@@ -9,15 +9,14 @@ import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog"
 import { AuthDialog } from "@/components/AuthDialog";
 import { ExportDialog } from "@/components/ExportDialog";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { migrateLocalPatterns, savePattern, type SavedPattern } from "@/lib/patterns";
 import type { StitchFiddleImport } from "@/lib/stitch-fiddle-import";
@@ -917,51 +916,55 @@ function Index() {
         segmentMode={segmentMode}
         segmentSide={segmentSide}
       />
-      <AlertDialog open={confirmNewOpen} onOpenChange={setConfirmNewOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t.topbar.confirmNewTitle}</AlertDialogTitle>
-            <AlertDialogDescription>{t.topbar.confirmNewBody}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t.topbar.confirmNewCancel}</AlertDialogCancel>
-            <AlertDialogAction
+      <Dialog open={confirmNewOpen} onOpenChange={setConfirmNewOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t.topbar.confirmNewTitle}</DialogTitle>
+            <DialogDescription>{t.topbar.confirmNewBody}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmNewOpen(false)}>
+              {t.topbar.confirmNewCancel}
+            </Button>
+            <Button
               onClick={() => {
                 resetToNewPattern();
                 setConfirmNewOpen(false);
               }}
             >
               {t.topbar.confirmNewConfirm}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
         open={!!pendingLoad}
         onOpenChange={(o) => {
           if (!o) setPendingLoad(null);
         }}
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t.topbar.confirmLoadTitle}</AlertDialogTitle>
-            <AlertDialogDescription>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t.topbar.confirmLoadTitle}</DialogTitle>
+            <DialogDescription>
               {pendingLoad ? t.topbar.confirmLoadBody(pendingLoad.name) : ""}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t.topbar.confirmNewCancel}</AlertDialogCancel>
-            <AlertDialogAction
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPendingLoad(null)}>
+              {t.topbar.confirmNewCancel}
+            </Button>
+            <Button
               onClick={() => {
                 if (pendingLoad) handleLoad(pendingLoad);
                 setPendingLoad(null);
               }}
             >
               {t.topbar.confirmLoadConfirm}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

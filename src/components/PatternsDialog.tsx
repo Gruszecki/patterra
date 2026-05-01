@@ -9,6 +9,16 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -66,6 +76,8 @@ export function PatternsDialog({
   const [name, setName] = useState(currentName);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<SavedPattern | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const thumbnails = useMemo(() => {
     const map: Record<string, string> = {};
@@ -147,12 +159,17 @@ export function PatternsDialog({
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
     try {
-      await deletePattern(id);
+      await deletePattern(pendingDelete.id);
       await refresh();
+      setPendingDelete(null);
     } catch (e) {
       toast.error((e as Error).message);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -273,7 +290,7 @@ export function PatternsDialog({
                                 variant="ghost"
                                 aria-label={t.patterns.delete(p.name)}
                                 className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:text-destructive"
-                                onClick={() => handleDelete(p.id)}
+                                onClick={() => setPendingDelete(p)}
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
@@ -310,9 +327,38 @@ export function PatternsDialog({
               </DialogFooter>
             )}
 
-          </>
+        </>
         )}
       </DialogContent>
+      <AlertDialog
+        open={!!pendingDelete}
+        onOpenChange={(o) => {
+          if (!o && !deleting) setPendingDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.patterns.deleteConfirmTitle}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingDelete ? t.patterns.deleteConfirmDesc(pendingDelete.name) : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>{t.patterns.cancel}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleConfirmDelete();
+              }}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {t.patterns.deleteConfirmAction}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 }

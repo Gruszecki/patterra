@@ -850,7 +850,7 @@ function Index() {
         currentId={currentId}
         currentName={currentName ?? ""}
         onSaved={handleSaved}
-        onLoad={handleLoad}
+        onLoad={requestLoad}
         onRequestSignIn={() => setAuthOpen(true)}
         onImportFromStitchFiddle={() => setImportOpen(true)}
       />

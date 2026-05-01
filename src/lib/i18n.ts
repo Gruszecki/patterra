@@ -23,9 +23,17 @@ export type Dict = {
     paste: string;
     cancelPaste: string;
     patterns: string;
+    library: string;
     savePattern: string;
     language: string;
     settings: string;
+    pattern: string;
+    newPattern: string;
+    openLibrary: string;
+    confirmNewTitle: string;
+    confirmNewBody: string;
+    confirmNewConfirm: string;
+    confirmNewCancel: string;
   };
   tools: {
     title: string;

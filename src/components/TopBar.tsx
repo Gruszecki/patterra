@@ -33,6 +33,7 @@ interface Props {
   canPaste: boolean;
   pasteActive: boolean;
   onTogglePaste: () => void;
+  savedFlash?: boolean;
 }
 
 export function TopBar({
@@ -51,6 +52,7 @@ export function TopBar({
   canPaste,
   pasteActive,
   onTogglePaste,
+  savedFlash = false,
 }: Props) {
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
@@ -167,14 +169,24 @@ export function TopBar({
           <FolderOpen className="mr-1.5 h-4 w-4" />
           {t.topbar.library}
         </Button>
-        <Button
-          onClick={onSave}
-          title={t.topbar.savePattern}
-          className="ml-1 rounded-full bg-primary px-5 text-primary-foreground shadow-[var(--shadow-soft)] hover:bg-primary/90"
-        >
-          <Save className="mr-2 h-4 w-4" />
-          {t.topbar.savePattern}
-        </Button>
+        <div className="relative ml-1">
+          <Button
+            onClick={onSave}
+            title={t.topbar.savePattern}
+            className="rounded-full bg-primary px-5 text-primary-foreground shadow-[var(--shadow-soft)] hover:bg-primary/90"
+          >
+            <Save className="mr-2 h-4 w-4" />
+            {t.topbar.savePattern}
+          </Button>
+          <div
+            aria-hidden={!savedFlash}
+            className={`pointer-events-none absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-[var(--shadow-soft)] transition-all duration-700 ease-out ${
+              savedFlash ? "scale-100 opacity-100 duration-150" : "scale-75 opacity-0"
+            }`}
+          >
+            <Check className="h-3 w-3" strokeWidth={3} />
+          </div>
+        </div>
 
         {/* Settings menu — language and theme only. Import/Export moved to the Pattern menu. */}
         <DropdownMenu>

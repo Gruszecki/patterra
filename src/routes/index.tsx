@@ -95,6 +95,16 @@ function Index() {
   const [authOpen, setAuthOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [savedFlash, setSavedFlash] = useState(false);
+  const savedFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashSaved = useCallback(() => {
+    if (savedFlashTimerRef.current) clearTimeout(savedFlashTimerRef.current);
+    setSavedFlash(true);
+    savedFlashTimerRef.current = setTimeout(() => setSavedFlash(false), 1000);
+  }, []);
+  useEffect(() => () => {
+    if (savedFlashTimerRef.current) clearTimeout(savedFlashTimerRef.current);
+  }, []);
   const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
@@ -598,6 +608,7 @@ function Index() {
       setCurrentId(saved.id);
       setCurrentName(saved.name);
       history.markClean();
+      flashSaved();
       toast.success(t.toasts.saved(saved.name));
     } catch (e) {
       toast.error((e as Error).message);
@@ -654,6 +665,7 @@ function Index() {
       setCurrentId(p.id);
       setCurrentName(p.name);
       history.markClean();
+      flashSaved();
       toast.success(t.toasts.saved(p.name));
     },
     [history, t],
@@ -819,6 +831,7 @@ function Index() {
         canPaste={!!clipboard}
         pasteActive={pasteMode}
         onTogglePaste={pasteMode ? cancelPaste : startPaste}
+        savedFlash={savedFlash}
       />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar

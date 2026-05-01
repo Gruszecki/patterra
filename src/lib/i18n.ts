@@ -34,6 +34,9 @@ export type Dict = {
     confirmNewBody: string;
     confirmNewConfirm: string;
     confirmNewCancel: string;
+    confirmLoadTitle: string;
+    confirmLoadBody: (name: string) => string;
+    confirmLoadConfirm: string;
   };
   tools: {
     title: string;
@@ -261,6 +264,9 @@ const en: Dict = {
     confirmNewBody: "Your current pattern has unsaved changes. Starting a new pattern will discard them.",
     confirmNewConfirm: "Start new",
     confirmNewCancel: "Cancel",
+    confirmLoadTitle: "Open this pattern?",
+    confirmLoadBody: (name: string) => `Your current pattern has unsaved changes. Opening "${name}" will discard them.`,
+    confirmLoadConfirm: "Open pattern",
   },
   tools: {
     title: "Tools",
@@ -489,6 +495,9 @@ const es: Dict = {
     confirmNewBody: "Tu patrón actual tiene cambios sin guardar. Crear uno nuevo los descartará.",
     confirmNewConfirm: "Crear nuevo",
     confirmNewCancel: "Cancelar",
+    confirmLoadTitle: "¿Abrir este patrón?",
+    confirmLoadBody: (name: string) => `Tu patrón actual tiene cambios sin guardar. Abrir "${name}" los descartará.`,
+    confirmLoadConfirm: "Abrir patrón",
   },
   tools: {
     title: "Herramientas",
@@ -717,6 +726,9 @@ const de: Dict = {
     confirmNewBody: "Dein aktuelles Muster hat ungespeicherte Änderungen. Beim Starten eines neuen Musters gehen sie verloren.",
     confirmNewConfirm: "Neu starten",
     confirmNewCancel: "Abbrechen",
+    confirmLoadTitle: "Dieses Muster öffnen?",
+    confirmLoadBody: (name: string) => `Dein aktuelles Muster hat ungespeicherte Änderungen. Beim Öffnen von „${name}" gehen sie verloren.`,
+    confirmLoadConfirm: "Muster öffnen",
   },
   tools: {
     title: "Werkzeuge",
@@ -946,6 +958,9 @@ const pl: Dict = {
     confirmNewBody: "Bieżący wzór ma niezapisane zmiany. Rozpoczęcie nowego wzoru je odrzuci.",
     confirmNewConfirm: "Rozpocznij nowy",
     confirmNewCancel: "Anuluj",
+    confirmLoadTitle: "Otworzyć ten wzór?",
+    confirmLoadBody: (name: string) => `Bieżący wzór ma niezapisane zmiany. Otwarcie „${name}" je odrzuci.`,
+    confirmLoadConfirm: "Otwórz wzór",
   },
   tools: {
     title: "Narzędzia",

@@ -150,6 +150,7 @@ function Index() {
   const [selectedGuidelineId, setSelectedGuidelineId] = useState<string | null>(null);
 
   const [confirmNewOpen, setConfirmNewOpen] = useState(false);
+  const [pendingLoad, setPendingLoad] = useState<SavedPattern | null>(null);
 
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;
@@ -660,6 +661,19 @@ function Index() {
     [history, paletteApi, t],
   );
 
+  const requestLoad = useCallback(
+    (p: SavedPattern) => {
+      // If the pattern being opened is already loaded, or the canvas is empty,
+      // load immediately. Otherwise prompt before discarding unsaved changes.
+      if (p.id === currentId || isCanvasEmpty()) {
+        handleLoad(p);
+        return;
+      }
+      setPendingLoad(p);
+    },
+    [currentId, isCanvasEmpty, handleLoad],
+  );
+
   // Strip the .pdf extension and trim — fall back to the i18n default if blank.
   const nameFromFile = (fileName?: string): string => {
     if (!fileName) return t.import.defaultImportedName;
@@ -836,7 +850,7 @@ function Index() {
         currentId={currentId}
         currentName={currentName ?? ""}
         onSaved={handleSaved}
-        onLoad={handleLoad}
+        onLoad={requestLoad}
         onRequestSignIn={() => setAuthOpen(true)}
         onImportFromStitchFiddle={() => setImportOpen(true)}
       />
@@ -880,6 +894,32 @@ function Index() {
               }}
             >
               {t.topbar.confirmNewConfirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog
+        open={!!pendingLoad}
+        onOpenChange={(o) => {
+          if (!o) setPendingLoad(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.topbar.confirmLoadTitle}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingLoad ? t.topbar.confirmLoadBody(pendingLoad.name) : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.topbar.confirmNewCancel}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (pendingLoad) handleLoad(pendingLoad);
+                setPendingLoad(null);
+              }}
+            >
+              {t.topbar.confirmLoadConfirm}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

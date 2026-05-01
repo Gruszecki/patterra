@@ -368,8 +368,8 @@ const en: Dict = {
   patterns: {
     saveTitle: "Save pattern",
     loadTitle: "Your patterns",
-    saveDesc: "Patterns are stored locally in your browser.",
-    loadDesc: "Load or remove patterns saved in this browser.",
+    saveDesc: "Patterns are saved to your account.",
+    loadDesc: "Load or remove patterns saved to your account.",
     nameLabel: "Pattern name",
     namePlaceholder: "My cozy chart",
     savedHeader: (n) => `Saved patterns (${n})`,

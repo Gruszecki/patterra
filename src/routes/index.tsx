@@ -598,6 +598,7 @@ function Index() {
       setCurrentId(saved.id);
       setCurrentName(saved.name);
       history.markClean();
+      flashSaved();
       toast.success(t.toasts.saved(saved.name));
     } catch (e) {
       toast.error((e as Error).message);

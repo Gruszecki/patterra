@@ -264,6 +264,9 @@ const en: Dict = {
     confirmNewBody: "Your current pattern has unsaved changes. Starting a new pattern will discard them.",
     confirmNewConfirm: "Start new",
     confirmNewCancel: "Cancel",
+    confirmLoadTitle: "Open this pattern?",
+    confirmLoadBody: (name: string) => `Your current pattern has unsaved changes. Opening "${name}" will discard them.`,
+    confirmLoadConfirm: "Open pattern",
   },
   tools: {
     title: "Tools",

@@ -655,6 +655,7 @@ function Index() {
       setCurrentId(p.id);
       setCurrentName(p.name);
       history.markClean();
+      flashSaved();
       toast.success(t.toasts.saved(p.name));
     },
     [history, t],

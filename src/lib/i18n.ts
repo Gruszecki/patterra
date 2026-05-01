@@ -817,8 +817,8 @@ const de: Dict = {
   patterns: {
     saveTitle: "Muster speichern",
     loadTitle: "Deine Muster",
-    saveDesc: "Muster werden lokal in deinem Browser gespeichert.",
-    loadDesc: "Lade oder entferne Muster aus diesem Browser.",
+    saveDesc: "Muster werden in deinem Konto gespeichert.",
+    loadDesc: "Lade oder entferne Muster aus deinem Konto.",
     nameLabel: "Mustername",
     namePlaceholder: "Mein gemütliches Muster",
     savedHeader: (n) => `Gespeicherte Muster (${n})`,

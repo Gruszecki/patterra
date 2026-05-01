@@ -33,6 +33,7 @@ interface Props {
   canPaste: boolean;
   pasteActive: boolean;
   onTogglePaste: () => void;
+  savedFlash?: boolean;
 }
 
 export function TopBar({

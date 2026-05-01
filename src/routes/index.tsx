@@ -8,6 +8,16 @@ import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
 import { AuthDialog } from "@/components/AuthDialog";
 import { ExportDialog } from "@/components/ExportDialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { migrateLocalPatterns, savePattern, type SavedPattern } from "@/lib/patterns";
 import type { StitchFiddleImport } from "@/lib/stitch-fiddle-import";

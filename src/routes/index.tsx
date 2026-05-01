@@ -898,6 +898,32 @@ function Index() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <AlertDialog
+        open={!!pendingLoad}
+        onOpenChange={(o) => {
+          if (!o) setPendingLoad(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.topbar.confirmLoadTitle}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingLoad ? t.topbar.confirmLoadBody(pendingLoad.name) : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.topbar.confirmNewCancel}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (pendingLoad) handleLoad(pendingLoad);
+                setPendingLoad(null);
+              }}
+            >
+              {t.topbar.confirmLoadConfirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

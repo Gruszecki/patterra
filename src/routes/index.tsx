@@ -630,12 +630,13 @@ function Index() {
   }, [history]);
 
   const handleNewPattern = useCallback(() => {
-    if (isCanvasEmpty()) {
+    if (isCanvasEmpty() || !history.dirty) {
       resetToNewPattern();
       return;
     }
     setConfirmNewOpen(true);
-  }, [isCanvasEmpty, resetToNewPattern]);
+  }, [isCanvasEmpty, resetToNewPattern, history.dirty]);
+
 
   // Migrate any browser-stored patterns into the user's account on first login.
   useEffect(() => {
@@ -653,10 +654,12 @@ function Index() {
     (p: SavedPattern) => {
       setCurrentId(p.id);
       setCurrentName(p.name);
+      history.markClean();
       toast.success(t.toasts.saved(p.name));
     },
-    [t],
+    [history, t],
   );
+
 
   const handleLoad = useCallback(
     (p: SavedPattern) => {

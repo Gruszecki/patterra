@@ -726,6 +726,9 @@ const de: Dict = {
     confirmNewBody: "Dein aktuelles Muster hat ungespeicherte Änderungen. Beim Starten eines neuen Musters gehen sie verloren.",
     confirmNewConfirm: "Neu starten",
     confirmNewCancel: "Abbrechen",
+    confirmLoadTitle: "Dieses Muster öffnen?",
+    confirmLoadBody: (name: string) => `Dein aktuelles Muster hat ungespeicherte Änderungen. Beim Öffnen von „${name}" gehen sie verloren.`,
+    confirmLoadConfirm: "Muster öffnen",
   },
   tools: {
     title: "Werkzeuge",

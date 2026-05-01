@@ -8,6 +8,16 @@ import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
 import { AuthDialog } from "@/components/AuthDialog";
 import { ExportDialog } from "@/components/ExportDialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { migrateLocalPatterns, savePattern, type SavedPattern } from "@/lib/patterns";
 import type { StitchFiddleImport } from "@/lib/stitch-fiddle-import";
@@ -138,6 +148,8 @@ function Index() {
   const [segmentSide, setSegmentSide] = useState<SegmentSide>("right");
   // Guidelines layer is part of undoable history (see GridState).
   const [selectedGuidelineId, setSelectedGuidelineId] = useState<string | null>(null);
+
+  const [confirmNewOpen, setConfirmNewOpen] = useState(false);
 
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;
@@ -562,6 +574,37 @@ function Index() {
     setPatternsOpen(true);
   }, []);
 
+  // True when the canvas has any user content. Used to decide whether starting
+  // a new pattern needs a confirmation prompt.
+  const isCanvasEmpty = useCallback(() => {
+    return (
+      grid.every((row) => row.every((c) => c == null)) &&
+      symbols.every((row) => row.every((c) => c == null)) &&
+      guidelines.length === 0 &&
+      !currentId
+    );
+  }, [grid, symbols, guidelines, currentId]);
+
+  const resetToNewPattern = useCallback(() => {
+    setConfig(DEFAULT_CONFIG);
+    history.reset(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+    setCurrentId(null);
+    setCurrentName(null);
+    setSelectedGuidelineId(null);
+    setTextObject(null);
+    setClipboard(null);
+    setPasteMode(false);
+    setPasteHover(null);
+  }, [history]);
+
+  const handleNewPattern = useCallback(() => {
+    if (isCanvasEmpty()) {
+      resetToNewPattern();
+      return;
+    }
+    setConfirmNewOpen(true);
+  }, [isCanvasEmpty, resetToNewPattern]);
+
   // Migrate any browser-stored patterns into the user's account on first login.
   useEffect(() => {
     if (!user) return;
@@ -717,6 +760,7 @@ function Index() {
         canRedo={history.canRedo}
         onSave={openSave}
         onOpenLoad={openLoad}
+        onNewPattern={handleNewPattern}
         onSignIn={() => setAuthOpen(true)}
         onExport={() => setExportOpen(true)}
         onImport={() => setImportOpen(true)}
@@ -821,6 +865,25 @@ function Index() {
         segmentMode={segmentMode}
         segmentSide={segmentSide}
       />
+      <AlertDialog open={confirmNewOpen} onOpenChange={setConfirmNewOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.topbar.confirmNewTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{t.topbar.confirmNewBody}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.topbar.confirmNewCancel}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                resetToNewPattern();
+                setConfirmNewOpen(false);
+              }}
+            >
+              {t.topbar.confirmNewConfirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

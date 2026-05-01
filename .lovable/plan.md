@@ -1,42 +1,50 @@
-## Problem
+# Consistent top-bar menus
 
-When you transform a selection with the select tool (rotate, flip, move, resize), the cells get updated in the undoable history but the selection rectangle does not. After undo, cells revert correctly, but the selection box stays at the new (post-transform) position instead of snapping back to where it was before the operation.
+## New top-bar layout
 
-Root cause: `selection` lives in its own `useState` in `src/routes/index.tsx`, separate from `useHistory<GridState>`. Only `state.colors`, `state.symbols`, and `state.guidelines` are tracked, so undo/redo never restores the selection rectangle.
+```
+[Undo] [Redo] [Paste]   [Pattern ▾]   [Library]   [Save pattern]   [Settings ⚙]   [Account]
+```
 
-## Fix
+## Pattern menu (new)
 
-Make the selection part of the undoable `GridState` so it is captured and restored alongside the grid changes.
+A `DropdownMenu` labeled **Pattern**. Items:
+- **New pattern** — confirms before discarding unsaved edits, then resets canvas to defaults.
+- **Save** — same handler as the standalone Save button (kept for File-menu completeness).
+- **Open library…** — opens the saved-patterns dialog.
+- ─── separator ───
+- **Import…** — moved out of Settings.
+- **Export…** — moved out of Settings.
 
-### Changes in `src/routes/index.tsx`
+## Library
 
-1. Extend `GridState` (where `makeState` is defined) with `selection: Selection | null`, defaulting to `null`. `makeState` initializes it to `null`.
-2. Remove the standalone `const [selection, setSelection] = useState<Selection | null>(null);`. Replace with:
-   - `const selection = state.selection;`
-   - A `setSelection` helper that calls `history.setWithoutHistory((prev) => ({ ...prev, selection: next }))` for live drag updates (so dragging the selection rectangle out doesn't spam history).
-   - A `commitSelection` helper using `history.commit` for finalized changes (mouse-up at end of a fresh selection drag, or explicit clears).
-3. Update the four select-tool operations so they write the new selection inside the same `history.commit` that writes the grid (single undoable step that covers cells + selection):
-   - `handleTransformSelection` (rotate / flipH / flipV)
-   - `handleMoveSelection`
-   - `handleResizeSelection` (scale and crop/extend)
-   - Any move-by-arrow-keys handler in the keyboard effect
-   Each becomes: `history.commit((prev) => ({ ...prev, colors: c.grid, symbols: s.grid, selection: c.selection }));` and drops the trailing `setSelection(...)`.
-4. Selection-drag lifecycle in `PatternCanvas` mouse handlers (via the props it already receives):
-   - During an in-progress drag (creating a new rect, or moving/resizing an existing rect), use `setSelection` (no history) so intermediate frames don't pollute undo.
-   - On mouseup that ends a "create new selection" gesture, call a new `commitSelection(finalRect)` so creating a selection is itself one undoable step. (Same pattern as `beginStep` for brush strokes.)
-5. Tool-switch effect ("Clear selection when switching away from the select tool") and grid-resize reset: clear via `setSelection(null)` (no history) — switching tools should not become an undoable action, matching current behavior.
-6. Keyboard `Escape` clearing selection: also `setSelection(null)` without history (matches current "lightweight" feel).
-7. `history.reset(...)` calls (load pattern, resize grid) already reset the whole `GridState`; just include `selection: null` in the new state.
+- The existing top-bar "Patterns" button is renamed to **Library** (keeps `FolderOpen` icon and `onOpenLoad` handler).
+- Also accessible via **Open library** inside the Pattern menu.
 
-### Result
+## Settings menu (trimmed)
 
-- Rotate / flip / move / resize selection → undo restores both cells and the selection rectangle to their previous positions.
-- Redo replays the operation and reapplies the post-transform selection rectangle.
-- Creating a brand-new selection is one undoable step; intermediate drag frames are not.
-- Switching tools and pressing Escape still clear the selection without consuming undo slots.
+Keeps only: Language (sub-menu) and Theme toggle. Import/Export entries removed.
 
-### Files touched
+## "New pattern" behavior
 
-- `src/routes/index.tsx` — extend `GridState`, fold `selection` into history, update the 4 selection-mutating handlers and the canvas selection-drag callbacks.
+- If the canvas is empty / matches a freshly loaded saved pattern → reset immediately.
+- Otherwise show a confirmation (`AlertDialog`) warning that unsaved changes will be lost.
+- On confirm: reset `config` to defaults, `history.reset` with blank colors/symbols, empty guidelines, no selection; clear the currently-loaded pattern id and `currentName`.
 
-No changes needed to `src/hooks/use-history.ts`, `src/lib/tools.ts`, or `src/components/PatternCanvas.tsx` beyond wiring the existing `onSelectionChange`-style props to the new `setSelection` / `commitSelection` helpers.
+## Files to change
+
+- `src/components/TopBar.tsx`
+  - Add **Pattern** dropdown with the items above.
+  - Rename the Patterns button label to **Library**.
+  - Remove Import/Export from the Settings dropdown.
+  - New props: `onNewPattern: () => void` (Save/Import/Export/OpenLoad already wired).
+- `src/routes/index.tsx`
+  - Add `handleNewPattern` (with dirty-check + `AlertDialog` state) and pass to `TopBar`.
+  - Track a simple "dirty" flag (or compare against last-loaded snapshot) to decide whether to prompt.
+- `src/lib/i18n.ts`
+  - Add EN/ES/DE/PL strings: `topbar.pattern`, `topbar.newPattern`, `topbar.openLibrary`, `topbar.library`, `topbar.confirmNewTitle`, `topbar.confirmNewBody`, `topbar.confirmNewConfirm`, `topbar.confirmNewCancel`.
+  - Reuse existing `topbar.savePattern`, `import.button`, `export.button`.
+
+## Out of scope
+
+- No changes to Save/Load logic, Tools sidebar, or keyboard shortcuts.

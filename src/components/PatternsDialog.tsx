@@ -290,7 +290,7 @@ export function PatternsDialog({
                                 variant="ghost"
                                 aria-label={t.patterns.delete(p.name)}
                                 className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:text-destructive"
-                                onClick={() => handleDelete(p.id)}
+                                onClick={() => setPendingDelete(p)}
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>

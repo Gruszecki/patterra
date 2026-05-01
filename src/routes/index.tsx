@@ -661,6 +661,19 @@ function Index() {
     [history, paletteApi, t],
   );
 
+  const requestLoad = useCallback(
+    (p: SavedPattern) => {
+      // If the pattern being opened is already loaded, or the canvas is empty,
+      // load immediately. Otherwise prompt before discarding unsaved changes.
+      if (p.id === currentId || isCanvasEmpty()) {
+        handleLoad(p);
+        return;
+      }
+      setPendingLoad(p);
+    },
+    [currentId, isCanvasEmpty, handleLoad],
+  );
+
   // Strip the .pdf extension and trim — fall back to the i18n default if blank.
   const nameFromFile = (fileName?: string): string => {
     if (!fileName) return t.import.defaultImportedName;

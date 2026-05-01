@@ -697,15 +697,16 @@ function Index() {
 
   const requestLoad = useCallback(
     (p: SavedPattern) => {
-      // If the pattern being opened is already loaded, or the canvas is empty,
-      // load immediately. Otherwise prompt before discarding unsaved changes.
-      if (p.id === currentId || isCanvasEmpty()) {
+      // If the pattern being opened is already loaded, the canvas is empty, or
+      // the loaded pattern hasn't been modified since load/save, swap immediately.
+      // Otherwise prompt before discarding unsaved changes.
+      if (p.id === currentId || isCanvasEmpty() || !history.dirty) {
         handleLoad(p);
         return;
       }
       setPendingLoad(p);
     },
-    [currentId, isCanvasEmpty, handleLoad],
+    [currentId, isCanvasEmpty, handleLoad, history.dirty],
   );
 
   // Strip the .pdf extension and trim — fall back to the i18n default if blank.

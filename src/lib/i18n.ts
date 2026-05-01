@@ -958,6 +958,9 @@ const pl: Dict = {
     confirmNewBody: "Bieżący wzór ma niezapisane zmiany. Rozpoczęcie nowego wzoru je odrzuci.",
     confirmNewConfirm: "Rozpocznij nowy",
     confirmNewCancel: "Anuluj",
+    confirmLoadTitle: "Otworzyć ten wzór?",
+    confirmLoadBody: (name: string) => `Bieżący wzór ma niezapisane zmiany. Otwarcie „${name}" je odrzuci.`,
+    confirmLoadConfirm: "Otwórz wzór",
   },
   tools: {
     title: "Narzędzia",

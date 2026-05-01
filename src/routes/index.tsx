@@ -831,6 +831,7 @@ function Index() {
         canPaste={!!clipboard}
         pasteActive={pasteMode}
         onTogglePaste={pasteMode ? cancelPaste : startPaste}
+        savedFlash={savedFlash}
       />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar

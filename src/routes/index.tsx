@@ -575,6 +575,37 @@ function Index() {
     setPatternsOpen(true);
   }, []);
 
+  // Quick-save: update the current pattern in place if one is loaded;
+  // otherwise fall back to opening the Save dialog so the user can name it.
+  const quickSave = useCallback(async () => {
+    if (!user) {
+      setAuthOpen(true);
+      toast.info(t.auth.saveRequiresAccount);
+      return;
+    }
+    if (!currentId) {
+      setPatternsMode("save");
+      setPatternsOpen(true);
+      return;
+    }
+    try {
+      const saved = await savePattern({
+        id: currentId,
+        name: currentName ?? t.patterns.untitled,
+        config,
+        grid,
+        symbols,
+      });
+      setCurrentId(saved.id);
+      setCurrentName(saved.name);
+      history.markClean();
+      toast.success(t.toasts.saved(saved.name));
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }, [user, currentId, currentName, config, grid, symbols, history, t]);
+
+
   // True when the canvas has any user content. Used to decide whether starting
   // a new pattern needs a confirmation prompt.
   const isCanvasEmpty = useCallback(() => {

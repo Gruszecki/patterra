@@ -149,6 +149,8 @@ function Index() {
   // Guidelines layer is part of undoable history (see GridState).
   const [selectedGuidelineId, setSelectedGuidelineId] = useState<string | null>(null);
 
+  const [confirmNewOpen, setConfirmNewOpen] = useState(false);
+
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;
   const grid = state.colors;

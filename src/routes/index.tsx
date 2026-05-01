@@ -865,6 +865,25 @@ function Index() {
         segmentMode={segmentMode}
         segmentSide={segmentSide}
       />
+      <AlertDialog open={confirmNewOpen} onOpenChange={setConfirmNewOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.topbar.confirmNewTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{t.topbar.confirmNewBody}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.topbar.confirmNewCancel}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                resetToNewPattern();
+                setConfirmNewOpen(false);
+              }}
+            >
+              {t.topbar.confirmNewConfirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

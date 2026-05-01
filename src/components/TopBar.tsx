@@ -23,6 +23,7 @@ interface Props {
   canUndo: boolean;
   canRedo: boolean;
   onSave: () => void;
+  onSaveAs: () => void;
   onOpenLoad: () => void;
   onNewPattern: () => void;
   onSignIn: () => void;
@@ -40,6 +41,7 @@ export function TopBar({
   canUndo,
   canRedo,
   onSave,
+  onSaveAs,
   onOpenLoad,
   onNewPattern,
   onSignIn,

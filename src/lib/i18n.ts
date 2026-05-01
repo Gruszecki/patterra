@@ -592,8 +592,8 @@ const es: Dict = {
   patterns: {
     saveTitle: "Guardar patrón",
     loadTitle: "Tus patrones",
-    saveDesc: "Los patrones se guardan localmente en tu navegador.",
-    loadDesc: "Carga o elimina patrones guardados en este navegador.",
+    saveDesc: "Los patrones se guardan en tu cuenta.",
+    loadDesc: "Carga o elimina patrones guardados en tu cuenta.",
     nameLabel: "Nombre del patrón",
     namePlaceholder: "Mi diseño favorito",
     savedHeader: (n) => `Patrones guardados (${n})`,

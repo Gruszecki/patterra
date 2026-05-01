@@ -153,6 +153,10 @@ export type Dict = {
     current: string;
     load: string;
     delete: (name: string) => string;
+    deleteConfirmTitle: string;
+    deleteConfirmDesc: (name: string) => string;
+    deleteConfirmAction: string;
+    cancel: string;
     save: string;
     update: string;
     saveAsNew: string;

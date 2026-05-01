@@ -25,6 +25,7 @@ export type Dict = {
     patterns: string;
     library: string;
     savePattern: string;
+    saveAs: string;
     language: string;
     settings: string;
     pattern: string;

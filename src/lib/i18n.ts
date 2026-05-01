@@ -368,8 +368,8 @@ const en: Dict = {
   patterns: {
     saveTitle: "Save pattern",
     loadTitle: "Your patterns",
-    saveDesc: "Patterns are stored locally in your browser.",
-    loadDesc: "Load or remove patterns saved in this browser.",
+    saveDesc: "Patterns are saved to your account.",
+    loadDesc: "Load or remove patterns saved to your account.",
     nameLabel: "Pattern name",
     namePlaceholder: "My cozy chart",
     savedHeader: (n) => `Saved patterns (${n})`,
@@ -592,8 +592,8 @@ const es: Dict = {
   patterns: {
     saveTitle: "Guardar patrón",
     loadTitle: "Tus patrones",
-    saveDesc: "Los patrones se guardan localmente en tu navegador.",
-    loadDesc: "Carga o elimina patrones guardados en este navegador.",
+    saveDesc: "Los patrones se guardan en tu cuenta.",
+    loadDesc: "Carga o elimina patrones guardados en tu cuenta.",
     nameLabel: "Nombre del patrón",
     namePlaceholder: "Mi diseño favorito",
     savedHeader: (n) => `Patrones guardados (${n})`,
@@ -817,8 +817,8 @@ const de: Dict = {
   patterns: {
     saveTitle: "Muster speichern",
     loadTitle: "Deine Muster",
-    saveDesc: "Muster werden lokal in deinem Browser gespeichert.",
-    loadDesc: "Lade oder entferne Muster aus diesem Browser.",
+    saveDesc: "Muster werden in deinem Konto gespeichert.",
+    loadDesc: "Lade oder entferne Muster aus deinem Konto.",
     nameLabel: "Mustername",
     namePlaceholder: "Mein gemütliches Muster",
     savedHeader: (n) => `Gespeicherte Muster (${n})`,
@@ -1041,8 +1041,8 @@ const pl: Dict = {
   patterns: {
     saveTitle: "Zapisz wzór",
     loadTitle: "Twoje wzory",
-    saveDesc: "Wzory są zapisywane lokalnie w przeglądarce.",
-    loadDesc: "Wczytaj lub usuń wzory zapisane w tej przeglądarce.",
+    saveDesc: "Wzory są zapisywane na Twoim koncie.",
+    loadDesc: "Wczytaj lub usuń wzory zapisane na Twoim koncie.",
     nameLabel: "Nazwa wzoru",
     namePlaceholder: "Mój przytulny wzór",
     savedHeader: (n) => `Zapisane wzory (${n})`,

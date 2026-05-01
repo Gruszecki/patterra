@@ -1,12 +1,25 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 const MAX_HISTORY = 50;
+
+// Structural equality good enough for our serializable GridState.
+function jsonEq<T>(a: T, b: T) {
+  if (Object.is(a, b)) return true;
+  try {
+    return JSON.stringify(a) === JSON.stringify(b);
+  } catch {
+    return false;
+  }
+}
 
 export function useHistory<T>(initial: T) {
   const [present, setPresent] = useState<T>(initial);
   const pastRef = useRef<T[]>([]);
   const futureRef = useRef<T[]>([]);
-  const [dirty, setDirty] = useState(false);
+  // Snapshot of the last "clean" state (after load / save / reset).
+  // `dirty` is derived by comparing `present` to this baseline so that
+  // undoing back to the baseline state clears the dirty flag.
+  const baselineRef = useRef<T>(initial);
   const [, force] = useState(0);
   const tick = () => force((n) => n + 1);
 
@@ -20,17 +33,12 @@ export function useHistory<T>(initial: T) {
       tick();
       return value;
     });
-    setDirty(true);
   }, []);
 
   // Replace present without recording history (used for in-progress strokes).
   const setWithoutHistory = useCallback((next: T | ((prev: T) => T)) => {
     setPresent((prev) => {
       const value = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
-      if (!Object.is(value, prev)) {
-        // Defer to avoid set-state-during-render warnings; mark dirty on real mutation.
-        queueMicrotask(() => setDirty(true));
-      }
       return value;
     });
   }, []);
@@ -43,7 +51,6 @@ export function useHistory<T>(initial: T) {
       tick();
       return prev;
     });
-    setDirty(true);
   }, []);
 
   const undo = useCallback(() => {
@@ -56,7 +63,6 @@ export function useHistory<T>(initial: T) {
       tick();
       return previous;
     });
-    setDirty(true);
   }, []);
 
   const redo = useCallback(() => {
@@ -69,22 +75,27 @@ export function useHistory<T>(initial: T) {
       tick();
       return next;
     });
-    setDirty(true);
   }, []);
 
   // Reset history with a new baseline (no undo across reset).
   const reset = useCallback((value: T) => {
     pastRef.current = [];
     futureRef.current = [];
+    baselineRef.current = value;
     setPresent(value);
-    setDirty(false);
     tick();
   }, []);
 
   // Mark current state as the clean baseline (e.g. after saving).
   const markClean = useCallback(() => {
-    setDirty(false);
+    setPresent((prev) => {
+      baselineRef.current = prev;
+      tick();
+      return prev;
+    });
   }, []);
+
+  const dirty = useMemo(() => !jsonEq(present, baselineRef.current), [present]);
 
   return {
     state: present,

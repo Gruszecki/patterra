@@ -76,6 +76,8 @@ export function PatternsDialog({
   const [name, setName] = useState(currentName);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<SavedPattern | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const thumbnails = useMemo(() => {
     const map: Record<string, string> = {};

@@ -326,7 +326,7 @@ export async function exportPng(opts: ExportOptions): Promise<void> {
   triggerDownload(dataUrl, `${safeFilename(opts.name)}.png`);
 }
 
-// Compose a new canvas that includes the chart plus a "made with Patterra"
+// Compose a new canvas that includes the chart plus a "Designed with Patterra"
 // footer below it. Keeps the chart pixel-perfect and only adds whitespace
 // + a small caption underneath.
 function stampPngFooter(src: HTMLCanvasElement): HTMLCanvasElement {
@@ -343,7 +343,7 @@ function stampPngFooter(src: HTMLCanvasElement): HTMLCanvasElement {
   ctx.font = `${fontPx}px ui-sans-serif, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("made with Patterra", out.width / 2, src.height + footerH / 2);
+  ctx.fillText("Designed with Patterra", out.width / 2, src.height + footerH / 2);
   return out;
 }
 
@@ -979,7 +979,7 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
   pdf.save(`${safeFilename(opts.name)}.pdf`);
 }
 
-// Stamp "made with Patterra" at the bottom-center of every PDF page.
+// Stamp "Designed with Patterra" at the bottom-center of every PDF page.
 function addBrandFooterToAllPages(pdf: jsPDF): void {
   const total = pdf.getNumberOfPages();
   const pageW = pdf.internal.pageSize.getWidth();
@@ -989,7 +989,7 @@ function addBrandFooterToAllPages(pdf: jsPDF): void {
     pdf.setFont(PDF_FONT_NAME, "normal");
     pdf.setFontSize(9);
     pdf.setTextColor(140);
-    pdf.text("made with Patterra", pageW / 2, pageH - 14, { align: "center" });
+    pdf.text("Designed with Patterra", pageW / 2, pageH - 14, { align: "center" });
     pdf.setTextColor(0);
   }
 }

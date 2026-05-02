@@ -637,7 +637,9 @@ function Index() {
     setClipboard(null);
     setPasteMode(false);
     setPasteHover(null);
-  }, [history]);
+    paletteApi.resetPalette();
+    setSelectedColor(YARN_PALETTE[1]);
+  }, [history, paletteApi]);
 
   const handleNewPattern = useCallback(() => {
     if (isCanvasEmpty() || !history.dirty) {

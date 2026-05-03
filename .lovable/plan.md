@@ -1,22 +1,18 @@
+## Goal
+Use the dusty rose color `#e8b7a6` as the hover/focus highlight for items in the Pattern dropdown menu in the top bar.
+
+## Approach
+The Pattern menu uses the shared `DropdownMenuItem` component, which highlights items via the `accent` / `accent-foreground` design tokens on `:focus`. Changing those tokens globally would recolor every dropdown in the app, so we'll scope the change to just the Pattern menu.
+
 ## Changes
 
-### 1. Make new-pattern and load-from-library confirmations dismissible by outside click
+**`src/components/TopBar.tsx`** — only the Pattern `DropdownMenuContent`:
+- Add a `className` to each of its `DropdownMenuItem`s (New pattern, Save, Save As, Open library, Import, Export) that overrides the focus background and foreground:
+  - `focus:bg-[#e8b7a6] focus:text-[#3E3A36] data-[highlighted]:bg-[#e8b7a6] data-[highlighted]:text-[#3E3A36]`
+  - The dark text (`#3E3A36`, the palette's charcoal) keeps contrast readable on the rose background in both light and dark themes.
+- Leave the Settings and Account dropdowns untouched so the change is scoped to the Pattern menu only.
 
-In `src/routes/index.tsx`, the two confirmation prompts use Radix `AlertDialog`, which intentionally blocks overlay-click dismissal. Switch both to the regular `Dialog` component (already imported throughout the project) so clicking outside closes the dialog (treated as Cancel — no destructive action runs).
+No other files need to change — palette, tokens, and other menus stay as they are.
 
-- Replace `AlertDialog/AlertDialogContent/Header/Title/Description/Footer/Cancel/Action` usage for the two confirm prompts with `Dialog/DialogContent/DialogHeader/DialogTitle/DialogDescription/DialogFooter` plus two `Button`s (Cancel + Confirm).
-- Cancel button and outside click both just close the dialog (set open to false; for the load prompt also clear `pendingLoad`).
-- Confirm button keeps current behavior (proceed with new pattern / load pending pattern).
-- Remove the now-unused `AlertDialog*` imports.
-
-The existing `PatternsDialog` removal confirmation stays on `AlertDialog` (destructive delete — should remain explicit).
-
-### 2. Replace ⌘S with Ctrl+S in the Save menu item
-
-In `src/components/TopBar.tsx`, change the shortcut hint span next to "Save" from `⌘S` to `Ctrl+S`.
-
-### Technical details
-
-- Files edited: `src/routes/index.tsx`, `src/components/TopBar.tsx`.
-- No i18n keys change; only the JSX shell of the two confirm prompts and one shortcut label.
-- `Dialog` from `@/components/ui/dialog` already dismisses on overlay click and Escape by default, which is the desired behavior.
+## Tip
+Simple color tweaks like this can also be done via Visual Edits without using credits. Useful for trying out colors live.

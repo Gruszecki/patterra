@@ -129,30 +129,30 @@ export function TopBar({
               <ChevronDown className="ml-1.5 h-4 w-4 opacity-70" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 [&>[role=menuitem]]:focus:bg-[#e8b7a6] [&>[role=menuitem]]:focus:text-[#3E3A36] [&>[role=menuitem][data-highlighted]]:bg-[#e8b7a6] [&>[role=menuitem][data-highlighted]]:text-[#3E3A36]">
-            <DropdownMenuItem onClick={onNewPattern} className="focus:bg-[#e8b7a6] focus:text-[#3E3A36] data-[highlighted]:bg-[#e8b7a6] data-[highlighted]:text-[#3E3A36]">
+          <DropdownMenuContent align="end" className="w-56 [&>[role=menuitem]]:focus:bg-[#f4e4d7] [&>[role=menuitem]]:focus:text-[#3E3A36] [&>[role=menuitem][data-highlighted]]:bg-[#f4e4d7] [&>[role=menuitem][data-highlighted]]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onNewPattern} className="focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
               <FilePlus className="mr-2 h-4 w-4" />
               {t.topbar.newPattern}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onSave} className="focus:bg-[#e8b7a6] focus:text-[#3E3A36] data-[highlighted]:bg-[#e8b7a6] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onSave} className="focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
               <Save className="mr-2 h-4 w-4" />
               <span>{t.topbar.savePattern}</span>
               <span className="ml-auto text-xs opacity-70">Ctrl+S</span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onSaveAs} className="focus:bg-[#e8b7a6] focus:text-[#3E3A36] data-[highlighted]:bg-[#e8b7a6] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onSaveAs} className="focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
               <Save className="mr-2 h-4 w-4" />
               {t.topbar.saveAs}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onOpenLoad} className="focus:bg-[#e8b7a6] focus:text-[#3E3A36] data-[highlighted]:bg-[#e8b7a6] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onOpenLoad} className="focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
               <FolderOpen className="mr-2 h-4 w-4" />
               {t.topbar.openLibrary}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onImport} className="focus:bg-[#e8b7a6] focus:text-[#3E3A36] data-[highlighted]:bg-[#e8b7a6] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onImport} className="focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
               <Upload className="mr-2 h-4 w-4" />
               {t.import.button}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onExport} className="focus:bg-[#e8b7a6] focus:text-[#3E3A36] data-[highlighted]:bg-[#e8b7a6] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onExport} className="focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
               <Download className="mr-2 h-4 w-4" />
               {t.export.button}
             </DropdownMenuItem>

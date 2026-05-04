@@ -1690,38 +1690,55 @@ export function PatternCanvas({
                       </>
                     );
                   })()}
-                  {/* Ghost preview of moved cells */}
-                  {moving && (
-                    <div
-                      className="pointer-events-none absolute opacity-80"
-                      style={{
-                        left: norm.c0 * cellW,
-                        top: norm.r0 * cellH,
-                        width: selW,
-                        height: selH,
-                        transform: `translate(${dc * cellW}px, ${dr * cellH}px)`,
-                        display: "grid",
-                        gridTemplateColumns: `repeat(${norm.c1 - norm.c0 + 1}, ${cellW}px)`,
-                        gridTemplateRows: `repeat(${norm.r1 - norm.r0 + 1}, ${cellH}px)`,
-                      }}
-                    >
-                      {Array.from(
-                        { length: (norm.r1 - norm.r0 + 1) * (norm.c1 - norm.c0 + 1) },
-                        (_, i) => {
-                          const w = norm.c1 - norm.c0 + 1;
+                  {/* Ghost preview of moved cells (colors + symbols on bg) */}
+                  {moving && (() => {
+                    const w = norm.c1 - norm.c0 + 1;
+                    const h = norm.r1 - norm.r0 + 1;
+                    const bg = config.backgroundColor || "#ffffff";
+                    const fontSize = Math.max(6, Math.min(cellW, cellH) * 0.6);
+                    return (
+                      <div
+                        className="pointer-events-none absolute opacity-80"
+                        style={{
+                          left: norm.c0 * cellW,
+                          top: norm.r0 * cellH,
+                          width: selW,
+                          height: selH,
+                          transform: `translate(${dc * cellW}px, ${dr * cellH}px)`,
+                          background: bg,
+                          display: "grid",
+                          gridTemplateColumns: `repeat(${w}, ${cellW}px)`,
+                          gridTemplateRows: `repeat(${h}, ${cellH}px)`,
+                        }}
+                      >
+                        {Array.from({ length: h * w }, (_, i) => {
                           const drr = Math.floor(i / w);
                           const dcc = i % w;
                           const v = grid[norm.r0 + drr]?.[norm.c0 + dcc] ?? null;
+                          const sym = symbols[norm.r0 + drr]?.[norm.c0 + dcc] ?? null;
+                          const symObj = sym ? getSymbol(sym) : null;
+                          const cellBg = v ?? bg;
                           return (
                             <div
                               key={i}
-                              style={{ background: v ?? "transparent" }}
-                            />
+                              style={{
+                                background: cellBg,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: readableInk(cellBg),
+                                fontSize: `${fontSize}px`,
+                                lineHeight: 1,
+                                overflow: "hidden",
+                              }}
+                            >
+                              {symObj?.glyph ?? ""}
+                            </div>
                           );
-                        },
-                      )}
-                    </div>
-                  )}
+                        })}
+                      </div>
+                    );
+                  })()}
                   {!moving && (
                     <div
                       className="absolute z-10 flex -translate-y-full items-center gap-1 rounded-full border border-border/60 bg-card/95 p-1 shadow-[var(--shadow-cozy)] backdrop-blur-sm"

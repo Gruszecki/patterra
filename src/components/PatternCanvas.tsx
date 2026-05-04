@@ -1564,17 +1564,23 @@ export function PatternCanvas({
                         />
                       );
                     }
-                    const original: (string | null)[][] = [];
+                    const originalColors: (string | null)[][] = [];
+                    const originalSymbols: (string | null)[][] = [];
                     for (let r = norm.r0; r <= norm.r1; r++) {
-                      const row: (string | null)[] = [];
+                      const cRow: (string | null)[] = [];
+                      const sRow: (string | null)[] = [];
                       for (let c = norm.c0; c <= norm.c1; c++) {
-                        row.push(grid[r]?.[c] ?? null);
+                        cRow.push(grid[r]?.[c] ?? null);
+                        sRow.push(symbols[r]?.[c] ?? null);
                       }
-                      original.push(row);
+                      originalColors.push(cRow);
+                      originalSymbols.push(sRow);
                     }
                     const newW = p.c1 - p.c0 + 1;
                     const newH = p.r1 - p.r0 + 1;
-                    const stamp = scaleStamp(original, newW, newH);
+                    const colorStamp = scaleStamp(originalColors, newW, newH);
+                    const symbolStamp = scaleStamp(originalSymbols, newW, newH);
+                    const bg = config.backgroundColor || "#ffffff";
                     return (
                       <>
                         <div
@@ -1584,6 +1590,7 @@ export function PatternCanvas({
                             top: p.r0 * cellH,
                             width: pW,
                             height: pH,
+                            background: bg,
                             display: "grid",
                             gridTemplateColumns: `repeat(${newW}, ${cellW}px)`,
                             gridTemplateRows: `repeat(${newH}, ${cellH}px)`,
@@ -1592,9 +1599,28 @@ export function PatternCanvas({
                           {Array.from({ length: newW * newH }, (_, i) => {
                             const rr = Math.floor(i / newW);
                             const cc = i % newW;
-                            const v = stamp[rr]?.[cc] ?? null;
+                            const v = colorStamp[rr]?.[cc] ?? null;
+                            const sym = symbolStamp[rr]?.[cc] ?? null;
+                            const symObj = sym ? getSymbol(sym) : null;
+                            const cellBg = v ?? bg;
+                            const ink = readableInk(v ?? bg);
+                            const fontSize = Math.max(6, Math.min(cellW, cellH) * 0.6);
                             return (
-                              <div key={i} style={{ background: v ?? "transparent" }} />
+                              <div
+                                key={i}
+                                style={{
+                                  background: cellBg,
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  color: ink,
+                                  fontSize: `${fontSize}px`,
+                                  lineHeight: 1,
+                                  overflow: "hidden",
+                                }}
+                              >
+                                {symObj?.glyph ?? ""}
+                              </div>
                             );
                           })}
                         </div>

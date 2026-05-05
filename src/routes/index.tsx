@@ -95,6 +95,9 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
 function Index() {
   const { t } = useI18n();
   const { user } = useAuth();
+  const { isPremium } = useSubscription();
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState<string | undefined>(undefined);
   const [authOpen, setAuthOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);

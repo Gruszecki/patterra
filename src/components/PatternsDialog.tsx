@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { FolderOpen, Save, Trash2, Loader2, LogIn, Upload } from "lucide-react";
+import { FolderOpen, Save, Trash2, Loader2, LogIn, Upload, Lock, Sparkles } from "lucide-react";
 import { renderPatternThumbnail } from "@/lib/pattern-thumbnail";
 import {
   Dialog,
@@ -45,6 +45,8 @@ interface Props {
   onLoad: (pattern: SavedPattern) => void;
   onRequestSignIn: () => void;
   onImportFromStitchFiddle?: () => void;
+  isPremium?: boolean;
+  onUpgrade?: (reason: string) => void;
 }
 
 function formatDate(ts: number) {
@@ -69,6 +71,8 @@ export function PatternsDialog({
   onLoad,
   onRequestSignIn,
   onImportFromStitchFiddle,
+  isPremium = false,
+  onUpgrade,
 }: Props) {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -122,6 +126,21 @@ export function PatternsDialog({
 
   const handleSave = async () => {
     const trimmed = name.trim() || t.patterns.untitled;
+    if (!isPremium) {
+      if (currentId) {
+        const target = patterns.find((p) => p.id === currentId);
+        if (target && target.isEditable === false) {
+          onUpgrade?.("This pattern is read-only on the Free plan. Upgrade to Premium to edit it.");
+          return;
+        }
+      } else {
+        const editable = patterns.filter((p) => p.isEditable !== false).length;
+        if (editable >= 1) {
+          onUpgrade?.("Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.");
+          return;
+        }
+      }
+    }
     setSaving(true);
     try {
       const saved = await savePattern({
@@ -142,6 +161,13 @@ export function PatternsDialog({
 
   const handleSaveAsNew = async () => {
     const trimmed = name.trim() || t.patterns.untitled;
+    if (!isPremium) {
+      const editable = patterns.filter((p) => p.isEditable !== false).length;
+      if (editable >= 1) {
+        onUpgrade?.("Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.");
+        return;
+      }
+    }
     setSaving(true);
     try {
       const saved = await savePattern({
@@ -206,6 +232,22 @@ export function PatternsDialog({
           </div>
         ) : (
           <>
+            {isSave && !isPremium && (
+              <button
+                type="button"
+                onClick={() =>
+                  onUpgrade?.(
+                    "Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.",
+                  )
+                }
+                className="flex w-full items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-left text-xs text-foreground transition-colors hover:bg-primary/10"
+              >
+                <Sparkles className="h-4 w-4 text-primary" />
+                <span className="flex-1">
+                  Free plan: 1 saved pattern. <span className="font-medium">Upgrade to Premium</span> for unlimited saves.
+                </span>
+              </button>
+            )}
             {isSave && (
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">{t.patterns.nameLabel}</label>
@@ -258,6 +300,15 @@ export function PatternsDialog({
                             {isCurrent && (
                               <span className="absolute right-1.5 top-1.5 rounded-full bg-primary/90 px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary-foreground shadow">
                                 {t.patterns.current}
+                              </span>
+                            )}
+                            {p.isEditable === false && (
+                              <span
+                                title="Read-only on Free plan"
+                                className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground shadow"
+                              >
+                                <Lock className="h-3 w-3" />
+                                Locked
                               </span>
                             )}
                           </div>

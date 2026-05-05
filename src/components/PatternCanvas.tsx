@@ -2056,7 +2056,7 @@ export function PatternCanvas({
             )}
             {tool === "select" && selection && (
               <SelectionHints
-                shiftDown={shiftDown && !selResizePreview}
+                shiftDown={shiftDown}
                 ctrlDown={ctrlDown}
                 altDown={altDown}
               />

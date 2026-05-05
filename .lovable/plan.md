@@ -1,43 +1,47 @@
 ## Goal
-Reduce visual clutter from selection-mode keyboard hints by shortening labels and consolidating them, while keeping discoverability via tooltips.
+Make selection-handle modifiers behave as three independent actions and fix the Shift-hint highlight so it stays lit while the modifier is held — including during a drag.
 
-## Current state (`src/components/PatternCanvas.tsx`, ~lines 2036–2080)
-When a selection exists, three separate `HintPill`s stack up at the bottom:
-- `Shift` to adjust selection
-- `Ctrl` to repeat as pattern
-- `Alt` on corner to lock aspect ratio
+## Current behavior (bugs)
+1. **Shift hint dims during drag.** Line 2059 passes `shiftDown={shiftDown && !selResizePreview}`, so the moment a Shift-drag starts, the segment loses its highlight.
+2. **Ctrl alone does nothing useful.** In `beginSelResize` the start uses `adjustOnly = !e.shiftKey`. So a Ctrl-only drag is treated as "adjust bounds" and the `tile` flag in `onSelResizeMove` (`!r.adjustOnly && e.ctrlKey`) can never become true unless Shift is also held. The tooltip even says "Shift+Ctrl to tile".
+3. **No way to force "adjust only" when Shift is held.** User wants Shift+Ctrl together to fall back to plain bounds adjustment.
 
-Plus the always-on `Space` to move canvas pill. Combined, they take a lot of horizontal space and feel noisy.
+## Target behavior on selection-handle drag
+| Modifier(s) | Action |
+|---|---|
+| (none) | Adjust selection bounds (no scaling) |
+| Shift | Scale selection contents |
+| Ctrl | Tile selection as a repeating pattern |
+| Shift + Ctrl | Adjust bounds only (override) |
+| Alt on corner | Lock aspect ratio (orthogonal, combines with any of the above) |
 
-## Proposed solution
-Consolidate the three selection-related hints into a **single compact pill** with short verb labels per key, and move the long descriptions into a hover tooltip. Each key segment still highlights individually when its modifier is pressed.
+## Implementation (`src/components/PatternCanvas.tsx`)
 
-Visual result (single pill):
-```text
-[Shift resize]  [Ctrl repeat]  [Alt ratio]
-```
-…rendered inside one rounded container, separated by thin dividers, with a `Tooltip` (existing `@/components/ui/tooltip`) wrapping the pill that explains all three on hover.
+1. **Recompute `adjustOnly` at pointer down (line 1696).** Replace `!e.shiftKey` with `e.shiftKey === e.ctrlKey` — true when neither or both are held, false when exactly one is held.
+   ```tsx
+   onPointerDown={(e) => beginSelResize(h.key, e.shiftKey === e.ctrlKey)(e)}
+   ```
+   The existing `tile = !r.adjustOnly && (e.ctrlKey || e.metaKey)` in `onSelResizeMove` (line 904) already produces the right outcome:
+   - Shift only → `adjustOnly=false`, `ctrlKey=false` → scale
+   - Ctrl only → `adjustOnly=false`, `ctrlKey=true` → tile
+   - Shift+Ctrl → `adjustOnly=true` → bounds only
+   - No keys → `adjustOnly=true` → bounds only
+   No change to `tools.ts` is needed.
 
-### Label changes
-| Old | New (short) | Tooltip text |
-|---|---|---|
-| Shift to adjust selection | `Shift` resize | "Hold Shift to adjust selection bounds without scaling contents" |
-| Ctrl to repeat as pattern | `Ctrl` repeat | "Hold Ctrl while resizing to tile selection as a repeating pattern" |
-| Alt on corner to lock aspect ratio | `Alt` ratio | "Hold Alt on a corner handle to lock aspect ratio" |
+2. **Keep Shift highlight on during drag (line 2059).** Drop the `&& !selResizePreview` qualifier:
+   ```tsx
+   <SelectionHints shiftDown={shiftDown} ctrlDown={ctrlDown} altDown={altDown} />
+   ```
 
-Other contexts (text rotation snap, guideline angle snap, paste mode, Space-to-pan) remain as-is — they don't stack together so they're not the source of the clutter.
+3. **Update hint copy** in `SelectionHints` (lines 2117–2120) to reflect Ctrl as standalone repeat:
+   - Shift → "Hold Shift while dragging a handle to scale selection contents"
+   - Ctrl → "Hold Ctrl while dragging a handle to tile selection as a repeating pattern (hold Shift+Ctrl to just adjust bounds)"
+   - Alt unchanged.
 
-## Implementation steps
-1. In `src/components/PatternCanvas.tsx`, add a new small subcomponent `SelectionHints` (or inline it) that:
-   - Renders one `HintPill`-shaped container.
-   - Inside, renders 3 segments: `<Kbd>Shift</Kbd> resize`, `<Kbd>Ctrl</Kbd> repeat`, `<Kbd>Alt</Kbd> ratio`.
-   - Each segment gets a subtle highlight (e.g. `text-primary` or filled background) when its respective modifier (`shiftDown`, `ctrlDown`, `altDown`) is true.
-   - Uses dot/dividers (`·`) between segments.
-2. Wrap it in `Tooltip` + `TooltipTrigger` + `TooltipContent` (already imported elsewhere) listing the full descriptions.
-3. Replace the three separate `HintPill` blocks (lines 2045–2074 minus the text/guideline ones) with this single component, gated by `tool === "select" && selection`.
-4. Keep `Space to move canvas`, text-tool, and guideline-tool hints unchanged.
-5. Make sure `TooltipProvider` is available; if not in scope, add a local `TooltipProvider` wrapper around the pill.
+4. **Update the handle `title` attribute (line 1686)** to match:
+   `"Drag to adjust selection bounds · Shift to scale contents · Ctrl to tile as pattern · Alt on corner to lock aspect ratio"`
 
 ## Out of scope
-- No changes to keyboard logic (Shift/Ctrl/Alt handlers remain).
-- No changes to resize/tile behavior in `src/lib/tools.ts`.
+- No changes to `src/lib/tools.ts` (resize/tile semantics already match).
+- No changes to keyboard listeners; `shiftDown`/`ctrlDown`/`altDown` already track key state regardless of mouse.
+- Other tool hints (text rotation, guideline angle, paste, Space-to-pan) remain untouched.

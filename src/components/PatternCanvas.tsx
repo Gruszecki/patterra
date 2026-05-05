@@ -1683,7 +1683,7 @@ export function PatternCanvas({
                             key={h.key}
                             role="separator"
                             aria-label={`Resize selection ${h.key}`}
-                            title="Drag to adjust selection bounds · Hold Shift to resize contents · Hold Ctrl to repeat as pattern · Hold Alt on a corner to lock aspect ratio"
+                            title="Drag to adjust selection bounds · Shift to scale contents · Ctrl to tile as pattern · Shift+Ctrl to just adjust bounds · Alt on corner to lock aspect ratio"
                             className={baseCls}
                             style={{
                               left: h.x - half,

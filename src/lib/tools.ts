@@ -276,18 +276,20 @@ export function resizeSelection(
   const stamp =
     mode === "scale"
       ? scaleStamp(original, newW, newH)
-      : (() => {
-          const out: (string | null)[][] = Array.from({ length: newH }, () =>
-            Array.from({ length: newW }, () => null),
-          );
-          const copyH = Math.min(newH, original.length);
-          for (let r = 0; r < copyH; r++) {
-            const srcRow = original[r];
-            const copyW = Math.min(newW, srcRow.length);
-            for (let c = 0; c < copyW; c++) out[r][c] = srcRow[c];
-          }
-          return out;
-        })();
+      : mode === "tile"
+        ? tileStamp(original, newW, newH)
+        : (() => {
+            const out: (string | null)[][] = Array.from({ length: newH }, () =>
+              Array.from({ length: newW }, () => null),
+            );
+            const copyH = Math.min(newH, original.length);
+            for (let r = 0; r < copyH; r++) {
+              const srcRow = original[r];
+              const copyW = Math.min(newW, srcRow.length);
+              for (let c = 0; c < copyW; c++) out[r][c] = srcRow[c];
+            }
+            return out;
+          })();
 
   let next = clearSelection(grid, oldN);
   next = pasteStamp(next, stamp, newN.r0, newN.c0, true);

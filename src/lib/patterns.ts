@@ -59,6 +59,16 @@ export async function savePattern(input: {
   const user = userData.user;
   if (!user) throw new Error("Not signed in");
 
+  const translateError = (msg: string): Error => {
+    if (msg.includes("FREE_LIMIT")) {
+      return Object.assign(new Error("Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves."), { code: "FREE_LIMIT" });
+    }
+    if (msg.includes("PATTERN_LOCKED")) {
+      return Object.assign(new Error("This pattern is read-only on the Free plan."), { code: "PATTERN_LOCKED" });
+    }
+    return new Error(msg);
+  };
+
   if (input.id) {
     const { data, error } = await supabase
       .from("patterns")
@@ -71,7 +81,7 @@ export async function savePattern(input: {
       .eq("id", input.id)
       .select()
       .single();
-    if (error) throw error;
+    if (error) throw translateError(error.message);
     return rowToPattern(data as unknown as PatternRow);
   }
 
@@ -86,7 +96,7 @@ export async function savePattern(input: {
     })
     .select()
     .single();
-  if (error) throw error;
+  if (error) throw translateError(error.message);
   return rowToPattern(data as unknown as PatternRow);
 }
 

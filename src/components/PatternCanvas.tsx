@@ -2042,12 +2042,6 @@ export function PatternCanvas({
               <Kbd>Space</Kbd>
               <span>to move canvas</span>
             </HintPill>
-            {tool === "select" && selection && !selResizePreview && (
-              <HintPill active={shiftDown}>
-                <Kbd>Shift</Kbd>
-                <span>to adjust selection</span>
-              </HintPill>
-            )}
             {tool === "text" && textObject && (
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>
@@ -2061,16 +2055,11 @@ export function PatternCanvas({
               </HintPill>
             )}
             {tool === "select" && selection && (
-              <HintPill active={ctrlDown}>
-                <Kbd>Ctrl</Kbd>
-                <span>to repeat as pattern</span>
-              </HintPill>
-            )}
-            {tool === "select" && selection && (
-              <HintPill active={altDown}>
-                <Kbd>Alt</Kbd>
-                <span>on corner to lock aspect ratio</span>
-              </HintPill>
+              <SelectionHints
+                shiftDown={shiftDown && !selResizePreview}
+                ctrlDown={ctrlDown}
+                altDown={altDown}
+              />
             )}
             {tool === "text" && !textObject && (
               <HintPill>
@@ -2113,5 +2102,41 @@ function Kbd({ children }: { children: React.ReactNode }) {
     <kbd className="rounded border border-current/40 bg-background/30 px-1 font-mono text-[10px] leading-none">
       {children}
     </kbd>
+  );
+}
+
+function SelectionHints({
+  shiftDown,
+  ctrlDown,
+  altDown,
+}: {
+  shiftDown: boolean;
+  ctrlDown: boolean;
+  altDown: boolean;
+}) {
+  const segments: Array<{ key: string; label: string; active: boolean; title: string }> = [
+    { key: "Shift", label: "resize", active: shiftDown, title: "Hold Shift to adjust selection bounds without scaling contents" },
+    { key: "Ctrl", label: "repeat", active: ctrlDown, title: "Hold Ctrl while resizing to tile the selection as a repeating pattern" },
+    { key: "Alt", label: "ratio", active: altDown, title: "Hold Alt on a corner handle to lock aspect ratio" },
+  ];
+  return (
+    <div
+      title={segments.map((s) => `${s.key}: ${s.title}`).join("\n")}
+      className="flex items-center gap-2 rounded-full bg-card/85 px-3 py-1 text-[11px] font-medium text-muted-foreground opacity-80 shadow-[var(--shadow-soft)]"
+    >
+      {segments.map((s, i) => (
+        <span key={s.key} className="flex items-center gap-2">
+          {i > 0 && <span className="opacity-40">·</span>}
+          <span
+            className={`flex items-center gap-1 rounded-full px-1.5 py-0.5 transition-colors duration-200 ${
+              s.active ? "bg-primary text-primary-foreground" : ""
+            }`}
+          >
+            <Kbd>{s.key}</Kbd>
+            <span>{s.label}</span>
+          </span>
+        </span>
+      ))}
+    </div>
   );
 }

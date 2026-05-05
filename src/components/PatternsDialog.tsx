@@ -45,6 +45,8 @@ interface Props {
   onLoad: (pattern: SavedPattern) => void;
   onRequestSignIn: () => void;
   onImportFromStitchFiddle?: () => void;
+  isPremium?: boolean;
+  onUpgrade?: (reason: string) => void;
 }
 
 function formatDate(ts: number) {

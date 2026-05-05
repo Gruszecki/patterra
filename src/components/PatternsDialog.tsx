@@ -71,6 +71,8 @@ export function PatternsDialog({
   onLoad,
   onRequestSignIn,
   onImportFromStitchFiddle,
+  isPremium = false,
+  onUpgrade,
 }: Props) {
   const { t } = useI18n();
   const { user } = useAuth();

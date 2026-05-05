@@ -266,6 +266,22 @@ export function TopBar({
                 {user.email}
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <DropdownMenuLabel className="flex items-center gap-2 text-xs">
+                <Sparkles className={`h-3.5 w-3.5 ${isPremium ? "text-primary" : "text-muted-foreground"}`} />
+                {isPremium ? "Premium plan" : "Free plan"}
+              </DropdownMenuLabel>
+              {isPremium ? (
+                <DropdownMenuItem onClick={() => onManageSubscription?.()}>
+                  <CreditCard className="mr-2 h-4 w-4" />
+                  Manage subscription
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onClick={() => onUpgrade?.()}>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Upgrade to Premium
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => signOut()}>
                 <LogOut className="mr-2 h-4 w-4" />
                 {t.auth.signOut}

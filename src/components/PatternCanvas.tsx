@@ -1683,7 +1683,7 @@ export function PatternCanvas({
                             key={h.key}
                             role="separator"
                             aria-label={`Resize selection ${h.key}`}
-                            title="Drag to resize selection · Hold Ctrl to repeat as pattern · Hold Alt on a corner to lock aspect ratio · Hold Shift to adjust bounds"
+                            title="Drag to adjust selection bounds · Hold Shift to resize contents · Hold Ctrl to repeat as pattern · Hold Alt on a corner to lock aspect ratio"
                             className={baseCls}
                             style={{
                               left: h.x - half,
@@ -1693,7 +1693,7 @@ export function PatternCanvas({
                               cursor: h.cursor,
                               touchAction: "none",
                             }}
-                            onPointerDown={(e) => beginSelResize(h.key, e.shiftKey)(e)}
+                            onPointerDown={(e) => beginSelResize(h.key, !e.shiftKey)(e)}
                             onPointerMove={onSelResizeMove}
                             onPointerUp={endSelResize}
                             onPointerCancel={endSelResize}
@@ -2115,8 +2115,8 @@ function SelectionHints({
   altDown: boolean;
 }) {
   const segments: Array<{ key: string; label: string; active: boolean; title: string }> = [
-    { key: "Shift", label: "resize", active: shiftDown, title: "Hold Shift to adjust selection bounds without scaling contents" },
-    { key: "Ctrl", label: "repeat", active: ctrlDown, title: "Hold Ctrl while resizing to tile the selection as a repeating pattern" },
+    { key: "Shift", label: "resize", active: shiftDown, title: "Hold Shift to scale (resize) selection contents instead of just adjusting bounds" },
+    { key: "Ctrl", label: "repeat", active: ctrlDown, title: "Hold Shift+Ctrl while dragging to tile the selection as a repeating pattern" },
     { key: "Alt", label: "ratio", active: altDown, title: "Hold Alt on a corner handle to lock aspect ratio" },
   ];
   return (

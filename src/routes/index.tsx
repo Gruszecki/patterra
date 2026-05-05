@@ -590,8 +590,25 @@ function Index() {
     setPatternsOpen(true);
   }, []);
 
-  // Quick-save: update the current pattern in place if one is loaded;
-  // otherwise fall back to opening the Save dialog so the user can name it.
+  // Free plan: must have isEditable=true on update, or 0 editable patterns to create new
+  const checkSaveAllowed = useCallback(async (forPatternId: string | null): Promise<true | string> => {
+    if (isPremium) return true;
+    const { listPatterns } = await import("@/lib/patterns");
+    const all = await listPatterns();
+    if (forPatternId) {
+      const target = all.find((p) => p.id === forPatternId);
+      if (target && target.isEditable === false) {
+        return "This pattern is read-only on the Free plan. Upgrade to Premium to edit it.";
+      }
+      return true;
+    }
+    const editableCount = all.filter((p) => p.isEditable !== false).length;
+    if (editableCount >= 1) {
+      return "Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.";
+    }
+    return true;
+  }, [isPremium]);
+
   const quickSave = useCallback(async () => {
     if (!user) {
       setAuthOpen(true);
@@ -599,8 +616,20 @@ function Index() {
       return;
     }
     if (!currentId) {
+      const allowed = await checkSaveAllowed(null);
+      if (allowed !== true) {
+        setUpgradeReason(allowed);
+        setUpgradeOpen(true);
+        return;
+      }
       setPatternsMode("save");
       setPatternsOpen(true);
+      return;
+    }
+    const allowed = await checkSaveAllowed(currentId);
+    if (allowed !== true) {
+      setUpgradeReason(allowed);
+      setUpgradeOpen(true);
       return;
     }
     try {
@@ -619,7 +648,7 @@ function Index() {
     } catch (e) {
       toast.error((e as Error).message);
     }
-  }, [user, currentId, currentName, config, grid, symbols, history, t]);
+  }, [user, currentId, currentName, config, grid, symbols, history, t, checkSaveAllowed]);
 
 
   // True when the canvas has any user content. Used to decide whether starting

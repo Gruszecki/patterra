@@ -836,21 +836,22 @@ export function PatternCanvas({
 
   // ---- Selection-resize handlers (8 handles on the selection rectangle) ----
   const beginSelResize = useCallback(
-    (handle: SelResizeHandle, adjustOnly = false) => (e: React.PointerEvent) => {
+    (handle: SelResizeHandle) => (e: React.PointerEvent) => {
       if (!selection) return;
       e.preventDefault();
       e.stopPropagation();
       const orig = normalizeSelection(selection);
-      // Shift-drag (adjustOnly) only changes the rectangle bounds — snapshot
-      // the prior selection so undo returns to it. The cell-scaling path
-      // commits via onResizeSelection which already records history.
-      if (adjustOnly) onBeginSelectionStep();
+      // Always snapshot at drag start — modifier keys can be toggled during
+      // the drag, so we may end up in adjust-bounds mode even if we started
+      // in scale/tile mode. The cell-scaling path also records history via
+      // onResizeSelection, but a duplicate snapshot here is harmless.
+      onBeginSelectionStep();
       selResizeRef.current = {
         handle,
         startX: e.clientX,
         startY: e.clientY,
         orig,
-        adjustOnly,
+        adjustOnly: e.shiftKey === e.ctrlKey,
       };
       setSelResizePreview({ sel: orig, tile: false });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -901,7 +902,11 @@ export function PatternCanvas({
       c0 = Math.max(0, Math.min(cols - 1, c0));
       c1 = Math.max(0, Math.min(cols - 1, c1));
 
-      const tile = !r.adjustOnly && (e.ctrlKey || e.metaKey);
+      // Re-evaluate modifiers live: Shift+Ctrl (or neither) → adjust bounds,
+      // Shift only → scale, Ctrl only → tile.
+      const adjustOnly = e.shiftKey === (e.ctrlKey || e.metaKey);
+      r.adjustOnly = adjustOnly;
+      const tile = !adjustOnly && (e.ctrlKey || e.metaKey);
       setSelResizePreview({ sel: { r0, c0, r1, c1 }, tile });
     },
     [cellW, cellH, rows, cols],
@@ -1693,7 +1698,7 @@ export function PatternCanvas({
                               cursor: h.cursor,
                               touchAction: "none",
                             }}
-                            onPointerDown={(e) => beginSelResize(h.key, e.shiftKey === e.ctrlKey)(e)}
+                            onPointerDown={(e) => beginSelResize(h.key)(e)}
                             onPointerMove={onSelResizeMove}
                             onPointerUp={endSelResize}
                             onPointerCancel={endSelResize}

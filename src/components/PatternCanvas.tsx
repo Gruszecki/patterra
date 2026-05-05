@@ -902,7 +902,11 @@ export function PatternCanvas({
       c0 = Math.max(0, Math.min(cols - 1, c0));
       c1 = Math.max(0, Math.min(cols - 1, c1));
 
-      const tile = !r.adjustOnly && (e.ctrlKey || e.metaKey);
+      // Re-evaluate modifiers live: Shift+Ctrl (or neither) → adjust bounds,
+      // Shift only → scale, Ctrl only → tile.
+      const adjustOnly = e.shiftKey === (e.ctrlKey || e.metaKey);
+      r.adjustOnly = adjustOnly;
+      const tile = !adjustOnly && (e.ctrlKey || e.metaKey);
       setSelResizePreview({ sel: { r0, c0, r1, c1 }, tile });
     },
     [cellW, cellH, rows, cols],

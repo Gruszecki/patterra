@@ -2042,12 +2042,6 @@ export function PatternCanvas({
               <Kbd>Space</Kbd>
               <span>to move canvas</span>
             </HintPill>
-            {tool === "select" && selection && !selResizePreview && (
-              <HintPill active={shiftDown}>
-                <Kbd>Shift</Kbd>
-                <span>to adjust selection</span>
-              </HintPill>
-            )}
             {tool === "text" && textObject && (
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>
@@ -2061,16 +2055,11 @@ export function PatternCanvas({
               </HintPill>
             )}
             {tool === "select" && selection && (
-              <HintPill active={ctrlDown}>
-                <Kbd>Ctrl</Kbd>
-                <span>to repeat as pattern</span>
-              </HintPill>
-            )}
-            {tool === "select" && selection && (
-              <HintPill active={altDown}>
-                <Kbd>Alt</Kbd>
-                <span>on corner to lock aspect ratio</span>
-              </HintPill>
+              <SelectionHints
+                shiftDown={shiftDown && !selResizePreview}
+                ctrlDown={ctrlDown}
+                altDown={altDown}
+              />
             )}
             {tool === "text" && !textObject && (
               <HintPill>

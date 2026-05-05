@@ -27,6 +27,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // Inject Supabase JWT into server-function requests so requireSupabaseAuth
+  // middleware can authenticate them. Patches window.fetch once.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const w = window as unknown as { __sbFetchPatched?: boolean };
+    if (w.__sbFetchPatched) return;
+    w.__sbFetchPatched = true;
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+            ? input.toString()
+            : input instanceof Request
+              ? input.url
+              : "";
+      if (url.includes("/_serverFn/")) {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (token) {
+          const headers = new Headers(
+            init?.headers ?? (input instanceof Request ? input.headers : undefined),
+          );
+          if (!headers.has("authorization")) {
+            headers.set("authorization", `Bearer ${token}`);
+          }
+          return originalFetch(input, { ...init, headers });
+        }
+      }
+      return originalFetch(input, init);
+    };
+  }, []);
+
   const signOut = async () => {
     await supabase.auth.signOut();
   };

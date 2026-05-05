@@ -852,6 +852,7 @@ function Index() {
 
   return (
     <div className="relative flex h-screen flex-col">
+      <PaymentTestModeBanner />
       <TopBar
         onUndo={undo}
         onRedo={redo}

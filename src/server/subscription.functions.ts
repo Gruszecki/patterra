@@ -53,7 +53,8 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       ui_mode: "embedded_page",
       return_url: data.returnUrl,
       ...(email && { customer_email: email }),
-      metadata: { userId },
+      managed_payments: { enabled: true },
+      metadata: { userId, managed_payments: "true" },
       subscription_data: { metadata: { userId } },
     });
 

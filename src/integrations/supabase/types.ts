@@ -107,6 +107,7 @@ export type Database = {
           created_at: string
           grid: Json
           id: string
+          is_editable: boolean
           name: string
           symbols: Json | null
           updated_at: string
@@ -117,6 +118,7 @@ export type Database = {
           created_at?: string
           grid: Json
           id?: string
+          is_editable?: boolean
           name: string
           symbols?: Json | null
           updated_at?: string
@@ -127,8 +129,54 @@ export type Database = {
           created_at?: string
           grid?: Json
           id?: string
+          is_editable?: boolean
           name?: string
           symbols?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          environment: string
+          id: string
+          price_id: string | null
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          tier: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          environment?: string
+          id?: string
+          price_id?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          tier?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          environment?: string
+          id?: string
+          price_id?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          tier?: string
           updated_at?: string
           user_id?: string
         }
@@ -163,6 +211,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_subscription_change: {
+        Args: { _tier: string; _user_id: string }
+        Returns: undefined
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -171,6 +223,7 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      is_premium: { Args: { _user_id: string }; Returns: boolean }
       move_to_dlq: {
         Args: {
           dlq_name: string

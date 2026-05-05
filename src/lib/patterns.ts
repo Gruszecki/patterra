@@ -9,6 +9,7 @@ export interface SavedPattern {
   config: CanvasConfig;
   grid: (string | null)[][];
   symbols?: (string | null)[][];
+  isEditable?: boolean;
 }
 
 const LOCAL_STORAGE_KEY = "stitchly:patterns:v1";
@@ -20,6 +21,7 @@ interface PatternRow {
   config: CanvasConfig;
   grid: (string | null)[][];
   symbols: (string | null)[][] | null;
+  is_editable?: boolean | null;
   created_at: string;
   updated_at: string;
 }
@@ -31,6 +33,7 @@ function rowToPattern(r: PatternRow): SavedPattern {
     config: r.config,
     grid: r.grid,
     symbols: r.symbols ?? undefined,
+    isEditable: r.is_editable ?? true,
     createdAt: new Date(r.created_at).getTime(),
     updatedAt: new Date(r.updated_at).getTime(),
   };

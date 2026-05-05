@@ -42,6 +42,9 @@ import { useHistory } from "@/hooks/use-history";
 import { usePalette } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
+import { useSubscription } from "@/hooks/use-subscription";
+import { UpgradeDialog } from "@/components/UpgradeDialog";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 
 export const Route = createFileRoute("/")({
   component: Index,

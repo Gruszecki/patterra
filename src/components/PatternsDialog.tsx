@@ -232,6 +232,22 @@ export function PatternsDialog({
           </div>
         ) : (
           <>
+            {isSave && !isPremium && (
+              <button
+                type="button"
+                onClick={() =>
+                  onUpgrade?.(
+                    "Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.",
+                  )
+                }
+                className="flex w-full items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-left text-xs text-foreground transition-colors hover:bg-primary/10"
+              >
+                <Sparkles className="h-4 w-4 text-primary" />
+                <span className="flex-1">
+                  Free plan: 1 saved pattern. <span className="font-medium">Upgrade to Premium</span> for unlimited saves.
+                </span>
+              </button>
+            )}
             {isSave && (
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground">{t.patterns.nameLabel}</label>

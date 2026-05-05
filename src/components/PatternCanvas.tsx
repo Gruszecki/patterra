@@ -2115,8 +2115,8 @@ function SelectionHints({
   altDown: boolean;
 }) {
   const segments: Array<{ key: string; label: string; active: boolean; title: string }> = [
-    { key: "Shift", label: "resize", active: shiftDown, title: "Hold Shift to scale (resize) selection contents instead of just adjusting bounds" },
-    { key: "Ctrl", label: "repeat", active: ctrlDown, title: "Hold Shift+Ctrl while dragging to tile the selection as a repeating pattern" },
+    { key: "Shift", label: "resize", active: shiftDown, title: "Hold Shift while dragging a handle to scale (resize) selection contents" },
+    { key: "Ctrl", label: "repeat", active: ctrlDown, title: "Hold Ctrl while dragging a handle to tile selection as a repeating pattern (Shift+Ctrl reverts to plain bounds adjustment)" },
     { key: "Alt", label: "ratio", active: altDown, title: "Hold Alt on a corner handle to lock aspect ratio" },
   ];
   return (

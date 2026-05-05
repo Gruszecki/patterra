@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles, Check, Loader2 } from "lucide-react";
+import { Sparkles, Check } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
-import { useI18n } from "@/hooks/use-i18n";
 
 interface Props {
   open: boolean;
@@ -19,8 +18,14 @@ interface Props {
 
 type Plan = "premium_monthly" | "premium_yearly";
 
+const BULLETS = [
+  "Unlimited saved patterns",
+  "All editing tools and exports",
+  "Priority access to new features",
+  "Cancel anytime",
+];
+
 export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
-  const { t } = useI18n();
   const [plan, setPlan] = useState<Plan>("premium_yearly");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
@@ -35,10 +40,10 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2 text-xl">
             <Sparkles className="h-5 w-5 text-primary" />
-            {t.upgrade.title}
+            Upgrade to Premium
           </DialogTitle>
           <DialogDescription>
-            {reason ?? t.upgrade.defaultReason}
+            {reason ?? "Unlock unlimited saved patterns and more."}
           </DialogDescription>
         </DialogHeader>
 
@@ -49,7 +54,7 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
         ) : (
           <div className="space-y-4">
             <ul className="space-y-2 text-sm">
-              {t.upgrade.bullets.map((b) => (
+              {BULLETS.map((b) => (
                 <li key={b} className="flex items-start gap-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <span>{b}</span>
@@ -67,9 +72,9 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
                     : "border-border/60 hover:border-primary/40"
                 }`}
               >
-                <div className="text-sm font-medium">{t.upgrade.monthly}</div>
+                <div className="text-sm font-medium">Monthly</div>
                 <div className="mt-1 text-2xl font-semibold">$3.99</div>
-                <div className="text-xs text-muted-foreground">{t.upgrade.perMonth}</div>
+                <div className="text-xs text-muted-foreground">per month</div>
               </button>
               <button
                 type="button"
@@ -81,20 +86,16 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
                 }`}
               >
                 <span className="absolute right-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary-foreground">
-                  {t.upgrade.bestValue}
+                  Save 18%
                 </span>
-                <div className="text-sm font-medium">{t.upgrade.yearly}</div>
+                <div className="text-sm font-medium">Yearly</div>
                 <div className="mt-1 text-2xl font-semibold">$39.00</div>
-                <div className="text-xs text-muted-foreground">{t.upgrade.perYear}</div>
+                <div className="text-xs text-muted-foreground">per year</div>
               </button>
             </div>
 
-            <Button
-              className="w-full rounded-full"
-              size="lg"
-              onClick={() => setCheckoutOpen(true)}
-            >
-              {t.upgrade.continue}
+            <Button className="w-full rounded-full" size="lg" onClick={() => setCheckoutOpen(true)}>
+              Continue to payment
             </Button>
           </div>
         )}

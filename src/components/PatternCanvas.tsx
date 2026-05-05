@@ -848,7 +848,7 @@ export function PatternCanvas({
         orig,
         adjustOnly,
       };
-      setSelResizePreview({ sel: orig });
+      setSelResizePreview({ sel: orig, tile: false });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     },
     [selection, onBeginSelectionStep],

@@ -56,6 +56,9 @@ export function TopBar({
   pasteActive,
   onTogglePaste,
   savedFlash = false,
+  isPremium = false,
+  onUpgrade,
+  onManageSubscription,
 }: Props) {
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();

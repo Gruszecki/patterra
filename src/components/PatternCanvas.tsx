@@ -920,8 +920,8 @@ export function PatternCanvas({
         // onBeginSelectionStep, so a plain setSelection is enough.
         onSelectionChange(n);
       } else {
-        // Handle drag: scale the underlying cells to the new rectangle.
-        onResizeSelection(n);
+        // Handle drag: scale or tile the underlying cells to the new rect.
+        onResizeSelection(n, preview.tile ? "tile" : "scale");
       }
     },
     [selResizePreview, onSelectionChange, onResizeSelection],

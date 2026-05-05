@@ -2059,6 +2059,12 @@ export function PatternCanvas({
             {selResizePreview && (
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>
+                <span>to repeat as pattern</span>
+              </HintPill>
+            )}
+            {selResizePreview && (
+              <HintPill active={false}>
+                <Kbd>Alt</Kbd>
                 <span>on corner to lock aspect ratio</span>
               </HintPill>
             )}

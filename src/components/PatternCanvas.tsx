@@ -1581,8 +1581,13 @@ export function PatternCanvas({
                     }
                     const newW = p.c1 - p.c0 + 1;
                     const newH = p.r1 - p.r0 + 1;
-                    const colorStamp = scaleStamp(originalColors, newW, newH);
-                    const symbolStamp = scaleStamp(originalSymbols, newW, newH);
+                    const useTile = selResizePreview.tile;
+                    const colorStamp = useTile
+                      ? tileStamp(originalColors, newW, newH)
+                      : scaleStamp(originalColors, newW, newH);
+                    const symbolStamp = useTile
+                      ? tileStamp(originalSymbols, newW, newH)
+                      : scaleStamp(originalSymbols, newW, newH);
                     const bg = config.backgroundColor || "#ffffff";
                     return (
                       <>

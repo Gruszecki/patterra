@@ -941,6 +941,17 @@ function Index() {
         onLoad={requestLoad}
         onRequestSignIn={() => setAuthOpen(true)}
         onImportFromStitchFiddle={() => setImportOpen(true)}
+        isPremium={isPremium}
+        onUpgrade={(reason) => {
+          setUpgradeReason(reason);
+          setUpgradeOpen(true);
+          setPatternsOpen(false);
+        }}
+      />
+      <UpgradeDialog
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+        reason={upgradeReason}
       />
       <ImportStitchFiddleDialog
         open={importOpen}

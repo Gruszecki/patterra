@@ -34,6 +34,9 @@ interface Props {
   pasteActive: boolean;
   onTogglePaste: () => void;
   savedFlash?: boolean;
+  isPremium?: boolean;
+  onUpgrade?: () => void;
+  onManageSubscription?: () => void;
 }
 
 export function TopBar({

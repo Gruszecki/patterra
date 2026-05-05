@@ -212,15 +212,18 @@ export function PatternCanvas({
       }
       if (!e.ctrlKey && !e.metaKey) setCtrlDown(false);
       if (!e.shiftKey) setShiftDown(false);
+      if (!e.altKey) setAltDown(false);
     };
     const trackCtrl = (e: KeyboardEvent) => {
       setCtrlDown(e.ctrlKey || e.metaKey);
       setShiftDown(e.shiftKey);
+      setAltDown(e.altKey);
     };
     const blur = () => {
       setSpaceDown(false);
       setCtrlDown(false);
       setShiftDown(false);
+      setAltDown(false);
       setIsPanning(false);
       panStartRef.current = null;
     };

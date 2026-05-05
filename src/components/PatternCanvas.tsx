@@ -2060,14 +2060,14 @@ export function PatternCanvas({
                 <span>to snap angle 45°</span>
               </HintPill>
             )}
-            {selResizePreview && (
+            {tool === "select" && selection && (
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>
                 <span>to repeat as pattern</span>
               </HintPill>
             )}
-            {selResizePreview && (
-              <HintPill active={false}>
+            {tool === "select" && selection && (
+              <HintPill active={altDown}>
                 <Kbd>Alt</Kbd>
                 <span>on corner to lock aspect ratio</span>
               </HintPill>

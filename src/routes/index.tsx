@@ -870,6 +870,26 @@ function Index() {
         pasteActive={pasteMode}
         onTogglePaste={pasteMode ? cancelPaste : startPaste}
         savedFlash={savedFlash}
+        isPremium={isPremium}
+        onUpgrade={() => {
+          setUpgradeReason(undefined);
+          setUpgradeOpen(true);
+        }}
+        onManageSubscription={async () => {
+          try {
+            const { createPortalSession } = await import("@/server/subscription.functions");
+            const { getStripeEnvironment } = await import("@/lib/stripe");
+            const url = await createPortalSession({
+              data: {
+                environment: getStripeEnvironment(),
+                returnUrl: window.location.origin,
+              },
+            });
+            if (url) window.open(url, "_blank");
+          } catch (e) {
+            toast.error((e as Error).message);
+          }
+        }}
       />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar

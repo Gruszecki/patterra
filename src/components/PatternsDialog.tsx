@@ -286,6 +286,15 @@ export function PatternsDialog({
                                 {t.patterns.current}
                               </span>
                             )}
+                            {p.isEditable === false && (
+                              <span
+                                title="Read-only on Free plan"
+                                className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground shadow"
+                              >
+                                <Lock className="h-3 w-3" />
+                                Locked
+                              </span>
+                            )}
                           </div>
                           <div className="flex flex-1 flex-col gap-2 p-2.5">
                             <div className="min-w-0">

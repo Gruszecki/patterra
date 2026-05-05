@@ -126,6 +126,21 @@ export function PatternsDialog({
 
   const handleSave = async () => {
     const trimmed = name.trim() || t.patterns.untitled;
+    if (!isPremium) {
+      if (currentId) {
+        const target = patterns.find((p) => p.id === currentId);
+        if (target && target.isEditable === false) {
+          onUpgrade?.("This pattern is read-only on the Free plan. Upgrade to Premium to edit it.");
+          return;
+        }
+      } else {
+        const editable = patterns.filter((p) => p.isEditable !== false).length;
+        if (editable >= 1) {
+          onUpgrade?.("Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.");
+          return;
+        }
+      }
+    }
     setSaving(true);
     try {
       const saved = await savePattern({
@@ -146,6 +161,13 @@ export function PatternsDialog({
 
   const handleSaveAsNew = async () => {
     const trimmed = name.trim() || t.patterns.untitled;
+    if (!isPremium) {
+      const editable = patterns.filter((p) => p.isEditable !== false).length;
+      if (editable >= 1) {
+        onUpgrade?.("Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.");
+        return;
+      }
+    }
     setSaving(true);
     try {
       const saved = await savePattern({

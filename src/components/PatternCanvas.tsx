@@ -2104,3 +2104,39 @@ function Kbd({ children }: { children: React.ReactNode }) {
     </kbd>
   );
 }
+
+function SelectionHints({
+  shiftDown,
+  ctrlDown,
+  altDown,
+}: {
+  shiftDown: boolean;
+  ctrlDown: boolean;
+  altDown: boolean;
+}) {
+  const segments: Array<{ key: string; label: string; active: boolean; title: string }> = [
+    { key: "Shift", label: "resize", active: shiftDown, title: "Hold Shift to adjust selection bounds without scaling contents" },
+    { key: "Ctrl", label: "repeat", active: ctrlDown, title: "Hold Ctrl while resizing to tile the selection as a repeating pattern" },
+    { key: "Alt", label: "ratio", active: altDown, title: "Hold Alt on a corner handle to lock aspect ratio" },
+  ];
+  return (
+    <div
+      title={segments.map((s) => `${s.key}: ${s.title}`).join("\n")}
+      className="flex items-center gap-2 rounded-full bg-card/85 px-3 py-1 text-[11px] font-medium text-muted-foreground opacity-80 shadow-[var(--shadow-soft)]"
+    >
+      {segments.map((s, i) => (
+        <span key={s.key} className="flex items-center gap-2">
+          {i > 0 && <span className="opacity-40">·</span>}
+          <span
+            className={`flex items-center gap-1 rounded-full px-1.5 py-0.5 transition-colors duration-200 ${
+              s.active ? "bg-primary text-primary-foreground" : ""
+            }`}
+          >
+            <Kbd>{s.key}</Kbd>
+            <span>{s.label}</span>
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}

@@ -179,6 +179,7 @@ export function PatternCanvas({
   const [spaceDown, setSpaceDown] = useState(false);
   const [ctrlDown, setCtrlDown] = useState(false);
   const [shiftDown, setShiftDown] = useState(false);
+  const [altDown, setAltDown] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const panStartRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const [hasZoomed, setHasZoomed] = useState(false);
@@ -211,15 +212,18 @@ export function PatternCanvas({
       }
       if (!e.ctrlKey && !e.metaKey) setCtrlDown(false);
       if (!e.shiftKey) setShiftDown(false);
+      if (!e.altKey) setAltDown(false);
     };
     const trackCtrl = (e: KeyboardEvent) => {
       setCtrlDown(e.ctrlKey || e.metaKey);
       setShiftDown(e.shiftKey);
+      setAltDown(e.altKey);
     };
     const blur = () => {
       setSpaceDown(false);
       setCtrlDown(false);
       setShiftDown(false);
+      setAltDown(false);
       setIsPanning(false);
       panStartRef.current = null;
     };
@@ -2056,14 +2060,14 @@ export function PatternCanvas({
                 <span>to snap angle 45°</span>
               </HintPill>
             )}
-            {selResizePreview && (
+            {tool === "select" && selection && (
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>
                 <span>to repeat as pattern</span>
               </HintPill>
             )}
-            {selResizePreview && (
-              <HintPill active={false}>
+            {tool === "select" && selection && (
+              <HintPill active={altDown}>
                 <Kbd>Alt</Kbd>
                 <span>on corner to lock aspect ratio</span>
               </HintPill>

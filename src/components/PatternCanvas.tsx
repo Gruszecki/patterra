@@ -880,10 +880,10 @@ export function PatternCanvas({
       if (movesTop) r0 = Math.min(o.r1, o.r0 + stepsY);
       if (movesBottom) r1 = Math.max(o.r0, o.r1 + stepsY);
 
-      // Shift on a corner locks aspect ratio (uses width-driven sizing).
+      // Alt on a corner locks aspect ratio (uses width-driven sizing).
       const corner =
         r.handle === "nw" || r.handle === "ne" || r.handle === "sw" || r.handle === "se";
-      if ((e.ctrlKey || e.metaKey) && corner) {
+      if (e.altKey && corner) {
         const newW = c1 - c0 + 1;
         const aspect = oH / oW;
         const newH = Math.max(1, Math.round(newW * aspect));
@@ -897,7 +897,8 @@ export function PatternCanvas({
       c0 = Math.max(0, Math.min(cols - 1, c0));
       c1 = Math.max(0, Math.min(cols - 1, c1));
 
-      setSelResizePreview({ sel: { r0, c0, r1, c1 } });
+      const tile = !r.adjustOnly && (e.ctrlKey || e.metaKey);
+      setSelResizePreview({ sel: { r0, c0, r1, c1 }, tile });
     },
     [cellW, cellH, rows, cols],
   );

@@ -223,17 +223,45 @@ export function scaleStamp(
   return out;
 }
 
-// Resize a selection's contents into a new rectangle. Two modes:
+// Tile a 2D stamp into (newW × newH) by repeating the source cells.
+// When the new size is smaller than the source it crops naturally.
+export function tileStamp(
+  stamp: (string | null)[][],
+  newW: number,
+  newH: number,
+): (string | null)[][] {
+  const h = stamp.length;
+  const w = h > 0 ? stamp[0].length : 0;
+  if (newW <= 0 || newH <= 0 || w === 0 || h === 0) {
+    return Array.from({ length: Math.max(0, newH) }, () =>
+      Array.from({ length: Math.max(0, newW) }, () => null),
+    );
+  }
+  const out: (string | null)[][] = Array.from({ length: newH }, () =>
+    Array.from({ length: newW }, () => null),
+  );
+  for (let r = 0; r < newH; r++) {
+    const sr = r % h;
+    for (let c = 0; c < newW; c++) {
+      out[r][c] = stamp[sr][c % w];
+    }
+  }
+  return out;
+}
+
+// Resize a selection's contents into a new rectangle. Three modes:
 //   - "scale":      nearest-neighbor resample of the original cells.
 //   - "cropExtend": keep original cells anchored at newSel's top-left;
 //                   shrinking crops, growing reveals nulls around them.
+//   - "tile":       treat the original selection as a repeatable pattern;
+//                   tile across the new rectangle (shrinking crops).
 // The original selection rectangle is cleared and the produced stamp is
 // pasted into newSel (clipped to grid bounds). Returns new grid + clipped sel.
 export function resizeSelection(
   grid: (string | null)[][],
   sel: Selection,
   newSel: Selection,
-  mode: "scale" | "cropExtend",
+  mode: "scale" | "cropExtend" | "tile",
 ): { grid: (string | null)[][]; selection: Selection } {
   const rows = grid.length;
   if (rows === 0) return { grid, selection: sel };
@@ -248,18 +276,20 @@ export function resizeSelection(
   const stamp =
     mode === "scale"
       ? scaleStamp(original, newW, newH)
-      : (() => {
-          const out: (string | null)[][] = Array.from({ length: newH }, () =>
-            Array.from({ length: newW }, () => null),
-          );
-          const copyH = Math.min(newH, original.length);
-          for (let r = 0; r < copyH; r++) {
-            const srcRow = original[r];
-            const copyW = Math.min(newW, srcRow.length);
-            for (let c = 0; c < copyW; c++) out[r][c] = srcRow[c];
-          }
-          return out;
-        })();
+      : mode === "tile"
+        ? tileStamp(original, newW, newH)
+        : (() => {
+            const out: (string | null)[][] = Array.from({ length: newH }, () =>
+              Array.from({ length: newW }, () => null),
+            );
+            const copyH = Math.min(newH, original.length);
+            for (let r = 0; r < copyH; r++) {
+              const srcRow = original[r];
+              const copyW = Math.min(newW, srcRow.length);
+              for (let c = 0; c < copyW; c++) out[r][c] = srcRow[c];
+            }
+            return out;
+          })();
 
   let next = clearSelection(grid, oldN);
   next = pasteStamp(next, stamp, newN.r0, newN.c0, true);

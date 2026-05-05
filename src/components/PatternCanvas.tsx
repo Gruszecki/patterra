@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
-import { isCellSelected, normalizeSelection, scaleStamp, type Selection, type Tool } from "@/lib/tools";
+import { isCellSelected, normalizeSelection, scaleStamp, tileStamp, type Selection, type Tool } from "@/lib/tools";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
@@ -84,7 +84,7 @@ interface Props {
   onCopySelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
   onMoveSelection: (dRow: number, dCol: number) => void;
-  onResizeSelection: (newSel: Selection) => void;
+  onResizeSelection: (newSel: Selection, mode?: "scale" | "tile") => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;
@@ -314,17 +314,19 @@ export function PatternCanvas({
   const [moveOffset, setMoveOffset] = useState<{ dr: number; dc: number } | null>(null);
 
   // Selection-resize drag state. `handle` derives from the dragged handle;
-  // hold Ctrl/Cmd on a corner to lock aspect ratio.
+  // hold Alt on a corner to lock aspect ratio. Hold Ctrl to treat the
+  // selection as a repeatable pattern (tile/crop) instead of scaling.
   type SelResizeHandle = "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
   const selResizeRef = useRef<{
     handle: SelResizeHandle;
     startX: number;
     startY: number;
     orig: Selection; // normalized
-    adjustOnly: boolean; // true = adjust bounds only; false = scale cells
+    adjustOnly: boolean; // true = adjust bounds only; false = scale/tile cells
   } | null>(null);
   const [selResizePreview, setSelResizePreview] = useState<{
     sel: Selection; // normalized, clipped to grid
+    tile: boolean; // true = repeat-pattern preview, false = scale preview
   } | null>(null);
 
   // Track the last hovered cell so we don't fire duplicate enter events
@@ -846,7 +848,7 @@ export function PatternCanvas({
         orig,
         adjustOnly,
       };
-      setSelResizePreview({ sel: orig });
+      setSelResizePreview({ sel: orig, tile: false });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     },
     [selection, onBeginSelectionStep],
@@ -878,10 +880,10 @@ export function PatternCanvas({
       if (movesTop) r0 = Math.min(o.r1, o.r0 + stepsY);
       if (movesBottom) r1 = Math.max(o.r0, o.r1 + stepsY);
 
-      // Shift on a corner locks aspect ratio (uses width-driven sizing).
+      // Alt on a corner locks aspect ratio (uses width-driven sizing).
       const corner =
         r.handle === "nw" || r.handle === "ne" || r.handle === "sw" || r.handle === "se";
-      if ((e.ctrlKey || e.metaKey) && corner) {
+      if (e.altKey && corner) {
         const newW = c1 - c0 + 1;
         const aspect = oH / oW;
         const newH = Math.max(1, Math.round(newW * aspect));
@@ -895,7 +897,8 @@ export function PatternCanvas({
       c0 = Math.max(0, Math.min(cols - 1, c0));
       c1 = Math.max(0, Math.min(cols - 1, c1));
 
-      setSelResizePreview({ sel: { r0, c0, r1, c1 } });
+      const tile = !r.adjustOnly && (e.ctrlKey || e.metaKey);
+      setSelResizePreview({ sel: { r0, c0, r1, c1 }, tile });
     },
     [cellW, cellH, rows, cols],
   );
@@ -917,8 +920,8 @@ export function PatternCanvas({
         // onBeginSelectionStep, so a plain setSelection is enough.
         onSelectionChange(n);
       } else {
-        // Handle drag: scale the underlying cells to the new rectangle.
-        onResizeSelection(n);
+        // Handle drag: scale or tile the underlying cells to the new rect.
+        onResizeSelection(n, preview.tile ? "tile" : "scale");
       }
     },
     [selResizePreview, onSelectionChange, onResizeSelection],
@@ -1578,8 +1581,13 @@ export function PatternCanvas({
                     }
                     const newW = p.c1 - p.c0 + 1;
                     const newH = p.r1 - p.r0 + 1;
-                    const colorStamp = scaleStamp(originalColors, newW, newH);
-                    const symbolStamp = scaleStamp(originalSymbols, newW, newH);
+                    const useTile = selResizePreview.tile;
+                    const colorStamp = useTile
+                      ? tileStamp(originalColors, newW, newH)
+                      : scaleStamp(originalColors, newW, newH);
+                    const symbolStamp = useTile
+                      ? tileStamp(originalSymbols, newW, newH)
+                      : scaleStamp(originalSymbols, newW, newH);
                     const bg = config.backgroundColor || "#ffffff";
                     return (
                       <>
@@ -1671,7 +1679,7 @@ export function PatternCanvas({
                             key={h.key}
                             role="separator"
                             aria-label={`Resize selection ${h.key}`}
-                            title="Drag to resize selection · Hold Ctrl on a corner to lock aspect ratio"
+                            title="Drag to resize selection · Hold Ctrl to repeat as pattern · Hold Alt on a corner to lock aspect ratio · Hold Shift to adjust bounds"
                             className={baseCls}
                             style={{
                               left: h.x - half,
@@ -2051,6 +2059,12 @@ export function PatternCanvas({
             {selResizePreview && (
               <HintPill active={ctrlDown}>
                 <Kbd>Ctrl</Kbd>
+                <span>to repeat as pattern</span>
+              </HintPill>
+            )}
+            {selResizePreview && (
+              <HintPill active={false}>
+                <Kbd>Alt</Kbd>
                 <span>on corner to lock aspect ratio</span>
               </HintPill>
             )}

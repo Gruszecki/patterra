@@ -451,10 +451,10 @@ function Index() {
   );
 
   const handleResizeSelection = useCallback(
-    (newSel: Selection) => {
+    (newSel: Selection, mode: "scale" | "tile" = "scale") => {
       if (!selection) return;
-      const c = resizeSelection(state.colors, selection, newSel, "scale");
-      const s = resizeSelection(state.symbols, selection, newSel, "scale");
+      const c = resizeSelection(state.colors, selection, newSel, mode);
+      const s = resizeSelection(state.symbols, selection, newSel, mode);
       history.commit((prev) => ({
         ...prev,
         colors: c.grid,

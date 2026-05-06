@@ -48,6 +48,7 @@ interface Props {
   isPremium?: boolean;
   onUpgrade?: () => void;
   onManageSubscription?: () => void;
+  onDeleteAccount?: () => Promise<void> | void;
 }
 
 export function TopBar({

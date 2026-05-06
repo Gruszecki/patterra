@@ -890,6 +890,18 @@ function Index() {
             toast.error((e as Error).message);
           }
         }}
+        onDeleteAccount={async () => {
+          try {
+            const { deleteMyAccount } = await import("@/server/account.functions");
+            await deleteMyAccount();
+            const { supabase } = await import("@/integrations/supabase/client");
+            await supabase.auth.signOut();
+            toast.success("Your account has been deleted.");
+            window.location.href = "/";
+          } catch (e) {
+            toast.error((e as Error).message);
+          }
+        }}
       />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar

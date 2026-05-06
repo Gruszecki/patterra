@@ -224,25 +224,26 @@ export function TopBar({
               <Settings className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuContent align="end" className={`w-56 ${hlContent}`}>
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
               {t.topbar.settings}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
 
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger className={hl}>
                 <Globe className="mr-2 h-4 w-4" />
                 {t.topbar.language}
                 <span className="ml-auto text-xs text-muted-foreground">
                   {LANGUAGES.find((l) => l.id === lang)?.abbr}
                 </span>
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
+              <DropdownMenuSubContent className={hlContent}>
                 {LANGUAGES.map((l) => (
                   <DropdownMenuItem
                     key={l.id}
                     onClick={() => setLang(l.id as Language)}
+                    className={hl}
                   >
                     <span className="mr-2 text-base leading-none">{l.flag}</span>
                     <span>{l.label}</span>
@@ -254,7 +255,7 @@ export function TopBar({
               </DropdownMenuSubContent>
             </DropdownMenuSub>
 
-            <DropdownMenuItem onClick={toggle}>
+            <DropdownMenuItem onClick={toggle} className={hl}>
               {theme === "dark" ? (
                 <Sun className="mr-2 h-4 w-4" />
               ) : (

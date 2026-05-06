@@ -279,7 +279,7 @@ export function TopBar({
                 <UserIcon className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className={`w-56 ${hlContent}`}>
               <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
                 {user.email}
               </DropdownMenuLabel>
@@ -289,21 +289,33 @@ export function TopBar({
                 {isPremium ? "Premium plan" : "Free plan"}
               </DropdownMenuLabel>
               {isPremium ? (
-                <DropdownMenuItem onClick={() => onManageSubscription?.()}>
+                <DropdownMenuItem onClick={() => onManageSubscription?.()} className={hl}>
                   <CreditCard className="mr-2 h-4 w-4" />
                   Manage subscription
                 </DropdownMenuItem>
               ) : (
-                <DropdownMenuItem onClick={() => onUpgrade?.()}>
+                <DropdownMenuItem onClick={() => onUpgrade?.()} className={hl}>
                   <Sparkles className="mr-2 h-4 w-4" />
                   Upgrade to Premium
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => signOut()}>
+              <DropdownMenuItem onClick={() => signOut()} className={hl}>
                 <LogOut className="mr-2 h-4 w-4" />
                 {t.auth.signOut}
               </DropdownMenuItem>
+              {onDeleteAccount ? (
+                <DropdownMenuItem
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    setConfirmDeleteOpen(true);
+                  }}
+                  className="text-destructive focus:bg-destructive/10 focus:text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete account
+                </DropdownMenuItem>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (

@@ -71,7 +71,10 @@ export function TopBar({
   isPremium = false,
   onUpgrade,
   onManageSubscription,
+  onDeleteAccount,
 }: Props) {
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
   const { user, signOut } = useAuth();

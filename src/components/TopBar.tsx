@@ -1,5 +1,16 @@
-import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import patterraLogo from "@/assets/patterra-logo.png";
 import {
   DropdownMenu,
@@ -37,6 +48,7 @@ interface Props {
   isPremium?: boolean;
   onUpgrade?: () => void;
   onManageSubscription?: () => void;
+  onDeleteAccount?: () => Promise<void> | void;
 }
 
 export function TopBar({
@@ -59,10 +71,15 @@ export function TopBar({
   isPremium = false,
   onUpgrade,
   onManageSubscription,
+  onDeleteAccount,
 }: Props) {
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
   const { user, signOut } = useAuth();
+  const hl = "hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]";
+  const hlContent = "[&_[role=menuitem]]:focus:bg-[#f4e4d7] [&_[role=menuitem]]:focus:text-[#3E3A36] [&_[role=menuitem][data-highlighted]]:bg-[#f4e4d7] [&_[role=menuitem][data-highlighted]]:text-[#3E3A36]";
   return (
     <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
       <div className="flex items-center gap-3">
@@ -207,25 +224,26 @@ export function TopBar({
               <Settings className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuContent align="end" className={`w-56 ${hlContent}`}>
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
               {t.topbar.settings}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
 
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger className={hl}>
                 <Globe className="mr-2 h-4 w-4" />
                 {t.topbar.language}
                 <span className="ml-auto text-xs text-muted-foreground">
                   {LANGUAGES.find((l) => l.id === lang)?.abbr}
                 </span>
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
+              <DropdownMenuSubContent className={hlContent}>
                 {LANGUAGES.map((l) => (
                   <DropdownMenuItem
                     key={l.id}
                     onClick={() => setLang(l.id as Language)}
+                    className={hl}
                   >
                     <span className="mr-2 text-base leading-none">{l.flag}</span>
                     <span>{l.label}</span>
@@ -237,7 +255,7 @@ export function TopBar({
               </DropdownMenuSubContent>
             </DropdownMenuSub>
 
-            <DropdownMenuItem onClick={toggle}>
+            <DropdownMenuItem onClick={toggle} className={hl}>
               {theme === "dark" ? (
                 <Sun className="mr-2 h-4 w-4" />
               ) : (
@@ -261,7 +279,7 @@ export function TopBar({
                 <UserIcon className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className={`w-56 ${hlContent}`}>
               <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
                 {user.email}
               </DropdownMenuLabel>
@@ -271,21 +289,33 @@ export function TopBar({
                 {isPremium ? "Premium plan" : "Free plan"}
               </DropdownMenuLabel>
               {isPremium ? (
-                <DropdownMenuItem onClick={() => onManageSubscription?.()}>
+                <DropdownMenuItem onClick={() => onManageSubscription?.()} className={hl}>
                   <CreditCard className="mr-2 h-4 w-4" />
                   Manage subscription
                 </DropdownMenuItem>
               ) : (
-                <DropdownMenuItem onClick={() => onUpgrade?.()}>
+                <DropdownMenuItem onClick={() => onUpgrade?.()} className={hl}>
                   <Sparkles className="mr-2 h-4 w-4" />
                   Upgrade to Premium
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => signOut()}>
+              <DropdownMenuItem onClick={() => signOut()} className={hl}>
                 <LogOut className="mr-2 h-4 w-4" />
                 {t.auth.signOut}
               </DropdownMenuItem>
+              {onDeleteAccount ? (
+                <DropdownMenuItem
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    setConfirmDeleteOpen(true);
+                  }}
+                  className="text-destructive focus:bg-destructive/10 focus:text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete account
+                </DropdownMenuItem>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
@@ -300,6 +330,38 @@ export function TopBar({
           </Button>
         )}
       </div>
+      <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently deletes your account and all your saved patterns. This action
+              cannot be undone. If you have an active subscription, cancel it first from
+              "Manage subscription".
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              onClick={async (e) => {
+                e.preventDefault();
+                if (!onDeleteAccount) return;
+                setDeleting(true);
+                try {
+                  await onDeleteAccount();
+                  setConfirmDeleteOpen(false);
+                } finally {
+                  setDeleting(false);
+                }
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? "Deleting…" : "Delete account"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </header>
   );
 }

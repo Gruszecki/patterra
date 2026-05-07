@@ -27,6 +27,14 @@ import {
   snapToIntersection,
 } from "@/lib/guidelines";
 import { isGuidelineTool } from "@/lib/tools";
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 6;

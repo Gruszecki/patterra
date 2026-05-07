@@ -1963,6 +1963,39 @@ export function PatternCanvas({
 
             {/* Right-side counts live as a sibling column below */}
           </div>
+            </ContextMenuTrigger>
+            <ContextMenuContent className="w-56">
+              <ContextMenuCheckboxItem
+                checked={includeBackground}
+                onCheckedChange={(v) => onIncludeBackgroundChange(!!v)}
+              >
+                Include background color
+              </ContextMenuCheckboxItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem onSelect={() => onCopySelection()}>
+                <Copy className="mr-2 h-3.5 w-3.5" /> Copy
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => onTransformSelection("flipH")}>
+                <FlipHorizontal className="mr-2 h-3.5 w-3.5" /> Flip horizontal
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => onTransformSelection("flipV")}>
+                <FlipVertical className="mr-2 h-3.5 w-3.5" /> Flip vertical
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => onTransformSelection("rotateCW")}>
+                <RotateCw className="mr-2 h-3.5 w-3.5" /> Rotate 90°
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem
+                onSelect={() => onDeleteSelection()}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => onSelectionChange(null)}>
+                Clear selection
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
               <RowRuler rows={rows} cellH={cellH} />
               <RowSegmentCounts
                 grid={grid}

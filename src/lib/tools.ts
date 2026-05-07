@@ -51,10 +51,51 @@ export function clearSelection(
   return next;
 }
 
+// Case-insensitive color compare. Treats null as "no color".
+function sameColor(a: string | null, b: string | null): boolean {
+  if (a == null || b == null) return false;
+  return a.toLowerCase() === b.toLowerCase();
+}
+
+// Return a copy of `stamp` where any cell equal to `excludeColor` becomes null.
+export function maskBackground(
+  stamp: (string | null)[][],
+  excludeColor: string | null | undefined,
+): (string | null)[][] {
+  if (!excludeColor) return stamp.map((r) => r.slice());
+  return stamp.map((row) => row.map((v) => (sameColor(v, excludeColor) ? null : v)));
+}
+
+// Like clearSelection, but cells matching `keepColor` are left untouched.
+function clearSelectionExcept(
+  grid: (string | null)[][],
+  sel: Selection,
+  keepColor: string | null | undefined,
+): (string | null)[][] {
+  if (!keepColor) return clearSelection(grid, sel);
+  const n = normalizeSelection(sel);
+  const next = grid.map((r) => r.slice());
+  for (let r = n.r0; r <= n.r1; r++) {
+    if (!next[r]) continue;
+    for (let c = n.c0; c <= n.c1; c++) {
+      if (c >= next[r].length) continue;
+      if (!sameColor(next[r][c], keepColor)) next[r][c] = null;
+    }
+  }
+  return next;
+}
+
+export interface SelectionOpts {
+  // When set, cells equal to this color are treated as background and
+  // excluded from the operation (not lifted/copied/cleared/overwritten).
+  excludeColor?: string | null;
+}
+
 // Extract a rectangular sub-grid for the clipboard.
 export function copySelection(
   grid: (string | null)[][],
   sel: Selection,
+  opts?: SelectionOpts,
 ): (string | null)[][] {
   const n = normalizeSelection(sel);
   const out: (string | null)[][] = [];
@@ -65,7 +106,7 @@ export function copySelection(
     }
     out.push(row);
   }
-  return out;
+  return opts?.excludeColor ? maskBackground(out, opts.excludeColor) : out;
 }
 
 // Stamp a clipboard sub-grid onto the canvas at (anchorRow, anchorCol).

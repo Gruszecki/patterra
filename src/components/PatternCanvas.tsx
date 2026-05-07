@@ -93,6 +93,8 @@ interface Props {
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
   onMoveSelection: (dRow: number, dCol: number) => void;
   onResizeSelection: (newSel: Selection, mode?: "scale" | "tile") => void;
+  includeBackground: boolean;
+  onIncludeBackgroundChange: (next: boolean) => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;

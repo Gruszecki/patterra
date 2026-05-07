@@ -27,6 +27,14 @@ import {
   snapToIntersection,
 } from "@/lib/guidelines";
 import { isGuidelineTool } from "@/lib/tools";
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 6;
@@ -85,6 +93,8 @@ interface Props {
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
   onMoveSelection: (dRow: number, dCol: number) => void;
   onResizeSelection: (newSel: Selection, mode?: "scale" | "tile") => void;
+  includeBackground: boolean;
+  onIncludeBackgroundChange: (next: boolean) => void;
   pasteMode: boolean;
   pasteStampSize: { rows: number; cols: number } | null;
   onPasteHover: (row: number | null, col: number | null) => void;
@@ -121,6 +131,8 @@ export function PatternCanvas({
   onTransformSelection,
   onMoveSelection,
   onResizeSelection,
+  includeBackground,
+  onIncludeBackgroundChange,
   pasteMode,
   pasteStampSize,
   onPasteHover,
@@ -1028,6 +1040,8 @@ export function PatternCanvas({
                 renderSide="left"
               />
               <RowRuler rows={rows} cellH={cellH} />
+          <ContextMenu>
+            <ContextMenuTrigger asChild disabled={!selection || tool !== "select"}>
           <div
             className="relative shrink-0 rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
             style={{ width: gridW, height: gridH, padding: 0 }}
@@ -1949,6 +1963,39 @@ export function PatternCanvas({
 
             {/* Right-side counts live as a sibling column below */}
           </div>
+            </ContextMenuTrigger>
+            <ContextMenuContent className="w-56">
+              <ContextMenuCheckboxItem
+                checked={includeBackground}
+                onCheckedChange={(v) => onIncludeBackgroundChange(!!v)}
+              >
+                Include background color
+              </ContextMenuCheckboxItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem onSelect={() => onCopySelection()}>
+                <Copy className="mr-2 h-3.5 w-3.5" /> Copy
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => onTransformSelection("flipH")}>
+                <FlipHorizontal className="mr-2 h-3.5 w-3.5" /> Flip horizontal
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => onTransformSelection("flipV")}>
+                <FlipVertical className="mr-2 h-3.5 w-3.5" /> Flip vertical
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => onTransformSelection("rotateCW")}>
+                <RotateCw className="mr-2 h-3.5 w-3.5" /> Rotate 90°
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem
+                onSelect={() => onDeleteSelection()}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
+              </ContextMenuItem>
+              <ContextMenuItem onSelect={() => onSelectionChange(null)}>
+                Clear selection
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
               <RowRuler rows={rows} cellH={cellH} />
               <RowSegmentCounts
                 grid={grid}

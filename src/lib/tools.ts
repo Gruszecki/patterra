@@ -51,10 +51,51 @@ export function clearSelection(
   return next;
 }
 
+// Case-insensitive color compare. Treats null as "no color".
+function sameColor(a: string | null, b: string | null): boolean {
+  if (a == null || b == null) return false;
+  return a.toLowerCase() === b.toLowerCase();
+}
+
+// Return a copy of `stamp` where any cell equal to `excludeColor` becomes null.
+export function maskBackground(
+  stamp: (string | null)[][],
+  excludeColor: string | null | undefined,
+): (string | null)[][] {
+  if (!excludeColor) return stamp.map((r) => r.slice());
+  return stamp.map((row) => row.map((v) => (sameColor(v, excludeColor) ? null : v)));
+}
+
+// Like clearSelection, but cells matching `keepColor` are left untouched.
+function clearSelectionExcept(
+  grid: (string | null)[][],
+  sel: Selection,
+  keepColor: string | null | undefined,
+): (string | null)[][] {
+  if (!keepColor) return clearSelection(grid, sel);
+  const n = normalizeSelection(sel);
+  const next = grid.map((r) => r.slice());
+  for (let r = n.r0; r <= n.r1; r++) {
+    if (!next[r]) continue;
+    for (let c = n.c0; c <= n.c1; c++) {
+      if (c >= next[r].length) continue;
+      if (!sameColor(next[r][c], keepColor)) next[r][c] = null;
+    }
+  }
+  return next;
+}
+
+export interface SelectionOpts {
+  // When set, cells equal to this color are treated as background and
+  // excluded from the operation (not lifted/copied/cleared/overwritten).
+  excludeColor?: string | null;
+}
+
 // Extract a rectangular sub-grid for the clipboard.
 export function copySelection(
   grid: (string | null)[][],
   sel: Selection,
+  opts?: SelectionOpts,
 ): (string | null)[][] {
   const n = normalizeSelection(sel);
   const out: (string | null)[][] = [];
@@ -65,7 +106,7 @@ export function copySelection(
     }
     out.push(row);
   }
-  return out;
+  return opts?.excludeColor ? maskBackground(out, opts.excludeColor) : out;
 }
 
 // Stamp a clipboard sub-grid onto the canvas at (anchorRow, anchorCol).
@@ -135,13 +176,14 @@ export function transformSelection(
   grid: (string | null)[][],
   sel: Selection,
   kind: "flipH" | "flipV" | "rotateCW",
+  opts?: SelectionOpts,
 ): { grid: (string | null)[][]; selection: Selection } {
   const rows = grid.length;
   if (rows === 0) return { grid, selection: sel };
   const cols = grid[0].length;
   const n = normalizeSelection(sel);
 
-  const original = copySelection(grid, n);
+  const original = copySelection(grid, n, opts);
   const transformed =
     kind === "flipH"
       ? flipStampHorizontal(original)
@@ -149,12 +191,11 @@ export function transformSelection(
         ? flipStampVertical(original)
         : rotateStampCW(original);
 
-  // Clear the original selection so rotation doesn't leave residue when
-  // the new bounding box differs from the old one.
-  let next = clearSelection(grid, n);
-  // Write the transformed stamp anchored at the selection's top-left,
-  // overwriting nulls so the result fully replaces the selected cells.
-  next = pasteStamp(next, transformed, n.r0, n.c0, true);
+  // Clear original cells (preserving background cells when excluding bg).
+  let next = clearSelectionExcept(grid, n, opts?.excludeColor);
+  // When masking bg, don't overwrite destination with null cells.
+  const overwrite = !opts?.excludeColor;
+  next = pasteStamp(next, transformed, n.r0, n.c0, overwrite);
 
   const newH = transformed.length;
   const newW = transformed[0]?.length ?? 0;
@@ -177,6 +218,7 @@ export function moveSelection(
   sel: Selection,
   dRow: number,
   dCol: number,
+  opts?: SelectionOpts,
 ): { grid: (string | null)[][]; selection: Selection } {
   const rows = grid.length;
   if (rows === 0) return { grid, selection: sel };
@@ -184,9 +226,10 @@ export function moveSelection(
   const n = normalizeSelection(sel);
   if (dRow === 0 && dCol === 0) return { grid, selection: n };
 
-  const lifted = copySelection(grid, n);
-  let next = clearSelection(grid, n);
-  next = pasteStamp(next, lifted, n.r0 + dRow, n.c0 + dCol, true);
+  const lifted = copySelection(grid, n, opts);
+  let next = clearSelectionExcept(grid, n, opts?.excludeColor);
+  const overwrite = !opts?.excludeColor;
+  next = pasteStamp(next, lifted, n.r0 + dRow, n.c0 + dCol, overwrite);
 
   const newSel: Selection = {
     r0: Math.max(0, Math.min(rows - 1, n.r0 + dRow)),
@@ -262,6 +305,7 @@ export function resizeSelection(
   sel: Selection,
   newSel: Selection,
   mode: "scale" | "cropExtend" | "tile",
+  opts?: SelectionOpts,
 ): { grid: (string | null)[][]; selection: Selection } {
   const rows = grid.length;
   if (rows === 0) return { grid, selection: sel };
@@ -272,7 +316,7 @@ export function resizeSelection(
   const newH = newN.r1 - newN.r0 + 1;
   if (newW <= 0 || newH <= 0) return { grid, selection: oldN };
 
-  const original = copySelection(grid, oldN);
+  const original = copySelection(grid, oldN, opts);
   const stamp =
     mode === "scale"
       ? scaleStamp(original, newW, newH)
@@ -291,8 +335,9 @@ export function resizeSelection(
             return out;
           })();
 
-  let next = clearSelection(grid, oldN);
-  next = pasteStamp(next, stamp, newN.r0, newN.c0, true);
+  let next = clearSelectionExcept(grid, oldN, opts?.excludeColor);
+  const overwrite = !opts?.excludeColor;
+  next = pasteStamp(next, stamp, newN.r0, newN.c0, overwrite);
 
   const clipped: Selection = {
     r0: Math.max(0, Math.min(rows - 1, newN.r0)),

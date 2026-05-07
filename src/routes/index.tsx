@@ -956,6 +956,8 @@ function Index() {
           onTransformSelection={handleTransformSelection}
           onMoveSelection={handleMoveSelection}
           onResizeSelection={handleResizeSelection}
+          includeBackground={includeBackground}
+          onIncludeBackgroundChange={setIncludeBackground}
           pasteMode={pasteMode}
           pasteStampSize={stampSize}
           onPasteHover={handlePasteHover}

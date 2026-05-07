@@ -131,6 +131,8 @@ export function PatternCanvas({
   onTransformSelection,
   onMoveSelection,
   onResizeSelection,
+  includeBackground,
+  onIncludeBackgroundChange,
   pasteMode,
   pasteStampSize,
   onPasteHover,

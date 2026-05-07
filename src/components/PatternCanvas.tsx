@@ -3,6 +3,7 @@ import {
   Copy,
   FlipHorizontal,
   FlipVertical,
+  Layers,
   Maximize2,
   Minus,
   Plus,
@@ -1778,6 +1779,17 @@ export function PatternCanvas({
                         top: norm.r0 * cellH - 8,
                       }}
                     >
+                      <button
+                        type="button"
+                        onClick={() => onIncludeBackgroundChange(!includeBackground)}
+                        aria-pressed={includeBackground}
+                        className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium hover:bg-muted ${includeBackground ? "text-card-foreground" : "text-muted-foreground"}`}
+                        title={includeBackground ? "Background included — click to exclude background color" : "Background excluded — click to include background color"}
+                      >
+                        <Layers className="h-3.5 w-3.5" />
+                        {includeBackground ? "BG: on" : "BG: off"}
+                      </button>
+                      <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
                       <button
                         type="button"
                         onClick={onCopySelection}

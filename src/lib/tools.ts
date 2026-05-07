@@ -176,13 +176,14 @@ export function transformSelection(
   grid: (string | null)[][],
   sel: Selection,
   kind: "flipH" | "flipV" | "rotateCW",
+  opts?: SelectionOpts,
 ): { grid: (string | null)[][]; selection: Selection } {
   const rows = grid.length;
   if (rows === 0) return { grid, selection: sel };
   const cols = grid[0].length;
   const n = normalizeSelection(sel);
 
-  const original = copySelection(grid, n);
+  const original = copySelection(grid, n, opts);
   const transformed =
     kind === "flipH"
       ? flipStampHorizontal(original)
@@ -190,12 +191,11 @@ export function transformSelection(
         ? flipStampVertical(original)
         : rotateStampCW(original);
 
-  // Clear the original selection so rotation doesn't leave residue when
-  // the new bounding box differs from the old one.
-  let next = clearSelection(grid, n);
-  // Write the transformed stamp anchored at the selection's top-left,
-  // overwriting nulls so the result fully replaces the selected cells.
-  next = pasteStamp(next, transformed, n.r0, n.c0, true);
+  // Clear original cells (preserving background cells when excluding bg).
+  let next = clearSelectionExcept(grid, n, opts?.excludeColor);
+  // When masking bg, don't overwrite destination with null cells.
+  const overwrite = !opts?.excludeColor;
+  next = pasteStamp(next, transformed, n.r0, n.c0, overwrite);
 
   const newH = transformed.length;
   const newW = transformed[0]?.length ?? 0;

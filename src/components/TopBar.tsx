@@ -335,9 +335,8 @@ export function TopBar({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete your account?</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently deletes your account and all your saved patterns. This action
-              cannot be undone. If you have an active subscription, cancel it first from
-              "Manage subscription".
+              This permanently deletes your account, all your saved patterns, and cancels any
+              active subscription. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

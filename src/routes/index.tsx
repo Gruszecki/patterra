@@ -161,6 +161,10 @@ function Index() {
   const [segmentMode, setSegmentMode] = useState<SegmentCountMode>("off");
   // Anchoring side: in "single" this is the side; in "alt" it's the bottom row.
   const [segmentSide, setSegmentSide] = useState<SegmentSide>("right");
+  // When false, cells matching the canvas backgroundColor are treated as
+  // empty for selection ops (move/copy/transform/resize). Resets when the
+  // selection clears or background color changes.
+  const [includeBackground, setIncludeBackground] = useState(true);
   // Guidelines layer is part of undoable history (see GridState).
   const [selectedGuidelineId, setSelectedGuidelineId] = useState<string | null>(null);
 

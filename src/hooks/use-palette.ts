@@ -27,20 +27,9 @@ function normalizeHex(input: string): string | null {
 }
 
 function loadInitial(): string[] {
-  if (typeof window === "undefined") return [...YARN_PALETTE];
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [...YARN_PALETTE];
-    const data = JSON.parse(raw);
-    if (!Array.isArray(data)) return [...YARN_PALETTE];
-    const cleaned = data
-      .map((c) => (typeof c === "string" ? normalizeHex(c) : null))
-      .filter((c): c is string => !!c);
-    if (cleaned.length < PALETTE_MIN) return [...YARN_PALETTE];
-    return cleaned.slice(0, PALETTE_MAX);
-  } catch {
-    return [...YARN_PALETTE];
-  }
+  // Always reset to default on (re)load. We intentionally ignore any
+  // previously persisted palette so each session starts fresh.
+  return [...YARN_PALETTE];
 }
 
 export function usePalette() {

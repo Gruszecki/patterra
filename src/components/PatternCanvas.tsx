@@ -3,6 +3,7 @@ import {
   Copy,
   FlipHorizontal,
   FlipVertical,
+  Layers,
   Maximize2,
   Minus,
   Plus,

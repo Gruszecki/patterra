@@ -218,6 +218,7 @@ export function moveSelection(
   sel: Selection,
   dRow: number,
   dCol: number,
+  opts?: SelectionOpts,
 ): { grid: (string | null)[][]; selection: Selection } {
   const rows = grid.length;
   if (rows === 0) return { grid, selection: sel };
@@ -225,9 +226,10 @@ export function moveSelection(
   const n = normalizeSelection(sel);
   if (dRow === 0 && dCol === 0) return { grid, selection: n };
 
-  const lifted = copySelection(grid, n);
-  let next = clearSelection(grid, n);
-  next = pasteStamp(next, lifted, n.r0 + dRow, n.c0 + dCol, true);
+  const lifted = copySelection(grid, n, opts);
+  let next = clearSelectionExcept(grid, n, opts?.excludeColor);
+  const overwrite = !opts?.excludeColor;
+  next = pasteStamp(next, lifted, n.r0 + dRow, n.c0 + dCol, overwrite);
 
   const newSel: Selection = {
     r0: Math.max(0, Math.min(rows - 1, n.r0 + dRow)),

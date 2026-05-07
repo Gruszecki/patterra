@@ -413,13 +413,16 @@ function Index() {
     setTextObject(null);
   }, []);
 
+  const bgExcludeColor = includeBackground ? null : (config.backgroundColor || "#ffffff");
+  const colorOpts = { excludeColor: bgExcludeColor };
+
   const handleCopySelection = useCallback(() => {
     if (!selection) return;
     setClipboard({
-      colors: copySelection(grid, selection),
+      colors: copySelection(grid, selection, colorOpts),
       symbols: copySelection(symbols, selection),
     });
-  }, [selection, grid, symbols]);
+  }, [selection, grid, symbols, bgExcludeColor]);
 
   const handleDeleteSelection = useCallback(() => {
     if (!selection) return;
@@ -433,7 +436,7 @@ function Index() {
   const handleTransformSelection = useCallback(
     (kind: "flipH" | "flipV" | "rotateCW") => {
       if (!selection) return;
-      const c = transformSelection(state.colors, selection, kind);
+      const c = transformSelection(state.colors, selection, kind, colorOpts);
       const s = transformSelection(state.symbols, selection, kind);
       history.commit((prev) => ({
         ...prev,
@@ -442,13 +445,13 @@ function Index() {
         selection: c.selection,
       }));
     },
-    [selection, state.colors, state.symbols, history],
+    [selection, state.colors, state.symbols, history, bgExcludeColor],
   );
 
   const handleMoveSelection = useCallback(
     (dRow: number, dCol: number) => {
       if (!selection) return;
-      const c = moveSelection(state.colors, selection, dRow, dCol);
+      const c = moveSelection(state.colors, selection, dRow, dCol, colorOpts);
       const s = moveSelection(state.symbols, selection, dRow, dCol);
       history.commit((prev) => ({
         ...prev,
@@ -457,13 +460,13 @@ function Index() {
         selection: c.selection,
       }));
     },
-    [selection, state.colors, state.symbols, history],
+    [selection, state.colors, state.symbols, history, bgExcludeColor],
   );
 
   const handleResizeSelection = useCallback(
     (newSel: Selection, mode: "scale" | "tile" = "scale") => {
       if (!selection) return;
-      const c = resizeSelection(state.colors, selection, newSel, mode);
+      const c = resizeSelection(state.colors, selection, newSel, mode, colorOpts);
       const s = resizeSelection(state.symbols, selection, newSel, mode);
       history.commit((prev) => ({
         ...prev,
@@ -472,8 +475,16 @@ function Index() {
         selection: c.selection,
       }));
     },
-    [selection, state.colors, state.symbols, history],
+    [selection, state.colors, state.symbols, history, bgExcludeColor],
   );
+
+  // Reset includeBackground when selection clears or background color changes.
+  useEffect(() => {
+    if (!selection) setIncludeBackground(true);
+  }, [selection]);
+  useEffect(() => {
+    setIncludeBackground(true);
+  }, [config.backgroundColor]);
 
   const startPaste = useCallback(() => {
     if (!clipboard) return;

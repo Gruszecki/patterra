@@ -305,6 +305,7 @@ export function resizeSelection(
   sel: Selection,
   newSel: Selection,
   mode: "scale" | "cropExtend" | "tile",
+  opts?: SelectionOpts,
 ): { grid: (string | null)[][]; selection: Selection } {
   const rows = grid.length;
   if (rows === 0) return { grid, selection: sel };
@@ -315,7 +316,7 @@ export function resizeSelection(
   const newH = newN.r1 - newN.r0 + 1;
   if (newW <= 0 || newH <= 0) return { grid, selection: oldN };
 
-  const original = copySelection(grid, oldN);
+  const original = copySelection(grid, oldN, opts);
   const stamp =
     mode === "scale"
       ? scaleStamp(original, newW, newH)
@@ -334,8 +335,9 @@ export function resizeSelection(
             return out;
           })();
 
-  let next = clearSelection(grid, oldN);
-  next = pasteStamp(next, stamp, newN.r0, newN.c0, true);
+  let next = clearSelectionExcept(grid, oldN, opts?.excludeColor);
+  const overwrite = !opts?.excludeColor;
+  next = pasteStamp(next, stamp, newN.r0, newN.c0, overwrite);
 
   const clipped: Selection = {
     r0: Math.max(0, Math.min(rows - 1, newN.r0)),

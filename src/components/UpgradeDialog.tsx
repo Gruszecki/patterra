@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Sparkles, Check } from "lucide-react";
 import {
   Dialog,
@@ -8,7 +8,15 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
+import { getStripeEnvironment } from "@/lib/stripe";
 
 interface Props {
   open: boolean;
@@ -16,38 +24,86 @@ interface Props {
   reason?: string;
 }
 
-type Currency = "usd" | "pln";
+type Currency = "usd" | "eur" | "gbp" | "cad" | "aud" | "pln" | "sek" | "nok" | "dkk";
 type Interval = "monthly" | "yearly";
 
 const BULLETS = [
   "Unlimited saved patterns",
   "All editing tools and exports",
-  "Pay with card, Google Pay, Apple Pay" + " or BLIK (PLN)",
+  "Pay with card, Google Pay or Apple Pay",
   "Cancel anytime",
 ];
 
-const PRICES: Record<Currency, Record<Interval, { priceId: string; label: string; sub: string }>> = {
-  usd: {
-    monthly: { priceId: "premium_monthly", label: "$3.99", sub: "per month" },
-    yearly: { priceId: "premium_yearly", label: "$39.00", sub: "per year" },
-  },
-  pln: {
-    monthly: { priceId: "premium_monthly_pln", label: "17 zł", sub: "miesięcznie" },
-    yearly: { priceId: "premium_yearly_pln", label: "169 zł", sub: "rocznie" },
-  },
+type PriceInfo = { monthly: number; yearly: number; symbol: string; suffix?: boolean; label: string };
+
+// Live amounts in minor units. Test/sandbox amounts are forced lower below.
+const CURRENCIES: Record<Currency, PriceInfo> = {
+  usd: { monthly: 399, yearly: 3900, symbol: "$", label: "USD" },
+  eur: { monthly: 399, yearly: 3900, symbol: "€", label: "EUR" },
+  gbp: { monthly: 349, yearly: 3400, symbol: "£", label: "GBP" },
+  cad: { monthly: 549, yearly: 5400, symbol: "C$", label: "CAD" },
+  aud: { monthly: 599, yearly: 5900, symbol: "A$", label: "AUD" },
+  pln: { monthly: 1699, yearly: 16900, symbol: "zł", suffix: true, label: "PLN" },
+  sek: { monthly: 3900, yearly: 38900, symbol: "kr", suffix: true, label: "SEK" },
+  nok: { monthly: 4400, yearly: 43900, symbol: "kr", suffix: true, label: "NOK" },
+  dkk: { monthly: 2900, yearly: 28900, symbol: "kr", suffix: true, label: "DKK" },
 };
 
+const TEST_AMOUNTS: Record<Currency, { monthly: number; yearly: number }> = {
+  usd: { monthly: 10, yearly: 100 },
+  eur: { monthly: 50, yearly: 100 },
+  gbp: { monthly: 50, yearly: 100 },
+  cad: { monthly: 50, yearly: 100 },
+  aud: { monthly: 50, yearly: 100 },
+  pln: { monthly: 200, yearly: 400 },
+  sek: { monthly: 300, yearly: 600 },
+  nok: { monthly: 300, yearly: 600 },
+  dkk: { monthly: 250, yearly: 500 },
+};
+
+function detectDefaultCurrency(): Currency {
+  if (typeof navigator === "undefined") return "usd";
+  const lang = (navigator.language || "en-US").toLowerCase();
+  const region = lang.split("-")[1];
+  const map: Record<string, Currency> = {
+    us: "usd", gb: "gbp", uk: "gbp", ie: "eur", de: "eur", fr: "eur", es: "eur",
+    it: "eur", nl: "eur", pt: "eur", at: "eur", be: "eur", fi: "eur", gr: "eur",
+    pl: "pln", ca: "cad", au: "aud", se: "sek", no: "nok", dk: "dkk",
+  };
+  if (region && map[region]) return map[region];
+  if (lang.startsWith("pl")) return "pln";
+  if (lang.startsWith("de") || lang.startsWith("fr") || lang.startsWith("es") || lang.startsWith("it")) return "eur";
+  return "usd";
+}
+
+function formatPrice(currency: Currency, amount: number): string {
+  const info = CURRENCIES[currency];
+  const major = amount / 100;
+  const str = Number.isInteger(major) ? major.toFixed(2) : major.toFixed(2);
+  return info.suffix ? `${str} ${info.symbol}` : `${info.symbol}${str}`;
+}
+
 export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
-  const [currency, setCurrency] = useState<Currency>("usd");
+  const [currency, setCurrency] = useState<Currency>(() => detectDefaultCurrency());
   const [interval, setInterval] = useState<Interval>("yearly");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  const isSandbox = getStripeEnvironment() === "sandbox";
 
   const handleClose = (o: boolean) => {
     if (!o) setCheckoutOpen(false);
     onOpenChange(o);
   };
 
-  const selected = PRICES[currency][interval];
+  const { monthlyAmount, yearlyAmount, priceId } = useMemo(() => {
+    const amounts = isSandbox ? TEST_AMOUNTS[currency] : CURRENCIES[currency];
+    const suffix = isSandbox ? "_test" : "";
+    return {
+      monthlyAmount: amounts.monthly,
+      yearlyAmount: amounts.yearly,
+      priceId: `premium_${interval}_${currency}${suffix}`,
+    };
+  }, [currency, interval, isSandbox]);
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -64,7 +120,7 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
 
         {checkoutOpen ? (
           <div className="min-h-[480px]">
-            <StripeEmbeddedCheckout priceId={selected.priceId} />
+            <StripeEmbeddedCheckout priceId={priceId} />
           </div>
         ) : (
           <div className="space-y-4">
@@ -77,19 +133,19 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
               ))}
             </ul>
 
-            <div className="flex items-center justify-end gap-1 rounded-full border border-border/60 p-1 w-fit ml-auto text-xs">
-              {(["usd", "pln"] as Currency[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCurrency(c)}
-                  className={`rounded-full px-3 py-1 uppercase tracking-wider transition-colors ${
-                    currency === c ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
+            <div className="flex items-center justify-end">
+              <Select value={currency} onValueChange={(v) => setCurrency(v as Currency)}>
+                <SelectTrigger className="w-32 rounded-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(CURRENCIES) as Currency[]).map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {CURRENCIES[c].label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -103,8 +159,10 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
                 }`}
               >
                 <div className="text-sm font-medium">Monthly</div>
-                <div className="mt-1 text-2xl font-semibold">{PRICES[currency].monthly.label}</div>
-                <div className="text-xs text-muted-foreground">{PRICES[currency].monthly.sub}</div>
+                <div className="mt-1 text-2xl font-semibold">
+                  {formatPrice(currency, monthlyAmount)}
+                </div>
+                <div className="text-xs text-muted-foreground">per month</div>
               </button>
               <button
                 type="button"
@@ -119,16 +177,12 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
                   Save 18%
                 </span>
                 <div className="text-sm font-medium">Yearly</div>
-                <div className="mt-1 text-2xl font-semibold">{PRICES[currency].yearly.label}</div>
-                <div className="text-xs text-muted-foreground">{PRICES[currency].yearly.sub}</div>
+                <div className="mt-1 text-2xl font-semibold">
+                  {formatPrice(currency, yearlyAmount)}
+                </div>
+                <div className="text-xs text-muted-foreground">per year</div>
               </button>
             </div>
-
-            {currency === "pln" && (
-              <p className="text-xs text-muted-foreground">
-                BLIK is available when paying in PLN.
-              </p>
-            )}
 
             <Button className="w-full rounded-full" size="lg" onClick={() => setCheckoutOpen(true)}>
               Continue to payment

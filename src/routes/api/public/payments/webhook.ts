@@ -3,11 +3,9 @@ import type Stripe from "stripe";
 import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const PREMIUM_LOOKUP_KEYS = new Set(["premium_monthly", "premium_yearly"]);
-
 function tierForPriceLookupKey(lookupKey: string | null | undefined): "free" | "premium" {
   if (!lookupKey) return "free";
-  return PREMIUM_LOOKUP_KEYS.has(lookupKey) ? "premium" : "free";
+  return /^premium_(monthly|yearly)(_[a-z]{3})?(_test)?$/.test(lookupKey) ? "premium" : "free";
 }
 
 async function upsertSubscriptionFromStripe(

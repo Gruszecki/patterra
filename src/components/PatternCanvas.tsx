@@ -1040,6 +1040,8 @@ export function PatternCanvas({
                 renderSide="left"
               />
               <RowRuler rows={rows} cellH={cellH} />
+          <ContextMenu>
+            <ContextMenuTrigger asChild disabled={!selection || tool !== "select"}>
           <div
             className="relative shrink-0 rounded-lg bg-card shadow-[var(--shadow-cozy)] ring-1 ring-border/70"
             style={{ width: gridW, height: gridH, padding: 0 }}

@@ -1731,6 +1731,9 @@ export function PatternCanvas({
                     const w = norm.c1 - norm.c0 + 1;
                     const h = norm.r1 - norm.r0 + 1;
                     const bg = config.backgroundColor || "#ffffff";
+                    const hideBg = !includeBackground;
+                    const sameBg = (a: string | null) =>
+                      a != null && a.toLowerCase() === bg.toLowerCase();
                     const fontSize = Math.max(6, Math.min(cellW, cellH) * 0.6);
                     return (
                       <div
@@ -1741,7 +1744,7 @@ export function PatternCanvas({
                           width: selW,
                           height: selH,
                           transform: `translate(${dc * cellW}px, ${dr * cellH}px)`,
-                          background: bg,
+                          background: hideBg ? "transparent" : bg,
                           display: "grid",
                           gridTemplateColumns: `repeat(${w}, ${cellW}px)`,
                           gridTemplateRows: `repeat(${h}, ${cellH}px)`,
@@ -1753,7 +1756,8 @@ export function PatternCanvas({
                           const v = grid[norm.r0 + drr]?.[norm.c0 + dcc] ?? null;
                           const sym = symbols[norm.r0 + drr]?.[norm.c0 + dcc] ?? null;
                           const symObj = sym ? getSymbol(sym) : null;
-                          const cellBg = v ?? bg;
+                          const masked = hideBg && sameBg(v);
+                          const cellBg = masked ? "transparent" : (v ?? bg);
                           return (
                             <div
                               key={i}
@@ -1762,13 +1766,13 @@ export function PatternCanvas({
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                color: readableInk(cellBg),
+                                color: readableInk(cellBg === "transparent" ? bg : cellBg),
                                 fontSize: `${fontSize}px`,
                                 lineHeight: 1,
                                 overflow: "hidden",
                               }}
                             >
-                              {symObj?.glyph ?? ""}
+                              {masked ? "" : (symObj?.glyph ?? "")}
                             </div>
                           );
                         })}

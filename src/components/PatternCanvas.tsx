@@ -1637,9 +1637,9 @@ export function PatternCanvas({
                             const v = colorStamp[rr]?.[cc] ?? null;
                             const sym = symbolStamp[rr]?.[cc] ?? null;
                             const symObj = sym ? getSymbol(sym) : null;
-                            const masked = hideBg && sameBg(v);
+                            const masked = hideBg && (v == null || sameBg(v));
                             const cellBg = masked ? "transparent" : (v ?? bg);
-                            const ink = readableInk(v ?? bg);
+                            const ink = readableInk(cellBg === "transparent" ? bg : cellBg);
                             const fontSize = Math.max(6, Math.min(cellW, cellH) * 0.6);
                             return (
                               <div
@@ -1756,7 +1756,7 @@ export function PatternCanvas({
                           const v = grid[norm.r0 + drr]?.[norm.c0 + dcc] ?? null;
                           const sym = symbols[norm.r0 + drr]?.[norm.c0 + dcc] ?? null;
                           const symObj = sym ? getSymbol(sym) : null;
-                          const masked = hideBg && sameBg(v);
+                          const masked = hideBg && (v == null || sameBg(v));
                           const cellBg = masked ? "transparent" : (v ?? bg);
                           return (
                             <div

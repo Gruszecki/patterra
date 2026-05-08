@@ -1613,6 +1613,9 @@ export function PatternCanvas({
                       ? tileStamp(originalSymbols, newW, newH)
                       : scaleStamp(originalSymbols, newW, newH);
                     const bg = config.backgroundColor || "#ffffff";
+                    const hideBg = !includeBackground;
+                    const sameBg = (a: string | null) =>
+                      a != null && a.toLowerCase() === bg.toLowerCase();
                     return (
                       <>
                         <div
@@ -1622,7 +1625,7 @@ export function PatternCanvas({
                             top: p.r0 * cellH,
                             width: pW,
                             height: pH,
-                            background: bg,
+                            background: hideBg ? "transparent" : bg,
                             display: "grid",
                             gridTemplateColumns: `repeat(${newW}, ${cellW}px)`,
                             gridTemplateRows: `repeat(${newH}, ${cellH}px)`,
@@ -1634,7 +1637,8 @@ export function PatternCanvas({
                             const v = colorStamp[rr]?.[cc] ?? null;
                             const sym = symbolStamp[rr]?.[cc] ?? null;
                             const symObj = sym ? getSymbol(sym) : null;
-                            const cellBg = v ?? bg;
+                            const masked = hideBg && sameBg(v);
+                            const cellBg = masked ? "transparent" : (v ?? bg);
                             const ink = readableInk(v ?? bg);
                             const fontSize = Math.max(6, Math.min(cellW, cellH) * 0.6);
                             return (
@@ -1651,7 +1655,7 @@ export function PatternCanvas({
                                   overflow: "hidden",
                                 }}
                               >
-                                {symObj?.glyph ?? ""}
+                                {masked ? "" : (symObj?.glyph ?? "")}
                               </div>
                             );
                           })}

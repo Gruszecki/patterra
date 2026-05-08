@@ -219,8 +219,9 @@ function Index() {
     }, 300);
     return () => clearTimeout(handle);
   }, [config, grid, symbols, guidelines, currentId, currentName]);
-
+  // Update selection without recording history (used for live drag, tool
   // switches, escape, paste-mode, load/import, etc). Operations that mutate
+  // cells fold the new selection into their own history.commit instead.
   // cells fold the new selection into their own history.commit instead.
   const setSelection = useCallback(
     (next: Selection | null | ((prev: Selection | null) => Selection | null)) => {

@@ -725,6 +725,7 @@ function Index() {
     setPasteHover(null);
     paletteApi.resetPalette();
     setSelectedColor(YARN_PALETTE[1]);
+    clearDraft();
   }, [history, paletteApi]);
 
   const handleNewPattern = useCallback(() => {

@@ -202,7 +202,24 @@ function Index() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Update selection without recording history (used for live drag, tool
+  // Persist the working canvas as a local draft so reloads (and sign-in)
+  // keep the user's in-progress work. Debounced to avoid thrashing during
+  // brush strokes. Skipped until after initial hydration.
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    const handle = setTimeout(() => {
+      saveDraft({
+        config,
+        colors: grid,
+        symbols,
+        guidelines,
+        currentId,
+        currentName,
+      });
+    }, 300);
+    return () => clearTimeout(handle);
+  }, [config, grid, symbols, guidelines, currentId, currentName]);
+
   // switches, escape, paste-mode, load/import, etc). Operations that mutate
   // cells fold the new selection into their own history.commit instead.
   const setSelection = useCallback(

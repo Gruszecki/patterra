@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { migrateLocalPatterns, savePattern, type SavedPattern } from "@/lib/patterns";
+import { clearDraft, loadDraft, saveDraft } from "@/lib/draft";
 import type { StitchFiddleImport } from "@/lib/stitch-fiddle-import";
 import { YARN_PALETTE } from "@/lib/palette";
 import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, getLibrarySymbol, symbolLibraryRank, type StitchSymbol } from "@/lib/symbols";
@@ -178,8 +179,49 @@ function Index() {
   const guidelines = state.guidelines;
   const selection = state.selection;
 
+  // Hydrate canvas from a locally-persisted draft so work survives reloads
+  // (and persists across sign-in). Runs once on mount.
+  const hydratedRef = useRef(false);
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    hydratedRef.current = true;
+    const draft = loadDraft();
+    if (!draft) return;
+    try {
+      setConfig({ ...draft.config, backgroundColor: draft.config.backgroundColor ?? "#ffffff" });
+      const rows = draft.config.rows;
+      const cols = draft.config.cols;
+      const colors = makeLayer(rows, cols, draft.colors);
+      const sym = makeLayer(rows, cols, draft.symbols);
+      history.reset({ colors, symbols: sym, guidelines: draft.guidelines ?? [], selection: null });
+      if (draft.currentId) setCurrentId(draft.currentId);
+      if (draft.currentName) setCurrentName(draft.currentName);
+    } catch (e) {
+      console.error("Failed to restore draft", e);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist the working canvas as a local draft so reloads (and sign-in)
+  // keep the user's in-progress work. Debounced to avoid thrashing during
+  // brush strokes. Skipped until after initial hydration.
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    const handle = setTimeout(() => {
+      saveDraft({
+        config,
+        colors: grid,
+        symbols,
+        guidelines,
+        currentId,
+        currentName,
+      });
+    }, 300);
+    return () => clearTimeout(handle);
+  }, [config, grid, symbols, guidelines, currentId, currentName]);
   // Update selection without recording history (used for live drag, tool
   // switches, escape, paste-mode, load/import, etc). Operations that mutate
+  // cells fold the new selection into their own history.commit instead.
   // cells fold the new selection into their own history.commit instead.
   const setSelection = useCallback(
     (next: Selection | null | ((prev: Selection | null) => Selection | null)) => {
@@ -683,6 +725,7 @@ function Index() {
     setPasteHover(null);
     paletteApi.resetPalette();
     setSelectedColor(YARN_PALETTE[1]);
+    clearDraft();
   }, [history, paletteApi]);
 
   const handleNewPattern = useCallback(() => {

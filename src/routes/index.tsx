@@ -164,7 +164,7 @@ function Index() {
   // When false, cells matching the canvas backgroundColor are treated as
   // empty for selection ops (move/copy/transform/resize). Resets when the
   // selection clears or background color changes.
-  const [includeBackground, setIncludeBackground] = useState(true);
+  const [includeBackground, setIncludeBackground] = useState(false);
   // Guidelines layer is part of undoable history (see GridState).
   const [selectedGuidelineId, setSelectedGuidelineId] = useState<string | null>(null);
 
@@ -480,10 +480,10 @@ function Index() {
 
   // Reset includeBackground when selection clears or background color changes.
   useEffect(() => {
-    if (!selection) setIncludeBackground(true);
+    if (!selection) setIncludeBackground(false);
   }, [selection]);
   useEffect(() => {
-    setIncludeBackground(true);
+    setIncludeBackground(false);
   }, [config.backgroundColor]);
 
   const startPaste = useCallback(() => {

@@ -478,13 +478,7 @@ function Index() {
     [selection, state.colors, state.symbols, history, bgExcludeColor],
   );
 
-  // Reset includeBackground when selection clears or background color changes.
-  useEffect(() => {
-    if (!selection) setIncludeBackground(false);
-  }, [selection]);
-  useEffect(() => {
-    setIncludeBackground(false);
-  }, [config.backgroundColor]);
+  // includeBackground persists across selections and background-color changes.
 
   const startPaste = useCallback(() => {
     if (!clipboard) return;

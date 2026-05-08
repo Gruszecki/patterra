@@ -179,6 +179,29 @@ function Index() {
   const guidelines = state.guidelines;
   const selection = state.selection;
 
+  // Hydrate canvas from a locally-persisted draft so work survives reloads
+  // (and persists across sign-in). Runs once on mount.
+  const hydratedRef = useRef(false);
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    hydratedRef.current = true;
+    const draft = loadDraft();
+    if (!draft) return;
+    try {
+      setConfig({ ...draft.config, backgroundColor: draft.config.backgroundColor ?? "#ffffff" });
+      const rows = draft.config.rows;
+      const cols = draft.config.cols;
+      const colors = makeLayer(rows, cols, draft.colors);
+      const sym = makeLayer(rows, cols, draft.symbols);
+      history.reset({ colors, symbols: sym, guidelines: draft.guidelines ?? [], selection: null });
+      if (draft.currentId) setCurrentId(draft.currentId);
+      if (draft.currentName) setCurrentName(draft.currentName);
+    } catch (e) {
+      console.error("Failed to restore draft", e);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Update selection without recording history (used for live drag, tool
   // switches, escape, paste-mode, load/import, etc). Operations that mutate
   // cells fold the new selection into their own history.commit instead.

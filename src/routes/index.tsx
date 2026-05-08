@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { migrateLocalPatterns, savePattern, type SavedPattern } from "@/lib/patterns";
+import { clearDraft, loadDraft, saveDraft } from "@/lib/draft";
 import type { StitchFiddleImport } from "@/lib/stitch-fiddle-import";
 import { YARN_PALETTE } from "@/lib/palette";
 import { STITCH_SYMBOLS, CUSTOM_SYMBOL_ID, getLibrarySymbol, symbolLibraryRank, type StitchSymbol } from "@/lib/symbols";

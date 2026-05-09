@@ -45,12 +45,8 @@ export function ExportDialog({
   const { t } = useI18n();
   const [name, setName] = useState(defaultName || "");
   const [subtitle, setSubtitle] = useState("");
-  const [includeRowCol, setIncludeRowCol] = useState(true);
-  const [includeGuides, setIncludeGuides] = useState(true);
   const [includeSegments, setIncludeSegments] = useState(segmentMode !== "off");
-  const [includeLegend, setIncludeLegend] = useState(true);
-  const [includeGauge, setIncludeGauge] = useState(true);
-  const [includeStitchCountsPage, setIncludeStitchCountsPage] = useState(false);
+  const [includeStitchCountsPage, setIncludeStitchCountsPage] = useState(true);
   const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
 
   const opts = () => ({
@@ -60,11 +56,11 @@ export function ExportDialog({
     grid,
     symbols,
     guidelines,
-    includeRowColLabels: includeRowCol,
-    includeGuidelines: includeGuides,
+    includeRowColLabels: true,
+    includeGuidelines: true,
     includeSegmentCounts: includeSegments,
-    includeLegend,
-    includeGauge,
+    includeLegend: false,
+    includeGauge: true,
     includeStitchCountsPage,
     segmentMode,
     segmentSide,

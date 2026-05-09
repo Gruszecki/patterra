@@ -1018,7 +1018,12 @@ function renderStitchCountsPage(
 
   const lineH = 16;
   const swatch = 9;
-  const labelW = 38; // "Row 999"
+  // Measure widest "Row N" label so swatches never overlap row numbers.
+  pdf.setFont(PDF_FONT_NAME, "bold");
+  pdf.setFontSize(10);
+  const maxLabel = `Row ${totalRows}`;
+  const labelW = pdf.getTextWidth(maxLabel) + 10;
+  pdf.setFont(PDF_FONT_NAME, "normal");
   const innerX = margin + labelW;
   const maxX = pageW - margin;
 

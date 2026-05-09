@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, FileImage, FileText, Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -48,6 +48,10 @@ export function ExportDialog({
   const [includeSegments, setIncludeSegments] = useState(segmentMode !== "off");
   const [includeStitchCountsPage, setIncludeStitchCountsPage] = useState(true);
   const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
+
+  useEffect(() => {
+    if (open) setIncludeSegments(segmentMode !== "off");
+  }, [open, segmentMode]);
 
   const opts = () => ({
     name: name.trim() || defaultName || t.export.defaultName,

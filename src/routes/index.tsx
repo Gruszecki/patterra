@@ -460,11 +460,18 @@ function Index() {
 
   const handleCopySelection = useCallback(() => {
     if (!selection) return;
+    let colorStamp = copySelection(grid, selection, colorOpts);
+    // When background is included, fill empty cells with the canvas
+    // background color so paste materializes the visible background too.
+    if (includeBackground) {
+      const bg = config.backgroundColor || "#ffffff";
+      colorStamp = colorStamp.map((row) => row.map((v) => v ?? bg));
+    }
     setClipboard({
-      colors: copySelection(grid, selection, colorOpts),
+      colors: colorStamp,
       symbols: copySelection(symbols, selection),
     });
-  }, [selection, grid, symbols, bgExcludeColor]);
+  }, [selection, grid, symbols, bgExcludeColor, includeBackground, config.backgroundColor]);
 
   const handleDeleteSelection = useCallback(() => {
     if (!selection) return;

@@ -1064,6 +1064,7 @@ function renderStitchCountsPage(
       pdf.setFillColor(rgb.r, rgb.g, rgb.b);
       pdf.setDrawColor(120);
       pdf.rect(x, y + 1, swatch, swatch, "FD");
+      pdf.setTextColor(0);
       pdf.text(num, x + swatch + 3, y + swatch);
       x += advance;
     }

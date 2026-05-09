@@ -49,6 +49,10 @@ export function ExportDialog({
   const [includeStitchCountsPage, setIncludeStitchCountsPage] = useState(true);
   const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
 
+  useEffect(() => {
+    if (open) setIncludeSegments(segmentMode !== "off");
+  }, [open, segmentMode]);
+
   const opts = () => ({
     name: name.trim() || defaultName || t.export.defaultName,
     subtitle,

@@ -45,12 +45,8 @@ export function ExportDialog({
   const { t } = useI18n();
   const [name, setName] = useState(defaultName || "");
   const [subtitle, setSubtitle] = useState("");
-  const [includeRowCol, setIncludeRowCol] = useState(true);
-  const [includeGuides, setIncludeGuides] = useState(true);
   const [includeSegments, setIncludeSegments] = useState(segmentMode !== "off");
-  const [includeLegend, setIncludeLegend] = useState(true);
-  const [includeGauge, setIncludeGauge] = useState(true);
-  const [includeStitchCountsPage, setIncludeStitchCountsPage] = useState(false);
+  const [includeStitchCountsPage, setIncludeStitchCountsPage] = useState(true);
   const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
 
   const opts = () => ({
@@ -60,11 +56,11 @@ export function ExportDialog({
     grid,
     symbols,
     guidelines,
-    includeRowColLabels: includeRowCol,
-    includeGuidelines: includeGuides,
+    includeRowColLabels: true,
+    includeGuidelines: true,
     includeSegmentCounts: includeSegments,
-    includeLegend,
-    includeGauge,
+    includeLegend: false,
+    includeGauge: true,
     includeStitchCountsPage,
     segmentMode,
     segmentSide,
@@ -134,8 +130,6 @@ export function ExportDialog({
           </div>
 
           <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-muted/40 p-3 sm:grid-cols-2">
-            <ToggleRow label={t.export.rowColLabels} checked={includeRowCol} onChange={setIncludeRowCol} />
-            <ToggleRow label={t.export.guidelines} checked={includeGuides} onChange={setIncludeGuides} />
             <ToggleRow
               label={t.export.segmentCounts}
               checked={includeSegments}
@@ -143,8 +137,6 @@ export function ExportDialog({
               disabled={segmentMode === "off"}
               hint={segmentMode === "off" ? t.export.enableInSidebar : undefined}
             />
-            <ToggleRow label={t.export.gauge} checked={includeGauge} onChange={setIncludeGauge} />
-            <ToggleRow label={t.export.legend} checked={includeLegend} onChange={setIncludeLegend} />
             <ToggleRow
               label={t.export.stitchCountsPage}
               checked={includeStitchCountsPage}

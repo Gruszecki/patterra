@@ -174,6 +174,38 @@ function Index() {
 
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;
+
+  // Wrap palette.updateColor so editing a palette swatch live-recolors every
+  // canvas cell painted with the old hex. Uses setWithoutHistory because the
+  // OS color picker fires onChange continuously while dragging.
+  const updatePaletteColor = useCallback(
+    (index: number, color: string) => {
+      const oldHex = paletteApi.palette[index];
+      const newHex = paletteApi.normalizeHex(color);
+      if (!oldHex || !newHex || oldHex.toLowerCase() === newHex) {
+        paletteApi.updateColor(index, color);
+        return;
+      }
+      const oldLower = oldHex.toLowerCase();
+      paletteApi.updateColor(index, color);
+      history.setWithoutHistory((prev) => {
+        let changed = false;
+        const colors = prev.colors.map((row) =>
+          row.map((v) => {
+            if (v && v.toLowerCase() === oldLower) {
+              changed = true;
+              return newHex;
+            }
+            return v;
+          }),
+        );
+        return changed ? { ...prev, colors } : prev;
+      });
+      setSelectedColor((cur) => (cur.toLowerCase() === oldLower ? newHex : cur));
+    },
+    [paletteApi, history],
+  );
+  const wrappedPaletteApi = { ...paletteApi, updateColor: updatePaletteColor };
   const grid = state.colors;
   const symbols = state.symbols;
   const guidelines = state.guidelines;

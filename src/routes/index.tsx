@@ -1070,7 +1070,14 @@ function Index() {
           onGuidelinesChange={handleGuidelinesChange}
           onSelectGuideline={setSelectedGuidelineId}
         />
-        <AdvancedSettingsSidebar />
+        <AdvancedSettingsSidebar
+          symbols={symbols}
+          segmentMode={segmentMode}
+          exportSettings={exportSettings}
+          onExportSettingsChange={setExportSettings}
+          symbolDescriptions={symbolDescriptions}
+          onSymbolDescriptionsChange={setSymbolDescriptions}
+        />
       </div>
       <PatternsDialog
         open={patternsOpen}

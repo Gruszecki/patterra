@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { TopBar } from "@/components/TopBar";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
-import { AdvancedSettingsSidebar } from "@/components/AdvancedSettingsSidebar";
+import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/AdvancedSettingsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
@@ -172,6 +172,23 @@ function Index() {
 
   const [confirmNewOpen, setConfirmNewOpen] = useState(false);
   const [pendingLoad, setPendingLoad] = useState<SavedPattern | null>(null);
+  const [exportSettings, setExportSettings] = useState<ExportSettings>({
+    includeSegmentCounts: false,
+    includeStitchCountsPage: true,
+    includeLegend: true,
+  });
+  const [symbolDescriptions, setSymbolDescriptions] = useState<Record<string, string>>({});
+
+  // Keep segment-counts export option in sync with the canvas-level segment mode.
+  useEffect(() => {
+    setExportSettings((s) =>
+      segmentMode === "off"
+        ? { ...s, includeSegmentCounts: false }
+        : s.includeSegmentCounts
+          ? s
+          : { ...s, includeSegmentCounts: true },
+    );
+  }, [segmentMode]);
 
   const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const state = history.state;
@@ -1053,7 +1070,14 @@ function Index() {
           onGuidelinesChange={handleGuidelinesChange}
           onSelectGuideline={setSelectedGuidelineId}
         />
-        <AdvancedSettingsSidebar />
+        <AdvancedSettingsSidebar
+          symbols={symbols}
+          segmentMode={segmentMode}
+          exportSettings={exportSettings}
+          onExportSettingsChange={setExportSettings}
+          symbolDescriptions={symbolDescriptions}
+          onSymbolDescriptionsChange={setSymbolDescriptions}
+        />
       </div>
       <PatternsDialog
         open={patternsOpen}
@@ -1104,6 +1128,8 @@ function Index() {
         guidelines={guidelines}
         segmentMode={segmentMode}
         segmentSide={segmentSide}
+        exportSettings={exportSettings}
+        symbolDescriptions={symbolDescriptions}
       />
       <Dialog open={confirmNewOpen} onOpenChange={setConfirmNewOpen}>
         <DialogContent>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Download, FileImage, FileText, Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -8,7 +8,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,6 +17,7 @@ import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { Guideline } from "@/lib/guidelines";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { exportPdf, exportPng } from "@/lib/export";
+import type { ExportSettings } from "@/components/AdvancedSettingsSidebar";
 
 interface Props {
   open: boolean;
@@ -29,6 +29,8 @@ interface Props {
   guidelines: Guideline[];
   segmentMode: SegmentCountMode;
   segmentSide: SegmentSide;
+  exportSettings: ExportSettings;
+  symbolDescriptions: Record<string, string>;
 }
 
 export function ExportDialog({
@@ -41,17 +43,13 @@ export function ExportDialog({
   guidelines,
   segmentMode,
   segmentSide,
+  exportSettings,
+  symbolDescriptions,
 }: Props) {
   const { t } = useI18n();
   const [name, setName] = useState(defaultName || "");
   const [subtitle, setSubtitle] = useState("");
-  const [includeSegments, setIncludeSegments] = useState(segmentMode !== "off");
-  const [includeStitchCountsPage, setIncludeStitchCountsPage] = useState(true);
   const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
-
-  useEffect(() => {
-    if (open) setIncludeSegments(segmentMode !== "off");
-  }, [open, segmentMode]);
 
   const opts = () => ({
     name: name.trim() || defaultName || t.export.defaultName,
@@ -62,10 +60,11 @@ export function ExportDialog({
     guidelines,
     includeRowColLabels: true,
     includeGuidelines: true,
-    includeSegmentCounts: includeSegments,
-    includeLegend: false,
+    includeSegmentCounts: exportSettings.includeSegmentCounts && segmentMode !== "off",
+    includeLegend: exportSettings.includeLegend,
     includeGauge: true,
-    includeStitchCountsPage,
+    includeStitchCountsPage: exportSettings.includeStitchCountsPage,
+    symbolDescriptions,
     segmentMode,
     segmentSide,
   });
@@ -73,7 +72,6 @@ export function ExportDialog({
   const onPdf = async () => {
     try {
       setBusy("pdf");
-      // Yield to UI before the heavy synchronous render.
       await new Promise((r) => setTimeout(r, 10));
       await exportPdf(opts());
       toast.success(t.export.exportedPdf);
@@ -133,20 +131,9 @@ export function ExportDialog({
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-muted/40 p-3 sm:grid-cols-2">
-            <ToggleRow
-              label={t.export.segmentCounts}
-              checked={includeSegments}
-              onChange={setIncludeSegments}
-              disabled={segmentMode === "off"}
-              hint={segmentMode === "off" ? t.export.enableInSidebar : undefined}
-            />
-            <ToggleRow
-              label={t.export.stitchCountsPage}
-              checked={includeStitchCountsPage}
-              onChange={setIncludeStitchCountsPage}
-            />
-          </div>
+          <p className="rounded-lg border border-border/50 bg-muted/30 p-2 text-[11px] text-muted-foreground">
+            Tip: configure what to include (segment counts, stitch counts page, symbol descriptions) in the Advanced panel on the right.
+          </p>
         </div>
 
         <div className="mt-2 flex flex-wrap justify-end gap-2">
@@ -174,29 +161,5 @@ export function ExportDialog({
         </div>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function ToggleRow({
-  label,
-  checked,
-  onChange,
-  disabled,
-  hint,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  disabled?: boolean;
-  hint?: string;
-}) {
-  return (
-    <label className="flex items-start justify-between gap-2 text-sm">
-      <span className="leading-tight">
-        {label}
-        {hint && <span className="block text-[11px] text-muted-foreground">{hint}</span>}
-      </span>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
-    </label>
   );
 }

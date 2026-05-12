@@ -26,6 +26,8 @@ export interface ExportOptions {
   includeGauge: boolean;
   /** Append a dedicated page that lists per-row stitch counts. PDF only. */
   includeStitchCountsPage?: boolean;
+  /** Optional per-symbol-id descriptions appended next to the legend entry. */
+  symbolDescriptions?: Record<string, string>;
   segmentMode: SegmentCountMode;
   segmentSide: SegmentSide;
   // Target cell size in pixels for the offscreen render.
@@ -963,7 +965,9 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         } else {
           pdf.text(s.glyph, x + boxW / 2, yy + 11, { align: "center" });
         }
-        pdf.text(`${s.label} — ${s.name}`, x + boxW + 6, yy + 11);
+        const desc = opts.symbolDescriptions?.[s.id];
+        const baseText = `${s.label} — ${s.name}`;
+        pdf.text(desc ? `${baseText}: ${desc}` : baseText, x + boxW + 6, yy + 11);
         i++;
       }
       y += Math.ceil(usedSymbols.length / perRow) * rowH + 8;

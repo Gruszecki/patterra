@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { TopBar } from "@/components/TopBar";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
+import { AdvancedSettingsSidebar } from "@/components/AdvancedSettingsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
@@ -1052,6 +1053,7 @@ function Index() {
           onGuidelinesChange={handleGuidelinesChange}
           onSelectGuideline={setSelectedGuidelineId}
         />
+        <AdvancedSettingsSidebar />
       </div>
       <PatternsDialog
         open={patternsOpen}

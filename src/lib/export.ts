@@ -903,24 +903,34 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
       pdf.text("Symbols", margin, y);
       y += 12;
       pdf.setFont(PDF_FONT_NAME, "normal");
-      const rowH = 18;
-      const colW = 200;
-      const perRow = Math.max(1, Math.floor((pageW - margin * 2) / colW));
+      const hasAnyDesc = usedSymbols.some((s) => !!opts.symbolDescriptions?.[s.id]);
+      const baseRowH = 18;
+      const colW = hasAnyDesc ? pageW - margin * 2 : 200;
+      const perRow = hasAnyDesc ? 1 : Math.max(1, Math.floor((pageW - margin * 2) / colW));
       let i = 0;
+      let cursorY = y;
       for (const s of usedSymbols) {
         const col = i % perRow;
-        const row = Math.floor(i / perRow);
+        const isSpan = !!(s.draw && SPANNING_SYMBOL_DRAWERS[s.draw]);
+        const boxW = isSpan ? 32 : 16;
         const x = margin + col * colW;
-        const yy = y + row * rowH;
+        const textX = x + boxW + 6;
+        const textMaxW = colW - (boxW + 6) - 4;
+        const desc = opts.symbolDescriptions?.[s.id];
+        const baseText = `${s.label} — ${s.name}`;
+        const fullText = desc ? `${baseText}: ${desc}` : baseText;
+        const lines = pdf.splitTextToSize(fullText, Math.max(20, textMaxW)) as string[];
+        const textH = lines.length * 12;
+        const rowH = Math.max(baseRowH, textH + 4);
+        const yy = col === 0 ? cursorY : cursorY;
         if (yy + rowH > pageH - margin) {
           pdf.addPage();
           y = margin;
+          cursorY = margin;
           i = 0;
           continue;
         }
         pdf.setDrawColor(180);
-        const isSpan = !!(s.draw && SPANNING_SYMBOL_DRAWERS[s.draw]);
-        const boxW = isSpan ? 32 : 16;
         pdf.rect(x, yy, boxW, 14);
         if (s.draw && SYMBOL_PATHS[s.draw]) {
           const segs = SYMBOL_PATHS[s.draw];
@@ -965,12 +975,13 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         } else {
           pdf.text(s.glyph, x + boxW / 2, yy + 11, { align: "center" });
         }
-        const desc = opts.symbolDescriptions?.[s.id];
-        const baseText = `${s.label} — ${s.name}`;
-        pdf.text(desc ? `${baseText}: ${desc}` : baseText, x + boxW + 6, yy + 11);
+        pdf.text(lines, textX, yy + 11);
+        if (col === perRow - 1 || i === usedSymbols.length - 1) {
+          cursorY += rowH;
+        }
         i++;
       }
-      y += Math.ceil(usedSymbols.length / perRow) * rowH + 8;
+      y = cursorY + 8;
     }
   }
 

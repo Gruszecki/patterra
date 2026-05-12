@@ -975,12 +975,13 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         } else {
           pdf.text(s.glyph, x + boxW / 2, yy + 11, { align: "center" });
         }
-        const desc = opts.symbolDescriptions?.[s.id];
-        const baseText = `${s.label} — ${s.name}`;
-        pdf.text(desc ? `${baseText}: ${desc}` : baseText, x + boxW + 6, yy + 11);
+        pdf.text(lines, textX, yy + 11);
+        if (col === perRow - 1 || i === usedSymbols.length - 1) {
+          cursorY += rowH;
+        }
         i++;
       }
-      y += Math.ceil(usedSymbols.length / perRow) * rowH + 8;
+      y = cursorY + 8;
     }
   }
 

@@ -1128,6 +1128,8 @@ function Index() {
         guidelines={guidelines}
         segmentMode={segmentMode}
         segmentSide={segmentSide}
+        exportSettings={exportSettings}
+        symbolDescriptions={symbolDescriptions}
       />
       <Dialog open={confirmNewOpen} onOpenChange={setConfirmNewOpen}>
         <DialogContent>

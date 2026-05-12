@@ -1053,6 +1053,7 @@ function Index() {
           onGuidelinesChange={handleGuidelinesChange}
           onSelectGuideline={setSelectedGuidelineId}
         />
+        <AdvancedSettingsSidebar />
       </div>
       <PatternsDialog
         open={patternsOpen}

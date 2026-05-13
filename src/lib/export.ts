@@ -916,9 +916,8 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         const x = margin + col * colW;
         const textX = x + boxW + 6;
         const textMaxW = colW - (boxW + 6) - 4;
-        const desc = opts.symbolDescriptions?.[s.id];
-        const baseText = `${s.label} — ${s.name}`;
-        const fullText = desc ? `${baseText}: ${desc}` : baseText;
+        const desc = opts.symbolDescriptions?.[s.id]?.trim();
+        const fullText = desc ? `${s.label} — ${desc}` : `${s.label} — ${s.name}`;
         const lines = pdf.splitTextToSize(fullText, Math.max(20, textMaxW)) as string[];
         const textH = lines.length * 12;
         const rowH = Math.max(baseRowH, textH + 4);

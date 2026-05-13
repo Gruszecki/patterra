@@ -491,25 +491,28 @@ function renderTilePage(
   const chartX = edgePadX + labelPad + leftSegPad;
   const chartY = edgePadY + labelPad;
 
-  // Cell fills.
+  // Cell fills (skipped in B&W print mode).
   const emptyFill = config.backgroundColor || "#ffffff";
   ctx.fillStyle = emptyFill;
   ctx.fillRect(chartX, chartY, chartW, chartH);
-  for (let r = tile.r0; r < tile.r1; r++) {
-    const row = grid[r];
-    if (!row) continue;
-    for (let c = tile.c0; c < tile.c1; c++) {
-      const v = row[c];
-      if (!v) continue;
-      ctx.fillStyle = v;
-      ctx.fillRect(
-        chartX + (c - tile.c0) * cellW,
-        chartY + (r - tile.r0) * cellH,
-        cellW,
-        cellH,
-      );
+  if (!opts.bwPrint) {
+    for (let r = tile.r0; r < tile.r1; r++) {
+      const row = grid[r];
+      if (!row) continue;
+      for (let c = tile.c0; c < tile.c1; c++) {
+        const v = row[c];
+        if (!v) continue;
+        ctx.fillStyle = v;
+        ctx.fillRect(
+          chartX + (c - tile.c0) * cellW,
+          chartY + (r - tile.r0) * cellH,
+          cellW,
+          cellH,
+        );
+      }
     }
   }
+  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill) : null;
 
   // Grid lines.
   ctx.strokeStyle = "rgba(0,0,0,0.45)";

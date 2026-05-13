@@ -140,20 +140,23 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   const chartX = edgePadX + labelPad + leftSegPad;
   const chartY = edgePadY + labelPad;
 
-  // Cell fills.
+  // Cell fills (skipped in B&W print mode — only the empty background remains).
   const emptyFill = config.backgroundColor || "#ffffff";
   ctx.fillStyle = emptyFill;
   ctx.fillRect(chartX, chartY, chartW, chartH);
-  for (let r = 0; r < rows; r++) {
-    const row = grid[r];
-    if (!row) continue;
-    for (let c = 0; c < cols; c++) {
-      const v = row[c];
-      if (!v) continue;
-      ctx.fillStyle = v;
-      ctx.fillRect(chartX + c * cellW, chartY + r * cellH, cellW, cellH);
+  if (!opts.bwPrint) {
+    for (let r = 0; r < rows; r++) {
+      const row = grid[r];
+      if (!row) continue;
+      for (let c = 0; c < cols; c++) {
+        const v = row[c];
+        if (!v) continue;
+        ctx.fillStyle = v;
+        ctx.fillRect(chartX + c * cellW, chartY + r * cellH, cellW, cellH);
+      }
     }
   }
+  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill) : null;
 
   // Grid lines (high contrast for print).
   ctx.strokeStyle = "rgba(0,0,0,0.45)";

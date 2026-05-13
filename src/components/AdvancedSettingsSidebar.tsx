@@ -9,6 +9,7 @@ export interface ExportSettings {
   includeSegmentCounts: boolean;
   includeStitchCountsPage: boolean;
   includeLegend: boolean;
+  bwPrint: boolean;
 }
 
 interface Props {

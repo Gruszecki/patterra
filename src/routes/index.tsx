@@ -175,7 +175,7 @@ function Index() {
   const [exportSettings, setExportSettings] = useState<ExportSettings>({
     includeSegmentCounts: false,
     includeStitchCountsPage: true,
-    includeLegend: true,
+    includeLegend: false,
   });
   const [symbolDescriptions, setSymbolDescriptions] = useState<Record<string, string>>({});
 

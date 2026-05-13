@@ -9,6 +9,7 @@ export interface ExportSettings {
   includeSegmentCounts: boolean;
   includeStitchCountsPage: boolean;
   includeLegend: boolean;
+  bwPrint: boolean;
 }
 
 interface Props {
@@ -91,6 +92,12 @@ export function AdvancedSettingsSidebar({
             label="Symbols & colors legend"
             checked={exportSettings.includeLegend}
             onChange={(v) => setOpt("includeLegend", v)}
+          />
+          <ToggleRow
+            label="Replace colors with symbols (B&W printing)"
+            hint="Each color gets a unique symbol; cells render without color fills."
+            checked={exportSettings.bwPrint}
+            onChange={(v) => setOpt("bwPrint", v)}
           />
         </div>
 

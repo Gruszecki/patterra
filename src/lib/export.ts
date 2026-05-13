@@ -32,6 +32,33 @@ export interface ExportOptions {
   segmentSide: SegmentSide;
   // Target cell size in pixels for the offscreen render.
   cellSizePx?: number;
+  /** Replace each color with a unique symbol; render cells without color fills. */
+  bwPrint?: boolean;
+}
+
+// Pool of distinct glyphs assigned to each unique color in B&W print mode.
+const BW_COLOR_GLYPHS = [
+  "○","●","△","▲","□","■","◇","◆","×","+",
+  "✕","✦","☆","★","◐","◑","∞","¶","§","Δ",
+  "Ω","Ψ","Φ","≈","∴","⊕","⊗","⊙","◧","◨",
+];
+
+export function buildBwColorGlyphMap(
+  grid: (string | null)[][],
+  bg: string | undefined,
+): Map<string, string> {
+  const map = new Map<string, string>();
+  let i = 0;
+  for (const row of grid) {
+    if (!row) continue;
+    for (const v of row) {
+      if (!v || v === bg) continue;
+      if (map.has(v)) continue;
+      if (i >= BW_COLOR_GLYPHS.length) continue;
+      map.set(v, BW_COLOR_GLYPHS[i++]);
+    }
+  }
+  return map;
 }
 
 const DEFAULT_CELL_PX = 40;
@@ -113,20 +140,23 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   const chartX = edgePadX + labelPad + leftSegPad;
   const chartY = edgePadY + labelPad;
 
-  // Cell fills.
+  // Cell fills (skipped in B&W print mode — only the empty background remains).
   const emptyFill = config.backgroundColor || "#ffffff";
   ctx.fillStyle = emptyFill;
   ctx.fillRect(chartX, chartY, chartW, chartH);
-  for (let r = 0; r < rows; r++) {
-    const row = grid[r];
-    if (!row) continue;
-    for (let c = 0; c < cols; c++) {
-      const v = row[c];
-      if (!v) continue;
-      ctx.fillStyle = v;
-      ctx.fillRect(chartX + c * cellW, chartY + r * cellH, cellW, cellH);
+  if (!opts.bwPrint) {
+    for (let r = 0; r < rows; r++) {
+      const row = grid[r];
+      if (!row) continue;
+      for (let c = 0; c < cols; c++) {
+        const v = row[c];
+        if (!v) continue;
+        ctx.fillStyle = v;
+        ctx.fillRect(chartX + c * cellW, chartY + r * cellH, cellW, cellH);
+      }
     }
   }
+  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill) : null;
 
   // Grid lines (high contrast for print).
   ctx.strokeStyle = "rgba(0,0,0,0.45)";
@@ -213,6 +243,29 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
       if (sym.glyph.length > 1) f = fontPx * (sym.glyph.length === 2 ? 0.7 : 0.55);
       ctx.font = `${f}px ui-sans-serif, system-ui, sans-serif`;
       ctx.fillText(sym.glyph, cx, cy);
+    }
+  }
+
+  // B&W color overlay: draw an assigned glyph in each colored cell that has
+  // no pattern symbol of its own.
+  if (bwMap && bwMap.size > 0) {
+    const bwFont = Math.max(8, Math.min(cellW, cellH) * 0.7);
+    ctx.font = `${bwFont}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#111111";
+    for (let r = 0; r < rows; r++) {
+      const grow = grid[r];
+      const srow = symbols[r];
+      if (!grow) continue;
+      for (let c = 0; c < cols; c++) {
+        const v = grow[c];
+        if (!v || v === emptyFill) continue;
+        if (srow && srow[c]) continue;
+        const glyph = bwMap.get(v);
+        if (!glyph) continue;
+        ctx.fillText(glyph, chartX + c * cellW + cellW / 2, chartY + r * cellH + cellH / 2);
+      }
     }
   }
 
@@ -438,25 +491,28 @@ function renderTilePage(
   const chartX = edgePadX + labelPad + leftSegPad;
   const chartY = edgePadY + labelPad;
 
-  // Cell fills.
+  // Cell fills (skipped in B&W print mode).
   const emptyFill = config.backgroundColor || "#ffffff";
   ctx.fillStyle = emptyFill;
   ctx.fillRect(chartX, chartY, chartW, chartH);
-  for (let r = tile.r0; r < tile.r1; r++) {
-    const row = grid[r];
-    if (!row) continue;
-    for (let c = tile.c0; c < tile.c1; c++) {
-      const v = row[c];
-      if (!v) continue;
-      ctx.fillStyle = v;
-      ctx.fillRect(
-        chartX + (c - tile.c0) * cellW,
-        chartY + (r - tile.r0) * cellH,
-        cellW,
-        cellH,
-      );
+  if (!opts.bwPrint) {
+    for (let r = tile.r0; r < tile.r1; r++) {
+      const row = grid[r];
+      if (!row) continue;
+      for (let c = tile.c0; c < tile.c1; c++) {
+        const v = row[c];
+        if (!v) continue;
+        ctx.fillStyle = v;
+        ctx.fillRect(
+          chartX + (c - tile.c0) * cellW,
+          chartY + (r - tile.r0) * cellH,
+          cellW,
+          cellH,
+        );
+      }
     }
   }
+  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill) : null;
 
   // Grid lines.
   ctx.strokeStyle = "rgba(0,0,0,0.45)";
@@ -551,7 +607,33 @@ function renderTilePage(
     }
   }
 
-  // Guidelines (clipped to tile).
+  // B&W color overlay for the tile.
+  if (bwMap && bwMap.size > 0) {
+    const bwFont = Math.max(8, Math.min(cellW, cellH) * 0.7);
+    ctx.font = `${bwFont}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#111111";
+    for (let r = tile.r0; r < tile.r1; r++) {
+      const grow = grid[r];
+      const srow = symbols[r];
+      if (!grow) continue;
+      for (let c = tile.c0; c < tile.c1; c++) {
+        const v = grow[c];
+        if (!v || v === emptyFill) continue;
+        if (srow && srow[c]) continue;
+        const glyph = bwMap.get(v);
+        if (!glyph) continue;
+        ctx.fillText(
+          glyph,
+          chartX + (c - tile.c0) * cellW + cellW / 2,
+          chartY + (r - tile.r0) * cellH + cellH / 2,
+        );
+      }
+    }
+  }
+
+
   if (includeGuidelines) {
     ctx.save();
     ctx.beginPath();
@@ -864,12 +946,15 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
     pdf.setFontSize(10);
 
     if (usedColors.length > 0) {
-      pdf.text("Colors", margin, y);
+      pdf.text(opts.bwPrint ? "Colors (symbols)" : "Colors", margin, y);
       y += 12;
       const sw = 14;
       const gap = 6;
-      const colW = 120;
+      const colW = 140;
       const perRow = Math.max(1, Math.floor((pageW - margin * 2) / colW));
+      const bwMap = opts.bwPrint
+        ? buildBwColorGlyphMap(opts.grid, opts.config.backgroundColor)
+        : null;
       let i = 0;
       for (const c of usedColors) {
         const col = i % perRow;
@@ -882,10 +967,22 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
           i = 0;
           continue;
         }
-        const rgb = hexToRgb(c) ?? { r: 200, g: 200, b: 200 };
-        pdf.setFillColor(rgb.r, rgb.g, rgb.b);
-        pdf.setDrawColor(120);
-        pdf.rect(x, yy, sw, sw, "FD");
+        if (opts.bwPrint) {
+          // Outlined box with the assigned glyph centered inside.
+          pdf.setFillColor(255, 255, 255);
+          pdf.setDrawColor(120);
+          pdf.rect(x, yy, sw, sw, "FD");
+          const glyph = bwMap?.get(c) ?? "";
+          if (glyph) {
+            pdf.setTextColor(0);
+            pdf.text(glyph, x + sw / 2, yy + sw - 3, { align: "center" });
+          }
+        } else {
+          const rgb = hexToRgb(c) ?? { r: 200, g: 200, b: 200 };
+          pdf.setFillColor(rgb.r, rgb.g, rgb.b);
+          pdf.setDrawColor(120);
+          pdf.rect(x, yy, sw, sw, "FD");
+        }
         pdf.setTextColor(40);
         pdf.text(c.toUpperCase(), x + sw + gap, yy + sw - 3);
         i++;

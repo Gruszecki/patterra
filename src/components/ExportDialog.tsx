@@ -64,6 +64,7 @@ export function ExportDialog({
     includeLegend: exportSettings.includeLegend,
     includeGauge: true,
     includeStitchCountsPage: exportSettings.includeStitchCountsPage,
+    bwPrint: exportSettings.bwPrint,
     symbolDescriptions,
     segmentMode,
     segmentSide,

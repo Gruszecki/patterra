@@ -946,12 +946,15 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
     pdf.setFontSize(10);
 
     if (usedColors.length > 0) {
-      pdf.text("Colors", margin, y);
+      pdf.text(opts.bwPrint ? "Colors (symbols)" : "Colors", margin, y);
       y += 12;
       const sw = 14;
       const gap = 6;
-      const colW = 120;
+      const colW = 140;
       const perRow = Math.max(1, Math.floor((pageW - margin * 2) / colW));
+      const bwMap = opts.bwPrint
+        ? buildBwColorGlyphMap(opts.grid, opts.config.backgroundColor)
+        : null;
       let i = 0;
       for (const c of usedColors) {
         const col = i % perRow;
@@ -964,10 +967,22 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
           i = 0;
           continue;
         }
-        const rgb = hexToRgb(c) ?? { r: 200, g: 200, b: 200 };
-        pdf.setFillColor(rgb.r, rgb.g, rgb.b);
-        pdf.setDrawColor(120);
-        pdf.rect(x, yy, sw, sw, "FD");
+        if (opts.bwPrint) {
+          // Outlined box with the assigned glyph centered inside.
+          pdf.setFillColor(255, 255, 255);
+          pdf.setDrawColor(120);
+          pdf.rect(x, yy, sw, sw, "FD");
+          const glyph = bwMap?.get(c) ?? "";
+          if (glyph) {
+            pdf.setTextColor(0);
+            pdf.text(glyph, x + sw / 2, yy + sw - 3, { align: "center" });
+          }
+        } else {
+          const rgb = hexToRgb(c) ?? { r: 200, g: 200, b: 200 };
+          pdf.setFillColor(rgb.r, rgb.g, rgb.b);
+          pdf.setDrawColor(120);
+          pdf.rect(x, yy, sw, sw, "FD");
+        }
         pdf.setTextColor(40);
         pdf.text(c.toUpperCase(), x + sw + gap, yy + sw - 3);
         i++;

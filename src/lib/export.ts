@@ -607,7 +607,33 @@ function renderTilePage(
     }
   }
 
-  // Guidelines (clipped to tile).
+  // B&W color overlay for the tile.
+  if (bwMap && bwMap.size > 0) {
+    const bwFont = Math.max(8, Math.min(cellW, cellH) * 0.7);
+    ctx.font = `${bwFont}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#111111";
+    for (let r = tile.r0; r < tile.r1; r++) {
+      const grow = grid[r];
+      const srow = symbols[r];
+      if (!grow) continue;
+      for (let c = tile.c0; c < tile.c1; c++) {
+        const v = grow[c];
+        if (!v || v === emptyFill) continue;
+        if (srow && srow[c]) continue;
+        const glyph = bwMap.get(v);
+        if (!glyph) continue;
+        ctx.fillText(
+          glyph,
+          chartX + (c - tile.c0) * cellW + cellW / 2,
+          chartY + (r - tile.r0) * cellH + cellH / 2,
+        );
+      }
+    }
+  }
+
+
   if (includeGuidelines) {
     ctx.save();
     ctx.beginPath();

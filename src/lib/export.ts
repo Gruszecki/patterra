@@ -32,6 +32,33 @@ export interface ExportOptions {
   segmentSide: SegmentSide;
   // Target cell size in pixels for the offscreen render.
   cellSizePx?: number;
+  /** Replace each color with a unique symbol; render cells without color fills. */
+  bwPrint?: boolean;
+}
+
+// Pool of distinct glyphs assigned to each unique color in B&W print mode.
+const BW_COLOR_GLYPHS = [
+  "○","●","△","▲","□","■","◇","◆","×","+",
+  "✕","✦","☆","★","◐","◑","∞","¶","§","Δ",
+  "Ω","Ψ","Φ","≈","∴","⊕","⊗","⊙","◧","◨",
+];
+
+export function buildBwColorGlyphMap(
+  grid: (string | null)[][],
+  bg: string | undefined,
+): Map<string, string> {
+  const map = new Map<string, string>();
+  let i = 0;
+  for (const row of grid) {
+    if (!row) continue;
+    for (const v of row) {
+      if (!v || v === bg) continue;
+      if (map.has(v)) continue;
+      if (i >= BW_COLOR_GLYPHS.length) continue;
+      map.set(v, BW_COLOR_GLYPHS[i++]);
+    }
+  }
+  return map;
 }
 
 const DEFAULT_CELL_PX = 40;

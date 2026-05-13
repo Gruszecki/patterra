@@ -45,8 +45,8 @@ export const STITCH_SYMBOLS: StitchSymbol[] = [
   { id: "yo", label: "yo", name: "Yarn over", glyph: "○" },
   { id: "k2tog", label: "k2tog", name: "K2 together", glyph: "⋋", draw: "k2tog" },
   { id: "ssk", label: "ssk", name: "Slip slip knit", glyph: "⋌", draw: "ssk" },
-  { id: "cxf", label: "CXF", name: "Cable, hold front (auto-merges adjacent cells)", glyph: "CXF", draw: "cxf" },
-  { id: "cxb", label: "CXB", name: "Cable, hold back (auto-merges adjacent cells)", glyph: "CXB", draw: "cxb" },
+  { id: "cxf", label: "CXF", name: "Cable, hold front", glyph: "CXF", draw: "cxf" },
+  { id: "cxb", label: "CXB", name: "Cable, hold back", glyph: "CXB", draw: "cxb" },
 ];
 
 // Extended library of standard knitting chart symbols. Users can add any of
@@ -102,8 +102,8 @@ export const SYMBOL_LIBRARY: SymbolLibraryGroup[] = [
     id: "cables",
     name: "Cables (multi-stitch)",
     symbols: [
-      { id: "cxf", label: "CXF", name: "Cable, hold front (auto-merges adjacent cells)", glyph: "CXF", draw: "cxf" },
-      { id: "cxb", label: "CXB", name: "Cable, hold back (auto-merges adjacent cells)", glyph: "CXB", draw: "cxb" },
+      { id: "cxf", label: "CXF", name: "Cable, hold front", glyph: "CXF", draw: "cxf" },
+      { id: "cxb", label: "CXB", name: "Cable, hold back", glyph: "CXB", draw: "cxb" },
     ],
   },
   {

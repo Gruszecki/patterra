@@ -176,6 +176,7 @@ function Index() {
     includeSegmentCounts: false,
     includeStitchCountsPage: true,
     includeLegend: false,
+    bwPrint: false,
   });
   const [symbolDescriptions, setSymbolDescriptions] = useState<Record<string, string>>({});
 

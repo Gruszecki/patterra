@@ -246,6 +246,29 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
     }
   }
 
+  // B&W color overlay: draw an assigned glyph in each colored cell that has
+  // no pattern symbol of its own.
+  if (bwMap && bwMap.size > 0) {
+    const bwFont = Math.max(8, Math.min(cellW, cellH) * 0.7);
+    ctx.font = `${bwFont}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#111111";
+    for (let r = 0; r < rows; r++) {
+      const grow = grid[r];
+      const srow = symbols[r];
+      if (!grow) continue;
+      for (let c = 0; c < cols; c++) {
+        const v = grow[c];
+        if (!v || v === emptyFill) continue;
+        if (srow && srow[c]) continue;
+        const glyph = bwMap.get(v);
+        if (!glyph) continue;
+        ctx.fillText(glyph, chartX + c * cellW + cellW / 2, chartY + r * cellH + cellH / 2);
+      }
+    }
+  }
+
   // Guidelines.
   if (includeGuidelines) {
     for (const g of guidelines) {

@@ -93,6 +93,12 @@ export function AdvancedSettingsSidebar({
             checked={exportSettings.includeLegend}
             onChange={(v) => setOpt("includeLegend", v)}
           />
+          <ToggleRow
+            label="Replace colors with symbols (B&W printing)"
+            hint="Each color gets a unique symbol; cells render without color fills."
+            checked={exportSettings.bwPrint}
+            onChange={(v) => setOpt("bwPrint", v)}
+          />
         </div>
 
         <div className="mt-4 border-t border-border/50 pt-3">

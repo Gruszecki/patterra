@@ -50,15 +50,40 @@ import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 
 export const Route = createFileRoute("/")({
   component: Index,
-  head: () => ({
-    meta: [
-      { title: "Patterra" },
-      {
-        name: "description",
-        content: "Design cozy, beautiful knitting patterns in a warm, handmade-inspired studio.",
-      },
-    ],
-  }),
+  head: () => {
+    const title = "Knitting Chart Maker — Free Online Chart Generator | Patterra";
+    const description =
+      "Free knitting chart maker for colorwork, fair isle, and intarsia. Design knitting charts online with custom symbols, yarn colors, and export to PDF.";
+    const url = "https://patterra.app/";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: "Patterra Knitting Chart Maker",
+            applicationCategory: "DesignApplication",
+            operatingSystem: "Web",
+            url,
+            description,
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          }),
+        },
+      ],
+    };
+  },
 });
 
 const DEFAULT_CONFIG: CanvasConfig = {
@@ -962,6 +987,21 @@ function Index() {
 
   return (
     <div className="relative flex h-screen flex-col">
+      <section className="sr-only" aria-label="About Patterra">
+        <h1>Knitting Chart Maker</h1>
+        <p>
+          Patterra is a free online knitting chart maker for designing colorwork,
+          fair isle, intarsia, and stranded knitting patterns. Create custom
+          knitting charts with yarn colors and stitch symbols, preview your
+          design on a true-gauge grid, and export print-ready PDFs.
+        </p>
+        <h2>Design knitting charts online</h2>
+        <p>
+          Build charts of any size, paint with your own yarn palette, drop in
+          stitch symbols, and share or print your finished pattern — all in your
+          browser, with no download required.
+        </p>
+      </section>
       <PaymentTestModeBanner />
       <TopBar
         onUndo={undo}

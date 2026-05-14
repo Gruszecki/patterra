@@ -987,6 +987,21 @@ function Index() {
 
   return (
     <div className="relative flex h-screen flex-col">
+      <section className="sr-only" aria-label="About Patterra">
+        <h1>Knitting Chart Maker</h1>
+        <p>
+          Patterra is a free online knitting chart maker for designing colorwork,
+          fair isle, intarsia, and stranded knitting patterns. Create custom
+          knitting charts with yarn colors and stitch symbols, preview your
+          design on a true-gauge grid, and export print-ready PDFs.
+        </p>
+        <h2>Design knitting charts online</h2>
+        <p>
+          Build charts of any size, paint with your own yarn palette, drop in
+          stitch symbols, and share or print your finished pattern — all in your
+          browser, with no download required.
+        </p>
+      </section>
       <PaymentTestModeBanner />
       <TopBar
         onUndo={undo}

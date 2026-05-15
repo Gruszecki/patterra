@@ -1175,6 +1175,7 @@ function Index() {
         segmentSide={segmentSide}
         exportSettings={exportSettings}
         symbolDescriptions={symbolDescriptions}
+        colorNames={colorNames}
       />
       <Dialog open={confirmNewOpen} onOpenChange={setConfirmNewOpen}>
         <DialogContent>

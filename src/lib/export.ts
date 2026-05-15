@@ -975,7 +975,7 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
       const colW = 140;
       const perRow = Math.max(1, Math.floor((pageW - margin * 2) / colW));
       const bwMap = opts.bwPrint
-        ? buildBwColorGlyphMap(opts.grid, opts.config.backgroundColor)
+        ? buildBwColorGlyphMap(opts.grid, opts.config.backgroundColor, collectUsedSymbolGlyphs(opts.symbols))
         : null;
       let i = 0;
       for (const c of usedColors) {

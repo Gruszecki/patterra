@@ -63,7 +63,7 @@ export function ExportDialog({
     includeRowColLabels: true,
     includeGuidelines: true,
     includeSegmentCounts: exportSettings.includeSegmentCounts && segmentMode !== "off",
-    includeLegend: exportSettings.includeLegend,
+    includeLegend: exportSettings.includeLegend || exportSettings.bwPrint,
     includeGauge: true,
     includeStitchCountsPage: exportSettings.includeStitchCountsPage,
     bwPrint: exportSettings.bwPrint,

@@ -1,6 +1,8 @@
-import { Settings2, FileDown } from "lucide-react";
+import { useState } from "react";
+import { Settings2, FileDown, ChevronDown } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getSymbol, isCustomSymbol, customSymbolText } from "@/lib/symbols";
 import { useI18n } from "@/hooks/use-i18n";
 import type { SegmentCountMode } from "@/lib/segments";
@@ -14,11 +16,14 @@ export interface ExportSettings {
 
 interface Props {
   symbols: (string | null)[][];
+  grid: (string | null)[][];
   segmentMode: SegmentCountMode;
   exportSettings: ExportSettings;
   onExportSettingsChange: (next: ExportSettings) => void;
   symbolDescriptions: Record<string, string>;
   onSymbolDescriptionsChange: (next: Record<string, string>) => void;
+  colorNames: Record<string, string>;
+  onColorNamesChange: (next: Record<string, string>) => void;
 }
 
 function collectUsedSymbolIds(symbols: (string | null)[][]): string[] {
@@ -36,16 +41,36 @@ function collectUsedSymbolIds(symbols: (string | null)[][]): string[] {
   return out;
 }
 
+function collectUsedColors(grid: (string | null)[][]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const row of grid) {
+    for (const c of row) {
+      if (!c) continue;
+      const key = c.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(key);
+    }
+  }
+  return out;
+}
+
 export function AdvancedSettingsSidebar({
   symbols,
+  grid,
   segmentMode,
   exportSettings,
   onExportSettingsChange,
   symbolDescriptions,
   onSymbolDescriptionsChange,
+  colorNames,
+  onColorNamesChange,
 }: Props) {
   const { t } = useI18n();
+  const [open, setOpen] = useState(false);
   const usedIds = collectUsedSymbolIds(symbols);
+  const usedColors = collectUsedColors(grid);
 
   const setOpt = <K extends keyof ExportSettings>(key: K, value: ExportSettings[K]) =>
     onExportSettingsChange({ ...exportSettings, [key]: value });
@@ -57,89 +82,140 @@ export function AdvancedSettingsSidebar({
     onSymbolDescriptionsChange(next);
   };
 
+  const setColorName = (hex: string, value: string) => {
+    const next = { ...colorNames };
+    const key = hex.toLowerCase();
+    if (value.trim()) next[key] = value;
+    else delete next[key];
+    onColorNamesChange(next);
+  };
+
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-l border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
-      <div>
-        <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-          <Settings2 className="h-4 w-4" />
-          Advanced
-        </h2>
-        <p className="mt-1 text-xs text-muted-foreground/80">
-          More controls for your pattern.
-        </p>
-      </div>
-
-      <section className="rounded-2xl border border-border/60 bg-card/60 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
-        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <FileDown className="h-4 w-4 text-primary" />
-          Export options
-        </div>
-
-        <div className="mt-3 flex flex-col gap-2.5">
-          <ToggleRow
-            label={t.export.segmentCounts}
-            checked={exportSettings.includeSegmentCounts}
-            disabled={segmentMode === "off"}
-            hint={segmentMode === "off" ? t.export.enableInSidebar : undefined}
-            onChange={(v) => setOpt("includeSegmentCounts", v)}
-          />
-          <ToggleRow
-            label={t.export.stitchCountsPage}
-            checked={exportSettings.includeStitchCountsPage}
-            onChange={(v) => setOpt("includeStitchCountsPage", v)}
-          />
-          <ToggleRow
-            label="Symbols & colors legend"
-            checked={exportSettings.includeLegend}
-            onChange={(v) => setOpt("includeLegend", v)}
-          />
-          <ToggleRow
-            label="Replace colors with symbols (B&W printing)"
-            hint="Each color gets a unique symbol; cells render without color fills."
-            checked={exportSettings.bwPrint}
-            onChange={(v) => setOpt("bwPrint", v)}
-          />
-        </div>
-
-        <div className="mt-4 border-t border-border/50 pt-3">
-          <div className="text-xs font-medium text-foreground">Symbol descriptions</div>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Appear next to each symbol in the legend.
-          </p>
-          {usedIds.length === 0 ? (
-            <p className="mt-3 rounded-lg border border-dashed border-border/50 bg-background/40 p-2 text-[11px] text-muted-foreground">
-              No symbols used in the pattern yet.
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <CollapsibleTrigger className="group flex w-full items-center justify-between text-left">
+          <div>
+            <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+              <Settings2 className="h-4 w-4" />
+              Advanced
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground/80">
+              More controls for your pattern.
             </p>
-          ) : (
-            <ul className="mt-3 space-y-2">
-              {usedIds.map((id) => {
-                const sym = getSymbol(id);
-                const label = isCustomSymbol(id)
-                  ? customSymbolText(id) || "Custom"
-                  : sym?.label ?? id;
-                const name = isCustomSymbol(id)
-                  ? "Custom symbol"
-                  : sym?.name ?? "";
-                return (
-                  <li key={id} className="rounded-lg border border-border/50 bg-background/50 p-2">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-foreground">{label}</span>
-                      <span className="truncate text-[10px] text-muted-foreground">{name}</span>
-                    </div>
-                    <Input
-                      value={symbolDescriptions[id] ?? ""}
-                      onChange={(e) => setDesc(id, e.target.value)}
-                      placeholder="Description (e.g. knit through back loop)"
-                      className="mt-1.5 h-7 text-xs"
-                      disabled={!exportSettings.includeLegend}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </section>
+          </div>
+          <ChevronDown
+            className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          />
+        </CollapsibleTrigger>
+
+        <CollapsibleContent className="mt-4">
+          <section className="rounded-2xl border border-border/60 bg-card/60 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <FileDown className="h-4 w-4 text-primary" />
+              Export options
+            </div>
+
+            <div className="mt-3 flex flex-col gap-2.5">
+              <ToggleRow
+                label={t.export.segmentCounts}
+                checked={exportSettings.includeSegmentCounts}
+                disabled={segmentMode === "off"}
+                hint={segmentMode === "off" ? t.export.enableInSidebar : undefined}
+                onChange={(v) => setOpt("includeSegmentCounts", v)}
+              />
+              <ToggleRow
+                label={t.export.stitchCountsPage}
+                checked={exportSettings.includeStitchCountsPage}
+                onChange={(v) => setOpt("includeStitchCountsPage", v)}
+              />
+              <ToggleRow
+                label="Symbols & colors legend"
+                checked={exportSettings.includeLegend}
+                onChange={(v) => setOpt("includeLegend", v)}
+              />
+              <ToggleRow
+                label="Replace colors with symbols (B&W printing)"
+                hint="Each color gets a unique symbol; cells render without color fills."
+                checked={exportSettings.bwPrint}
+                onChange={(v) => setOpt("bwPrint", v)}
+              />
+            </div>
+
+            <div className="mt-4 border-t border-border/50 pt-3">
+              <div className="text-xs font-medium text-foreground">Color names</div>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                Used in the legend instead of the hex value.
+              </p>
+              {usedColors.length === 0 ? (
+                <p className="mt-3 rounded-lg border border-dashed border-border/50 bg-background/40 p-2 text-[11px] text-muted-foreground">
+                  No colors used in the pattern yet.
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {usedColors.map((hex) => (
+                    <li key={hex} className="flex items-center gap-2 rounded-lg border border-border/50 bg-background/50 p-2">
+                      <span
+                        className="h-5 w-5 shrink-0 rounded-full border border-border/60"
+                        style={{ background: hex }}
+                        aria-hidden
+                      />
+                      <span className="font-mono text-[10px] uppercase text-muted-foreground w-16 shrink-0">
+                        {hex}
+                      </span>
+                      <Input
+                        value={colorNames[hex] ?? ""}
+                        onChange={(e) => setColorName(hex, e.target.value)}
+                        placeholder="Name (e.g. cream)"
+                        className="h-7 text-xs"
+                        disabled={!exportSettings.includeLegend && !exportSettings.bwPrint}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="mt-4 border-t border-border/50 pt-3">
+              <div className="text-xs font-medium text-foreground">Symbol descriptions</div>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                Appear next to each symbol in the legend.
+              </p>
+              {usedIds.length === 0 ? (
+                <p className="mt-3 rounded-lg border border-dashed border-border/50 bg-background/40 p-2 text-[11px] text-muted-foreground">
+                  No symbols used in the pattern yet.
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {usedIds.map((id) => {
+                    const sym = getSymbol(id);
+                    const label = isCustomSymbol(id)
+                      ? customSymbolText(id) || "Custom"
+                      : sym?.label ?? id;
+                    const name = isCustomSymbol(id)
+                      ? "Custom symbol"
+                      : sym?.name ?? "";
+                    return (
+                      <li key={id} className="rounded-lg border border-border/50 bg-background/50 p-2">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="font-mono text-xs font-bold text-foreground">{label}</span>
+                          <span className="truncate text-[10px] text-muted-foreground">{name}</span>
+                        </div>
+                        <Input
+                          value={symbolDescriptions[id] ?? ""}
+                          onChange={(e) => setDesc(id, e.target.value)}
+                          placeholder="Description (e.g. knit through back loop)"
+                          className="mt-1.5 h-7 text-xs"
+                          disabled={!exportSettings.includeLegend}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </section>
+        </CollapsibleContent>
+      </Collapsible>
     </aside>
   );
 }

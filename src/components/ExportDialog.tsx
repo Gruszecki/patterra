@@ -68,6 +68,7 @@ export function ExportDialog({
     includeStitchCountsPage: exportSettings.includeStitchCountsPage,
     bwPrint: exportSettings.bwPrint,
     symbolDescriptions,
+    colorNames,
     segmentMode,
     segmentSide,
   });

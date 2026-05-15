@@ -31,6 +31,7 @@ interface Props {
   segmentSide: SegmentSide;
   exportSettings: ExportSettings;
   symbolDescriptions: Record<string, string>;
+  colorNames: Record<string, string>;
 }
 
 export function ExportDialog({
@@ -45,6 +46,7 @@ export function ExportDialog({
   segmentSide,
   exportSettings,
   symbolDescriptions,
+  colorNames,
 }: Props) {
   const { t } = useI18n();
   const [name, setName] = useState(defaultName || "");
@@ -66,6 +68,7 @@ export function ExportDialog({
     includeStitchCountsPage: exportSettings.includeStitchCountsPage,
     bwPrint: exportSettings.bwPrint,
     symbolDescriptions,
+    colorNames,
     segmentMode,
     segmentSide,
   });

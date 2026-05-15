@@ -204,6 +204,7 @@ function Index() {
     bwPrint: false,
   });
   const [symbolDescriptions, setSymbolDescriptions] = useState<Record<string, string>>({});
+  const [colorNames, setColorNames] = useState<Record<string, string>>({});
 
   // Keep segment-counts export option in sync with the canvas-level segment mode.
   useEffect(() => {
@@ -1113,11 +1114,14 @@ function Index() {
         />
         <AdvancedSettingsSidebar
           symbols={symbols}
+          grid={grid}
           segmentMode={segmentMode}
           exportSettings={exportSettings}
           onExportSettingsChange={setExportSettings}
           symbolDescriptions={symbolDescriptions}
           onSymbolDescriptionsChange={setSymbolDescriptions}
+          colorNames={colorNames}
+          onColorNamesChange={setColorNames}
         />
       </div>
       <PatternsDialog
@@ -1171,6 +1175,7 @@ function Index() {
         segmentSide={segmentSide}
         exportSettings={exportSettings}
         symbolDescriptions={symbolDescriptions}
+        colorNames={colorNames}
       />
       <Dialog open={confirmNewOpen} onOpenChange={setConfirmNewOpen}>
         <DialogContent>

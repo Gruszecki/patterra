@@ -28,6 +28,8 @@ export interface ExportOptions {
   includeStitchCountsPage?: boolean;
   /** Optional per-symbol-id descriptions appended next to the legend entry. */
   symbolDescriptions?: Record<string, string>;
+  /** Optional user-provided names for each color hex (lowercase key). Replaces the hex in legend. */
+  colorNames?: Record<string, string>;
   segmentMode: SegmentCountMode;
   segmentSide: SegmentSide;
   // Target cell size in pixels for the offscreen render.
@@ -984,7 +986,8 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
           pdf.rect(x, yy, sw, sw, "FD");
         }
         pdf.setTextColor(40);
-        pdf.text(c.toUpperCase(), x + sw + gap, yy + sw - 3);
+        const cn = opts.colorNames?.[c.toLowerCase()]?.trim();
+        pdf.text(cn || c.toUpperCase(), x + sw + gap, yy + sw - 3);
         i++;
       }
       y += Math.ceil(usedColors.length / perRow) * (sw + 4) + 10;

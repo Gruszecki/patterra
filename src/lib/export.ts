@@ -45,19 +45,39 @@ const BW_COLOR_GLYPHS = [
   "Ω","Ψ","Φ","≈","∴","⊕","⊗","⊙","◧","◨",
 ];
 
+export function collectUsedSymbolGlyphs(
+  symbols: (string | null)[][] | undefined,
+): Set<string> {
+  const used = new Set<string>();
+  if (!symbols) return used;
+  for (const row of symbols) {
+    if (!row) continue;
+    for (const id of row) {
+      if (!id || id === "empty") continue;
+      const sym = getSymbol(id);
+      if (sym?.glyph) used.add(sym.glyph);
+    }
+  }
+  return used;
+}
+
 export function buildBwColorGlyphMap(
   grid: (string | null)[][],
   bg: string | undefined,
+  reservedGlyphs?: Set<string>,
 ): Map<string, string> {
   const map = new Map<string, string>();
+  const pool = reservedGlyphs && reservedGlyphs.size > 0
+    ? BW_COLOR_GLYPHS.filter((g) => !reservedGlyphs.has(g))
+    : BW_COLOR_GLYPHS;
   let i = 0;
   for (const row of grid) {
     if (!row) continue;
     for (const v of row) {
       if (!v || v === bg) continue;
       if (map.has(v)) continue;
-      if (i >= BW_COLOR_GLYPHS.length) continue;
-      map.set(v, BW_COLOR_GLYPHS[i++]);
+      if (i >= pool.length) continue;
+      map.set(v, pool[i++]);
     }
   }
   return map;
@@ -158,7 +178,7 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
       }
     }
   }
-  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill) : null;
+  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill, collectUsedSymbolGlyphs(symbols)) : null;
 
   // Grid lines (high contrast for print).
   ctx.strokeStyle = "rgba(0,0,0,0.45)";
@@ -514,7 +534,7 @@ function renderTilePage(
       }
     }
   }
-  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill) : null;
+  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill, collectUsedSymbolGlyphs(symbols)) : null;
 
   // Grid lines.
   ctx.strokeStyle = "rgba(0,0,0,0.45)";
@@ -955,7 +975,7 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
       const colW = 140;
       const perRow = Math.max(1, Math.floor((pageW - margin * 2) / colW));
       const bwMap = opts.bwPrint
-        ? buildBwColorGlyphMap(opts.grid, opts.config.backgroundColor)
+        ? buildBwColorGlyphMap(opts.grid, opts.config.backgroundColor, collectUsedSymbolGlyphs(opts.symbols))
         : null;
       let i = 0;
       for (const c of usedColors) {

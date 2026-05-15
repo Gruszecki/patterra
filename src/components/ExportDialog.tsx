@@ -46,6 +46,7 @@ export function ExportDialog({
   segmentSide,
   exportSettings,
   symbolDescriptions,
+  colorNames,
 }: Props) {
   const { t } = useI18n();
   const [name, setName] = useState(defaultName || "");

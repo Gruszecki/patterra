@@ -1,26 +1,21 @@
 ## Goal
-When a palette color is edited (via the small color picker in the palette edit mode), every cell on the canvas currently painted with that swatch should update live to the new color.
+Allow non-premium users to save up to 3 patterns (currently 1).
 
-## Current behavior
-- `usePalette.updateColor(index, newHex)` updates only the palette array.
-- The canvas grid (`state.colors`) stores literal hex strings per cell. Cells painted with the old hex stay the old hex after a palette edit, so the canvas doesn't reflect the change.
-- `selectedColor` also still references the old hex.
+## Changes
 
-## Change
-In `src/routes/index.tsx`, wrap `paletteApi` before passing it to `ToolsSidebar` so `updateColor` also remaps the canvas:
+1. **Database trigger** (`enforce_pattern_save_limit`)
+   - Change `IF editable_count >= 1` to `>= 3`.
+   - Update error message: `FREE_LIMIT: Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.`
+   - Apply via migration.
 
-1. Read the old hex via `paletteApi.palette[index]`.
-2. Normalize the new hex; if invalid or unchanged, no-op.
-3. Call `paletteApi.updateColor(index, newHex)` (palette array).
-4. Update `state.colors` via `history.setWithoutHistory`: replace every cell equal (case-insensitive) to `oldHex` with `newHex`. Use `setWithoutHistory` so dragging the OS color picker doesn't spam undo history (the picker's `onChange` fires continuously). Symbols, guidelines, selection untouched.
-5. If `selectedColor` equals `oldHex`, update it to `newHex`.
-6. Background color is independent of the palette — leave `config.backgroundColor` alone.
+2. **`apply_subscription_change` function**
+   - Already unlocks the 3 most recent on downgrade — no change needed (already aligned).
 
-No changes needed to `YarnPalette`, `usePalette`, or export logic.
+3. **Client copy** (`src/components/PatternsDialog.tsx`)
+   - Update both `onUpgrade` reasons and the inline banner text from "1 saved pattern" → "3 saved patterns".
+   - Update the gating checks: `editable >= 1` → `editable >= 3` (in `handleSave` and `handleSaveAsNew`).
 
-## Files
-- `src/routes/index.tsx` — wrap `paletteApi.updateColor`, pass wrapped object to `ToolsSidebar`.
+4. **`src/lib/patterns.ts`**
+   - Update `FREE_LIMIT` translated error message to "3 saved patterns".
 
-## Notes
-- Using `setWithoutHistory` matches the existing pattern for in-progress strokes; the final committed state already includes the remap, so undo will jump back to the pre-edit grid+palette together, which is the expected behavior.
-- The same hex could appear in two palette slots only briefly during typing in the hex input; `updateColor` already rejects duplicates, so the remap path is safe.
+No schema/column changes; trigger logic + user-facing strings only.

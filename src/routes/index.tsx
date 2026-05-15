@@ -204,6 +204,7 @@ function Index() {
     bwPrint: false,
   });
   const [symbolDescriptions, setSymbolDescriptions] = useState<Record<string, string>>({});
+  const [colorNames, setColorNames] = useState<Record<string, string>>({});
 
   // Keep segment-counts export option in sync with the canvas-level segment mode.
   useEffect(() => {

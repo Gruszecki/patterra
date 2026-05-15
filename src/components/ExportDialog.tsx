@@ -31,6 +31,7 @@ interface Props {
   segmentSide: SegmentSide;
   exportSettings: ExportSettings;
   symbolDescriptions: Record<string, string>;
+  colorNames: Record<string, string>;
 }
 
 export function ExportDialog({

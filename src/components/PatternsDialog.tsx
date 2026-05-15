@@ -135,8 +135,8 @@ export function PatternsDialog({
         }
       } else {
         const editable = patterns.filter((p) => p.isEditable !== false).length;
-        if (editable >= 1) {
-          onUpgrade?.("Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.");
+        if (editable >= 3) {
+          onUpgrade?.("Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.");
           return;
         }
       }
@@ -163,8 +163,8 @@ export function PatternsDialog({
     const trimmed = name.trim() || t.patterns.untitled;
     if (!isPremium) {
       const editable = patterns.filter((p) => p.isEditable !== false).length;
-      if (editable >= 1) {
-        onUpgrade?.("Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.");
+      if (editable >= 3) {
+        onUpgrade?.("Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.");
         return;
       }
     }
@@ -237,14 +237,14 @@ export function PatternsDialog({
                 type="button"
                 onClick={() =>
                   onUpgrade?.(
-                    "Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves.",
+                    "Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.",
                   )
                 }
                 className="flex w-full items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-left text-xs text-foreground transition-colors hover:bg-primary/10"
               >
                 <Sparkles className="h-4 w-4 text-primary" />
                 <span className="flex-1">
-                  Free plan: 1 saved pattern. <span className="font-medium">Upgrade to Premium</span> for unlimited saves.
+                  Free plan: 3 saved patterns. <span className="font-medium">Upgrade to Premium</span> for unlimited saves.
                 </span>
               </button>
             )}

@@ -61,7 +61,7 @@ export async function savePattern(input: {
 
   const translateError = (msg: string): Error => {
     if (msg.includes("FREE_LIMIT")) {
-      return Object.assign(new Error("Free plan allows 1 saved pattern. Upgrade to Premium for unlimited saves."), { code: "FREE_LIMIT" });
+      return Object.assign(new Error("Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves."), { code: "FREE_LIMIT" });
     }
     if (msg.includes("PATTERN_LOCKED")) {
       return Object.assign(new Error("This pattern is read-only on the Free plan."), { code: "PATTERN_LOCKED" });

@@ -28,6 +28,8 @@ export interface ExportOptions {
   includeStitchCountsPage?: boolean;
   /** Optional per-symbol-id descriptions appended next to the legend entry. */
   symbolDescriptions?: Record<string, string>;
+  /** Optional user-provided names for each color hex (lowercase key). Replaces the hex in legend. */
+  colorNames?: Record<string, string>;
   segmentMode: SegmentCountMode;
   segmentSide: SegmentSide;
   // Target cell size in pixels for the offscreen render.

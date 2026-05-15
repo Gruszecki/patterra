@@ -137,7 +137,14 @@ export function AdvancedSettingsSidebar({
                 label="Replace colors with symbols (B&W printing)"
                 hint="Each color gets a unique symbol; cells render without color fills."
                 checked={exportSettings.bwPrint}
-                onChange={(v) => setOpt("bwPrint", v)}
+                onChange={(v) =>
+                  onExportSettingsChange({
+                    ...exportSettings,
+                    bwPrint: v,
+                    // Legend is essential when colors are replaced by symbols.
+                    includeLegend: v ? true : exportSettings.includeLegend,
+                  })
+                }
               />
             </div>
 

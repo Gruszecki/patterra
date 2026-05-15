@@ -534,7 +534,7 @@ function renderTilePage(
       }
     }
   }
-  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill) : null;
+  const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill, collectUsedSymbolGlyphs(symbols)) : null;
 
   // Grid lines.
   ctx.strokeStyle = "rgba(0,0,0,0.45)";

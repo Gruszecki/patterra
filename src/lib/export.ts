@@ -1150,6 +1150,10 @@ function renderStitchCountsPage(
   y += 14;
   pdf.setTextColor(0);
 
+  const bwMap = opts.bwPrint
+    ? buildBwColorGlyphMap(grid, config.backgroundColor, collectUsedSymbolGlyphs(opts.symbols))
+    : null;
+
   const lineH = 16;
   const swatch = 9;
   // Measure widest "Row N" label so swatches never overlap row numbers.

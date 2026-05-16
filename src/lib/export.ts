@@ -1009,7 +1009,7 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         pdf.text(lines, x + sw + gap, y + sw - 3);
         y += rowH + rowGap;
       }
-      y += 6;
+      y += 18;
       pdf.setTextColor(0);
     }
 

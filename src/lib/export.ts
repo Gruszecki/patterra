@@ -972,45 +972,42 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
       y += 12;
       const sw = 14;
       const gap = 6;
-      const colW = 140;
-      const perRow = Math.max(1, Math.floor((pageW - margin * 2) / colW));
+      const lineH = 12;
+      const rowGap = 4;
+      const textMaxW = Math.max(20, pageW - margin * 2 - sw - gap);
       const bwMap = opts.bwPrint
         ? buildBwColorGlyphMap(opts.grid, opts.config.backgroundColor, collectUsedSymbolGlyphs(opts.symbols))
         : null;
-      let i = 0;
       for (const c of usedColors) {
-        const col = i % perRow;
-        const row = Math.floor(i / perRow);
-        const x = margin + col * colW;
-        const yy = y + row * (sw + 4);
-        if (yy + sw > pageH - margin) {
+        const cn = opts.colorNames?.[c.toLowerCase()]?.trim();
+        const label = cn || c.toUpperCase();
+        const lines = pdf.splitTextToSize(label, textMaxW) as string[];
+        const rowH = Math.max(sw, lines.length * lineH);
+        if (y + rowH > pageH - margin) {
           pdf.addPage();
           y = margin;
-          i = 0;
-          continue;
         }
+        const x = margin;
         if (opts.bwPrint) {
-          // Outlined box with the assigned glyph centered inside.
           pdf.setFillColor(255, 255, 255);
           pdf.setDrawColor(120);
-          pdf.rect(x, yy, sw, sw, "FD");
+          pdf.rect(x, y, sw, sw, "FD");
           const glyph = bwMap?.get(c) ?? "";
           if (glyph) {
             pdf.setTextColor(0);
-            pdf.text(glyph, x + sw / 2, yy + sw - 3, { align: "center" });
+            pdf.text(glyph, x + sw / 2, y + sw - 3, { align: "center" });
           }
         } else {
           const rgb = hexToRgb(c) ?? { r: 200, g: 200, b: 200 };
           pdf.setFillColor(rgb.r, rgb.g, rgb.b);
           pdf.setDrawColor(120);
-          pdf.rect(x, yy, sw, sw, "FD");
+          pdf.rect(x, y, sw, sw, "FD");
         }
         pdf.setTextColor(40);
-        const cn = opts.colorNames?.[c.toLowerCase()]?.trim();
-        pdf.text(cn || c.toUpperCase(), x + sw + gap, yy + sw - 3);
-        i++;
+        pdf.text(lines, x + sw + gap, y + sw - 3);
+        y += rowH + rowGap;
       }
-      y += Math.ceil(usedColors.length / perRow) * (sw + 4) + 10;
+      y += 6;
       pdf.setTextColor(0);
     }
 

@@ -1150,6 +1150,10 @@ function renderStitchCountsPage(
   y += 14;
   pdf.setTextColor(0);
 
+  const bwMap = opts.bwPrint
+    ? buildBwColorGlyphMap(grid, config.backgroundColor, collectUsedSymbolGlyphs(opts.symbols))
+    : null;
+
   const lineH = 16;
   const swatch = 9;
   // Measure widest "Row N" label so swatches never overlap row numbers.
@@ -1199,10 +1203,17 @@ function renderStitchCountsPage(
         }
         x = innerX;
       }
-      const rgb = hexToRgb(s.value || config.backgroundColor || "#ffffff") ?? { r: 230, g: 230, b: 230 };
-      pdf.setFillColor(rgb.r, rgb.g, rgb.b);
-      pdf.setDrawColor(120);
-      pdf.rect(x, y + 1, swatch, swatch, "FD");
+      if (bwMap) {
+        const glyph = bwMap.get(s.value || "") || "·";
+        pdf.setTextColor(0);
+        const gw = pdf.getTextWidth(glyph);
+        pdf.text(glyph, x + (swatch - gw) / 2, y + swatch);
+      } else {
+        const rgb = hexToRgb(s.value || config.backgroundColor || "#ffffff") ?? { r: 230, g: 230, b: 230 };
+        pdf.setFillColor(rgb.r, rgb.g, rgb.b);
+        pdf.setDrawColor(120);
+        pdf.rect(x, y + 1, swatch, swatch, "FD");
+      }
       pdf.setFillColor(0, 0, 0);
       pdf.setTextColor(0);
       pdf.text(num, x + swatch + 3, y + swatch);

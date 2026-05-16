@@ -968,8 +968,10 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
     pdf.setFontSize(10);
 
     if (usedColors.length > 0) {
+      pdf.setFont(PDF_FONT_NAME, "bold");
       pdf.text(opts.bwPrint ? "Colors (symbols)" : "Colors", margin, y);
       y += 12;
+      pdf.setFont(PDF_FONT_NAME, "normal");
       const sw = 14;
       const gap = 6;
       const lineH = 12;
@@ -1007,7 +1009,7 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         pdf.text(lines, x + sw + gap, y + sw - 3);
         y += rowH + rowGap;
       }
-      y += 6;
+      y += 18;
       pdf.setTextColor(0);
     }
 

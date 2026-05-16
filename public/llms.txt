@@ -1,0 +1,7 @@
+# Patterra
+
+> Patterra is a knitting chart maker for designing and organizing knitting patterns with ease.
+
+## Pages
+
+- [Home](/): Design knitting charts, manage palettes, symbols, and export patterns.

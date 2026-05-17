@@ -19,6 +19,7 @@ interface Props {
 
   // Sizes
   baseConfig: CanvasConfig;
+  onUpdateBaseGauge: (patch: Partial<Pick<CanvasConfig, "stitchGauge" | "rowGauge">>) => void;
   sizes: GradingSize[];
   activeSizeId: string | null;
   previewCounts: { cols: number; rows: number } | null;

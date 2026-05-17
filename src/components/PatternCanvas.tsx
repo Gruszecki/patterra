@@ -1545,6 +1545,29 @@ export function PatternCanvas({
               />
             )}
 
+            {gradingRegions && gradingRegions.length > 0 &&
+              gradingRegions.map((rg) => {
+                const style = REGION_TYPE_STYLE[rg.type];
+                return (
+                  <div
+                    key={rg.id}
+                    className={`pointer-events-none absolute rounded-[3px] border-2 ${style.fill} ${style.border}`}
+                    style={{
+                      left: rg.x * cellW,
+                      top: rg.y * cellH,
+                      width: rg.width * cellW,
+                      height: rg.height * cellH,
+                    }}
+                  >
+                    <span
+                      className={`absolute left-0 top-0 rounded-br-[3px] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide leading-none shadow-sm ${style.label}`}
+                    >
+                      {REGION_TYPE_LABEL[rg.type]}
+                    </span>
+                  </div>
+                );
+              })}
+
             {norm && !pasteMode && (() => {
               const moving = moveOffset != null;
               const dr = moveOffset?.dr ?? 0;

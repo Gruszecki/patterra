@@ -54,6 +54,7 @@ export function GradingSidebar({
   onRemoveRegion,
   onExitGrading,
   baseConfig,
+  onUpdateBaseGauge,
   sizes,
   activeSizeId,
   previewCounts,

@@ -7,7 +7,13 @@ import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/Advan
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
 import { GradingSidebar } from "@/components/GradingSidebar";
-import { createRegionId, type GradingRegion, type GradingRegionType } from "@/lib/grading";
+import {
+  computeAnchorShift,
+  createRegionId,
+  type AnchorAlignment,
+  type GradingRegion,
+  type GradingRegionType,
+} from "@/lib/grading";
 import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
 import { AuthDialog } from "@/components/AuthDialog";

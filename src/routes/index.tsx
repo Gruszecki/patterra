@@ -7,7 +7,15 @@ import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/Advan
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
 import { GradingSidebar } from "@/components/GradingSidebar";
-import { createRegionId, type GradingRegion, type GradingRegionType } from "@/lib/grading";
+import {
+  createRegionId,
+  createSizeId,
+  defaultGradingSizes,
+  type GradingRegion,
+  type GradingRegionType,
+  type GradingSize,
+} from "@/lib/grading";
+import { resampleGrid, targetCounts } from "@/lib/grading-resize";
 import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
 import { AuthDialog } from "@/components/AuthDialog";

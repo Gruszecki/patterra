@@ -231,16 +231,12 @@ function Index() {
   const history = workspace === "grading" ? gradingHistory : mainHistory;
   const state = history.state;
 
-  // Duplicate the main chart into the grading workspace on first activation.
-  // Re-entering grading later keeps the workspace intact; the original chart
-  // on the main tab is never mutated by grading edits.
-  const gradingInitializedRef = useRef(false);
+  // Always duplicate the main chart into the grading workspace on entry,
+  // so grading reflects the latest state of the original chart. The main
+  // tab is never mutated by grading edits.
   const enterGrading = useCallback(() => {
-    if (!gradingInitializedRef.current) {
-      gradingInitializedRef.current = true;
-      setGradingConfig(mainConfig);
-      gradingHistory.reset(mainHistory.state);
-    }
+    setGradingConfig(mainConfig);
+    gradingHistory.reset(mainHistory.state);
     setWorkspace("grading");
   }, [mainConfig, mainHistory.state, gradingHistory]);
 

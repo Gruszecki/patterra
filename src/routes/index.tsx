@@ -334,12 +334,24 @@ function Index() {
     setSelectedGuidelineId(null);
   }, [selectedGuidelineId, history]);
 
-  // Resize grid on config changes without polluting undo history.
+  // Resize grid on config changes as an undoable history step.
   useEffect(() => {
     if (grid.length === config.rows && grid[0]?.length === config.cols) return;
-    history.reset(makeState(config.rows, config.cols, state));
+    history.commit((prev) => makeState(config.rows, config.cols, prev));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.rows, config.cols]);
+
+  // Sync config dimensions back from state when undo/redo restores a
+  // differently-sized grid, so resize is fully revertible.
+  useEffect(() => {
+    const sr = grid.length;
+    const sc = grid[0]?.length ?? 0;
+    if (sr === 0 || sc === 0) return;
+    if (sr !== config.rows || sc !== config.cols) {
+      setConfig((cfg) => ({ ...cfg, rows: sr, cols: sc }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grid]);
 
   // Edge-drag resize that may also shift content (when growing/shrinking from
   // the top or left). dRowOffset/dColOffset describe how existing cells should
@@ -355,11 +367,11 @@ function Index() {
           }),
         );
       setConfig((cfg) => ({ ...cfg, rows: nextRows, cols: nextCols }));
-      history.reset({
-        colors: shift(grid),
-        symbols: shift(symbols),
+      history.commit((prev) => ({
+        colors: shift(prev.colors),
+        symbols: shift(prev.symbols),
         // Translate guidelines along with cells; clip to new bounds.
-        guidelines: guidelines
+        guidelines: prev.guidelines
           .map((g) => ({
             ...g,
             x0: g.x0 + dColOffset,
@@ -379,9 +391,9 @@ function Index() {
               g.y1 <= nextRows,
           ),
         selection: null,
-      });
+      }));
     },
-    [grid, symbols, guidelines, history],
+    [history],
   );
 
   // Track an in-progress brush/eraser stroke so it collapses to one history step.

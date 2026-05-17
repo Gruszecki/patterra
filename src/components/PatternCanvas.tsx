@@ -154,6 +154,7 @@ export function PatternCanvas({
   selectedGuidelineId,
   onGuidelinesChange,
   onSelectGuideline,
+  gradingRegions,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 

@@ -25,7 +25,7 @@ export function WorkspaceTabs({ workspace, onChange }: Props) {
             : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
         }`}
       >
-        <Layers className="h-3.5 w-3.5" />
+        <PenTool className="h-3.5 w-3.5" />
         Chart
       </button>
       <button
@@ -40,7 +40,7 @@ export function WorkspaceTabs({ workspace, onChange }: Props) {
         }`}
         title="Open a duplicate of this chart for sizing variations"
       >
-        <Sparkles className="h-3.5 w-3.5" />
+        <Shirt className="h-3.5 w-3.5" />
         Grading
       </button>
     </div>

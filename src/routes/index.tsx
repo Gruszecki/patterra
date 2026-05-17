@@ -140,7 +140,14 @@ function Index() {
   useEffect(() => () => {
     if (savedFlashTimerRef.current) clearTimeout(savedFlashTimerRef.current);
   }, []);
-  const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
+  // Workspace tabs: "main" is the user's chart, "grading" is a duplicated,
+  // non-destructive workspace for sizing variations. Each workspace has its
+  // own config + undo history; toggling between tabs swaps which one is active.
+  const [workspace, setWorkspace] = useState<WorkspaceTab>("main");
+  const [mainConfig, setMainConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
+  const [gradingConfig, setGradingConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
+  const config = workspace === "grading" ? gradingConfig : mainConfig;
+  const setConfig = workspace === "grading" ? setGradingConfig : setMainConfig;
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
   const [selectedSymbol, setSelectedSymbol] = useState<string>(STITCH_SYMBOLS[0].id);

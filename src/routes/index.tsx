@@ -234,9 +234,15 @@ function Index() {
   // Always duplicate the main chart into the grading workspace on entry,
   // so grading reflects the latest state of the original chart. The main
   // tab is never mutated by grading edits.
+  // Grading regions live alongside the duplicated chart but are stored
+  // separately from pixel layers. They are reset whenever the user re-enters
+  // grading (which re-duplicates from the main chart).
+  const [gradingRegions, setGradingRegions] = useState<GradingRegion[]>([]);
+
   const enterGrading = useCallback(() => {
     setGradingConfig(mainConfig);
     gradingHistory.reset(mainHistory.state);
+    setGradingRegions([]);
     setWorkspace("grading");
   }, [mainConfig, mainHistory.state, gradingHistory]);
 
@@ -247,6 +253,33 @@ function Index() {
     },
     [enterGrading],
   );
+
+  const handleAssignRegion = useCallback(
+    (type: GradingRegionType) => {
+      const sel = gradingHistory.state.selection;
+      if (!sel) return;
+      const r0 = Math.min(sel.r0, sel.r1);
+      const r1 = Math.max(sel.r0, sel.r1);
+      const c0 = Math.min(sel.c0, sel.c1);
+      const c1 = Math.max(sel.c0, sel.c1);
+      setGradingRegions((prev) => [
+        ...prev,
+        {
+          id: createRegionId(),
+          type,
+          x: c0,
+          y: r0,
+          width: c1 - c0 + 1,
+          height: r1 - r0 + 1,
+        },
+      ]);
+    },
+    [gradingHistory.state.selection],
+  );
+
+  const handleRemoveRegion = useCallback((id: string) => {
+    setGradingRegions((prev) => prev.filter((r) => r.id !== id));
+  }, []);
 
   // Wrap palette.updateColor so editing a palette swatch live-recolors every
   // canvas cell painted with the old hex. Uses setWithoutHistory because the

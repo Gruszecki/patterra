@@ -1100,6 +1100,7 @@ function Index() {
           }
         }}
       />
+      <WorkspaceTabs workspace={workspace} onChange={handleWorkspaceChange} />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar
           config={config}
@@ -1121,54 +1122,70 @@ function Index() {
           segmentSide={segmentSide}
           onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
         />
-        <PatternCanvas
-          config={config}
-          onResize={handleCanvasResize}
-          grid={grid}
-          symbols={symbols}
-          tool={tool}
-          mode={mode}
-          selectedColor={selectedColor}
-          onCellInteract={handleCellInteract}
-          selection={selection}
-          onSelectionChange={setSelection}
-          onBeginSelectionStep={beginSelectionStep}
-          onCopySelection={handleCopySelection}
-          onDeleteSelection={handleDeleteSelection}
-          onTransformSelection={handleTransformSelection}
-          onMoveSelection={handleMoveSelection}
-          onResizeSelection={handleResizeSelection}
-          includeBackground={includeBackground}
-          onIncludeBackgroundChange={setIncludeBackground}
-          pasteMode={pasteMode}
-          pasteStampSize={stampSize}
-          onPasteHover={handlePasteHover}
-          onPasteCommit={handlePasteCommit}
-          pasteHover={pasteHover}
-          pastePreview={clipboard?.colors ?? null}
-          textObject={textObject}
-          onTextObjectChange={setTextObject}
-          onTextPlace={handleTextPlace}
-          onTextConfirm={handleTextConfirm}
-          onTextCancel={handleTextCancel}
-          segmentMode={segmentMode}
-          segmentSide={segmentSide}
-          guidelines={guidelines}
-          selectedGuidelineId={selectedGuidelineId}
-          onGuidelinesChange={handleGuidelinesChange}
-          onSelectGuideline={setSelectedGuidelineId}
-        />
-        <AdvancedSettingsSidebar
-          symbols={symbols}
-          grid={grid}
-          segmentMode={segmentMode}
-          exportSettings={exportSettings}
-          onExportSettingsChange={setExportSettings}
-          symbolDescriptions={symbolDescriptions}
-          onSymbolDescriptionsChange={setSymbolDescriptions}
-          colorNames={colorNames}
-          onColorNamesChange={setColorNames}
-        />
+        <div className="relative flex flex-1 overflow-hidden">
+          <PatternCanvas
+            config={config}
+            onResize={handleCanvasResize}
+            grid={grid}
+            symbols={symbols}
+            tool={tool}
+            mode={mode}
+            selectedColor={selectedColor}
+            onCellInteract={handleCellInteract}
+            selection={selection}
+            onSelectionChange={setSelection}
+            onBeginSelectionStep={beginSelectionStep}
+            onCopySelection={handleCopySelection}
+            onDeleteSelection={handleDeleteSelection}
+            onTransformSelection={handleTransformSelection}
+            onMoveSelection={handleMoveSelection}
+            onResizeSelection={handleResizeSelection}
+            includeBackground={includeBackground}
+            onIncludeBackgroundChange={setIncludeBackground}
+            pasteMode={pasteMode}
+            pasteStampSize={stampSize}
+            onPasteHover={handlePasteHover}
+            onPasteCommit={handlePasteCommit}
+            pasteHover={pasteHover}
+            pastePreview={clipboard?.colors ?? null}
+            textObject={textObject}
+            onTextObjectChange={setTextObject}
+            onTextPlace={handleTextPlace}
+            onTextConfirm={handleTextConfirm}
+            onTextCancel={handleTextCancel}
+            segmentMode={segmentMode}
+            segmentSide={segmentSide}
+            guidelines={guidelines}
+            selectedGuidelineId={selectedGuidelineId}
+            onGuidelinesChange={handleGuidelinesChange}
+            onSelectGuideline={setSelectedGuidelineId}
+          />
+          {workspace === "grading" && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-primary/5 mix-blend-multiply ring-1 ring-inset ring-primary/20"
+            />
+          )}
+        </div>
+        {workspace === "grading" ? (
+          <GradingSidebar
+            rows={config.rows}
+            cols={config.cols}
+            onExitGrading={() => setWorkspace("main")}
+          />
+        ) : (
+          <AdvancedSettingsSidebar
+            symbols={symbols}
+            grid={grid}
+            segmentMode={segmentMode}
+            exportSettings={exportSettings}
+            onExportSettingsChange={setExportSettings}
+            symbolDescriptions={symbolDescriptions}
+            onSymbolDescriptionsChange={setSymbolDescriptions}
+            colorNames={colorNames}
+            onColorNamesChange={setColorNames}
+          />
+        )}
       </div>
       <PatternsDialog
         open={patternsOpen}

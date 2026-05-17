@@ -1210,29 +1210,17 @@ function Index() {
             />
           )}
         </div>
-        {workspace === "grading" ? (
-          <GradingSidebar
-            rows={config.rows}
-            cols={config.cols}
-            hasSelection={selection != null}
-            regions={gradingRegions}
-            onAssignRegion={handleAssignRegion}
-            onRemoveRegion={handleRemoveRegion}
-            onExitGrading={() => setWorkspace("main")}
-          />
-        ) : (
-          <AdvancedSettingsSidebar
-            symbols={symbols}
-            grid={grid}
-            segmentMode={segmentMode}
-            exportSettings={exportSettings}
-            onExportSettingsChange={setExportSettings}
-            symbolDescriptions={symbolDescriptions}
-            onSymbolDescriptionsChange={setSymbolDescriptions}
-            colorNames={colorNames}
-            onColorNamesChange={setColorNames}
-          />
-        )}
+        <AdvancedSettingsSidebar
+          symbols={symbols}
+          grid={grid}
+          segmentMode={segmentMode}
+          exportSettings={exportSettings}
+          onExportSettingsChange={setExportSettings}
+          symbolDescriptions={symbolDescriptions}
+          onSymbolDescriptionsChange={setSymbolDescriptions}
+          colorNames={colorNames}
+          onColorNamesChange={setColorNames}
+        />
       </div>
       <PatternsDialog
         open={patternsOpen}

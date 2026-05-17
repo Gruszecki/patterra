@@ -1,4 +1,4 @@
-import { Shirt, Info, Trash2, Plus, Check } from "lucide-react";
+import { Shirt, Info, Trash2, Plus, Check, X } from "lucide-react";
 import {
   REGION_TYPE_LABEL,
   REGION_TYPE_STYLE,
@@ -6,6 +6,7 @@ import {
   type GradingRegionType,
   type GradingSize,
 } from "@/lib/grading";
+import { targetCounts } from "@/lib/grading-resize";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 
 interface Props {

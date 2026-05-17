@@ -76,12 +76,26 @@ export function createSizeId(): string {
   return `s_${Date.now().toString(36)}_${sizeCounter}`;
 }
 
-export function defaultGradingSizes(): GradingSize[] {
-  return [
-    { id: createSizeId(), label: "S", widthCm: 12, heightCm: 14 },
-    { id: createSizeId(), label: "M", widthCm: 16, heightCm: 18 },
-    { id: createSizeId(), label: "L", widthCm: 20, heightCm: 22 },
-    { id: createSizeId(), label: "XL", widthCm: 24, heightCm: 26 },
-  ];
+// Default sizing ladder relative to the base (M) chart. S is ~25% smaller,
+// L is ~25% larger, XL ~50% larger. Both axes scale together so the aspect
+// ratio of the chart is preserved.
+const DEFAULT_SIZE_SCALES: Array<{ label: string; scale: number }> = [
+  { label: "S", scale: 0.75 },
+  { label: "M", scale: 1.0 },
+  { label: "L", scale: 1.25 },
+  { label: "XL", scale: 1.5 },
+];
+
+function round1(n: number): number {
+  return Math.round(n * 10) / 10;
+}
+
+export function defaultGradingSizes(baseWidthCm: number, baseHeightCm: number): GradingSize[] {
+  return DEFAULT_SIZE_SCALES.map(({ label, scale }) => ({
+    id: createSizeId(),
+    label,
+    widthCm: Math.max(0.1, round1(baseWidthCm * scale)),
+    heightCm: Math.max(0.1, round1(baseHeightCm * scale)),
+  }));
 }
 

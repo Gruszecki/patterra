@@ -1,97 +1,74 @@
-## Goal
+# Gauge propagation + Target sizes redesign
 
-Prove the core grading idea with the smallest possible feature:
-- Each chart has real physical dimensions derived from gauge.
-- The user defines target sizes (cm × cm).
-- For each size, the system computes new column/row counts and produces a resized chart by adding/removing rows and columns (no pixel stretching, no region-aware logic yet).
+Two focused changes to the Grading sidebar.
 
-Region overlays (Anchor/Repeat/Growth) stay in the UI but are unused by the resizer in this POC — they're already a separate, non-destructive layer, so we just leave them as visual annotations for the next iteration.
+## 1. Gauge changes propagate to the chart
 
-## Scope of this POC
+Today, editing **Stitches / 10 cm** or **Rows / 10 cm** in Grading only updates `gradingBaseConfig`. It doesn't change the cell aspect ratio that PatternCanvas actually renders, and it doesn't show up back in Chart mode.
 
-In:
-- Show base chart's physical size (cm) using existing `stitchGauge`/`rowGauge`.
-- A "Sizes" panel in the Grading sidebar where the user can add/edit/delete sizes (label + width cm + height cm). Seeded with S/M/L/XL.
-- For the selected size, compute target `cols`/`rows` from gauge.
-- Apply a simple resampler that grows or shrinks the grading workspace chart to those counts.
-- Show the resized chart in the existing grading canvas.
+Change `handleUpdateBaseGauge` in `src/routes/index.tsx` so a gauge edit updates all three configs in lockstep:
 
-Out (explicitly deferred):
-- Region-aware scaling (Anchor/Repeat/Growth still render but don't drive math).
-- Centering motifs, repeat tiling, smart row insertion.
-- Multi-size export — only the currently selected size renders.
+- `gradingBaseConfig` (the reference used for cm → stitches math)
+- `gradingConfig` (so the visible grading canvas re-renders with the new stitch shape immediately)
+- `mainConfig` (so switching back to the Chart tab — and its `CanvasConfigPanel` preview — reflects the new gauge)
 
-## UX
+Only `stitchGauge` / `rowGauge` are touched. `rows`, `cols`, `backgroundColor`, and the pixel layers are left alone — this is purely a per-stitch shape change, not a resize.
 
-In the Grading sidebar (left), add a new "Sizes" section above the existing "Assign region" section:
+Recompute the default target sizes from the new gauge as well, so the S/M/L/XL cm values stay anchored to the user's actual chart at the new gauge (unless the user has already started editing them — keep their custom labels/values, only refresh entries that still match a default scale of the previous base).
+
+For the POC keep it simple: regenerate `gradingSizes` from `defaultGradingSizes(newBaseWidthCm, newBaseHeightCm)` and clear `activeGradingSizeId`. Show a small "sizes were recomputed for the new gauge" hint inline.
+
+## 2. Redesign Target sizes as square tiles
+
+Replace the dense one-row-per-size list with a 2-column grid of square cards. Each card is one size and is the primary interactive surface.
+
+Card layout (square, ~aspect-square, `grid grid-cols-2 gap-2`):
 
 ```text
-Base size:  16.4 × 13.3 cm   (cols×rows from main chart)
-
-Target sizes
-○ S    12 × 14 cm     [edit] [×]
-● M    16 × 18 cm     [edit] [×]   ← active
-○ L    20 × 22 cm     [edit] [×]
-○ XL   24 × 26 cm     [edit] [×]
-[+ Add size]
-
-Resulting chart: 35 cols × 54 rows
-[Apply to workspace]
+┌─────────────────┐
+│  S       [×]    │   ← label (editable inline on click) + remove
+│                 │
+│   ┌────────┐    │   ← mini chart preview, sized proportional to widthCm × heightCm
+│   │░░░░░░░░│    │     vs the base. Active size gets primary-tinted fill + ring.
+│   └────────┘    │
+│                 │
+│  12 × 14 cm     │   ← cm values (click → inline number inputs)
+│  26 × 42 st     │   ← computed target stitches × rows (read-only)
+└─────────────────┘
 ```
 
-- Selecting a size previews the computed cols×rows.
-- "Apply to workspace" runs the resampler and commits the new grid to `gradingHistory` (so undo works, main chart untouched).
-- Exiting grading discards everything as today.
+Interactions:
+- Click anywhere on the card → selects that size (sets `activeGradingSizeId`).
+- Active card: `border-primary`, subtle `bg-primary/10`, check badge in the corner.
+- Label and the two cm numbers are inline-editable (focus reveals a small input; blur commits). No row of cramped inputs.
+- Remove `[×]` in the top-right corner, only visible on hover/active.
+- "Add" becomes a dashed-border square tile at the end of the grid with a centered `+`.
 
-## Resampling algorithm (POC)
+Below the grid keep a single primary action bar:
+- "Resulting chart: 26 × 42" (from `previewCounts`)
+- "Apply to workspace" button, disabled until a size is selected
 
-Pure function in a new module — no UI logic, easy to extend later.
+This removes the "Resulting chart" box duplication and the multi-input row, and makes each size feel like a tangible swatch you can pick.
 
-```ts
-// src/lib/grading-resize.ts
-export function targetCounts(widthCm: number, heightCm: number, cfg: CanvasConfig) {
-  const cols = Math.max(1, Math.round((widthCm  / 10) * cfg.stitchGauge));
-  const rows = Math.max(1, Math.round((heightCm / 10) * cfg.rowGauge));
-  return { cols, rows };
-}
+## Technical details
 
-export function resampleGrid(state: GridState, targetRows: number, targetCols: number): GridState
-```
+Files:
+- `src/routes/index.tsx`
+  - `handleUpdateBaseGauge`: also call `setGradingConfig` and `setMainConfig` with the patch; recompute `gradingSizes` via `defaultGradingSizes` from the new base; reset `activeGradingSizeId`.
+- `src/components/GradingSidebar.tsx`
+  - Replace the `<ul>` of rows under "Target sizes" with a `grid grid-cols-2 gap-2` of square tiles (`aspect-square`).
+  - Each tile is a `<button>`-like container handling selection on click; inner editable fields use `stopPropagation`.
+  - Mini preview: a div sized by `widthCm / maxWidthCm` × `heightCm / maxHeightCm` against the largest size in the list, capped at ~70% of the tile.
+  - Stitch count per tile computed with `targetCounts(sz.widthCm, sz.heightCm, baseConfig)` — import `targetCounts` from `@/lib/grading-resize`.
+  - "Add" tile uses dashed border + centered `Plus` icon.
+  - Keep all existing props; no new props needed.
 
-Strategy: nearest-neighbour index mapping per axis. For each new row `r'` pick source row `floor(r' * srcRows / dstRows)`; same for columns. Apply to every cell layer (yarn color, symbol, etc.) plus to `selection`/guidelines (cleared or rescaled — cleared is fine for POC). Background, gauge and other `CanvasConfig` fields are preserved; only `rows`/`cols` change.
-
-This is the "stretch by duplicating/dropping whole stitches" behavior — knit-correct in that we never invent sub-stitch pixels, and good enough to validate the workflow before adding repeat-region logic.
-
-## Data model
-
-Sizes live only in grading workspace state (ephemeral, not persisted with the pattern in this POC):
-
-```ts
-// src/lib/grading.ts (extend existing file)
-export interface GradingSize {
-  id: string;
-  label: string;       // "S", "M", ...
-  widthCm: number;
-  heightCm: number;
-}
-```
-
-## Files to add / change
-
-- `src/lib/grading.ts` — add `GradingSize` type + `createSizeId()`; keep existing region exports untouched.
-- `src/lib/grading-resize.ts` (new) — `targetCounts`, `resampleGrid` (pure, unit-testable).
-- `src/components/GradingSidebar.tsx` — add Sizes section above Regions; new props: `baseConfig`, `sizes`, `activeSizeId`, `previewCounts`, `onAddSize`, `onUpdateSize`, `onRemoveSize`, `onSelectSize`, `onApplySize`.
-- `src/routes/index.tsx` — new state: `gradingSizes`, `activeGradingSizeId` (seeded with S/M/L/XL on `enterGrading`, reset on exit). Handlers wire sidebar → `resampleGrid` → `gradingHistory.commit({ ...resampled, rows, cols })` and update `gradingConfig.rows/cols` in lockstep.
-
-## Non-goals / invariants
-
-- Main chart is never mutated (already guaranteed by existing workspace split).
-- No backend, no persistence changes, no schema changes.
-- Regions remain decorative in the POC; resampler ignores them.
-- No new dependencies.
+Non-goals:
+- No changes to regions, gauge math, resampler, or persistence.
+- No changes to `CanvasConfigPanel` itself — the existing stitch-shape preview there will simply reflect the propagated values.
 
 ## Validation
 
-- Add a size larger than base → chart grows, every original cell still recognizable (duplicated rows/cols), undo restores previous grading state.
-- Add a size smaller than base → chart shrinks without crashing on empty selection.
-- Switching back to Main tab still shows the untouched original.
+- In Grading, change Stitches/10 cm from 22 → 11. Cells in the grading canvas become twice as wide. Switch to Chart tab → `CanvasConfigPanel` shows the same new gauge and stitch preview.
+- Target size tiles re-render with proportional mini previews; clicking one highlights it; "Apply to workspace" resizes the grading chart.
+- Editing a tile's cm values updates the mini preview and the "x × y st" footer live.

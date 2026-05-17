@@ -15,6 +15,7 @@ import { isCellSelected, normalizeSelection, scaleStamp, tileStamp, type Selecti
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
+import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, type GradingRegion } from "@/lib/grading";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
 import { RowSegmentCounts } from "./RowSegmentCounts";

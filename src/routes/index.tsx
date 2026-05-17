@@ -316,18 +316,20 @@ function Index() {
   // brush strokes. Skipped until after initial hydration.
   useEffect(() => {
     if (!hydratedRef.current) return;
+    // Only persist the main chart — grading is an ephemeral workspace.
+    if (workspace !== "main") return;
     const handle = setTimeout(() => {
       saveDraft({
-        config,
-        colors: grid,
-        symbols,
-        guidelines,
+        config: mainConfig,
+        colors: mainHistory.state.colors,
+        symbols: mainHistory.state.symbols,
+        guidelines: mainHistory.state.guidelines,
         currentId,
         currentName,
       });
     }, 300);
     return () => clearTimeout(handle);
-  }, [config, grid, symbols, guidelines, currentId, currentName]);
+  }, [workspace, mainConfig, mainHistory.state, currentId, currentName]);
   // Update selection without recording history (used for live drag, tool
   // switches, escape, paste-mode, load/import, etc). Operations that mutate
   // cells fold the new selection into their own history.commit instead.

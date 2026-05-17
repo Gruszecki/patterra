@@ -275,17 +275,27 @@ function Index() {
 
   const handleUpdateBaseGauge = useCallback(
     (patch: Partial<Pick<CanvasConfig, "stitchGauge" | "rowGauge">>) => {
-      setGradingBaseConfig((prev) => ({
-        ...prev,
-        ...(patch.stitchGauge !== undefined
-          ? { stitchGauge: Math.max(1, patch.stitchGauge) }
-          : {}),
-        ...(patch.rowGauge !== undefined
-          ? { rowGauge: Math.max(1, patch.rowGauge) }
-          : {}),
-      }));
+      const norm: Partial<Pick<CanvasConfig, "stitchGauge" | "rowGauge">> = {};
+      if (patch.stitchGauge !== undefined) norm.stitchGauge = Math.max(1, patch.stitchGauge);
+      if (patch.rowGauge !== undefined) norm.rowGauge = Math.max(1, patch.rowGauge);
+      // Propagate the new stitch shape to all three configs so the cell
+      // aspect ratio updates everywhere — grading canvas now, chart canvas
+      // when the user switches tabs. Pixel layers are untouched.
+      let newBase: CanvasConfig = gradingBaseConfig;
+      setGradingBaseConfig((prev) => {
+        newBase = { ...prev, ...norm };
+        return newBase;
+      });
+      setGradingConfig((prev) => ({ ...prev, ...norm }));
+      setMainConfig((prev) => ({ ...prev, ...norm }));
+      // Re-anchor default target sizes to the new gauge so S/M/L/XL stay
+      // proportional to the actual chart in physical cm.
+      const baseW = (newBase.cols * 10) / newBase.stitchGauge;
+      const baseH = (newBase.rows * 10) / newBase.rowGauge;
+      setGradingSizes(defaultGradingSizes(baseW, baseH));
+      setActiveGradingSizeId(null);
     },
-    [],
+    [gradingBaseConfig],
   );
 
   const handleAddGradingSize = useCallback(() => {

@@ -262,7 +262,7 @@ function Index() {
   );
 
   const handleAssignRegion = useCallback(
-    (type: GradingRegionType) => {
+    (type: GradingRegionType, options?: { alignment?: AnchorAlignment }) => {
       const sel = gradingHistory.state.selection;
       if (!sel) return;
       const r0 = Math.min(sel.r0, sel.r1);
@@ -278,6 +278,9 @@ function Index() {
           y: r0,
           width: c1 - c0 + 1,
           height: r1 - r0 + 1,
+          ...(type === "anchor"
+            ? { alignment: options?.alignment ?? "center" }
+            : {}),
         },
       ]);
     },
@@ -287,6 +290,43 @@ function Index() {
   const handleRemoveRegion = useCallback((id: string) => {
     setGradingRegions((prev) => prev.filter((r) => r.id !== id));
   }, []);
+
+  // Width changes in the grading workspace are anchor-aware: chart pixels
+  // and region positions are translated horizontally so the first anchor
+  // keeps its relative position (left/center/right). Surrounding columns
+  // expand or contract around it. Repeat / Growth logic is intentionally
+  // not implemented yet.
+  const handleGradingWidthChange = useCallback(
+    (nextCols: number) => {
+      const oldCols = gradingConfig.cols;
+      if (nextCols === oldCols || nextCols < 1) return;
+      const shift = computeAnchorShift(gradingRegions, oldCols, nextCols);
+      const remap = (layer: CellLayer): CellLayer =>
+        Array.from({ length: gradingConfig.rows }, (_, r) =>
+          Array.from({ length: nextCols }, (_, c) => layer[r]?.[c - shift] ?? null),
+        );
+      gradingHistory.commit((prev) => ({
+        colors: remap(prev.colors),
+        symbols: remap(prev.symbols),
+        guidelines: prev.guidelines
+          .map((g) => ({ ...g, x0: g.x0 + shift, x1: g.x1 + shift }))
+          .filter((g) => g.x0 <= nextCols && g.x1 >= 0),
+        selection: null,
+      }));
+      setGradingRegions((prev) =>
+        prev
+          .map((r) => ({ ...r, x: r.x + shift }))
+          .filter((r) => r.x + r.width > 0 && r.x < nextCols)
+          .map((r) => ({
+            ...r,
+            x: Math.max(0, r.x),
+            width: Math.min(r.width, nextCols - Math.max(0, r.x)),
+          })),
+      );
+      setGradingConfig((cfg) => ({ ...cfg, cols: nextCols }));
+    },
+    [gradingConfig.cols, gradingConfig.rows, gradingRegions, gradingHistory],
+  );
 
   // Wrap palette.updateColor so editing a palette swatch live-recolors every
   // canvas cell painted with the old hex. Uses setWithoutHistory because the

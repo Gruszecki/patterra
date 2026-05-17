@@ -1132,26 +1132,38 @@ function Index() {
       />
       <WorkspaceTabs workspace={workspace} onChange={handleWorkspaceChange} />
       <div className="flex flex-1 overflow-hidden">
-        <ToolsSidebar
-          config={config}
-          onConfigChange={setConfig}
-          selectedColor={selectedColor}
-          onSelectColor={setSelectedColor}
-          selectedSymbol={selectedSymbol}
-          onSelectSymbol={setSelectedSymbol}
-          activeSymbols={activeSymbols}
-          onAddSymbol={handleAddSymbol}
-          onRemoveSymbol={handleRemoveSymbol}
-          mode={mode}
-          onModeChange={setMode}
-          tool={tool}
-          onSelectTool={setTool}
-          paletteApi={wrappedPaletteApi}
-          segmentMode={segmentMode}
-          onSegmentModeChange={setSegmentMode}
-          segmentSide={segmentSide}
-          onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
-        />
+        {workspace === "grading" ? (
+          <GradingSidebar
+            rows={config.rows}
+            cols={config.cols}
+            hasSelection={selection != null}
+            regions={gradingRegions}
+            onAssignRegion={handleAssignRegion}
+            onRemoveRegion={handleRemoveRegion}
+            onExitGrading={() => setWorkspace("main")}
+          />
+        ) : (
+          <ToolsSidebar
+            config={config}
+            onConfigChange={setConfig}
+            selectedColor={selectedColor}
+            onSelectColor={setSelectedColor}
+            selectedSymbol={selectedSymbol}
+            onSelectSymbol={setSelectedSymbol}
+            activeSymbols={activeSymbols}
+            onAddSymbol={handleAddSymbol}
+            onRemoveSymbol={handleRemoveSymbol}
+            mode={mode}
+            onModeChange={setMode}
+            tool={tool}
+            onSelectTool={setTool}
+            paletteApi={wrappedPaletteApi}
+            segmentMode={segmentMode}
+            onSegmentModeChange={setSegmentMode}
+            segmentSide={segmentSide}
+            onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
+          />
+        )}
         <div className="relative flex flex-1 overflow-hidden">
           <PatternCanvas
             config={config}
@@ -1198,29 +1210,17 @@ function Index() {
             />
           )}
         </div>
-        {workspace === "grading" ? (
-          <GradingSidebar
-            rows={config.rows}
-            cols={config.cols}
-            hasSelection={selection != null}
-            regions={gradingRegions}
-            onAssignRegion={handleAssignRegion}
-            onRemoveRegion={handleRemoveRegion}
-            onExitGrading={() => setWorkspace("main")}
-          />
-        ) : (
-          <AdvancedSettingsSidebar
-            symbols={symbols}
-            grid={grid}
-            segmentMode={segmentMode}
-            exportSettings={exportSettings}
-            onExportSettingsChange={setExportSettings}
-            symbolDescriptions={symbolDescriptions}
-            onSymbolDescriptionsChange={setSymbolDescriptions}
-            colorNames={colorNames}
-            onColorNamesChange={setColorNames}
-          />
-        )}
+        <AdvancedSettingsSidebar
+          symbols={symbols}
+          grid={grid}
+          segmentMode={segmentMode}
+          exportSettings={exportSettings}
+          onExportSettingsChange={setExportSettings}
+          symbolDescriptions={symbolDescriptions}
+          onSymbolDescriptionsChange={setSymbolDescriptions}
+          colorNames={colorNames}
+          onColorNamesChange={setColorNames}
+        />
       </div>
       <PatternsDialog
         open={patternsOpen}

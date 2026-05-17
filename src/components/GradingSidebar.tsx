@@ -41,7 +41,7 @@ export function GradingSidebar({
   onExitGrading,
 }: Props) {
   return (
-    <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-l border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
+    <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
       <div className="flex items-center gap-2">
         <Shirt className="h-4 w-4 text-primary" />
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">

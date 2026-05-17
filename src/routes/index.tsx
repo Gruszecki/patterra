@@ -226,8 +226,31 @@ function Index() {
     );
   }, [segmentMode]);
 
-  const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+  const mainHistory = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+  const gradingHistory = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+  const history = workspace === "grading" ? gradingHistory : mainHistory;
   const state = history.state;
+
+  // Duplicate the main chart into the grading workspace on first activation.
+  // Re-entering grading later keeps the workspace intact; the original chart
+  // on the main tab is never mutated by grading edits.
+  const gradingInitializedRef = useRef(false);
+  const enterGrading = useCallback(() => {
+    if (!gradingInitializedRef.current) {
+      gradingInitializedRef.current = true;
+      setGradingConfig(mainConfig);
+      gradingHistory.reset(mainHistory.state);
+    }
+    setWorkspace("grading");
+  }, [mainConfig, mainHistory.state, gradingHistory]);
+
+  const handleWorkspaceChange = useCallback(
+    (next: WorkspaceTab) => {
+      if (next === "grading") enterGrading();
+      else setWorkspace("main");
+    },
+    [enterGrading],
+  );
 
   // Wrap palette.updateColor so editing a palette swatch live-recolors every
   // canvas cell painted with the old hex. Uses setWithoutHistory because the

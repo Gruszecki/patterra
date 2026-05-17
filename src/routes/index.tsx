@@ -1189,6 +1189,7 @@ function Index() {
             selectedGuidelineId={selectedGuidelineId}
             onGuidelinesChange={handleGuidelinesChange}
             onSelectGuideline={setSelectedGuidelineId}
+            gradingRegions={workspace === "grading" ? gradingRegions : undefined}
           />
           {workspace === "grading" && (
             <div
@@ -1201,6 +1202,10 @@ function Index() {
           <GradingSidebar
             rows={config.rows}
             cols={config.cols}
+            hasSelection={selection != null}
+            regions={gradingRegions}
+            onAssignRegion={handleAssignRegion}
+            onRemoveRegion={handleRemoveRegion}
             onExitGrading={() => setWorkspace("main")}
           />
         ) : (

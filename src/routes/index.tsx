@@ -5,6 +5,8 @@ import { TopBar } from "@/components/TopBar";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/AdvancedSettingsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
+import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
+import { GradingSidebar } from "@/components/GradingSidebar";
 import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
 import { AuthDialog } from "@/components/AuthDialog";
@@ -138,7 +140,14 @@ function Index() {
   useEffect(() => () => {
     if (savedFlashTimerRef.current) clearTimeout(savedFlashTimerRef.current);
   }, []);
-  const [config, setConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
+  // Workspace tabs: "main" is the user's chart, "grading" is a duplicated,
+  // non-destructive workspace for sizing variations. Each workspace has its
+  // own config + undo history; toggling between tabs swaps which one is active.
+  const [workspace, setWorkspace] = useState<WorkspaceTab>("main");
+  const [mainConfig, setMainConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
+  const [gradingConfig, setGradingConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
+  const config = workspace === "grading" ? gradingConfig : mainConfig;
+  const setConfig = workspace === "grading" ? setGradingConfig : setMainConfig;
   const paletteApi = usePalette();
   const [selectedColor, setSelectedColor] = useState<string>(paletteApi.palette[1] ?? YARN_PALETTE[1]);
   const [selectedSymbol, setSelectedSymbol] = useState<string>(STITCH_SYMBOLS[0].id);
@@ -217,8 +226,31 @@ function Index() {
     );
   }, [segmentMode]);
 
-  const history = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+  const mainHistory = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+  const gradingHistory = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+  const history = workspace === "grading" ? gradingHistory : mainHistory;
   const state = history.state;
+
+  // Duplicate the main chart into the grading workspace on first activation.
+  // Re-entering grading later keeps the workspace intact; the original chart
+  // on the main tab is never mutated by grading edits.
+  const gradingInitializedRef = useRef(false);
+  const enterGrading = useCallback(() => {
+    if (!gradingInitializedRef.current) {
+      gradingInitializedRef.current = true;
+      setGradingConfig(mainConfig);
+      gradingHistory.reset(mainHistory.state);
+    }
+    setWorkspace("grading");
+  }, [mainConfig, mainHistory.state, gradingHistory]);
+
+  const handleWorkspaceChange = useCallback(
+    (next: WorkspaceTab) => {
+      if (next === "grading") enterGrading();
+      else setWorkspace("main");
+    },
+    [enterGrading],
+  );
 
   // Wrap palette.updateColor so editing a palette swatch live-recolors every
   // canvas cell painted with the old hex. Uses setWithoutHistory because the
@@ -284,18 +316,20 @@ function Index() {
   // brush strokes. Skipped until after initial hydration.
   useEffect(() => {
     if (!hydratedRef.current) return;
+    // Only persist the main chart — grading is an ephemeral workspace.
+    if (workspace !== "main") return;
     const handle = setTimeout(() => {
       saveDraft({
-        config,
-        colors: grid,
-        symbols,
-        guidelines,
+        config: mainConfig,
+        colors: mainHistory.state.colors,
+        symbols: mainHistory.state.symbols,
+        guidelines: mainHistory.state.guidelines,
         currentId,
         currentName,
       });
     }, 300);
     return () => clearTimeout(handle);
-  }, [config, grid, symbols, guidelines, currentId, currentName]);
+  }, [workspace, mainConfig, mainHistory.state, currentId, currentName]);
   // Update selection without recording history (used for live drag, tool
   // switches, escape, paste-mode, load/import, etc). Operations that mutate
   // cells fold the new selection into their own history.commit instead.
@@ -1066,6 +1100,7 @@ function Index() {
           }
         }}
       />
+      <WorkspaceTabs workspace={workspace} onChange={handleWorkspaceChange} />
       <div className="flex flex-1 overflow-hidden">
         <ToolsSidebar
           config={config}
@@ -1087,54 +1122,70 @@ function Index() {
           segmentSide={segmentSide}
           onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
         />
-        <PatternCanvas
-          config={config}
-          onResize={handleCanvasResize}
-          grid={grid}
-          symbols={symbols}
-          tool={tool}
-          mode={mode}
-          selectedColor={selectedColor}
-          onCellInteract={handleCellInteract}
-          selection={selection}
-          onSelectionChange={setSelection}
-          onBeginSelectionStep={beginSelectionStep}
-          onCopySelection={handleCopySelection}
-          onDeleteSelection={handleDeleteSelection}
-          onTransformSelection={handleTransformSelection}
-          onMoveSelection={handleMoveSelection}
-          onResizeSelection={handleResizeSelection}
-          includeBackground={includeBackground}
-          onIncludeBackgroundChange={setIncludeBackground}
-          pasteMode={pasteMode}
-          pasteStampSize={stampSize}
-          onPasteHover={handlePasteHover}
-          onPasteCommit={handlePasteCommit}
-          pasteHover={pasteHover}
-          pastePreview={clipboard?.colors ?? null}
-          textObject={textObject}
-          onTextObjectChange={setTextObject}
-          onTextPlace={handleTextPlace}
-          onTextConfirm={handleTextConfirm}
-          onTextCancel={handleTextCancel}
-          segmentMode={segmentMode}
-          segmentSide={segmentSide}
-          guidelines={guidelines}
-          selectedGuidelineId={selectedGuidelineId}
-          onGuidelinesChange={handleGuidelinesChange}
-          onSelectGuideline={setSelectedGuidelineId}
-        />
-        <AdvancedSettingsSidebar
-          symbols={symbols}
-          grid={grid}
-          segmentMode={segmentMode}
-          exportSettings={exportSettings}
-          onExportSettingsChange={setExportSettings}
-          symbolDescriptions={symbolDescriptions}
-          onSymbolDescriptionsChange={setSymbolDescriptions}
-          colorNames={colorNames}
-          onColorNamesChange={setColorNames}
-        />
+        <div className="relative flex flex-1 overflow-hidden">
+          <PatternCanvas
+            config={config}
+            onResize={handleCanvasResize}
+            grid={grid}
+            symbols={symbols}
+            tool={tool}
+            mode={mode}
+            selectedColor={selectedColor}
+            onCellInteract={handleCellInteract}
+            selection={selection}
+            onSelectionChange={setSelection}
+            onBeginSelectionStep={beginSelectionStep}
+            onCopySelection={handleCopySelection}
+            onDeleteSelection={handleDeleteSelection}
+            onTransformSelection={handleTransformSelection}
+            onMoveSelection={handleMoveSelection}
+            onResizeSelection={handleResizeSelection}
+            includeBackground={includeBackground}
+            onIncludeBackgroundChange={setIncludeBackground}
+            pasteMode={pasteMode}
+            pasteStampSize={stampSize}
+            onPasteHover={handlePasteHover}
+            onPasteCommit={handlePasteCommit}
+            pasteHover={pasteHover}
+            pastePreview={clipboard?.colors ?? null}
+            textObject={textObject}
+            onTextObjectChange={setTextObject}
+            onTextPlace={handleTextPlace}
+            onTextConfirm={handleTextConfirm}
+            onTextCancel={handleTextCancel}
+            segmentMode={segmentMode}
+            segmentSide={segmentSide}
+            guidelines={guidelines}
+            selectedGuidelineId={selectedGuidelineId}
+            onGuidelinesChange={handleGuidelinesChange}
+            onSelectGuideline={setSelectedGuidelineId}
+          />
+          {workspace === "grading" && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-primary/5 mix-blend-multiply ring-1 ring-inset ring-primary/20"
+            />
+          )}
+        </div>
+        {workspace === "grading" ? (
+          <GradingSidebar
+            rows={config.rows}
+            cols={config.cols}
+            onExitGrading={() => setWorkspace("main")}
+          />
+        ) : (
+          <AdvancedSettingsSidebar
+            symbols={symbols}
+            grid={grid}
+            segmentMode={segmentMode}
+            exportSettings={exportSettings}
+            onExportSettingsChange={setExportSettings}
+            symbolDescriptions={symbolDescriptions}
+            onSymbolDescriptionsChange={setSymbolDescriptions}
+            colorNames={colorNames}
+            onColorNamesChange={setColorNames}
+          />
+        )}
       </div>
       <PatternsDialog
         open={patternsOpen}

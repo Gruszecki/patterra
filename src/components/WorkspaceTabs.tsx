@@ -1,4 +1,4 @@
-import { Layers, Sparkles } from "lucide-react";
+import { PenTool, Shirt } from "lucide-react";
 
 export type WorkspaceTab = "main" | "grading";
 

@@ -1202,6 +1202,15 @@ function Index() {
             onAssignRegion={handleAssignRegion}
             onRemoveRegion={handleRemoveRegion}
             onExitGrading={() => setWorkspace("main")}
+            baseConfig={mainConfig}
+            sizes={gradingSizes}
+            activeSizeId={activeGradingSizeId}
+            previewCounts={gradingPreviewCounts}
+            onSelectSize={setActiveGradingSizeId}
+            onAddSize={handleAddGradingSize}
+            onUpdateSize={handleUpdateGradingSize}
+            onRemoveSize={handleRemoveGradingSize}
+            onApplySize={handleApplyGradingSize}
           />
         ) : (
           <ToolsSidebar

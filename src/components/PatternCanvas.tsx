@@ -15,6 +15,7 @@ import { isCellSelected, normalizeSelection, scaleStamp, tileStamp, type Selecti
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
+import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, type GradingRegion } from "@/lib/grading";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
 import { RowSegmentCounts } from "./RowSegmentCounts";
@@ -113,6 +114,8 @@ interface Props {
   selectedGuidelineId: string | null;
   onGuidelinesChange: (next: Guideline[]) => void;
   onSelectGuideline: (id: string | null) => void;
+  /** Grading-mode overlays. Only rendered when provided. */
+  gradingRegions?: GradingRegion[];
 }
 
 export function PatternCanvas({
@@ -151,6 +154,7 @@ export function PatternCanvas({
   selectedGuidelineId,
   onGuidelinesChange,
   onSelectGuideline,
+  gradingRegions,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 
@@ -1540,6 +1544,29 @@ export function PatternCanvas({
                 onCancel={onTextCancel}
               />
             )}
+
+            {gradingRegions && gradingRegions.length > 0 &&
+              gradingRegions.map((rg) => {
+                const style = REGION_TYPE_STYLE[rg.type];
+                return (
+                  <div
+                    key={rg.id}
+                    className={`pointer-events-none absolute rounded-[3px] border-2 ${style.fill} ${style.border}`}
+                    style={{
+                      left: rg.x * cellW,
+                      top: rg.y * cellH,
+                      width: rg.width * cellW,
+                      height: rg.height * cellH,
+                    }}
+                  >
+                    <span
+                      className={`absolute left-0 top-0 rounded-br-[3px] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide leading-none shadow-sm ${style.label}`}
+                    >
+                      {REGION_TYPE_LABEL[rg.type]}
+                    </span>
+                  </div>
+                );
+              })}
 
             {norm && !pasteMode && (() => {
               const moving = moveOffset != null;

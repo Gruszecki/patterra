@@ -113,6 +113,8 @@ interface Props {
   selectedGuidelineId: string | null;
   onGuidelinesChange: (next: Guideline[]) => void;
   onSelectGuideline: (id: string | null) => void;
+  /** Grading-mode overlays. Only rendered when provided. */
+  gradingRegions?: GradingRegion[];
 }
 
 export function PatternCanvas({

@@ -247,14 +247,22 @@ function Index() {
   // separately from pixel layers. They are reset whenever the user re-enters
   // grading (which re-duplicates from the main chart).
   const [gradingRegions, setGradingRegions] = useState<GradingRegion[]>([]);
-  const [gradingSizes, setGradingSizes] = useState<GradingSize[]>(() => defaultGradingSizes());
+  const [gradingBaseConfig, setGradingBaseConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
+  const [gradingSizes, setGradingSizes] = useState<GradingSize[]>(() => {
+    const w = (DEFAULT_CONFIG.cols * 10) / DEFAULT_CONFIG.stitchGauge;
+    const h = (DEFAULT_CONFIG.rows * 10) / DEFAULT_CONFIG.rowGauge;
+    return defaultGradingSizes(w, h);
+  });
   const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(null);
 
   const enterGrading = useCallback(() => {
     setGradingConfig(mainConfig);
+    setGradingBaseConfig(mainConfig);
     gradingHistory.reset(mainHistory.state);
     setGradingRegions([]);
-    setGradingSizes(defaultGradingSizes());
+    const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
+    const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
+    setGradingSizes(defaultGradingSizes(baseW, baseH));
     setActiveGradingSizeId(null);
     setWorkspace("grading");
   }, [mainConfig, mainHistory.state, gradingHistory]);
@@ -262,8 +270,23 @@ function Index() {
   const activeGradingSize =
     gradingSizes.find((s) => s.id === activeGradingSizeId) ?? null;
   const gradingPreviewCounts = activeGradingSize
-    ? targetCounts(activeGradingSize.widthCm, activeGradingSize.heightCm, mainConfig)
+    ? targetCounts(activeGradingSize.widthCm, activeGradingSize.heightCm, gradingBaseConfig)
     : null;
+
+  const handleUpdateBaseGauge = useCallback(
+    (patch: Partial<Pick<CanvasConfig, "stitchGauge" | "rowGauge">>) => {
+      setGradingBaseConfig((prev) => ({
+        ...prev,
+        ...(patch.stitchGauge !== undefined
+          ? { stitchGauge: Math.max(1, patch.stitchGauge) }
+          : {}),
+        ...(patch.rowGauge !== undefined
+          ? { rowGauge: Math.max(1, patch.rowGauge) }
+          : {}),
+      }));
+    },
+    [],
+  );
 
   const handleAddGradingSize = useCallback(() => {
     const id = createSizeId();
@@ -291,7 +314,7 @@ function Index() {
     const { cols: dstCols, rows: dstRows } = targetCounts(
       activeGradingSize.widthCm,
       activeGradingSize.heightCm,
-      mainConfig,
+      gradingBaseConfig,
     );
     const prev = gradingHistory.state;
     const srcRows = prev.colors.length;
@@ -306,7 +329,7 @@ function Index() {
     });
     gradingHistory.commit(next);
     setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));
-  }, [activeGradingSize, mainConfig, gradingHistory]);
+  }, [activeGradingSize, gradingBaseConfig, gradingHistory]);
 
   const handleWorkspaceChange = useCallback(
     (next: WorkspaceTab) => {
@@ -1202,7 +1225,8 @@ function Index() {
             onAssignRegion={handleAssignRegion}
             onRemoveRegion={handleRemoveRegion}
             onExitGrading={() => setWorkspace("main")}
-            baseConfig={mainConfig}
+            baseConfig={gradingBaseConfig}
+            onUpdateBaseGauge={handleUpdateBaseGauge}
             sizes={gradingSizes}
             activeSizeId={activeGradingSizeId}
             previewCounts={gradingPreviewCounts}

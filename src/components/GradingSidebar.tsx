@@ -19,6 +19,7 @@ interface Props {
 
   // Sizes
   baseConfig: CanvasConfig;
+  onUpdateBaseGauge: (patch: Partial<Pick<CanvasConfig, "stitchGauge" | "rowGauge">>) => void;
   sizes: GradingSize[];
   activeSizeId: string | null;
   previewCounts: { cols: number; rows: number } | null;
@@ -53,6 +54,7 @@ export function GradingSidebar({
   onRemoveRegion,
   onExitGrading,
   baseConfig,
+  onUpdateBaseGauge,
   sizes,
   activeSizeId,
   previewCounts,
@@ -82,24 +84,59 @@ export function GradingSidebar({
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Base size
         </h3>
-        <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <dt className="text-muted-foreground">Stitches</dt>
+        <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs">
+          <dt className="text-muted-foreground">Stitches (W × H)</dt>
           <dd className="text-right font-medium tabular-nums">
             {baseConfig.cols} × {baseConfig.rows}
           </dd>
-          <dt className="text-muted-foreground">Physical</dt>
+          <dt className="text-muted-foreground">Physical (W × H)</dt>
           <dd className="text-right font-medium tabular-nums">
             {baseWidthCm.toFixed(1)} × {baseHeightCm.toFixed(1)} cm
           </dd>
-          <dt className="text-muted-foreground">Workspace now</dt>
+          <dt className="text-muted-foreground">Workspace now (W × H)</dt>
           <dd className="text-right font-medium tabular-nums">
             {cols} × {rows}
           </dd>
         </dl>
+
+        <div className="mt-3 border-t border-border/60 pt-3">
+          <div className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span>Gauge</span>
+            <span>per 10 cm</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <label className="flex flex-col gap-1">
+              <span className="text-[10px] text-muted-foreground">Stitches / 10 cm</span>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={baseConfig.stitchGauge}
+                onChange={(e) =>
+                  onUpdateBaseGauge({ stitchGauge: Math.max(1, Number(e.target.value) || 1) })
+                }
+                className="w-full rounded border border-border/60 bg-background px-2 py-1 text-right text-xs tabular-nums"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[10px] text-muted-foreground">Rows / 10 cm</span>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={baseConfig.rowGauge}
+                onChange={(e) =>
+                  onUpdateBaseGauge({ rowGauge: Math.max(1, Number(e.target.value) || 1) })
+                }
+                className="w-full rounded border border-border/60 bg-background px-2 py-1 text-right text-xs tabular-nums"
+              />
+            </label>
+          </div>
+        </div>
       </section>
 
       <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Target sizes
           </h3>
@@ -111,6 +148,9 @@ export function GradingSidebar({
             <Plus className="h-3 w-3" /> Add
           </button>
         </div>
+        <p className="mt-1 text-[10px] text-muted-foreground">
+          Label · width × height (cm)
+        </p>
 
         <ul className="mt-3 flex flex-col gap-1.5">
           {sizes.map((sz) => {

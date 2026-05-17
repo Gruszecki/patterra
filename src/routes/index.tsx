@@ -7,7 +7,15 @@ import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/Advan
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
 import { GradingSidebar } from "@/components/GradingSidebar";
-import { createRegionId, type GradingRegion, type GradingRegionType } from "@/lib/grading";
+import {
+  createRegionId,
+  createSizeId,
+  defaultGradingSizes,
+  type GradingRegion,
+  type GradingRegionType,
+  type GradingSize,
+} from "@/lib/grading";
+import { resampleGrid, targetCounts } from "@/lib/grading-resize";
 import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
 import { AuthDialog } from "@/components/AuthDialog";
@@ -239,13 +247,66 @@ function Index() {
   // separately from pixel layers. They are reset whenever the user re-enters
   // grading (which re-duplicates from the main chart).
   const [gradingRegions, setGradingRegions] = useState<GradingRegion[]>([]);
+  const [gradingSizes, setGradingSizes] = useState<GradingSize[]>(() => defaultGradingSizes());
+  const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(null);
 
   const enterGrading = useCallback(() => {
     setGradingConfig(mainConfig);
     gradingHistory.reset(mainHistory.state);
     setGradingRegions([]);
+    setGradingSizes(defaultGradingSizes());
+    setActiveGradingSizeId(null);
     setWorkspace("grading");
   }, [mainConfig, mainHistory.state, gradingHistory]);
+
+  const activeGradingSize =
+    gradingSizes.find((s) => s.id === activeGradingSizeId) ?? null;
+  const gradingPreviewCounts = activeGradingSize
+    ? targetCounts(activeGradingSize.widthCm, activeGradingSize.heightCm, mainConfig)
+    : null;
+
+  const handleAddGradingSize = useCallback(() => {
+    const id = createSizeId();
+    setGradingSizes((prev) => [
+      ...prev,
+      { id, label: `Size ${prev.length + 1}`, widthCm: 16, heightCm: 18 },
+    ]);
+    setActiveGradingSizeId(id);
+  }, []);
+
+  const handleUpdateGradingSize = useCallback(
+    (id: string, patch: Partial<Omit<GradingSize, "id">>) => {
+      setGradingSizes((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+    },
+    [],
+  );
+
+  const handleRemoveGradingSize = useCallback((id: string) => {
+    setGradingSizes((prev) => prev.filter((s) => s.id !== id));
+    setActiveGradingSizeId((cur) => (cur === id ? null : cur));
+  }, []);
+
+  const handleApplyGradingSize = useCallback(() => {
+    if (!activeGradingSize) return;
+    const { cols: dstCols, rows: dstRows } = targetCounts(
+      activeGradingSize.widthCm,
+      activeGradingSize.heightCm,
+      mainConfig,
+    );
+    const prev = gradingHistory.state;
+    const srcRows = prev.colors.length;
+    const srcCols = prev.colors[0]?.length ?? 0;
+    if (srcRows === 0 || srcCols === 0) return;
+    const next = resampleGrid({
+      state: prev,
+      srcRows,
+      srcCols,
+      dstRows,
+      dstCols,
+    });
+    gradingHistory.commit(next);
+    setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));
+  }, [activeGradingSize, mainConfig, gradingHistory]);
 
   const handleWorkspaceChange = useCallback(
     (next: WorkspaceTab) => {
@@ -1141,6 +1202,15 @@ function Index() {
             onAssignRegion={handleAssignRegion}
             onRemoveRegion={handleRemoveRegion}
             onExitGrading={() => setWorkspace("main")}
+            baseConfig={mainConfig}
+            sizes={gradingSizes}
+            activeSizeId={activeGradingSizeId}
+            previewCounts={gradingPreviewCounts}
+            onSelectSize={setActiveGradingSizeId}
+            onAddSize={handleAddGradingSize}
+            onUpdateSize={handleUpdateGradingSize}
+            onRemoveSize={handleRemoveGradingSize}
+            onApplySize={handleApplyGradingSize}
           />
         ) : (
           <ToolsSidebar

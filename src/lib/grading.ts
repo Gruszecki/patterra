@@ -60,3 +60,28 @@ export function createRegionId(): string {
   regionCounter += 1;
   return `r_${Date.now().toString(36)}_${regionCounter}`;
 }
+
+// Target sizes the user wants to grade the base chart into. Each size is a
+// real physical measurement; the resampler converts cm → stitches via gauge.
+export interface GradingSize {
+  id: string;
+  label: string;
+  widthCm: number;
+  heightCm: number;
+}
+
+let sizeCounter = 0;
+export function createSizeId(): string {
+  sizeCounter += 1;
+  return `s_${Date.now().toString(36)}_${sizeCounter}`;
+}
+
+export function defaultGradingSizes(): GradingSize[] {
+  return [
+    { id: createSizeId(), label: "S", widthCm: 12, heightCm: 14 },
+    { id: createSizeId(), label: "M", widthCm: 16, heightCm: 18 },
+    { id: createSizeId(), label: "L", widthCm: 20, heightCm: 22 },
+    { id: createSizeId(), label: "XL", widthCm: 24, heightCm: 26 },
+  ];
+}
+

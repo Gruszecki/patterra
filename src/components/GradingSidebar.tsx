@@ -1,10 +1,12 @@
-import { Shirt, Info, Trash2 } from "lucide-react";
+import { Shirt, Info, Trash2, Plus, Check } from "lucide-react";
 import {
   REGION_TYPE_LABEL,
   REGION_TYPE_STYLE,
   type GradingRegion,
   type GradingRegionType,
+  type GradingSize,
 } from "@/lib/grading";
+import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 
 interface Props {
   rows: number;
@@ -14,6 +16,17 @@ interface Props {
   onAssignRegion: (type: GradingRegionType) => void;
   onRemoveRegion: (id: string) => void;
   onExitGrading: () => void;
+
+  // Sizes
+  baseConfig: CanvasConfig;
+  sizes: GradingSize[];
+  activeSizeId: string | null;
+  previewCounts: { cols: number; rows: number } | null;
+  onSelectSize: (id: string) => void;
+  onAddSize: () => void;
+  onUpdateSize: (id: string, patch: Partial<Omit<GradingSize, "id">>) => void;
+  onRemoveSize: (id: string) => void;
+  onApplySize: () => void;
 }
 
 const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat", "growth"];
@@ -39,7 +52,19 @@ export function GradingSidebar({
   onAssignRegion,
   onRemoveRegion,
   onExitGrading,
+  baseConfig,
+  sizes,
+  activeSizeId,
+  previewCounts,
+  onSelectSize,
+  onAddSize,
+  onUpdateSize,
+  onRemoveSize,
+  onApplySize,
 }: Props) {
+  const baseWidthCm = (baseConfig.cols * 10) / baseConfig.stitchGauge;
+  const baseHeightCm = (baseConfig.rows * 10) / baseConfig.rowGauge;
+
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
       <div className="flex items-center gap-2">
@@ -55,14 +80,120 @@ export function GradingSidebar({
 
       <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Workspace
+          Base size
         </h3>
         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <dt className="text-muted-foreground">Rows</dt>
-          <dd className="text-right font-medium tabular-nums">{rows}</dd>
-          <dt className="text-muted-foreground">Columns</dt>
-          <dd className="text-right font-medium tabular-nums">{cols}</dd>
+          <dt className="text-muted-foreground">Stitches</dt>
+          <dd className="text-right font-medium tabular-nums">
+            {baseConfig.cols} × {baseConfig.rows}
+          </dd>
+          <dt className="text-muted-foreground">Physical</dt>
+          <dd className="text-right font-medium tabular-nums">
+            {baseWidthCm.toFixed(1)} × {baseHeightCm.toFixed(1)} cm
+          </dd>
+          <dt className="text-muted-foreground">Workspace now</dt>
+          <dd className="text-right font-medium tabular-nums">
+            {cols} × {rows}
+          </dd>
         </dl>
+      </section>
+
+      <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Target sizes
+          </h3>
+          <button
+            type="button"
+            onClick={onAddSize}
+            className="flex items-center gap-1 rounded-md border border-border/60 bg-card/60 px-2 py-1 text-[10px] font-medium text-card-foreground hover:bg-card"
+          >
+            <Plus className="h-3 w-3" /> Add
+          </button>
+        </div>
+
+        <ul className="mt-3 flex flex-col gap-1.5">
+          {sizes.map((sz) => {
+            const isActive = sz.id === activeSizeId;
+            return (
+              <li
+                key={sz.id}
+                className={`flex items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs transition-colors ${
+                  isActive
+                    ? "border-primary/60 bg-primary/10"
+                    : "border-border/60 bg-card/60 hover:bg-card"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelectSize(sz.id)}
+                  aria-label={`Select ${sz.label}`}
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background"
+                >
+                  {isActive && <Check className="h-3 w-3 text-primary" />}
+                </button>
+                <input
+                  value={sz.label}
+                  onChange={(e) => onUpdateSize(sz.id, { label: e.target.value })}
+                  className="w-10 rounded border border-border/60 bg-background px-1 py-0.5 text-xs font-medium"
+                />
+                <input
+                  type="number"
+                  min={1}
+                  step={0.5}
+                  value={sz.widthCm}
+                  onChange={(e) =>
+                    onUpdateSize(sz.id, { widthCm: Math.max(0.1, Number(e.target.value) || 0) })
+                  }
+                  className="w-12 rounded border border-border/60 bg-background px-1 py-0.5 text-right text-xs tabular-nums"
+                />
+                <span className="text-muted-foreground">×</span>
+                <input
+                  type="number"
+                  min={1}
+                  step={0.5}
+                  value={sz.heightCm}
+                  onChange={(e) =>
+                    onUpdateSize(sz.id, { heightCm: Math.max(0.1, Number(e.target.value) || 0) })
+                  }
+                  className="w-12 rounded border border-border/60 bg-background px-1 py-0.5 text-right text-xs tabular-nums"
+                />
+                <span className="text-[10px] text-muted-foreground">cm</span>
+                <button
+                  type="button"
+                  aria-label="Remove size"
+                  onClick={() => onRemoveSize(sz.id)}
+                  className="ml-auto text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </li>
+            );
+          })}
+          {sizes.length === 0 && (
+            <li className="text-[11px] text-muted-foreground/70">No sizes yet.</li>
+          )}
+        </ul>
+
+        <div className="mt-3 rounded-md border border-border/60 bg-background/60 px-2.5 py-2 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground">Resulting chart</span>
+            <span className="font-medium tabular-nums">
+              {previewCounts
+                ? `${previewCounts.cols} × ${previewCounts.rows}`
+                : "—"}
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={!previewCounts}
+          onClick={onApplySize}
+          className="mt-2 w-full rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Apply to workspace
+        </button>
       </section>
 
       <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
@@ -147,8 +278,8 @@ export function GradingSidebar({
         <div className="flex items-start gap-2">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Scaling tools (target measurements, proportional resampling) will
-            use these regions to grade the chart. Coming soon.
+            Regions are decorative for now. The current resizer stretches the
+            chart uniformly by duplicating or dropping rows and columns.
           </p>
         </div>
       </section>

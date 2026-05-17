@@ -1186,6 +1186,7 @@ function Index() {
             regions={gradingRegions}
             onAssignRegion={handleAssignRegion}
             onRemoveRegion={handleRemoveRegion}
+            onChangeWidth={handleGradingWidthChange}
             onExitGrading={() => setWorkspace("main")}
           />
         ) : (

@@ -220,28 +220,16 @@ export function GradingSidebar({
                         className="flex items-center justify-center gap-0.5 text-[10px] tabular-nums text-foreground"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <input
-                          type="text"
-                          inputMode="decimal"
+                        <CmInput
                           value={sz.widthCm}
-                          onChange={(e) =>
-                            onUpdateSize(sz.id, {
-                              widthCm: Math.max(0.1, Number(e.target.value) || 0),
-                            })
-                          }
-                          className="no-spinner w-8 rounded bg-transparent text-right outline-none focus:bg-background/60"
+                          onCommit={(v) => onUpdateSize(sz.id, { widthCm: v })}
+                          className="w-8 text-right"
                         />
                         <span className="text-muted-foreground">×</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
+                        <CmInput
                           value={sz.heightCm}
-                          onChange={(e) =>
-                            onUpdateSize(sz.id, {
-                              heightCm: Math.max(0.1, Number(e.target.value) || 0),
-                            })
-                          }
-                          className="no-spinner w-8 rounded bg-transparent text-left outline-none focus:bg-background/60"
+                          onCommit={(v) => onUpdateSize(sz.id, { heightCm: v })}
+                          className="w-8 text-left"
                         />
                       </div>
                       <div className="text-[9px] tabular-nums text-muted-foreground">

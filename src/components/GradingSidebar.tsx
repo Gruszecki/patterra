@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
-import { Shirt, Info, Trash2, Plus, Check, X } from "lucide-react";
+import { useState, useEffect, type ReactNode } from "react";
+import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown } from "lucide-react";
 import {
   REGION_TYPE_LABEL,
   REGION_TYPE_STYLE,
+  ORIGINAL_SIZE_ID,
   type GradingRegion,
   type GradingRegionType,
   type GradingSize,
@@ -40,13 +41,6 @@ const REGION_HINT: Record<GradingRegionType, string> = {
   growth: "Rows inserted to grow height",
 };
 
-/**
- * Right-side sidebar shown while the user is in Grading mode.
- *
- * Lets the user mark areas of the duplicated chart as Anchor / Repeat /
- * Growth regions. Regions are stored separately from chart pixels.
- * Scaling behavior is intentionally not implemented yet.
- */
 export function GradingSidebar({
   rows,
   cols,
@@ -68,9 +62,11 @@ export function GradingSidebar({
 }: Props) {
   const baseWidthCm = (baseConfig.cols * 10) / baseConfig.stitchGauge;
   const baseHeightCm = (baseConfig.rows * 10) / baseConfig.rowGauge;
+  const isOriginalActive = activeSizeId === ORIGINAL_SIZE_ID;
+  const canAssign = hasSelection && isOriginalActive;
 
   return (
-    <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
+    <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
       <div className="flex items-center gap-2">
         <Shirt className="h-4 w-4 text-primary" />
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -82,11 +78,8 @@ export function GradingSidebar({
         on the main tab is untouched.
       </p>
 
-      <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Base size
-        </h3>
-        <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs">
+      <Section title="Base size" defaultOpen>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs">
           <dt className="text-muted-foreground">Stitches (W × H)</dt>
           <dd className="text-right font-medium tabular-nums">
             {baseConfig.cols} × {baseConfig.rows}
@@ -131,31 +124,150 @@ export function GradingSidebar({
             </label>
           </div>
         </div>
-      </section>
+      </Section>
 
-      <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Target sizes
-          </h3>
-          <span className="text-[10px] text-muted-foreground">cm</span>
+      <Section title="Assign region" defaultOpen>
+        <p className="text-[11px] text-muted-foreground/80">
+          {!isOriginalActive
+            ? "Select the Original size below to assign regions."
+            : hasSelection
+            ? "Tag the current selection as:"
+            : "Select an area on the chart, then tag it as:"}
+        </p>
+        <div className="mt-3 flex flex-col gap-1.5">
+          {REGION_TYPES.map((type) => {
+            const style = REGION_TYPE_STYLE[type];
+            return (
+              <button
+                key={type}
+                type="button"
+                disabled={!canAssign}
+                onClick={() => onAssignRegion(type)}
+                className="group flex items-center gap-2.5 rounded-lg border border-border/60 bg-card/60 px-3 py-2 text-left text-xs font-medium text-card-foreground transition-colors hover:bg-card disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <span
+                  className={`h-3 w-3 shrink-0 rounded-sm ${style.swatch}`}
+                  aria-hidden="true"
+                />
+                <span className="flex-1">
+                  <span className="block">{REGION_TYPE_LABEL[type]}</span>
+                  <span className="block text-[10px] font-normal text-muted-foreground">
+                    {REGION_HINT[type]}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <p className="mt-1 text-[10px] text-muted-foreground">
+      </Section>
+
+      <Section title={`Regions (${regions.length})`} defaultOpen>
+        {regions.length === 0 ? (
+          <p className="text-[11px] text-muted-foreground/70">No regions yet.</p>
+        ) : (
+          <ul className="flex flex-col gap-1.5">
+            {regions.map((rg) => {
+              const style = REGION_TYPE_STYLE[rg.type];
+              return (
+                <li
+                  key={rg.id}
+                  className="flex items-center gap-2 rounded-md border border-border/60 bg-card/60 px-2 py-1.5 text-xs"
+                >
+                  <span
+                    className={`h-3 w-3 shrink-0 rounded-sm ${style.swatch}`}
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1 truncate">
+                    <span className="font-medium">{REGION_TYPE_LABEL[rg.type]}</span>{" "}
+                    <span className="text-muted-foreground tabular-nums">
+                      {rg.width}×{rg.height}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Remove region"
+                    onClick={() => onRemoveRegion(rg.id)}
+                    className="text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Section>
+
+      <Section title="Target sizes" defaultOpen rightHint="cm">
+        <p className="text-[10px] text-muted-foreground">
           Tap a size to select it, then apply.
         </p>
 
         {(() => {
-          const maxW = Math.max(1, ...sizes.map((s) => s.widthCm));
-          const maxH = Math.max(1, ...sizes.map((s) => s.heightCm));
+          const customMaxW = Math.max(1, baseWidthCm, ...sizes.map((s) => s.widthCm));
+          const customMaxH = Math.max(1, baseHeightCm, ...sizes.map((s) => s.heightCm));
           const PREVIEW_BOX = 56; // px
 
           return (
             <div className="mt-3 grid grid-cols-2 gap-2">
+              {/* Original tile — non-editable, derived from chart */}
+              {(() => {
+                const isActive = activeSizeId === ORIGINAL_SIZE_ID;
+                const pw = Math.max(8, (baseWidthCm / customMaxW) * PREVIEW_BOX);
+                const ph = Math.max(8, (baseHeightCm / customMaxH) * PREVIEW_BOX);
+                return (
+                  <div
+                    key="__original__"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onSelectSize(ORIGINAL_SIZE_ID)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onSelectSize(ORIGINAL_SIZE_ID);
+                      }
+                    }}
+                    className={`group relative flex aspect-square cursor-pointer flex-col items-center justify-between rounded-xl border p-2 text-center transition-colors ${
+                      isActive
+                        ? "border-primary/70 bg-primary/10 ring-1 ring-primary/40"
+                        : "border-border/60 bg-card/60 hover:bg-card"
+                    }`}
+                  >
+                    {isActive && (
+                      <Check className="absolute left-1.5 top-1.5 h-3 w-3 text-primary" />
+                    )}
+                    <div className="text-xs font-semibold text-foreground">Original</div>
+                    <div
+                      className="flex items-center justify-center"
+                      style={{ width: PREVIEW_BOX, height: PREVIEW_BOX }}
+                    >
+                      <div
+                        className={`rounded-sm transition-colors ${
+                          isActive
+                            ? "bg-primary/60 ring-1 ring-primary"
+                            : "bg-muted-foreground/40 group-hover:bg-muted-foreground/60"
+                        }`}
+                        style={{ width: pw, height: ph }}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="flex w-full flex-col gap-0.5">
+                      <div className="text-[10px] tabular-nums text-foreground">
+                        {baseWidthCm.toFixed(1)} × {baseHeightCm.toFixed(1)}
+                      </div>
+                      <div className="text-[9px] tabular-nums text-muted-foreground">
+                        {baseConfig.cols} × {baseConfig.rows} st
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
               {sizes.map((sz) => {
                 const isActive = sz.id === activeSizeId;
                 const counts = targetCounts(sz.widthCm, sz.heightCm, baseConfig);
-                const pw = Math.max(8, (sz.widthCm / maxW) * PREVIEW_BOX);
-                const ph = Math.max(8, (sz.heightCm / maxH) * PREVIEW_BOX);
+                const pw = Math.max(8, (sz.widthCm / customMaxW) * PREVIEW_BOX);
+                const ph = Math.max(8, (sz.heightCm / customMaxH) * PREVIEW_BOX);
                 return (
                   <div
                     key={sz.id}
@@ -263,92 +375,14 @@ export function GradingSidebar({
         >
           Apply to workspace
         </button>
-      </section>
-
-      <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Assign region
-        </h3>
-        <p className="mt-1 text-[11px] text-muted-foreground/80">
-          {hasSelection
-            ? "Tag the current selection as:"
-            : "Select an area on the chart, then tag it as:"}
-        </p>
-        <div className="mt-3 flex flex-col gap-1.5">
-          {REGION_TYPES.map((type) => {
-            const style = REGION_TYPE_STYLE[type];
-            return (
-              <button
-                key={type}
-                type="button"
-                disabled={!hasSelection}
-                onClick={() => onAssignRegion(type)}
-                className="group flex items-center gap-2.5 rounded-lg border border-border/60 bg-card/60 px-3 py-2 text-left text-xs font-medium text-card-foreground transition-colors hover:bg-card disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <span
-                  className={`h-3 w-3 shrink-0 rounded-sm ${style.swatch}`}
-                  aria-hidden="true"
-                />
-                <span className="flex-1">
-                  <span className="block">{REGION_TYPE_LABEL[type]}</span>
-                  <span className="block text-[10px] font-normal text-muted-foreground">
-                    {REGION_HINT[type]}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Regions ({regions.length})
-        </h3>
-        {regions.length === 0 ? (
-          <p className="mt-2 text-[11px] text-muted-foreground/70">
-            No regions yet.
-          </p>
-        ) : (
-          <ul className="mt-3 flex flex-col gap-1.5">
-            {regions.map((rg) => {
-              const style = REGION_TYPE_STYLE[rg.type];
-              return (
-                <li
-                  key={rg.id}
-                  className="flex items-center gap-2 rounded-md border border-border/60 bg-card/60 px-2 py-1.5 text-xs"
-                >
-                  <span
-                    className={`h-3 w-3 shrink-0 rounded-sm ${style.swatch}`}
-                    aria-hidden="true"
-                  />
-                  <span className="flex-1 truncate">
-                    <span className="font-medium">{REGION_TYPE_LABEL[rg.type]}</span>{" "}
-                    <span className="text-muted-foreground tabular-nums">
-                      {rg.width}×{rg.height}
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Remove region"
-                    onClick={() => onRemoveRegion(rg.id)}
-                    className="text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+      </Section>
 
       <section className="rounded-2xl border border-dashed border-border/60 bg-card/40 p-4">
         <div className="flex items-start gap-2">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Regions are decorative for now. The current resizer stretches the
-            chart uniformly by duplicating or dropping rows and columns.
+            Workspace now: {cols} × {rows}. Regions are decorative for now;
+            the resizer stretches the chart uniformly.
           </p>
         </div>
       </section>
@@ -361,6 +395,45 @@ export function GradingSidebar({
         Exit grading
       </button>
     </aside>
+  );
+}
+
+function Section({
+  title,
+  children,
+  defaultOpen = true,
+  rightHint,
+}: {
+  title: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+  rightHint?: string;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="rounded-2xl border border-border/60 bg-card/70 shadow-[var(--shadow-soft)] backdrop-blur-sm">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left transition-colors hover:bg-card/60"
+        aria-expanded={open}
+      >
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </h3>
+        <div className="flex items-center gap-2">
+          {rightHint && (
+            <span className="text-[10px] text-muted-foreground">{rightHint}</span>
+          )}
+          <ChevronDown
+            className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${
+              open ? "" : "-rotate-90"
+            }`}
+          />
+        </div>
+      </button>
+      {open && <div className="px-4 pb-4">{children}</div>}
+    </section>
   );
 }
 
@@ -388,7 +461,6 @@ function CmInput({
       onFocus={() => setFocused(true)}
       onChange={(e) => {
         const raw = e.target.value;
-        // allow digits, one comma/dot, empty
         if (/^[0-9]*[.,]?[0-9]*$/.test(raw)) setDraft(raw);
       }}
       onBlur={() => {

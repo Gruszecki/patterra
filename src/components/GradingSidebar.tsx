@@ -208,7 +208,7 @@ export function GradingSidebar({
                         widthCm: Math.max(0.1, Number(e.target.value) || 0),
                       })
                     }
-                    className="h-7 w-full rounded-md border border-border/60 bg-background pl-2 pr-7 text-right text-xs tabular-nums outline-none focus:border-primary/60"
+                    className="h-7 w-full rounded-md border border-border/60 bg-background no-spinner pl-2 pr-7 text-right text-xs tabular-nums outline-none focus:border-primary/60"
                   />
                   <span className="pointer-events-none absolute right-2 text-[10px] text-muted-foreground">
                     cm
@@ -229,7 +229,7 @@ export function GradingSidebar({
                         heightCm: Math.max(0.1, Number(e.target.value) || 0),
                       })
                     }
-                    className="h-7 w-full rounded-md border border-border/60 bg-background pl-2 pr-7 text-right text-xs tabular-nums outline-none focus:border-primary/60"
+                    className="h-7 w-full rounded-md border border-border/60 bg-background no-spinner pl-2 pr-7 text-right text-xs tabular-nums outline-none focus:border-primary/60"
                   />
                   <span className="pointer-events-none absolute right-2 text-[10px] text-muted-foreground">
                     cm

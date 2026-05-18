@@ -11,6 +11,7 @@ import {
   createRegionId,
   createSizeId,
   defaultGradingSizes,
+  ORIGINAL_SIZE_ID,
   type GradingRegion,
   type GradingRegionType,
   type GradingSize,

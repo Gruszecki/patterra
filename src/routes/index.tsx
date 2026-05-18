@@ -11,6 +11,7 @@ import {
   createRegionId,
   createSizeId,
   defaultGradingSizes,
+  ORIGINAL_SIZE_ID,
   type GradingRegion,
   type GradingRegionType,
   type GradingSize,
@@ -253,7 +254,7 @@ function Index() {
     const h = (DEFAULT_CONFIG.rows * 10) / DEFAULT_CONFIG.rowGauge;
     return defaultGradingSizes(w, h);
   });
-  const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(null);
+  const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(ORIGINAL_SIZE_ID);
 
   const enterGrading = useCallback(() => {
     setGradingConfig(mainConfig);
@@ -263,13 +264,16 @@ function Index() {
     const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
     const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
     setGradingSizes(defaultGradingSizes(baseW, baseH));
-    setActiveGradingSizeId(null);
+    setActiveGradingSizeId(ORIGINAL_SIZE_ID);
     setWorkspace("grading");
   }, [mainConfig, mainHistory.state, gradingHistory]);
 
   const activeGradingSize =
     gradingSizes.find((s) => s.id === activeGradingSizeId) ?? null;
-  const gradingPreviewCounts = activeGradingSize
+  const isOriginalActive = activeGradingSizeId === ORIGINAL_SIZE_ID;
+  const gradingPreviewCounts = isOriginalActive
+    ? { cols: gradingBaseConfig.cols, rows: gradingBaseConfig.rows }
+    : activeGradingSize
     ? targetCounts(activeGradingSize.widthCm, activeGradingSize.heightCm, gradingBaseConfig)
     : null;
 
@@ -293,7 +297,7 @@ function Index() {
       const baseW = (newBase.cols * 10) / newBase.stitchGauge;
       const baseH = (newBase.rows * 10) / newBase.rowGauge;
       setGradingSizes(defaultGradingSizes(baseW, baseH));
-      setActiveGradingSizeId(null);
+      setActiveGradingSizeId(ORIGINAL_SIZE_ID);
     },
     [gradingBaseConfig],
   );
@@ -316,16 +320,26 @@ function Index() {
 
   const handleRemoveGradingSize = useCallback((id: string) => {
     setGradingSizes((prev) => prev.filter((s) => s.id !== id));
-    setActiveGradingSizeId((cur) => (cur === id ? null : cur));
+    setActiveGradingSizeId((cur) => (cur === id ? ORIGINAL_SIZE_ID : cur));
   }, []);
 
   const handleApplyGradingSize = useCallback(() => {
-    if (!activeGradingSize) return;
-    const { cols: dstCols, rows: dstRows } = targetCounts(
-      activeGradingSize.widthCm,
-      activeGradingSize.heightCm,
-      gradingBaseConfig,
-    );
+    let dstCols: number;
+    let dstRows: number;
+    if (isOriginalActive) {
+      dstCols = gradingBaseConfig.cols;
+      dstRows = gradingBaseConfig.rows;
+    } else if (activeGradingSize) {
+      const c = targetCounts(
+        activeGradingSize.widthCm,
+        activeGradingSize.heightCm,
+        gradingBaseConfig,
+      );
+      dstCols = c.cols;
+      dstRows = c.rows;
+    } else {
+      return;
+    }
     const prev = gradingHistory.state;
     const srcRows = prev.colors.length;
     const srcCols = prev.colors[0]?.length ?? 0;
@@ -339,7 +353,7 @@ function Index() {
     });
     gradingHistory.commit(next);
     setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));
-  }, [activeGradingSize, gradingBaseConfig, gradingHistory]);
+  }, [activeGradingSize, isOriginalActive, gradingBaseConfig, gradingHistory]);
 
   const handleWorkspaceChange = useCallback(
     (next: WorkspaceTab) => {

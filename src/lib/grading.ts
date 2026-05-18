@@ -76,6 +76,9 @@ export function createSizeId(): string {
   return `s_${Date.now().toString(36)}_${sizeCounter}`;
 }
 
+/** Sentinel id for the non-editable "Original" entry in the target sizes grid. */
+export const ORIGINAL_SIZE_ID = "__original__";
+
 // Default sizing ladder relative to the base (M) chart. S is ~25% smaller,
 // L is ~25% larger, XL ~50% larger. Both axes scale together so the aspect
 // ratio of the chart is preserved.

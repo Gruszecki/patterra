@@ -150,15 +150,15 @@ export function GradingSidebar({
         {(() => {
           const maxW = Math.max(1, ...sizes.map((s) => s.widthCm));
           const maxH = Math.max(1, ...sizes.map((s) => s.heightCm));
-          const PREVIEW_BOX = 56; // px
+          const PREVIEW_BOX = 72; // px
 
           return (
             <div className="mt-3 grid grid-cols-2 gap-2">
               {sizes.map((sz) => {
                 const isActive = sz.id === activeSizeId;
                 const counts = targetCounts(sz.widthCm, sz.heightCm, baseConfig);
-                const pw = Math.max(8, (sz.widthCm / maxW) * PREVIEW_BOX);
-                const ph = Math.max(8, (sz.heightCm / maxH) * PREVIEW_BOX);
+                const pw = Math.max(14, (sz.widthCm / maxW) * PREVIEW_BOX);
+                const ph = Math.max(14, (sz.heightCm / maxH) * PREVIEW_BOX);
                 return (
                   <div
                     key={sz.id}
@@ -177,9 +177,6 @@ export function GradingSidebar({
                         : "border-border/60 bg-card/60 hover:bg-card"
                     }`}
                   >
-                    {isActive && (
-                      <Check className="absolute left-1.5 top-1.5 h-3 w-3 text-primary" />
-                    )}
                     <button
                       type="button"
                       aria-label="Remove size"
@@ -192,26 +189,25 @@ export function GradingSidebar({
                       <X className="h-3 w-3" />
                     </button>
 
-                    <input
-                      value={sz.label}
-                      onClick={(e) => e.stopPropagation()}
-                      onChange={(e) => onUpdateSize(sz.id, { label: e.target.value })}
-                      className="w-12 rounded bg-transparent text-center text-xs font-semibold text-foreground outline-none focus:bg-background/60"
-                    />
-
                     <div
-                      className="flex items-center justify-center"
+                      className="flex flex-1 items-center justify-center"
                       style={{ width: PREVIEW_BOX, height: PREVIEW_BOX }}
                     >
                       <div
-                        className={`rounded-sm transition-colors ${
+                        className={`flex items-center justify-center rounded-sm transition-colors ${
                           isActive
-                            ? "bg-primary/60 ring-1 ring-primary"
-                            : "bg-muted-foreground/30 group-hover:bg-muted-foreground/50"
+                            ? "bg-primary/70 text-primary-foreground ring-1 ring-primary"
+                            : "bg-muted-foreground/25 text-foreground group-hover:bg-muted-foreground/40"
                         }`}
                         style={{ width: pw, height: ph }}
-                        aria-hidden="true"
-                      />
+                      >
+                        <input
+                          value={sz.label}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => onUpdateSize(sz.id, { label: e.target.value })}
+                          className="w-full bg-transparent text-center text-xs font-bold uppercase tracking-wide outline-none"
+                        />
+                      </div>
                     </div>
 
                     <div className="flex w-full flex-col gap-0.5">
@@ -244,6 +240,7 @@ export function GradingSidebar({
                           }
                           className="w-8 rounded bg-transparent text-left outline-none focus:bg-background/60"
                         />
+                        <span className="text-muted-foreground">cm</span>
                       </div>
                       <div className="text-[9px] tabular-nums text-muted-foreground">
                         {counts.cols} × {counts.rows} st
@@ -264,6 +261,7 @@ export function GradingSidebar({
             </div>
           );
         })()}
+
 
         <div className="mt-3 flex items-center justify-between rounded-md border border-border/60 bg-background/60 px-2.5 py-2 text-xs">
           <span className="text-muted-foreground">Resulting chart</span>

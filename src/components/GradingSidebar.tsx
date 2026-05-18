@@ -95,10 +95,6 @@ export function GradingSidebar({
           <dd className="text-right font-medium tabular-nums">
             {baseWidthCm.toFixed(1)} × {baseHeightCm.toFixed(1)} cm
           </dd>
-          <dt className="text-muted-foreground">Workspace now (W × H)</dt>
-          <dd className="text-right font-medium tabular-nums">
-            {cols} × {rows}
-          </dd>
         </dl>
 
         <div className="mt-3 border-t border-border/60 pt-3">
@@ -108,7 +104,7 @@ export function GradingSidebar({
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] text-muted-foreground">Stitches / 10 cm</span>
+              <span className="text-[10px] text-muted-foreground">Stitches</span>
               <input
                 type="number"
                 min={1}
@@ -121,7 +117,7 @@ export function GradingSidebar({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] text-muted-foreground">Rows / 10 cm</span>
+              <span className="text-[10px] text-muted-foreground">Rows</span>
               <input
                 type="number"
                 min={1}

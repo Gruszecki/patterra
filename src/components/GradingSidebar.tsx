@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Shirt, Info, Trash2, Plus, Check, X } from "lucide-react";
 import {
   REGION_TYPE_LABEL,
@@ -219,28 +220,16 @@ export function GradingSidebar({
                         className="flex items-center justify-center gap-0.5 text-[10px] tabular-nums text-foreground"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <input
-                          type="text"
-                          inputMode="decimal"
+                        <CmInput
                           value={sz.widthCm}
-                          onChange={(e) =>
-                            onUpdateSize(sz.id, {
-                              widthCm: Math.max(0.1, Number(e.target.value) || 0),
-                            })
-                          }
-                          className="no-spinner w-8 rounded bg-transparent text-right outline-none focus:bg-background/60"
+                          onCommit={(v) => onUpdateSize(sz.id, { widthCm: v })}
+                          className="w-8 text-right"
                         />
                         <span className="text-muted-foreground">×</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
+                        <CmInput
                           value={sz.heightCm}
-                          onChange={(e) =>
-                            onUpdateSize(sz.id, {
-                              heightCm: Math.max(0.1, Number(e.target.value) || 0),
-                            })
-                          }
-                          className="no-spinner w-8 rounded bg-transparent text-left outline-none focus:bg-background/60"
+                          onCommit={(v) => onUpdateSize(sz.id, { heightCm: v })}
+                          className="w-8 text-left"
                         />
                       </div>
                       <div className="text-[9px] tabular-nums text-muted-foreground">
@@ -376,5 +365,49 @@ export function GradingSidebar({
         Exit grading
       </button>
     </aside>
+  );
+}
+
+function CmInput({
+  value,
+  onCommit,
+  className = "",
+}: {
+  value: number;
+  onCommit: (v: number) => void;
+  className?: string;
+}) {
+  const [draft, setDraft] = useState<string>(String(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) setDraft(String(value));
+  }, [value, focused]);
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={draft}
+      onFocus={() => setFocused(true)}
+      onChange={(e) => {
+        const raw = e.target.value;
+        // allow digits, one comma/dot, empty
+        if (/^[0-9]*[.,]?[0-9]*$/.test(raw)) setDraft(raw);
+      }}
+      onBlur={() => {
+        setFocused(false);
+        const normalized = draft.replace(",", ".");
+        const n = parseFloat(normalized);
+        if (!isFinite(n) || n <= 0) {
+          setDraft(String(value));
+        } else {
+          const clamped = Math.max(0.1, n);
+          onCommit(clamped);
+          setDraft(String(clamped));
+        }
+      }}
+      className={`rounded bg-transparent outline-none focus:bg-background/60 ${className}`}
+    />
   );
 }

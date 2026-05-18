@@ -367,3 +367,47 @@ export function GradingSidebar({
     </aside>
   );
 }
+
+function CmInput({
+  value,
+  onCommit,
+  className = "",
+}: {
+  value: number;
+  onCommit: (v: number) => void;
+  className?: string;
+}) {
+  const [draft, setDraft] = useState<string>(String(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) setDraft(String(value));
+  }, [value, focused]);
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={draft}
+      onFocus={() => setFocused(true)}
+      onChange={(e) => {
+        const raw = e.target.value;
+        // allow digits, one comma/dot, empty
+        if (/^[0-9]*[.,]?[0-9]*$/.test(raw)) setDraft(raw);
+      }}
+      onBlur={() => {
+        setFocused(false);
+        const normalized = draft.replace(",", ".");
+        const n = parseFloat(normalized);
+        if (!isFinite(n) || n <= 0) {
+          setDraft(String(value));
+        } else {
+          const clamped = Math.max(0.1, n);
+          onCommit(clamped);
+          setDraft(String(clamped));
+        }
+      }}
+      className={`rounded bg-transparent outline-none focus:bg-background/60 ${className}`}
+    />
+  );
+}

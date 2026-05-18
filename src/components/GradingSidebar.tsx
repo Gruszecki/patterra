@@ -1,4 +1,4 @@
-import { Shirt, Info, Trash2, Plus, Check, X } from "lucide-react";
+import { Shirt, Info, Trash2, Plus, X } from "lucide-react";
 import {
   REGION_TYPE_LABEL,
   REGION_TYPE_STYLE,

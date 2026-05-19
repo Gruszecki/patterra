@@ -953,6 +953,11 @@ function Index() {
         return;
       }
       if ((e.key === "Delete" || e.key === "Backspace") && !isEditable) {
+        if (workspace === "grading" && activeRegionId) {
+          e.preventDefault();
+          handleDeleteActiveRegion();
+          return;
+        }
         if (selectedGuidelineId) {
           e.preventDefault();
           handleDeleteSelectedGuideline();

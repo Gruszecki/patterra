@@ -15,7 +15,8 @@ import { isCellSelected, normalizeSelection, scaleStamp, tileStamp, type Selecti
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
-import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, type GradingRegion } from "@/lib/grading";
+import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
+import { AnchorAlignmentPopover } from "./AnchorAlignmentPopover";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
 import { RowSegmentCounts } from "./RowSegmentCounts";
@@ -116,6 +117,14 @@ interface Props {
   onSelectGuideline: (id: string | null) => void;
   /** Grading-mode overlays. Only rendered when provided. */
   gradingRegions?: GradingRegion[];
+  /** Currently selected anchor region id — shows the floating alignment menu. */
+  activeAnchorId?: string | null;
+  /** Click handler for a region overlay (anchor regions become interactive). */
+  onRegionClick?: (id: string) => void;
+  /** Update anchor alignment from the floating menu. */
+  onAnchorAlignmentChange?: (id: string, alignment: AnchorAlignment) => void;
+  /** Close the floating alignment menu. */
+  onAnchorMenuClose?: () => void;
 }
 
 export function PatternCanvas({
@@ -155,6 +164,10 @@ export function PatternCanvas({
   onGuidelinesChange,
   onSelectGuideline,
   gradingRegions,
+  activeAnchorId,
+  onRegionClick,
+  onAnchorAlignmentChange,
+  onAnchorMenuClose,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 

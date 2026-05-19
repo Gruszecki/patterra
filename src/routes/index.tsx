@@ -1214,6 +1214,7 @@ function Index() {
         !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if (isEditable) return;
       if (textObject) return; // editing a text overlay
+      if (workspace === "grading") return; // chart tools disabled in grading
       const map: Record<string, Tool> = {
         b: "brush",
         e: "eraser",

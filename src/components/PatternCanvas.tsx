@@ -147,6 +147,7 @@ export function PatternCanvas({
   grid,
   symbols,
   tool,
+  gradingMode = false,
   mode,
   selectedColor,
   onCellInteract,

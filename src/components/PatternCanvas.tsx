@@ -125,6 +125,11 @@ interface Props {
   onAnchorAlignmentChange?: (id: string, alignment: AnchorAlignment) => void;
   /** Close the floating alignment menu. */
   onAnchorMenuClose?: () => void;
+  /** Commit a region rectangle drawn with one of the region tools. */
+  onRegionDraftCommit?: (
+    type: "anchor" | "repeat" | "growth",
+    rect: { x: number; y: number; width: number; height: number },
+  ) => void;
 }
 
 export function PatternCanvas({

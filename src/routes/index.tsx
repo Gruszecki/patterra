@@ -276,6 +276,11 @@ function Index() {
     setGradingBaseState(mainHistory.state);
     setGradingRegions([]);
     setActiveRegionId(null);
+    // Clear any chart selection rectangle so it doesn't linger when
+    // switching back to the Chart tab later.
+    if (mainHistory.state.selection) {
+      mainHistory.setWithoutHistory((prev) => ({ ...prev, selection: null }));
+    }
     const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
     const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
     setGradingSizes(defaultGradingSizes(baseW, baseH));
@@ -288,7 +293,7 @@ function Index() {
       return "select";
     });
     setWorkspace("grading");
-  }, [mainConfig, mainHistory.state, gradingHistory]);
+  }, [mainConfig, mainHistory, gradingHistory]);
 
 
   const activeGradingSize =

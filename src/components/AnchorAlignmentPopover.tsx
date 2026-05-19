@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import {
-  AlignCenter,
-  AlignHorizontalJustifyCenter,
-  AlignVerticalJustifyCenter,
-  AlignLeft,
-  AlignRight,
-  AlignStartVertical,
-  AlignEndVertical,
+  Move,
+  MoveHorizontal,
+  MoveVertical,
+  ArrowLeftToLine,
+  ArrowRightToLine,
+  ArrowUpToLine,
+  ArrowDownToLine,
 } from "lucide-react";
 import type { AnchorAlignment } from "@/lib/grading";
 
@@ -20,14 +20,14 @@ interface Props {
   onClose: () => void;
 }
 
-const OPTIONS: Array<{ id: AnchorAlignment; label: string; Icon: typeof AlignCenter }> = [
-  { id: "center", label: "Center", Icon: AlignCenter },
-  { id: "center-h", label: "Center horizontally", Icon: AlignHorizontalJustifyCenter },
-  { id: "center-v", label: "Center vertically", Icon: AlignVerticalJustifyCenter },
-  { id: "left", label: "Pin left", Icon: AlignLeft },
-  { id: "right", label: "Pin right", Icon: AlignRight },
-  { id: "top", label: "Pin top", Icon: AlignStartVertical },
-  { id: "bottom", label: "Pin bottom", Icon: AlignEndVertical },
+const OPTIONS: Array<{ id: AnchorAlignment; label: string; Icon: typeof Move }> = [
+  { id: "center", label: "Center (both axes)", Icon: Move },
+  { id: "center-h", label: "Center horizontally", Icon: MoveHorizontal },
+  { id: "center-v", label: "Center vertically", Icon: MoveVertical },
+  { id: "left", label: "Pin to left edge", Icon: ArrowLeftToLine },
+  { id: "right", label: "Pin to right edge", Icon: ArrowRightToLine },
+  { id: "top", label: "Pin to top edge", Icon: ArrowUpToLine },
+  { id: "bottom", label: "Pin to bottom edge", Icon: ArrowDownToLine },
 ];
 
 export function AnchorAlignmentPopover({ left, top, width, value, onChange, onClose }: Props) {

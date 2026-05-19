@@ -1505,12 +1505,12 @@ export function PatternCanvas({
                     const r1 = Math.max(draft.r0, draft.r1);
                     const c0 = Math.min(draft.c0, draft.c1);
                     const c1 = Math.max(draft.c0, draft.c1);
-                    onRegionDraftCommit(type, {
-                      x: c0,
-                      y: r0,
-                      width: c1 - c0 + 1,
-                      height: r1 - r0 + 1,
-                    });
+                    const w = c1 - c0 + 1;
+                    const h = r1 - r0 + 1;
+                    // Ignore a single-cell click — a region must cover at least two cells.
+                    if (w * h >= 2) {
+                      onRegionDraftCommit(type, { x: c0, y: r0, width: w, height: h });
+                    }
                   }
                   return;
                 }

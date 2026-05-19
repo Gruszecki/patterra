@@ -1333,17 +1333,16 @@ function Index() {
             onRemoveRegion={handleRemoveRegion}
             onSelectAnchor={handleSelectAnchor}
             activeAnchorId={activeAnchorId}
-            onExitGrading={() => setWorkspace("main")}
+            onExitGrading={() => handleWorkspaceChange("main")}
             baseConfig={gradingBaseConfig}
             onUpdateBaseGauge={handleUpdateBaseGauge}
             sizes={gradingSizes}
             activeSizeId={activeGradingSizeId}
             previewCounts={gradingPreviewCounts}
-            onSelectSize={setActiveGradingSizeId}
+            onSelectSize={handleSelectGradingSize}
             onAddSize={handleAddGradingSize}
             onUpdateSize={handleUpdateGradingSize}
             onRemoveSize={handleRemoveGradingSize}
-            onApplySize={handleApplyGradingSize}
           />
         ) : (
           <ToolsSidebar

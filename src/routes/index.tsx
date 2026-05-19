@@ -1375,6 +1375,10 @@ function Index() {
             onGuidelinesChange={handleGuidelinesChange}
             onSelectGuideline={setSelectedGuidelineId}
             gradingRegions={workspace === "grading" ? gradingRegions : undefined}
+            activeAnchorId={workspace === "grading" ? activeAnchorId : null}
+            onRegionClick={handleSelectAnchor}
+            onAnchorAlignmentChange={handleAnchorAlignmentChange}
+            onAnchorMenuClose={() => setActiveAnchorId(null)}
           />
           {workspace === "grading" && (
             <div

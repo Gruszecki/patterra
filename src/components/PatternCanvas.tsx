@@ -121,14 +121,16 @@ interface Props {
   onSelectGuideline: (id: string | null) => void;
   /** Grading-mode overlays. Only rendered when provided. */
   gradingRegions?: GradingRegion[];
-  /** Currently selected anchor region id — shows the floating alignment menu. */
-  activeAnchorId?: string | null;
-  /** Click handler for a region overlay (anchor regions become interactive). */
+  /** Currently selected region id — shows the floating menu. */
+  activeRegionId?: string | null;
+  /** Click handler for a region overlay (all region types are interactive). */
   onRegionClick?: (id: string) => void;
   /** Update anchor alignment from the floating menu. */
   onAnchorAlignmentChange?: (id: string, alignment: AnchorAlignment) => void;
-  /** Close the floating alignment menu. */
-  onAnchorMenuClose?: () => void;
+  /** Delete the currently active region (called from the floating menu). */
+  onDeleteActiveRegion?: () => void;
+  /** Close the floating region menu. */
+  onRegionMenuClose?: () => void;
   /** Commit a region rectangle drawn with one of the region tools. */
   onRegionDraftCommit?: (
     type: "anchor" | "repeat" | "growth",

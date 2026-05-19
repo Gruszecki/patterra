@@ -263,6 +263,7 @@ function Index() {
     setGradingBaseConfig(mainConfig);
     gradingHistory.reset(mainHistory.state);
     setGradingRegions([]);
+    setActiveAnchorId(null);
     const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
     const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
     setGradingSizes(defaultGradingSizes(baseW, baseH));
@@ -352,10 +353,11 @@ function Index() {
       srcCols,
       dstRows,
       dstCols,
+      anchors: gradingRegions,
     });
     gradingHistory.commit(next);
     setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));
-  }, [activeGradingSize, isOriginalActive, gradingBaseConfig, gradingHistory]);
+  }, [activeGradingSize, isOriginalActive, gradingBaseConfig, gradingHistory, gradingRegions]);
 
   const handleWorkspaceChange = useCallback(
     (next: WorkspaceTab) => {
@@ -373,24 +375,75 @@ function Index() {
       const r1 = Math.max(sel.r0, sel.r1);
       const c0 = Math.min(sel.c0, sel.c1);
       const c1 = Math.max(sel.c0, sel.c1);
+      const geom = {
+        x: c0,
+        y: r0,
+        width: c1 - c0 + 1,
+        height: r1 - r0 + 1,
+      };
+      // If an anchor is currently being edited and the user re-clicks Anchor,
+      // update its geometry in place rather than creating a duplicate.
+      if (type === "anchor" && activeAnchorId) {
+        let found = false;
+        setGradingRegions((prev) =>
+          prev.map((r) => {
+            if (r.id === activeAnchorId && r.type === "anchor") {
+              found = true;
+              return { ...r, ...geom };
+            }
+            return r;
+          }),
+        );
+        if (found) return;
+      }
+      const id = createRegionId();
       setGradingRegions((prev) => [
         ...prev,
         {
-          id: createRegionId(),
+          id,
           type,
-          x: c0,
-          y: r0,
-          width: c1 - c0 + 1,
-          height: r1 - r0 + 1,
+          ...geom,
+          ...(type === "anchor" ? { alignment: "center" as AnchorAlignment } : {}),
         },
       ]);
+      if (type === "anchor") setActiveAnchorId(id);
     },
-    [gradingHistory.state.selection],
+    [gradingHistory.state.selection, activeAnchorId],
   );
 
   const handleRemoveRegion = useCallback((id: string) => {
     setGradingRegions((prev) => prev.filter((r) => r.id !== id));
+    setActiveAnchorId((cur) => (cur === id ? null : cur));
   }, []);
+
+  const handleSelectAnchor = useCallback(
+    (id: string) => {
+      const rg = gradingRegions.find((r) => r.id === id && r.type === "anchor");
+      if (!rg) return;
+      setActiveAnchorId(id);
+      // Mirror the anchor as the current selection so users can resize it
+      // with the standard selection handles, then click Anchor again to commit.
+      gradingHistory.setWithoutHistory((prev) => ({
+        ...prev,
+        selection: {
+          r0: rg.y,
+          c0: rg.x,
+          r1: rg.y + rg.height - 1,
+          c1: rg.x + rg.width - 1,
+        },
+      }));
+    },
+    [gradingRegions, gradingHistory],
+  );
+
+  const handleAnchorAlignmentChange = useCallback(
+    (id: string, alignment: AnchorAlignment) => {
+      setGradingRegions((prev) =>
+        prev.map((r) => (r.id === id && r.type === "anchor" ? { ...r, alignment } : r)),
+      );
+    },
+    [],
+  );
 
   // Wrap palette.updateColor so editing a palette swatch live-recolors every
   // canvas cell painted with the old hex. Uses setWithoutHistory because the

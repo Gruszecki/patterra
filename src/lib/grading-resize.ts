@@ -35,18 +35,17 @@ interface AnchorAxis {
 
 /** Pick anchor alignment for one axis. */
 function axisAlignment(align: AnchorAlignment, axis: "x" | "y"): "start" | "end" | "center" {
+  if (align.both === "center") return "center";
   if (axis === "x") {
-    if (align === "left") return "start";
-    if (align === "right") return "end";
-    // center, center-h: centered on X; center-v / top / bottom: keep source offset → treat as "start"
-    if (align === "center" || align === "center-h") return "center";
-    return "start";
-  } else {
-    if (align === "top") return "start";
-    if (align === "bottom") return "end";
-    if (align === "center" || align === "center-v") return "center";
+    if (align.horizontal === "left") return "start";
+    if (align.horizontal === "right") return "end";
+    if (align.horizontal === "center-h") return "center";
     return "start";
   }
+  if (align.vertical === "top") return "start";
+  if (align.vertical === "bottom") return "end";
+  if (align.vertical === "center-v") return "center";
+  return "start";
 }
 
 /**

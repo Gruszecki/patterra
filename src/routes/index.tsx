@@ -360,18 +360,23 @@ function Index() {
     (sizeId: string) => {
       const base = gradingBaseState;
       if (!base) return;
-      let dstCols: number;
-      let dstRows: number;
       if (sizeId === ORIGINAL_SIZE_ID) {
-        dstCols = gradingBaseConfig.cols;
-        dstRows = gradingBaseConfig.rows;
-      } else {
-        const sz = gradingSizes.find((s) => s.id === sizeId);
-        if (!sz) return;
-        const c = targetCounts(sz.widthCm, sz.heightCm, gradingBaseConfig);
-        dstCols = c.cols;
-        dstRows = c.rows;
+        // Original is read-only: never re-place regions, just restore base.
+        gradingHistory.commit(base);
+        setGradingConfig((cfg) => ({
+          ...cfg,
+          rows: gradingBaseConfig.rows,
+          cols: gradingBaseConfig.cols,
+        }));
+        return;
       }
+      const sz = gradingSizes.find((s) => s.id === sizeId);
+      if (!sz) return;
+      const { cols: dstCols, rows: dstRows } = targetCounts(
+        sz.widthCm,
+        sz.heightCm,
+        gradingBaseConfig,
+      );
       const srcRows = base.colors.length;
       const srcCols = base.colors[0]?.length ?? 0;
       if (srcRows === 0 || srcCols === 0) return;

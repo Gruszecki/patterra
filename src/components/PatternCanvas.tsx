@@ -1650,6 +1650,27 @@ export function PatternCanvas({
                 );
               })}
 
+            {regionDraft && (() => {
+              const type = regionTypeFromTool(tool);
+              if (!type) return null;
+              const style = REGION_TYPE_STYLE[type];
+              const r0 = Math.min(regionDraft.r0, regionDraft.r1);
+              const r1 = Math.max(regionDraft.r0, regionDraft.r1);
+              const c0 = Math.min(regionDraft.c0, regionDraft.c1);
+              const c1 = Math.max(regionDraft.c0, regionDraft.c1);
+              return (
+                <div
+                  className={`pointer-events-none absolute rounded-[3px] border-2 border-dashed ${style.fill} ${style.border}`}
+                  style={{
+                    left: c0 * cellW,
+                    top: r0 * cellH,
+                    width: (c1 - c0 + 1) * cellW,
+                    height: (r1 - r0 + 1) * cellH,
+                  }}
+                />
+              );
+            })()}
+
             {gradingRegions && activeAnchorId && (() => {
               const rg = gradingRegions.find((r) => r.id === activeAnchorId && r.type === "anchor");
               if (!rg) return null;

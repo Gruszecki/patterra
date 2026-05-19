@@ -1807,7 +1807,7 @@ export function PatternCanvas({
                   left={rg.x * cellW}
                   top={rg.y * cellH}
                   width={rg.width * cellW}
-                  value={rg.alignment ?? "center"}
+                  value={rg.alignment ?? defaultAnchorAlignment()}
                   onChange={(a) => onAnchorAlignmentChange?.(rg.id, a)}
                   onClose={() => onAnchorMenuClose?.()}
                 />

@@ -345,54 +345,59 @@ function Index() {
     setActiveGradingSizeId((cur) => (cur === id ? ORIGINAL_SIZE_ID : cur));
   }, []);
 
-  const handleApplyGradingSize = useCallback(() => {
-    let dstCols: number;
-    let dstRows: number;
-    if (isOriginalActive) {
-      dstCols = gradingBaseConfig.cols;
-      dstRows = gradingBaseConfig.rows;
-    } else if (activeGradingSize) {
-      const c = targetCounts(
-        activeGradingSize.widthCm,
-        activeGradingSize.heightCm,
-        gradingBaseConfig,
-      );
-      dstCols = c.cols;
-      dstRows = c.rows;
-    } else {
-      return;
-    }
-    const prev = gradingHistory.state;
-    const srcRows = prev.colors.length;
-    const srcCols = prev.colors[0]?.length ?? 0;
-    if (srcRows === 0 || srcCols === 0) return;
-    const next = resampleGrid({
-      state: prev,
-      srcRows,
-      srcCols,
-      dstRows,
-      dstCols,
-      anchors: gradingRegions,
-    });
-    gradingHistory.commit(next);
-    setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));
-  }, [activeGradingSize, isOriginalActive, gradingBaseConfig, gradingHistory, gradingRegions]);
+  const applyGradingSizeById = useCallback(
+    (sizeId: string) => {
+      const base = gradingBaseState;
+      if (!base) return;
+      let dstCols: number;
+      let dstRows: number;
+      if (sizeId === ORIGINAL_SIZE_ID) {
+        dstCols = gradingBaseConfig.cols;
+        dstRows = gradingBaseConfig.rows;
+      } else {
+        const sz = gradingSizes.find((s) => s.id === sizeId);
+        if (!sz) return;
+        const c = targetCounts(sz.widthCm, sz.heightCm, gradingBaseConfig);
+        dstCols = c.cols;
+        dstRows = c.rows;
+      }
+      const srcRows = base.colors.length;
+      const srcCols = base.colors[0]?.length ?? 0;
+      if (srcRows === 0 || srcCols === 0) return;
+      const next = resampleGrid({
+        state: base,
+        srcRows,
+        srcCols,
+        dstRows,
+        dstCols,
+        anchors: gradingRegions,
+      });
+      gradingHistory.commit(next);
+      setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));
+    },
+    [gradingBaseState, gradingBaseConfig, gradingSizes, gradingRegions, gradingHistory],
+  );
+
+  const handleSelectGradingSize = useCallback(
+    (id: string) => {
+      setActiveGradingSizeId(id);
+      applyGradingSizeById(id);
+    },
+    [applyGradingSizeById],
+  );
 
   const handleWorkspaceChange = useCallback(
     (next: WorkspaceTab) => {
       if (next === "grading") enterGrading();
       else {
-        // Region tools only make sense in grading workspace.
-        setTool((cur) =>
-          cur === "region-anchor" || cur === "region-repeat" || cur === "region-growth"
-            ? "select"
-            : cur,
-        );
+        // Restore the chart tool the user had selected before entering grading.
+        setTool(savedChartToolRef.current);
         setWorkspace("main");
       }
     },
     [enterGrading],
   );
+
 
   const handleRegionDraftCommit = useCallback(
     (

@@ -3,7 +3,7 @@ import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown } from "lucide-react";
 import {
   REGION_TYPE_LABEL,
   REGION_TYPE_STYLE,
-  ANCHOR_ALIGNMENT_LABEL,
+  describeAlignment,
   ORIGINAL_SIZE_ID,
   type GradingRegion,
   type GradingRegionType,

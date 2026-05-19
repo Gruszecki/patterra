@@ -11,7 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
-import { isCellSelected, normalizeSelection, scaleStamp, tileStamp, type Selection, type Tool } from "@/lib/tools";
+import { isCellSelected, isRegionTool, normalizeSelection, regionTypeFromTool, scaleStamp, tileStamp, type Selection, type Tool } from "@/lib/tools";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";

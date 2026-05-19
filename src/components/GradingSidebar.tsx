@@ -233,8 +233,9 @@ export function GradingSidebar({
 
       <Section title="Target sizes" defaultOpen rightHint="cm">
         <p className="text-[10px] text-muted-foreground">
-          Tap a size to select it, then apply.
+          Tap a size to apply it to the workspace.
         </p>
+
 
         {(() => {
           const customMaxW = Math.max(1, baseWidthCm, ...sizes.map((s) => s.widthCm));

@@ -470,6 +470,8 @@ export function PatternCanvas({
         regionDraftAnchorRef.current = null;
         setRegionDraft(null);
       }
+      // regionResizeRef cleanup handled by pointer-up on each handle —
+      // we intentionally don't null it here to avoid swallowing the commit.
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;

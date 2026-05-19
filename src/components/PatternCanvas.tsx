@@ -1561,10 +1561,21 @@ export function PatternCanvas({
             {gradingRegions && gradingRegions.length > 0 &&
               gradingRegions.map((rg) => {
                 const style = REGION_TYPE_STYLE[rg.type];
+                const isAnchor = rg.type === "anchor";
+                const isActive = isAnchor && rg.id === activeAnchorId;
+                const interactive = isAnchor && !!onRegionClick;
                 return (
                   <div
                     key={rg.id}
-                    className={`pointer-events-none absolute rounded-[3px] border-2 ${style.fill} ${style.border}`}
+                    role={interactive ? "button" : undefined}
+                    tabIndex={interactive ? 0 : undefined}
+                    onMouseDown={interactive ? (e) => {
+                      e.stopPropagation();
+                      onRegionClick?.(rg.id);
+                    } : undefined}
+                    className={`absolute rounded-[3px] border-2 ${style.fill} ${style.border} ${
+                      interactive ? "cursor-pointer" : "pointer-events-none"
+                    } ${isActive ? "ring-2 ring-primary ring-offset-1 ring-offset-background" : ""}`}
                     style={{
                       left: rg.x * cellW,
                       top: rg.y * cellH,
@@ -1573,13 +1584,28 @@ export function PatternCanvas({
                     }}
                   >
                     <span
-                      className={`absolute left-0 top-0 rounded-br-[3px] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide leading-none shadow-sm ${style.label}`}
+                      className={`pointer-events-none absolute left-0 top-0 rounded-br-[3px] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide leading-none shadow-sm ${style.label}`}
                     >
                       {REGION_TYPE_LABEL[rg.type]}
                     </span>
                   </div>
                 );
               })}
+
+            {gradingRegions && activeAnchorId && (() => {
+              const rg = gradingRegions.find((r) => r.id === activeAnchorId && r.type === "anchor");
+              if (!rg) return null;
+              return (
+                <AnchorAlignmentPopover
+                  left={rg.x * cellW}
+                  top={rg.y * cellH}
+                  width={rg.width * cellW}
+                  value={rg.alignment ?? "center"}
+                  onChange={(a) => onAnchorAlignmentChange?.(rg.id, a)}
+                  onClose={() => onAnchorMenuClose?.()}
+                />
+              );
+            })()}
 
             {norm && !pasteMode && (() => {
               const moving = moveOffset != null;

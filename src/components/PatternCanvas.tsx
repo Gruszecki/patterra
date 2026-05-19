@@ -11,7 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
-import { isCellSelected, normalizeSelection, scaleStamp, tileStamp, type Selection, type Tool } from "@/lib/tools";
+import { isCellSelected, isRegionTool, normalizeSelection, regionTypeFromTool, scaleStamp, tileStamp, type Selection, type Tool } from "@/lib/tools";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
@@ -125,6 +125,11 @@ interface Props {
   onAnchorAlignmentChange?: (id: string, alignment: AnchorAlignment) => void;
   /** Close the floating alignment menu. */
   onAnchorMenuClose?: () => void;
+  /** Commit a region rectangle drawn with one of the region tools. */
+  onRegionDraftCommit?: (
+    type: "anchor" | "repeat" | "growth",
+    rect: { x: number; y: number; width: number; height: number },
+  ) => void;
 }
 
 export function PatternCanvas({
@@ -168,6 +173,7 @@ export function PatternCanvas({
   onRegionClick,
   onAnchorAlignmentChange,
   onAnchorMenuClose,
+  onRegionDraftCommit,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 
@@ -347,6 +353,14 @@ export function PatternCanvas({
   const moveAnchorRef = useRef<{ r: number; c: number } | null>(null);
   const [moveOffset, setMoveOffset] = useState<{ dr: number; dc: number } | null>(null);
 
+  // Region-tool drag state: drag-to-define an anchor/repeat/growth rectangle,
+  // fully independent from the pixel selection.
+  const isRegionDraftingRef = useRef(false);
+  const regionDraftAnchorRef = useRef<{ r: number; c: number } | null>(null);
+  const [regionDraft, setRegionDraft] = useState<{
+    r0: number; c0: number; r1: number; c1: number;
+  } | null>(null);
+
   // Selection-resize drag state. `handle` derives from the dragged handle;
   // hold Alt on a corner to lock aspect ratio. Hold Ctrl to treat the
   // selection as a repeatable pattern (tile/crop) instead of scaling.
@@ -444,6 +458,11 @@ export function PatternCanvas({
       if (selResizeRef.current) {
         selResizeRef.current = null;
         setSelResizePreview(null);
+      }
+      if (isRegionDraftingRef.current) {
+        isRegionDraftingRef.current = false;
+        regionDraftAnchorRef.current = null;
+        setRegionDraft(null);
       }
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
@@ -716,10 +735,21 @@ export function PatternCanvas({
     if (!m) return;
     pendingMoveRef.current = null;
     const key = `${m.r}:${m.c}`;
-    if (lastHoverRef.current === key && !isPaintingRef.current && !isSelectingRef.current && !isRulingRef.current) {
+    if (
+      lastHoverRef.current === key &&
+      !isPaintingRef.current &&
+      !isSelectingRef.current &&
+      !isRulingRef.current &&
+      !isRegionDraftingRef.current
+    ) {
       return;
     }
     lastHoverRef.current = key;
+    if (isRegionDraftingRef.current && regionDraftAnchorRef.current) {
+      const a = regionDraftAnchorRef.current;
+      setRegionDraft({ r0: a.r, c0: a.c, r1: m.r, c1: m.c });
+      return;
+    }
     if (pasteMode) {
       onPasteHover(m.r, m.c);
       return;
@@ -1234,6 +1264,13 @@ export function PatternCanvas({
                   onPasteCommit(r, c);
                   return;
                 }
+                if (isRegionTool(tool)) {
+                  isRegionDraftingRef.current = true;
+                  regionDraftAnchorRef.current = { r, c };
+                  setRegionDraft({ r0: r, c0: c, r1: r, c1: c });
+                  lastHoverRef.current = `${r}:${c}`;
+                  return;
+                }
                 if (tool === "text") {
                   if (textObject) return;
                   onTextPlace(c + 0.5, r + 0.5);
@@ -1339,6 +1376,7 @@ export function PatternCanvas({
                   !isSelectingRef.current &&
                   !isMovingRef.current &&
                   !isRulingRef.current &&
+                  !isRegionDraftingRef.current &&
                   !pasteMode
                 ) {
                   return;
@@ -1349,6 +1387,26 @@ export function PatternCanvas({
               onPointerUp={(e) => {
                 if (selResizeRef.current) {
                   endSelResize(e);
+                  return;
+                }
+                if (isRegionDraftingRef.current) {
+                  const draft = regionDraft;
+                  isRegionDraftingRef.current = false;
+                  regionDraftAnchorRef.current = null;
+                  setRegionDraft(null);
+                  const type = regionTypeFromTool(tool);
+                  if (draft && type && onRegionDraftCommit) {
+                    const r0 = Math.min(draft.r0, draft.r1);
+                    const r1 = Math.max(draft.r0, draft.r1);
+                    const c0 = Math.min(draft.c0, draft.c1);
+                    const c1 = Math.max(draft.c0, draft.c1);
+                    onRegionDraftCommit(type, {
+                      x: c0,
+                      y: r0,
+                      width: c1 - c0 + 1,
+                      height: r1 - r0 + 1,
+                    });
+                  }
                   return;
                 }
                 if (isDrawingGuideRef.current) {
@@ -1591,6 +1649,27 @@ export function PatternCanvas({
                   </div>
                 );
               })}
+
+            {regionDraft && (() => {
+              const type = regionTypeFromTool(tool);
+              if (!type) return null;
+              const style = REGION_TYPE_STYLE[type];
+              const r0 = Math.min(regionDraft.r0, regionDraft.r1);
+              const r1 = Math.max(regionDraft.r0, regionDraft.r1);
+              const c0 = Math.min(regionDraft.c0, regionDraft.c1);
+              const c1 = Math.max(regionDraft.c0, regionDraft.c1);
+              return (
+                <div
+                  className={`pointer-events-none absolute rounded-[3px] border-2 border-dashed ${style.fill} ${style.border}`}
+                  style={{
+                    left: c0 * cellW,
+                    top: r0 * cellH,
+                    width: (c1 - c0 + 1) * cellW,
+                    height: (r1 - r0 + 1) * cellH,
+                  }}
+                />
+              );
+            })()}
 
             {gradingRegions && activeAnchorId && (() => {
               const rg = gradingRegions.find((r) => r.id === activeAnchorId && r.type === "anchor");

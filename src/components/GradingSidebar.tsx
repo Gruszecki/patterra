@@ -17,7 +17,10 @@ interface Props {
   cols: number;
   hasSelection: boolean;
   regions: GradingRegion[];
-  onAssignRegion: (type: GradingRegionType) => void;
+  /** Activate the dedicated region drawing tool (Anchor / Repeat / Growth). */
+  onActivateRegionTool: (type: GradingRegionType) => void;
+  /** The grading region type currently active as a draw tool, if any. */
+  activeRegionTool: GradingRegionType | null;
   onRemoveRegion: (id: string) => void;
   onSelectAnchor?: (id: string) => void;
   activeAnchorId?: string | null;
@@ -47,9 +50,10 @@ const REGION_HINT: Record<GradingRegionType, string> = {
 export function GradingSidebar({
   rows,
   cols,
-  hasSelection,
+  hasSelection: _hasSelection,
   regions,
-  onAssignRegion,
+  onActivateRegionTool,
+  activeRegionTool,
   onRemoveRegion,
   onSelectAnchor,
   activeAnchorId,
@@ -68,7 +72,7 @@ export function GradingSidebar({
   const baseWidthCm = (baseConfig.cols * 10) / baseConfig.stitchGauge;
   const baseHeightCm = (baseConfig.rows * 10) / baseConfig.rowGauge;
   const isOriginalActive = activeSizeId === ORIGINAL_SIZE_ID;
-  const canAssign = hasSelection && isOriginalActive;
+  const canAssign = isOriginalActive;
 
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
@@ -135,23 +139,29 @@ export function GradingSidebar({
         <p className="text-[11px] text-muted-foreground/80">
           {!isOriginalActive
             ? "Select the Original size below to assign regions."
-            : activeAnchorId
-            ? "Adjust the selection then tap Anchor again to resize it."
-            : hasSelection
-            ? "Tag the current selection as:"
-            : "Select an area on the chart, then tag it as:"}
+            : activeRegionTool === "anchor" && activeAnchorId
+            ? "Drag on the chart to redefine this anchor's area."
+            : activeRegionTool
+            ? `Drag on the chart to define the ${REGION_TYPE_LABEL[activeRegionTool].toLowerCase()} area.`
+            : "Pick a region tool, then drag on the chart to define its area:"}
         </p>
         <div className="mt-3 flex flex-col gap-1.5">
           {REGION_TYPES.map((type) => {
             const style = REGION_TYPE_STYLE[type];
+            const isToolActive = activeRegionTool === type;
             const isUpdatingAnchor = type === "anchor" && !!activeAnchorId;
             return (
               <button
                 key={type}
                 type="button"
                 disabled={!canAssign}
-                onClick={() => onAssignRegion(type)}
-                className="group flex items-center gap-2.5 rounded-lg border border-border/60 bg-card/60 px-3 py-2 text-left text-xs font-medium text-card-foreground transition-colors hover:bg-card disabled:cursor-not-allowed disabled:opacity-40"
+                onClick={() => onActivateRegionTool(type)}
+                aria-pressed={isToolActive}
+                className={`group flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                  isToolActive
+                    ? "border-primary/70 bg-primary/10 text-foreground ring-1 ring-primary/40"
+                    : "border-border/60 bg-card/60 text-card-foreground hover:bg-card"
+                }`}
               >
                 <span
                   className={`h-3 w-3 shrink-0 rounded-sm ${style.swatch}`}
@@ -159,7 +169,9 @@ export function GradingSidebar({
                 />
                 <span className="flex-1">
                   <span className="block">
-                    {isUpdatingAnchor ? "Update anchor" : REGION_TYPE_LABEL[type]}
+                    {isUpdatingAnchor && isToolActive
+                      ? "Redraw anchor"
+                      : REGION_TYPE_LABEL[type]}
                   </span>
                   <span className="block text-[10px] font-normal text-muted-foreground">
                     {REGION_HINT[type]}

@@ -1375,6 +1375,7 @@ function Index() {
             grid={grid}
             symbols={symbols}
             tool={tool}
+            gradingMode={workspace === "grading"}
             mode={mode}
             selectedColor={selectedColor}
             onCellInteract={handleCellInteract}

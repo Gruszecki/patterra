@@ -209,7 +209,7 @@ export function GradingSidebar({
                     </span>
                     {isAnchor && (
                       <span className="ml-1 text-[10px] text-muted-foreground">
-                        · {ANCHOR_ALIGNMENT_LABEL[rg.alignment ?? "center"]}
+                        · {describeAlignment(rg.alignment)}
                       </span>
                     )}
                   </span>

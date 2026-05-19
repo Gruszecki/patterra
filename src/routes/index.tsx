@@ -271,20 +271,26 @@ function Index() {
 
   const enterGrading = useCallback(() => {
     setGradingConfig(mainConfig);
-    setGradingBaseConfig(mainConfig);
+    setGradingBaseConfig((prev) => {
+      // If the main chart dimensions changed since last grading session,
+      // regions are no longer valid against the new canvas — reset them.
+      if (prev.rows !== mainConfig.rows || prev.cols !== mainConfig.cols) {
+        setGradingRegions([]);
+        setActiveRegionId(null);
+        const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
+        const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
+        setGradingSizes(defaultGradingSizes(baseW, baseH));
+      }
+      return mainConfig;
+    });
     const clearedMainState = { ...mainHistory.state, selection: null };
     gradingHistory.reset(clearedMainState);
     setGradingBaseState(clearedMainState);
-    setGradingRegions([]);
-    setActiveRegionId(null);
     // Clear any chart selection rectangle so it doesn't linger in either
     // the Grading view or when switching back to the Chart tab later.
     if (mainHistory.state.selection) {
       mainHistory.setWithoutHistory((prev) => ({ ...prev, selection: null }));
     }
-    const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
-    const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
-    setGradingSizes(defaultGradingSizes(baseW, baseH));
     setActiveGradingSizeId(ORIGINAL_SIZE_ID);
     // Stash the chart tool and disable it in grading. "select" is a no-op
     // on the grading canvas because painting/erasing/fill only run when the

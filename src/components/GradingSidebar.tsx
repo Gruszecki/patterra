@@ -3,6 +3,7 @@ import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown } from "lucide-react";
 import {
   REGION_TYPE_LABEL,
   REGION_TYPE_STYLE,
+  ANCHOR_ALIGNMENT_LABEL,
   ORIGINAL_SIZE_ID,
   type GradingRegion,
   type GradingRegionType,
@@ -18,6 +19,8 @@ interface Props {
   regions: GradingRegion[];
   onAssignRegion: (type: GradingRegionType) => void;
   onRemoveRegion: (id: string) => void;
+  onSelectAnchor?: (id: string) => void;
+  activeAnchorId?: string | null;
   onExitGrading: () => void;
 
   // Sizes

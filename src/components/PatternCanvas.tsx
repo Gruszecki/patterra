@@ -496,19 +496,23 @@ export function PatternCanvas({
       : false;
   const cursorClass = pasteMode
     ? "cursor-copy"
-    : tool === "eraser"
-      ? "cursor-cell"
-      : tool === "ruler"
+    : gradingMode && !isRegionTool(tool)
+      ? "cursor-default"
+      : isRegionTool(tool)
         ? "cursor-crosshair"
-        : isGuidelineTool(tool)
-          ? "cursor-crosshair"
-          : tool === "select"
-            ? isMovingRef.current
-              ? "cursor-grabbing"
-              : overSelected
-                ? "cursor-move"
-                : "cursor-crosshair"
-            : "cursor-crosshair";
+        : tool === "eraser"
+          ? "cursor-cell"
+          : tool === "ruler"
+            ? "cursor-crosshair"
+            : isGuidelineTool(tool)
+              ? "cursor-crosshair"
+              : tool === "select"
+                ? isMovingRef.current
+                  ? "cursor-grabbing"
+                  : overSelected
+                    ? "cursor-move"
+                    : "cursor-crosshair"
+                : "cursor-crosshair";
 
   const paintFromEvent = useCallback(
     (r: number, c: number, isDrag: boolean) => {

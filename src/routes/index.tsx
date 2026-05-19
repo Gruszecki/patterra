@@ -10,6 +10,7 @@ import { GradingSidebar } from "@/components/GradingSidebar";
 import {
   createRegionId,
   createSizeId,
+  defaultAnchorAlignment,
   defaultGradingSizes,
   ORIGINAL_SIZE_ID,
   type AnchorAlignment,
@@ -409,20 +410,6 @@ function Index() {
       rect: { x: number; y: number; width: number; height: number },
     ) => {
       if (rect.width <= 0 || rect.height <= 0) return;
-      // Re-drawing an active anchor updates its geometry in place.
-      if (type === "anchor" && activeAnchorId) {
-        let found = false;
-        setGradingRegions((prev) =>
-          prev.map((r) => {
-            if (r.id === activeAnchorId && r.type === "anchor") {
-              found = true;
-              return { ...r, ...rect };
-            }
-            return r;
-          }),
-        );
-        if (found) return;
-      }
       const id = createRegionId();
       setGradingRegions((prev) => [
         ...prev,
@@ -430,20 +417,21 @@ function Index() {
           id,
           type,
           ...rect,
-          ...(type === "anchor" ? { alignment: "center" as AnchorAlignment } : {}),
+          ...(type === "anchor" ? { alignment: defaultAnchorAlignment() } : {}),
         },
       ]);
       if (type === "anchor") setActiveAnchorId(id);
     },
-    [activeAnchorId],
+    [],
   );
 
   const handleActivateRegionTool = useCallback(
     (type: GradingRegionType) => {
       const next = regionToolForType(type);
       setTool((cur) => (cur === next ? "select" : next));
-      // Switching to a non-anchor draw tool clears the active anchor focus.
-      if (type !== "anchor") setActiveAnchorId(null);
+      // Clicking a region tool always means "draw a new region" — clear any
+      // focused anchor so the floating alignment popover doesn't get in the way.
+      setActiveAnchorId(null);
     },
     [],
   );
@@ -1387,6 +1375,7 @@ function Index() {
             grid={grid}
             symbols={symbols}
             tool={tool}
+            gradingMode={workspace === "grading"}
             mode={mode}
             selectedColor={selectedColor}
             onCellInteract={handleCellInteract}

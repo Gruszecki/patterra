@@ -3,7 +3,7 @@ import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown } from "lucide-react";
 import {
   REGION_TYPE_LABEL,
   REGION_TYPE_STYLE,
-  ANCHOR_ALIGNMENT_LABEL,
+  describeAlignment,
   ORIGINAL_SIZE_ID,
   type GradingRegion,
   type GradingRegionType,
@@ -137,17 +137,16 @@ export function GradingSidebar({
         <p className="text-[11px] text-muted-foreground/80">
           {!isOriginalActive
             ? "Select the Original size below to assign regions."
-            : activeRegionTool === "anchor" && activeAnchorId
-            ? "Drag on the chart to redefine this anchor's area."
             : activeRegionTool
-            ? `Drag on the chart to define the ${REGION_TYPE_LABEL[activeRegionTool].toLowerCase()} area.`
+            ? `Drag on the chart to define ${
+                activeRegionTool === "anchor" ? "an anchor" : `the ${REGION_TYPE_LABEL[activeRegionTool].toLowerCase()}`
+              } area. Anchor tool can be used multiple times to add several anchors.`
             : "Pick a region tool, then drag on the chart to define its area:"}
         </p>
         <div className="mt-3 flex flex-col gap-1.5">
           {REGION_TYPES.map((type) => {
             const style = REGION_TYPE_STYLE[type];
             const isToolActive = activeRegionTool === type;
-            const isUpdatingAnchor = type === "anchor" && !!activeAnchorId;
             return (
               <button
                 key={type}
@@ -166,11 +165,7 @@ export function GradingSidebar({
                   aria-hidden="true"
                 />
                 <span className="flex-1">
-                  <span className="block">
-                    {isUpdatingAnchor && isToolActive
-                      ? "Redraw anchor"
-                      : REGION_TYPE_LABEL[type]}
-                  </span>
+                  <span className="block">{REGION_TYPE_LABEL[type]}</span>
                   <span className="block text-[10px] font-normal text-muted-foreground">
                     {REGION_HINT[type]}
                   </span>
@@ -209,7 +204,7 @@ export function GradingSidebar({
                     </span>
                     {isAnchor && (
                       <span className="ml-1 text-[10px] text-muted-foreground">
-                        · {ANCHOR_ALIGNMENT_LABEL[rg.alignment ?? "center"]}
+                        · {describeAlignment(rg.alignment)}
                       </span>
                     )}
                   </span>

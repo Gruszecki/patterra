@@ -15,7 +15,7 @@ import { isCellSelected, isRegionTool, normalizeSelection, regionTypeFromTool, s
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
-import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
+import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, defaultAnchorAlignment, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
 import { AnchorAlignmentPopover } from "./AnchorAlignmentPopover";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
@@ -83,6 +83,10 @@ interface Props {
   grid: (string | null)[][];
   symbols: (string | null)[][];
   tool: Tool;
+  /** When true, the chart-side tools (select / brush / etc) are disabled
+   *  on the canvas. Only region tools and existing region overlay handles stay
+   *  interactive. */
+  gradingMode?: boolean;
   mode: LayerMode;
   selectedColor: string;
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;
@@ -143,6 +147,7 @@ export function PatternCanvas({
   grid,
   symbols,
   tool,
+  gradingMode = false,
   mode,
   selectedColor,
   onCellInteract,
@@ -491,19 +496,23 @@ export function PatternCanvas({
       : false;
   const cursorClass = pasteMode
     ? "cursor-copy"
-    : tool === "eraser"
-      ? "cursor-cell"
-      : tool === "ruler"
+    : gradingMode && !isRegionTool(tool)
+      ? "cursor-default"
+      : isRegionTool(tool)
         ? "cursor-crosshair"
-        : isGuidelineTool(tool)
-          ? "cursor-crosshair"
-          : tool === "select"
-            ? isMovingRef.current
-              ? "cursor-grabbing"
-              : overSelected
-                ? "cursor-move"
-                : "cursor-crosshair"
-            : "cursor-crosshair";
+        : tool === "eraser"
+          ? "cursor-cell"
+          : tool === "ruler"
+            ? "cursor-crosshair"
+            : isGuidelineTool(tool)
+              ? "cursor-crosshair"
+              : tool === "select"
+                ? isMovingRef.current
+                  ? "cursor-grabbing"
+                  : overSelected
+                    ? "cursor-move"
+                    : "cursor-crosshair"
+                : "cursor-crosshair";
 
   const paintFromEvent = useCallback(
     (r: number, c: number, isDrag: boolean) => {
@@ -1277,6 +1286,10 @@ export function PatternCanvas({
               style={{ touchAction: "none" }}
               onPointerDown={(e) => {
                 if (spaceDown) return; // pan mode owns the gesture
+                // In grading, only the dedicated region tools may interact with
+                // the canvas. Existing region overlays (and their resize handles)
+                // are rendered above this layer and still receive their own events.
+                if (gradingMode && !isRegionTool(tool)) return;
                 if (isGuidelineTool(tool)) {
                   // Guideline interactions — operate in intersection space.
                   const f = fractionalCellFromEvent(e);
@@ -1807,7 +1820,7 @@ export function PatternCanvas({
                   left={rg.x * cellW}
                   top={rg.y * cellH}
                   width={rg.width * cellW}
-                  value={rg.alignment ?? "center"}
+                  value={rg.alignment ?? defaultAnchorAlignment()}
                   onChange={(a) => onAnchorAlignmentChange?.(rg.id, a)}
                   onClose={() => onAnchorMenuClose?.()}
                 />

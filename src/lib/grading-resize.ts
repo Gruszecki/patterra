@@ -1,13 +1,12 @@
 // Pure resampling helpers for the grading workspace.
 //
-// Anchor-aware nearest-neighbour resampling: anchor regions keep their
-// original size (no stretching inside) and are placed at a target position
-// derived from their alignment. The remaining "gap" runs between anchors
-// (and from the edges) are resampled with nearest-neighbour so the
-// surrounding space expands/contracts around the anchors.
-//
-// Repeat / Growth regions are still ignored at this stage and only used as
-// visual annotations.
+// Region-aware nearest-neighbour resampling: every region (anchor, repeat,
+// growth) keeps its original size (no stretching inside). Anchor regions
+// honour their explicit alignment to pin to a side or center; repeat /
+// growth regions (and anchors without a pinning side on a given axis) use
+// "proportional" placement — added rows/columns are distributed across
+// the surrounding gaps in proportion to the original gap sizes, so the
+// region keeps the same relative position in the chart as it grows.
 
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { defaultAnchorAlignment, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
@@ -24,6 +23,8 @@ export function targetCounts(
   return { cols, rows };
 }
 
+type Align = "start" | "end" | "center" | "proportional";
+
 interface AnchorAxis {
   /** Source start index, inclusive. */
   srcStart: number;
@@ -33,36 +34,44 @@ interface AnchorAxis {
   dstStart: number;
 }
 
-/** Pick anchor alignment for one axis. */
-function axisAlignment(align: AnchorAlignment, axis: "x" | "y"): "start" | "end" | "center" {
+/** Pick anchor alignment for one axis. Returns "proportional" when the
+ * anchor has no explicit pinning on that axis. */
+function axisAlignment(align: AnchorAlignment, axis: "x" | "y"): Align {
   if (align.both === "center") return "center";
   if (axis === "x") {
     if (align.horizontal === "left") return "start";
     if (align.horizontal === "right") return "end";
     if (align.horizontal === "center-h") return "center";
-    return "start";
+    return "proportional";
   }
   if (align.vertical === "top") return "start";
   if (align.vertical === "bottom") return "end";
   if (align.vertical === "center-v") return "center";
-  return "start";
+  return "proportional";
 }
 
 /**
  * Compute the per-axis index map from destination index → source index.
- * Anchors keep their length; gaps between/around them are linearly resampled.
- * If anchors overflow the destination, later anchors are clipped/skipped.
+ * Regions keep their length; gaps between/around them are linearly resampled.
+ * - "start"/"end"/"center" anchors are placed first (in source order).
+ * - "proportional" regions fill the remaining intervals, distributing the
+ *   leftover space across surrounding gaps in proportion to original gap
+ *   sizes.
+ * If regions overflow the destination, later regions are clipped/skipped.
  */
 function buildAxisMap(
   srcLen: number,
   dstLen: number,
-  anchorsRaw: Array<{ srcStart: number; length: number; align: "start" | "end" | "center" }>,
+  regionsRaw: Array<{ srcStart: number; length: number; align: Align }>,
 ): number[] {
-  // Place anchors on the destination axis. Sort by source position so gaps
-  // are well-defined.
-  const sorted = [...anchorsRaw].sort((a, b) => a.srcStart - b.srcStart);
-  const placed: AnchorAxis[] = [];
-  for (const a of sorted) {
+  const sorted = [...regionsRaw].sort((a, b) => a.srcStart - b.srcStart);
+  // Indexes into `sorted`, kept in source order for later reinsertion.
+  const placedByIndex = new Array<AnchorAxis | null>(sorted.length).fill(null);
+
+  // 1) Place pinned anchors first, in source order.
+  let lastPinnedDstEnd = 0;
+  sorted.forEach((a, i) => {
+    if (a.align === "proportional") return;
     const length = Math.min(a.length, dstLen);
     let dstStart: number;
     if (a.align === "start") {
@@ -73,31 +82,112 @@ function buildAxisMap(
     } else {
       dstStart = Math.floor((dstLen - length) / 2);
     }
-    // Clamp into destination and avoid overlapping previously placed anchor.
-    const minStart = placed.length === 0 ? 0 : placed[placed.length - 1].dstStart + placed[placed.length - 1].length;
-    dstStart = Math.max(minStart, Math.min(dstStart, dstLen - length));
-    if (dstStart < 0 || dstStart + length > dstLen) continue;
-    placed.push({ srcStart: a.srcStart, length, dstStart });
+    dstStart = Math.max(lastPinnedDstEnd, Math.min(dstStart, dstLen - length));
+    if (dstStart < 0 || dstStart + length > dstLen) return;
+    placedByIndex[i] = { srcStart: a.srcStart, length, dstStart };
+    lastPinnedDstEnd = dstStart + length;
+  });
+
+  // 2) Place proportional regions into the intervals between pinned ones.
+  //    Walk source-order index ranges of consecutive unpinned regions and
+  //    distribute them within the dst interval defined by the surrounding
+  //    pinned anchors (or boundaries).
+  let i = 0;
+  while (i < sorted.length) {
+    if (placedByIndex[i] != null) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < sorted.length && placedByIndex[j] == null) j++;
+    // Interval [i, j) is consecutive proportional regions.
+    const prevPlaced = (() => {
+      for (let k = i - 1; k >= 0; k--) if (placedByIndex[k]) return placedByIndex[k]!;
+      return null;
+    })();
+    const nextPlaced = (() => {
+      for (let k = j; k < sorted.length; k++) if (placedByIndex[k]) return placedByIndex[k]!;
+      return null;
+    })();
+    const srcLo = prevPlaced ? prevPlaced.srcStart + prevPlaced.length : 0;
+    const srcHi = nextPlaced ? nextPlaced.srcStart : srcLen;
+    const dstLo = prevPlaced ? prevPlaced.dstStart + prevPlaced.length : 0;
+    const dstHi = nextPlaced ? nextPlaced.dstStart : dstLen;
+    const srcInterval = Math.max(0, srcHi - srcLo);
+    const dstInterval = Math.max(0, dstHi - dstLo);
+
+    // Gaps in source: before each region, plus one trailing gap after the
+    // last region in the interval. (n regions → n+1 gaps).
+    const regions = sorted.slice(i, j);
+    const gapsSrc: number[] = [];
+    let cursor = srcLo;
+    for (const r of regions) {
+      gapsSrc.push(Math.max(0, r.srcStart - cursor));
+      cursor = r.srcStart + r.length;
+    }
+    gapsSrc.push(Math.max(0, srcHi - cursor));
+
+    const totalRegionLen = regions.reduce((s, r) => s + r.length, 0);
+    const availableForGaps = Math.max(0, dstInterval - totalRegionLen);
+    const totalGapSrc = gapsSrc.reduce((s, g) => s + g, 0);
+
+    // Scale each gap proportionally; fall back to even split if src gaps are
+    // all zero (regions packed back-to-back in source).
+    const gapsDst = gapsSrc.map((g, idx) => {
+      if (totalGapSrc === 0) return Math.floor(availableForGaps / gapsSrc.length);
+      return Math.floor((g * availableForGaps) / totalGapSrc);
+    });
+    // Distribute rounding remainder onto the largest source gap (or the last
+    // gap if all source gaps are zero).
+    let assigned = gapsDst.reduce((s, g) => s + g, 0);
+    let remainder = availableForGaps - assigned;
+    while (remainder > 0) {
+      let bestIdx = 0;
+      let bestVal = -1;
+      for (let k = 0; k < gapsSrc.length; k++) {
+        const v = totalGapSrc === 0 ? k : gapsSrc[k];
+        if (v > bestVal) {
+          bestVal = v;
+          bestIdx = k;
+        }
+      }
+      gapsDst[bestIdx]++;
+      remainder--;
+    }
+
+    // Now lay out the regions inside the interval.
+    let dstCursor = dstLo + gapsDst[0];
+    regions.forEach((r, idx) => {
+      const length = Math.min(r.length, Math.max(0, dstHi - dstCursor));
+      if (length <= 0) return;
+      placedByIndex[i + idx] = { srcStart: r.srcStart, length, dstStart: dstCursor };
+      dstCursor += length + gapsDst[idx + 1];
+    });
+
+    i = j;
   }
 
-  // Build dst→src map. Iterate "segments": [gap] [anchor] [gap] [anchor] ... [gap]
+  // Build dst→src map. Iterate placed regions in dst order.
+  const placed = placedByIndex.filter((p): p is AnchorAxis => p != null)
+    .sort((a, b) => a.dstStart - b.dstStart);
+
   const map = new Array<number>(dstLen);
   let dstCursor = 0;
   let srcCursor = 0;
   const writeGap = (dstFrom: number, dstTo: number, srcFrom: number, srcTo: number) => {
     const dLen = dstTo - dstFrom;
     const sLen = Math.max(0, srcTo - srcFrom);
-    for (let i = 0; i < dLen; i++) {
+    for (let k = 0; k < dLen; k++) {
       const s = sLen === 0
         ? Math.min(srcLen - 1, Math.max(0, srcFrom - 1))
-        : srcFrom + Math.min(sLen - 1, Math.floor((i * sLen) / dLen));
-      map[dstFrom + i] = Math.max(0, Math.min(srcLen - 1, s));
+        : srcFrom + Math.min(sLen - 1, Math.floor((k * sLen) / dLen));
+      map[dstFrom + k] = Math.max(0, Math.min(srcLen - 1, s));
     }
   };
   for (const a of placed) {
     writeGap(dstCursor, a.dstStart, srcCursor, a.srcStart);
-    for (let i = 0; i < a.length; i++) {
-      map[a.dstStart + i] = a.srcStart + i;
+    for (let k = 0; k < a.length; k++) {
+      map[a.dstStart + k] = a.srcStart + k;
     }
     dstCursor = a.dstStart + a.length;
     srcCursor = a.srcStart + a.length;
@@ -131,8 +221,16 @@ export interface ResampleInput<S> {
   srcCols: number;
   dstRows: number;
   dstCols: number;
-  /** Optional anchor regions to preserve. Non-anchor regions are ignored. */
+  /** Optional regions to preserve. All region types keep their pixel size. */
   anchors?: GradingRegion[];
+}
+
+/** Map a region to its per-axis alignment. Repeat/Growth always proportional. */
+function regionAlign(r: GradingRegion, axis: "x" | "y"): Align {
+  if (r.type === "anchor") {
+    return axisAlignment(r.alignment ?? defaultAnchorAlignment(), axis);
+  }
+  return "proportional";
 }
 
 /**
@@ -144,27 +242,27 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
   input: ResampleInput<S>,
 ): S & { colors: CellLayer; symbols: CellLayer; selection: null; guidelines: [] } {
   const { state, srcRows, srcCols, dstRows, dstCols, anchors } = input;
-  const anchorRects = (anchors ?? []).filter((r) => r.type === "anchor");
-  const colMap = anchorRects.length === 0
+  const regions = anchors ?? [];
+  const colMap = regions.length === 0
     ? plainNearest(srcCols, dstCols)
     : buildAxisMap(
         srcCols,
         dstCols,
-        anchorRects.map((r) => ({
+        regions.map((r) => ({
           srcStart: r.x,
           length: r.width,
-          align: axisAlignment(r.alignment ?? defaultAnchorAlignment(), "x"),
+          align: regionAlign(r, "x"),
         })),
       );
-  const rowMap = anchorRects.length === 0
+  const rowMap = regions.length === 0
     ? plainNearest(srcRows, dstRows)
     : buildAxisMap(
         srcRows,
         dstRows,
-        anchorRects.map((r) => ({
+        regions.map((r) => ({
           srcStart: r.y,
           length: r.height,
-          align: axisAlignment(r.alignment ?? defaultAnchorAlignment(), "y"),
+          align: regionAlign(r, "y"),
         })),
       );
   return {

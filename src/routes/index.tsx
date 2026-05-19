@@ -1289,7 +1289,16 @@ function Index() {
             cols={config.cols}
             hasSelection={selection != null}
             regions={gradingRegions}
-            onAssignRegion={handleAssignRegion}
+            onActivateRegionTool={handleActivateRegionTool}
+            activeRegionTool={
+              tool === "region-anchor"
+                ? "anchor"
+                : tool === "region-repeat"
+                ? "repeat"
+                : tool === "region-growth"
+                ? "growth"
+                : null
+            }
             onRemoveRegion={handleRemoveRegion}
             onSelectAnchor={handleSelectAnchor}
             activeAnchorId={activeAnchorId}

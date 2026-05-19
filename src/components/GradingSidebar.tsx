@@ -54,8 +54,8 @@ export function GradingSidebar({
   onActivateRegionTool,
   activeRegionTool,
   onRemoveRegion,
-  onSelectAnchor,
-  activeAnchorId,
+  onSelectRegion,
+  activeRegionId,
   onExitGrading,
   baseConfig,
   onUpdateBaseGauge,
@@ -184,14 +184,14 @@ export function GradingSidebar({
             {regions.map((rg) => {
               const style = REGION_TYPE_STYLE[rg.type];
               const isAnchor = rg.type === "anchor";
-              const isActive = isAnchor && rg.id === activeAnchorId;
+              const isActive = isAnchor && rg.id === activeRegionId;
               return (
                 <li
                   key={rg.id}
                   className={`flex items-center gap-2 rounded-md border bg-card/60 px-2 py-1.5 text-xs transition-colors ${
                     isActive ? "border-primary/70 ring-1 ring-primary/40" : "border-border/60"
-                  } ${isAnchor && onSelectAnchor ? "cursor-pointer hover:bg-card" : ""}`}
-                  onClick={isAnchor && onSelectAnchor ? () => onSelectAnchor(rg.id) : undefined}
+                  } ${isAnchor && onSelectRegion ? "cursor-pointer hover:bg-card" : ""}`}
+                  onClick={isAnchor && onSelectRegion ? () => onSelectRegion(rg.id) : undefined}
                 >
                   <span
                     className={`h-3 w-3 shrink-0 rounded-sm ${style.swatch}`}

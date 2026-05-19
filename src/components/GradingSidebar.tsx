@@ -401,14 +401,6 @@ export function GradingSidebar({
           </span>
         </div>
 
-        <button
-          type="button"
-          disabled={!previewCounts}
-          onClick={onApplySize}
-          className="mt-2 w-full rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Apply to workspace
-        </button>
       </Section>
 
       <section className="rounded-2xl border border-dashed border-border/60 bg-card/40 p-4">

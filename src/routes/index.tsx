@@ -330,6 +330,9 @@ function Index() {
       ...prev,
       { id, label: `Size ${prev.length + 1}`, widthCm: 16, heightCm: 18 },
     ]);
+    // Selecting + applying happens via handleSelectGradingSize below, but we
+    // can't reference it yet — just stage the selection here. User can click
+    // the new tile to apply.
     setActiveGradingSizeId(id);
   }, []);
 
@@ -344,6 +347,7 @@ function Index() {
     setGradingSizes((prev) => prev.filter((s) => s.id !== id));
     setActiveGradingSizeId((cur) => (cur === id ? ORIGINAL_SIZE_ID : cur));
   }, []);
+
 
   const applyGradingSizeById = useCallback(
     (sizeId: string) => {

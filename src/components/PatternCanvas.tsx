@@ -1744,7 +1744,7 @@ export function PatternCanvas({
                       onRegionClick?.(rg.id);
                     } : undefined}
                     className={`absolute rounded-[3px] border-2 ${style.fill} ${style.border} ${
-                      interactive ? "cursor-pointer" : ""
+                      interactive ? "cursor-pointer" : "pointer-events-none"
                     } ${isActive ? "ring-2 ring-primary ring-offset-1 ring-offset-background" : ""}`}
                     style={{ left, top, width, height }}
                   >

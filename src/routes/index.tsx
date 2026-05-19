@@ -455,9 +455,18 @@ function Index() {
 
   const handleSelectAnchor = useCallback((id: string) => {
     setActiveAnchorId(id);
-    // Auto-activate the anchor draw tool so the next drag redraws this anchor.
-    setTool("region-anchor");
   }, []);
+
+  const handleRegionResize = useCallback(
+    (id: string, rect: { x: number; y: number; width: number; height: number }) => {
+      if (rect.width <= 0 || rect.height <= 0) return;
+      setGradingRegions((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, ...rect } : r)),
+      );
+    },
+    [],
+  );
+
 
   const handleAnchorAlignmentChange = useCallback(
     (id: string, alignment: AnchorAlignment) => {

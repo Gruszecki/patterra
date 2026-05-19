@@ -1389,6 +1389,26 @@ export function PatternCanvas({
                   endSelResize(e);
                   return;
                 }
+                if (isRegionDraftingRef.current) {
+                  const draft = regionDraft;
+                  isRegionDraftingRef.current = false;
+                  regionDraftAnchorRef.current = null;
+                  setRegionDraft(null);
+                  const type = regionTypeFromTool(tool);
+                  if (draft && type && onRegionDraftCommit) {
+                    const r0 = Math.min(draft.r0, draft.r1);
+                    const r1 = Math.max(draft.r0, draft.r1);
+                    const c0 = Math.min(draft.c0, draft.c1);
+                    const c1 = Math.max(draft.c0, draft.c1);
+                    onRegionDraftCommit(type, {
+                      x: c0,
+                      y: r0,
+                      width: c1 - c0 + 1,
+                      height: r1 - r0 + 1,
+                    });
+                  }
+                  return;
+                }
                 if (isDrawingGuideRef.current) {
                   isDrawingGuideRef.current = false;
                   const draft = guideDraft;

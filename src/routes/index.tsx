@@ -44,6 +44,7 @@ import {
   copySelection,
   floodFill,
   isGuidelineTool,
+  regionToolForType,
   moveSelection,
   pasteStamp,
   resizeSelection,

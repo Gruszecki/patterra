@@ -8,6 +8,21 @@
 
 export type GradingRegionType = "anchor" | "repeat" | "growth";
 
+/**
+ * Where an anchor region sticks when the chart is resized.
+ * - center: centered on both axes (default)
+ * - center-h / center-v: centered on one axis only (other axis pinned to its source offset)
+ * - left / right / top / bottom: pinned to that edge, keeping its source offset from that edge
+ */
+export type AnchorAlignment =
+  | "center"
+  | "center-h"
+  | "center-v"
+  | "left"
+  | "right"
+  | "top"
+  | "bottom";
+
 export interface GradingRegion {
   id: string;
   type: GradingRegionType;
@@ -19,9 +34,21 @@ export interface GradingRegion {
   width: number;
   /** Height in cells (>= 1). */
   height: number;
+  /** Anchor alignment (only meaningful when type === "anchor"). Defaults to "center". */
+  alignment?: AnchorAlignment;
   /** Optional free-form metadata for future scaling rules. */
   metadata?: Record<string, unknown>;
 }
+
+export const ANCHOR_ALIGNMENT_LABEL: Record<AnchorAlignment, string> = {
+  center: "Center",
+  "center-h": "Center horizontal",
+  "center-v": "Center vertical",
+  left: "Left",
+  right: "Right",
+  top: "Top",
+  bottom: "Bottom",
+};
 
 export const REGION_TYPE_LABEL: Record<GradingRegionType, string> = {
   anchor: "Anchor",

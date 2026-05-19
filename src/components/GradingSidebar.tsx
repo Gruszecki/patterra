@@ -3,6 +3,7 @@ import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown } from "lucide-react";
 import {
   REGION_TYPE_LABEL,
   REGION_TYPE_STYLE,
+  ANCHOR_ALIGNMENT_LABEL,
   ORIGINAL_SIZE_ID,
   type GradingRegion,
   type GradingRegionType,
@@ -18,6 +19,8 @@ interface Props {
   regions: GradingRegion[];
   onAssignRegion: (type: GradingRegionType) => void;
   onRemoveRegion: (id: string) => void;
+  onSelectAnchor?: (id: string) => void;
+  activeAnchorId?: string | null;
   onExitGrading: () => void;
 
   // Sizes
@@ -48,6 +51,8 @@ export function GradingSidebar({
   regions,
   onAssignRegion,
   onRemoveRegion,
+  onSelectAnchor,
+  activeAnchorId,
   onExitGrading,
   baseConfig,
   onUpdateBaseGauge,
@@ -130,6 +135,8 @@ export function GradingSidebar({
         <p className="text-[11px] text-muted-foreground/80">
           {!isOriginalActive
             ? "Select the Original size below to assign regions."
+            : activeAnchorId
+            ? "Adjust the selection then tap Anchor again to resize it."
             : hasSelection
             ? "Tag the current selection as:"
             : "Select an area on the chart, then tag it as:"}
@@ -137,6 +144,7 @@ export function GradingSidebar({
         <div className="mt-3 flex flex-col gap-1.5">
           {REGION_TYPES.map((type) => {
             const style = REGION_TYPE_STYLE[type];
+            const isUpdatingAnchor = type === "anchor" && !!activeAnchorId;
             return (
               <button
                 key={type}
@@ -150,7 +158,9 @@ export function GradingSidebar({
                   aria-hidden="true"
                 />
                 <span className="flex-1">
-                  <span className="block">{REGION_TYPE_LABEL[type]}</span>
+                  <span className="block">
+                    {isUpdatingAnchor ? "Update anchor" : REGION_TYPE_LABEL[type]}
+                  </span>
                   <span className="block text-[10px] font-normal text-muted-foreground">
                     {REGION_HINT[type]}
                   </span>
@@ -168,10 +178,15 @@ export function GradingSidebar({
           <ul className="flex flex-col gap-1.5">
             {regions.map((rg) => {
               const style = REGION_TYPE_STYLE[rg.type];
+              const isAnchor = rg.type === "anchor";
+              const isActive = isAnchor && rg.id === activeAnchorId;
               return (
                 <li
                   key={rg.id}
-                  className="flex items-center gap-2 rounded-md border border-border/60 bg-card/60 px-2 py-1.5 text-xs"
+                  className={`flex items-center gap-2 rounded-md border bg-card/60 px-2 py-1.5 text-xs transition-colors ${
+                    isActive ? "border-primary/70 ring-1 ring-primary/40" : "border-border/60"
+                  } ${isAnchor && onSelectAnchor ? "cursor-pointer hover:bg-card" : ""}`}
+                  onClick={isAnchor && onSelectAnchor ? () => onSelectAnchor(rg.id) : undefined}
                 >
                   <span
                     className={`h-3 w-3 shrink-0 rounded-sm ${style.swatch}`}
@@ -182,11 +197,19 @@ export function GradingSidebar({
                     <span className="text-muted-foreground tabular-nums">
                       {rg.width}×{rg.height}
                     </span>
+                    {isAnchor && (
+                      <span className="ml-1 text-[10px] text-muted-foreground">
+                        · {ANCHOR_ALIGNMENT_LABEL[rg.alignment ?? "center"]}
+                      </span>
+                    )}
                   </span>
                   <button
                     type="button"
                     aria-label="Remove region"
-                    onClick={() => onRemoveRegion(rg.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveRegion(rg.id);
+                    }}
                     className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

@@ -1,74 +1,56 @@
-# Gauge propagation + Target sizes redesign
+## Goal
+Make anchor regions behave like protected layout areas: create/adjust them with a selection-style flow, configure their alignment via a floating menu, and have the resampler keep them at their relative position when target size changes.
 
-Two focused changes to the Grading sidebar.
+## What's there today
+- Grading regions are created by selecting cells with the normal selection tool, then clicking "Anchor / Repeat / Growth" in the sidebar. They're stored as `{x, y, width, height, type}` rectangles.
+- Resampling is a single nearest-neighbour stretch over the whole grid (`src/lib/grading-resize.ts`). It ignores regions entirely.
 
-## 1. Gauge changes propagate to the chart
+## Changes
 
-Today, editing **Stitches / 10 cm** or **Rows / 10 cm** in Grading only updates `gradingBaseConfig`. It doesn't change the cell aspect ratio that PatternCanvas actually renders, and it doesn't show up back in Chart mode.
+### 1. Anchor data model (`src/lib/grading.ts`)
+- Add `AnchorAlignment = "center" | "center-h" | "center-v" | "left" | "right" | "top" | "bottom"`.
+  - `center` = centered on both axes (default)
+  - `center-h` / `center-v` = centered on one axis only
+  - `left|right|top|bottom` = pinned to that edge
+- Extend `GradingRegion` with optional `alignment?: AnchorAlignment` (only meaningful for `type: "anchor"`).
 
-Change `handleUpdateBaseGauge` in `src/routes/index.tsx` so a gauge edit updates all three configs in lockstep:
+### 2. Anchor creation tool (grading-only)
+- Introduce a lightweight "anchor draft" stored in `Index` state: `{x,y,width,height,alignment}` independent of pixel selection so anchors don't mutate the chart.
+- In grading mode, add a new tool entry in the sidebar's **Assign region** block: clicking **Anchor** enters an "Anchor tool" mode (only available when the Original size is active). Dragging on the canvas creates an anchor rectangle. Repeat / Growth keep the current selection-based flow for now.
+- Existing anchors are click-selectable; selected anchor shows resize handles (reuse the visual language of the selection rect). Drag edges/corners to resize, drag interior to move. Persisted in `gradingRegions`.
 
-- `gradingBaseConfig` (the reference used for cm → stitches math)
-- `gradingConfig` (so the visible grading canvas re-renders with the new stitch shape immediately)
-- `mainConfig` (so switching back to the Chart tab — and its `CanvasConfigPanel` preview — reflects the new gauge)
+### 3. Floating alignment menu
+- When an anchor is freshly created or selected, render a small floating popover above the rectangle with 6 alignment buttons (center / center-h / center-v / left / right / top / bottom — icons + tooltips). Selecting updates the anchor's `alignment`. Closes on outside click / Esc / canvas pan.
+- Implemented as an absolutely-positioned div inside the canvas wrapper, positioned from the anchor's screen rect.
 
-Only `stitchGauge` / `rowGauge` are touched. `rows`, `cols`, `backgroundColor`, and the pixel layers are left alone — this is purely a per-stitch shape change, not a resize.
+### 4. Anchor-aware resampling (`src/lib/grading-resize.ts`)
+Replace the uniform stretch with a region-aware pipeline:
+- Inputs: source grid, source rows/cols, dst rows/cols, list of anchor regions (with alignment).
+- Build per-axis index maps:
+  - For each anchor on an axis, compute its dst position from alignment:
+    - `center` / `center-h`: anchor is centered horizontally → `dstX = floor((dstCols - width)/2)`
+    - `left`: `dstX = srcX` (pinned to left, keeps offset from left edge)
+    - `right`: `dstX = dstCols - (srcCols - srcX) - width` (pinned to right, keeps offset from right edge)
+    - Vertical analogues for `top/bottom/center-v/center`.
+  - Anchors keep their **width/height** verbatim (no stretch inside).
+  - Gaps between anchors (and outside them) are filled by nearest-neighbour resampling the corresponding source gap so surrounding space expands around the anchors.
+- If two anchors overlap on an axis or don't fit in the destination, fall back to clamping (anchors win, gaps may collapse to 0).
+- Apply per-axis maps to both `colors` and `symbols`.
 
-Recompute the default target sizes from the new gauge as well, so the S/M/L/XL cm values stay anchored to the user's actual chart at the new gauge (unless the user has already started editing them — keep their custom labels/values, only refresh entries that still match a default scale of the previous base).
+### 5. UI hookup
+- `GradingSidebar`: keep Anchor button but switch its meaning to "enter anchor tool" instead of "tag current selection". Repeat/Growth unchanged.
+- `Regions` list: anchor rows show alignment label and clicking the row re-selects that anchor in canvas + opens the floating menu.
+- `PatternCanvas` (grading mode): render anchor regions with drag/resize affordances and emit `onAnchorSelect / onAnchorMutate / onAnchorCreate` callbacks. Other region types stay read-only.
+- `index.tsx`: thread the new callbacks; pass anchors to `resampleGrid`; on size apply, use the new pipeline.
 
-For the POC keep it simple: regenerate `gradingSizes` from `defaultGradingSizes(newBaseWidthCm, newBaseHeightCm)` and clear `activeGradingSizeId`. Show a small "sizes were recomputed for the new gauge" hint inline.
+## Out of scope (this turn)
+- Repeat/Growth resampling rules. They remain decorative; only anchors affect the new resize pipeline.
+- Editing anchor alignment via keyboard shortcuts.
 
-## 2. Redesign Target sizes as square tiles
-
-Replace the dense one-row-per-size list with a 2-column grid of square cards. Each card is one size and is the primary interactive surface.
-
-Card layout (square, ~aspect-square, `grid grid-cols-2 gap-2`):
-
-```text
-┌─────────────────┐
-│  S       [×]    │   ← label (editable inline on click) + remove
-│                 │
-│   ┌────────┐    │   ← mini chart preview, sized proportional to widthCm × heightCm
-│   │░░░░░░░░│    │     vs the base. Active size gets primary-tinted fill + ring.
-│   └────────┘    │
-│                 │
-│  12 × 14 cm     │   ← cm values (click → inline number inputs)
-│  26 × 42 st     │   ← computed target stitches × rows (read-only)
-└─────────────────┘
-```
-
-Interactions:
-- Click anywhere on the card → selects that size (sets `activeGradingSizeId`).
-- Active card: `border-primary`, subtle `bg-primary/10`, check badge in the corner.
-- Label and the two cm numbers are inline-editable (focus reveals a small input; blur commits). No row of cramped inputs.
-- Remove `[×]` in the top-right corner, only visible on hover/active.
-- "Add" becomes a dashed-border square tile at the end of the grid with a centered `+`.
-
-Below the grid keep a single primary action bar:
-- "Resulting chart: 26 × 42" (from `previewCounts`)
-- "Apply to workspace" button, disabled until a size is selected
-
-This removes the "Resulting chart" box duplication and the multi-input row, and makes each size feel like a tangible swatch you can pick.
-
-## Technical details
-
-Files:
-- `src/routes/index.tsx`
-  - `handleUpdateBaseGauge`: also call `setGradingConfig` and `setMainConfig` with the patch; recompute `gradingSizes` via `defaultGradingSizes` from the new base; reset `activeGradingSizeId`.
-- `src/components/GradingSidebar.tsx`
-  - Replace the `<ul>` of rows under "Target sizes" with a `grid grid-cols-2 gap-2` of square tiles (`aspect-square`).
-  - Each tile is a `<button>`-like container handling selection on click; inner editable fields use `stopPropagation`.
-  - Mini preview: a div sized by `widthCm / maxWidthCm` × `heightCm / maxHeightCm` against the largest size in the list, capped at ~70% of the tile.
-  - Stitch count per tile computed with `targetCounts(sz.widthCm, sz.heightCm, baseConfig)` — import `targetCounts` from `@/lib/grading-resize`.
-  - "Add" tile uses dashed border + centered `Plus` icon.
-  - Keep all existing props; no new props needed.
-
-Non-goals:
-- No changes to regions, gauge math, resampler, or persistence.
-- No changes to `CanvasConfigPanel` itself — the existing stitch-shape preview there will simply reflect the propagated values.
-
-## Validation
-
-- In Grading, change Stitches/10 cm from 22 → 11. Cells in the grading canvas become twice as wide. Switch to Chart tab → `CanvasConfigPanel` shows the same new gauge and stitch preview.
-- Target size tiles re-render with proportional mini previews; clicking one highlights it; "Apply to workspace" resizes the grading chart.
-- Editing a tile's cm values updates the mini preview and the "x × y st" footer live.
+## Files touched
+- `src/lib/grading.ts` — add `AnchorAlignment`, extend `GradingRegion`.
+- `src/lib/grading-resize.ts` — anchor-aware resampler.
+- `src/components/PatternCanvas.tsx` — anchor draw/move/resize + selection visuals.
+- `src/components/GradingSidebar.tsx` — anchor tool entry + regions list.
+- `src/components/AnchorAlignmentPopover.tsx` — new floating menu.
+- `src/routes/index.tsx` — state, callbacks, resample call site.

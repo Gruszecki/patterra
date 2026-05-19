@@ -251,6 +251,11 @@ function Index() {
   // grading (which re-duplicates from the main chart).
   const [gradingRegions, setGradingRegions] = useState<GradingRegion[]>([]);
   const [gradingBaseConfig, setGradingBaseConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
+  // Snapshot of the original chart that all target sizes are derived from.
+  // Resampling always reads from this snapshot — never from the currently-
+  // displayed (possibly already-resampled) grading state — so switching
+  // between sizes always produces a fresh result from the original chart.
+  const [gradingBaseState, setGradingBaseState] = useState<GridState | null>(null);
   const [gradingSizes, setGradingSizes] = useState<GradingSize[]>(() => {
     const w = (DEFAULT_CONFIG.cols * 10) / DEFAULT_CONFIG.stitchGauge;
     const h = (DEFAULT_CONFIG.rows * 10) / DEFAULT_CONFIG.rowGauge;
@@ -258,19 +263,32 @@ function Index() {
   });
   const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(ORIGINAL_SIZE_ID);
   const [activeAnchorId, setActiveAnchorId] = useState<string | null>(null);
+  // Tool selected on the Chart tab — preserved while in Grading so it can be
+  // restored on exit. In Grading, the chart-side tool is disabled and the
+  // canvas only responds to the dedicated region tools.
+  const savedChartToolRef = useRef<Tool>("brush");
 
   const enterGrading = useCallback(() => {
     setGradingConfig(mainConfig);
     setGradingBaseConfig(mainConfig);
     gradingHistory.reset(mainHistory.state);
+    setGradingBaseState(mainHistory.state);
     setGradingRegions([]);
     setActiveAnchorId(null);
     const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
     const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
     setGradingSizes(defaultGradingSizes(baseW, baseH));
     setActiveGradingSizeId(ORIGINAL_SIZE_ID);
+    // Stash the chart tool and disable it in grading. "select" is a no-op
+    // on the grading canvas because painting/erasing/fill only run when the
+    // tool is brush/eraser/fill.
+    setTool((cur) => {
+      savedChartToolRef.current = cur;
+      return "select";
+    });
     setWorkspace("grading");
   }, [mainConfig, mainHistory.state, gradingHistory]);
+
 
   const activeGradingSize =
     gradingSizes.find((s) => s.id === activeGradingSizeId) ?? null;

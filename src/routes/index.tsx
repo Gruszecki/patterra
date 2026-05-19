@@ -367,29 +367,20 @@ function Index() {
     [enterGrading],
   );
 
-  const handleAssignRegion = useCallback(
-    (type: GradingRegionType) => {
-      const sel = gradingHistory.state.selection;
-      if (!sel) return;
-      const r0 = Math.min(sel.r0, sel.r1);
-      const r1 = Math.max(sel.r0, sel.r1);
-      const c0 = Math.min(sel.c0, sel.c1);
-      const c1 = Math.max(sel.c0, sel.c1);
-      const geom = {
-        x: c0,
-        y: r0,
-        width: c1 - c0 + 1,
-        height: r1 - r0 + 1,
-      };
-      // If an anchor is currently being edited and the user re-clicks Anchor,
-      // update its geometry in place rather than creating a duplicate.
+  const handleRegionDraftCommit = useCallback(
+    (
+      type: GradingRegionType,
+      rect: { x: number; y: number; width: number; height: number },
+    ) => {
+      if (rect.width <= 0 || rect.height <= 0) return;
+      // Re-drawing an active anchor updates its geometry in place.
       if (type === "anchor" && activeAnchorId) {
         let found = false;
         setGradingRegions((prev) =>
           prev.map((r) => {
             if (r.id === activeAnchorId && r.type === "anchor") {
               found = true;
-              return { ...r, ...geom };
+              return { ...r, ...rect };
             }
             return r;
           }),
@@ -402,13 +393,23 @@ function Index() {
         {
           id,
           type,
-          ...geom,
+          ...rect,
           ...(type === "anchor" ? { alignment: "center" as AnchorAlignment } : {}),
         },
       ]);
       if (type === "anchor") setActiveAnchorId(id);
     },
-    [gradingHistory.state.selection, activeAnchorId],
+    [activeAnchorId],
+  );
+
+  const handleActivateRegionTool = useCallback(
+    (type: GradingRegionType) => {
+      const next = regionToolForType(type);
+      setTool((cur) => (cur === next ? "select" : next));
+      // Switching to a non-anchor draw tool clears the active anchor focus.
+      if (type !== "anchor") setActiveAnchorId(null);
+    },
+    [],
   );
 
   const handleRemoveRegion = useCallback((id: string) => {
@@ -416,25 +417,11 @@ function Index() {
     setActiveAnchorId((cur) => (cur === id ? null : cur));
   }, []);
 
-  const handleSelectAnchor = useCallback(
-    (id: string) => {
-      const rg = gradingRegions.find((r) => r.id === id && r.type === "anchor");
-      if (!rg) return;
-      setActiveAnchorId(id);
-      // Mirror the anchor as the current selection so users can resize it
-      // with the standard selection handles, then click Anchor again to commit.
-      gradingHistory.setWithoutHistory((prev) => ({
-        ...prev,
-        selection: {
-          r0: rg.y,
-          c0: rg.x,
-          r1: rg.y + rg.height - 1,
-          c1: rg.x + rg.width - 1,
-        },
-      }));
-    },
-    [gradingRegions, gradingHistory],
-  );
+  const handleSelectAnchor = useCallback((id: string) => {
+    setActiveAnchorId(id);
+    // Auto-activate the anchor draw tool so the next drag redraws this anchor.
+    setTool("region-anchor");
+  }, []);
 
   const handleAnchorAlignmentChange = useCallback(
     (id: string, alignment: AnchorAlignment) => {

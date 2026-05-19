@@ -115,6 +115,9 @@ export function ToolsSidebar({
     ruler: t.tools.ruler,
     "guideline-solid": t.tools.guidelineSolid,
     "guideline-dashed": t.tools.guidelineDashed,
+    "region-anchor": "Anchor",
+    "region-repeat": "Repeat",
+    "region-growth": "Growth",
   };
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">

@@ -12,6 +12,7 @@ import {
   createSizeId,
   defaultGradingSizes,
   ORIGINAL_SIZE_ID,
+  type AnchorAlignment,
   type GradingRegion,
   type GradingRegionType,
   type GradingSize,
@@ -255,6 +256,7 @@ function Index() {
     return defaultGradingSizes(w, h);
   });
   const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(ORIGINAL_SIZE_ID);
+  const [activeAnchorId, setActiveAnchorId] = useState<string | null>(null);
 
   const enterGrading = useCallback(() => {
     setGradingConfig(mainConfig);

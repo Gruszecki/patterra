@@ -363,7 +363,15 @@ function Index() {
   const handleWorkspaceChange = useCallback(
     (next: WorkspaceTab) => {
       if (next === "grading") enterGrading();
-      else setWorkspace("main");
+      else {
+        // Region tools only make sense in grading workspace.
+        setTool((cur) =>
+          cur === "region-anchor" || cur === "region-repeat" || cur === "region-growth"
+            ? "select"
+            : cur,
+        );
+        setWorkspace("main");
+      }
     },
     [enterGrading],
   );

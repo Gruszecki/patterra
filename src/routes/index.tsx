@@ -1425,6 +1425,7 @@ function Index() {
             onRegionDraftCommit={
               workspace === "grading" ? handleRegionDraftCommit : undefined
             }
+            onRegionResize={workspace === "grading" ? handleRegionResize : undefined}
           />
           {workspace === "grading" && (
             <div

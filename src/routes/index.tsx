@@ -1415,9 +1415,10 @@ function Index() {
             onSelectGuideline={setSelectedGuidelineId}
             gradingRegions={workspace === "grading" ? gradingRegions : undefined}
             activeRegionId={workspace === "grading" ? activeRegionId : null}
-            onRegionClick={handleSelectAnchor}
+            onRegionClick={handleSelectRegion}
             onAnchorAlignmentChange={handleAnchorAlignmentChange}
-            onAnchorMenuClose={() => setActiveRegionId(null)}
+            onDeleteActiveRegion={handleDeleteActiveRegion}
+            onRegionMenuClose={() => setActiveRegionId(null)}
             onRegionDraftCommit={
               workspace === "grading" ? handleRegionDraftCommit : undefined
             }

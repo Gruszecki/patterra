@@ -130,6 +130,11 @@ interface Props {
     type: "anchor" | "repeat" | "growth",
     rect: { x: number; y: number; width: number; height: number },
   ) => void;
+  /** Commit a region resize from one of the 8 handles on an existing region. */
+  onRegionResize?: (
+    id: string,
+    rect: { x: number; y: number; width: number; height: number },
+  ) => void;
 }
 
 export function PatternCanvas({

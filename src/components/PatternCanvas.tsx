@@ -181,10 +181,11 @@ export function PatternCanvas({
   onGuidelinesChange,
   onSelectGuideline,
   gradingRegions,
-  activeAnchorId,
+  activeRegionId,
   onRegionClick,
   onAnchorAlignmentChange,
-  onAnchorMenuClose,
+  onDeleteActiveRegion,
+  onRegionMenuClose,
   onRegionDraftCommit,
   onRegionResize,
 }: Props) {

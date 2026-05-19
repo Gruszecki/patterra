@@ -1,56 +1,56 @@
-## Goal
-Make anchor regions behave like protected layout areas: create/adjust them with a selection-style flow, configure their alignment via a floating menu, and have the resampler keep them at their relative position when target size changes.
+## Problem
 
-## What's there today
-- Grading regions are created by selecting cells with the normal selection tool, then clicking "Anchor / Repeat / Growth" in the sidebar. They're stored as `{x, y, width, height, type}` rectangles.
-- Resampling is a single nearest-neighbour stretch over the whole grid (`src/lib/grading-resize.ts`). It ignores regions entirely.
+Today the "Anchor / Repeat / Growth" buttons just tag the current Selection-tool rectangle. That conflates region creation with the Selection tool. The intent is: clicking **Anchor** (or Repeat / Growth) activates a dedicated region tool — same drag-to-define UX as Selection, but it does **not** touch the pixel selection or the chart.
+
+## Goal
+
+Each region type is its own tool. Activating it puts the canvas into a "draw region" mode. The user drags on the canvas to define the region's rectangle. On mouse-up the region is created (or, when editing an existing anchor, updated). The Selection tool and the pixel selection state are not involved at all.
 
 ## Changes
 
-### 1. Anchor data model (`src/lib/grading.ts`)
-- Add `AnchorAlignment = "center" | "center-h" | "center-v" | "left" | "right" | "top" | "bottom"`.
-  - `center` = centered on both axes (default)
-  - `center-h` / `center-v` = centered on one axis only
-  - `left|right|top|bottom` = pinned to that edge
-- Extend `GradingRegion` with optional `alignment?: AnchorAlignment` (only meaningful for `type: "anchor"`).
+### 1. New tool modes (`src/lib/tools.ts`)
+- Extend `Tool` with `"region-anchor" | "region-repeat" | "region-growth"`.
+- Add helper `isRegionTool(tool)` and a small map `tool → GradingRegionType`.
+- These tools are only selectable in grading workspace.
 
-### 2. Anchor creation tool (grading-only)
-- Introduce a lightweight "anchor draft" stored in `Index` state: `{x,y,width,height,alignment}` independent of pixel selection so anchors don't mutate the chart.
-- In grading mode, add a new tool entry in the sidebar's **Assign region** block: clicking **Anchor** enters an "Anchor tool" mode (only available when the Original size is active). Dragging on the canvas creates an anchor rectangle. Repeat / Growth keep the current selection-based flow for now.
-- Existing anchors are click-selectable; selected anchor shows resize handles (reuse the visual language of the selection rect). Drag edges/corners to resize, drag interior to move. Persisted in `gradingRegions`.
+### 2. Sidebar (`src/components/GradingSidebar.tsx`)
+- The Anchor / Repeat / Growth buttons no longer call `onAssignRegion` from the current selection. Instead they toggle the corresponding region tool via a new prop `onActivateRegionTool(type)` (and reflect active state from the current `tool`).
+- "Update anchor" affordance stays: if `activeAnchorId` is set and the user re-clicks **Anchor**, we keep the same region tool active (next drag replaces the anchor's geometry — see step 4).
+- Remove the "select an area first" helper text; replace with "Drag on canvas to define the area".
+- Regions list keeps click-to-focus for anchors.
 
-### 3. Floating alignment menu
-- When an anchor is freshly created or selected, render a small floating popover above the rectangle with 6 alignment buttons (center / center-h / center-v / left / right / top / bottom — icons + tooltips). Selecting updates the anchor's `alignment`. Closes on outside click / Esc / canvas pan.
-- Implemented as an absolutely-positioned div inside the canvas wrapper, positioned from the anchor's screen rect.
+### 3. Canvas (`src/components/PatternCanvas.tsx`)
+- Add a "region draft" interaction layer, enabled when `tool` is one of the region tools.
+  - Mouse down → start a draft rect at the hovered cell.
+  - Mouse move → update draft rect (clamped to grid).
+  - Mouse up → call `onRegionDraftCommit({ type, x, y, width, height })`; clear draft.
+- Draft is rendered with the same dashed outline + fill tint as the corresponding region type (reusing `REGION_TYPE_STYLE`).
+- While a region tool is active:
+  - Pixel-selection drag handlers are disabled (do not modify `selection`).
+  - Existing region overlays remain visible; anchors stay clickable to re-focus.
+  - Cursor switches to crosshair.
+- No changes to the actual `selection` state or to brush/eraser/fill behaviour.
 
-### 4. Anchor-aware resampling (`src/lib/grading-resize.ts`)
-Replace the uniform stretch with a region-aware pipeline:
-- Inputs: source grid, source rows/cols, dst rows/cols, list of anchor regions (with alignment).
-- Build per-axis index maps:
-  - For each anchor on an axis, compute its dst position from alignment:
-    - `center` / `center-h`: anchor is centered horizontally → `dstX = floor((dstCols - width)/2)`
-    - `left`: `dstX = srcX` (pinned to left, keeps offset from left edge)
-    - `right`: `dstX = dstCols - (srcCols - srcX) - width` (pinned to right, keeps offset from right edge)
-    - Vertical analogues for `top/bottom/center-v/center`.
-  - Anchors keep their **width/height** verbatim (no stretch inside).
-  - Gaps between anchors (and outside them) are filled by nearest-neighbour resampling the corresponding source gap so surrounding space expands around the anchors.
-- If two anchors overlap on an axis or don't fit in the destination, fall back to clamping (anchors win, gaps may collapse to 0).
-- Apply per-axis maps to both `colors` and `symbols`.
+### 4. Index wiring (`src/routes/index.tsx`)
+- `handleAssignRegion` is replaced (or repurposed) by `handleRegionDraftCommit(type, rect)`:
+  - For `anchor`: if `activeAnchorId` is set → update that anchor's geometry; otherwise create a new anchor with default alignment `"center"` and set it active (opens floating menu).
+  - For `repeat` / `growth`: create new region from rect.
+  - Does **not** read or mutate `gradingHistory.state.selection`.
+- `handleSelectAnchor`: stop mirroring the anchor into the pixel selection. Just `setActiveAnchorId(id)` and (optionally) auto-activate the `region-anchor` tool so the next drag resizes that anchor in-place.
+- Add `handleActivateRegionTool(type)` that sets `tool` to the matching region tool, and clears `activeAnchorId` when switching to repeat/growth.
+- When leaving grading workspace, reset tool back to a normal tool (e.g. `"select"`).
 
-### 5. UI hookup
-- `GradingSidebar`: keep Anchor button but switch its meaning to "enter anchor tool" instead of "tag current selection". Repeat/Growth unchanged.
-- `Regions` list: anchor rows show alignment label and clicking the row re-selects that anchor in canvas + opens the floating menu.
-- `PatternCanvas` (grading mode): render anchor regions with drag/resize affordances and emit `onAnchorSelect / onAnchorMutate / onAnchorCreate` callbacks. Other region types stay read-only.
-- `index.tsx`: thread the new callbacks; pass anchors to `resampleGrid`; on size apply, use the new pipeline.
+### 5. Visual tweaks
+- Reuse existing `REGION_TYPE_STYLE` for draft + committed visuals so the user sees a consistent color per region type while drawing.
+- Anchor's floating alignment popover behaviour unchanged.
 
-## Out of scope (this turn)
-- Repeat/Growth resampling rules. They remain decorative; only anchors affect the new resize pipeline.
-- Editing anchor alignment via keyboard shortcuts.
+## Out of scope
+- Resize handles on existing region overlays (resizing is done by re-activating the region tool and dragging a new rect over the same anchor while it's active).
+- Repeat/Growth resampling.
+- Keyboard shortcuts.
 
 ## Files touched
-- `src/lib/grading.ts` — add `AnchorAlignment`, extend `GradingRegion`.
-- `src/lib/grading-resize.ts` — anchor-aware resampler.
-- `src/components/PatternCanvas.tsx` — anchor draw/move/resize + selection visuals.
-- `src/components/GradingSidebar.tsx` — anchor tool entry + regions list.
-- `src/components/AnchorAlignmentPopover.tsx` — new floating menu.
-- `src/routes/index.tsx` — state, callbacks, resample call site.
+- `src/lib/tools.ts`
+- `src/components/GradingSidebar.tsx`
+- `src/components/PatternCanvas.tsx`
+- `src/routes/index.tsx`

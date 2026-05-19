@@ -164,7 +164,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
         anchorRects.map((r) => ({
           srcStart: r.y,
           length: r.height,
-          align: axisAlignment(r.alignment ?? "center", "y"),
+          align: axisAlignment(r.alignment ?? defaultAnchorAlignment(), "y"),
         })),
       );
   return {

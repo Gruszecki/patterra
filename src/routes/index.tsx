@@ -1233,7 +1233,7 @@ function Index() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [textObject, mode]);
+  }, [textObject, mode, workspace]);
 
   // Ctrl/Cmd+S triggers a quick save (updates the current pattern in place,
   // or opens the Save dialog if there's no current pattern yet).

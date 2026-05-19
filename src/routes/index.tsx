@@ -66,7 +66,7 @@ import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => {
-    const title = "Knitting Chart Maker — Free Online Chart Generator | Patterra";
+    const title = "Patterra — Free Online Knitting Chart Maker";
     const description =
       "Free knitting chart maker for colorwork, fair isle, and intarsia. Design knitting charts online with custom symbols, yarn colors, and export to PDF.";
     const url = "https://patterra.app/";

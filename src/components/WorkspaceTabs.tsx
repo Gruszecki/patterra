@@ -31,17 +31,18 @@ export function WorkspaceTabs({ workspace, onChange }: Props) {
       <button
         role="tab"
         type="button"
-        aria-selected={workspace === "grading"}
-        onClick={() => onChange("grading")}
-        className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-          workspace === "grading"
-            ? "bg-primary/15 text-primary shadow-[var(--shadow-soft)]"
-            : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
-        }`}
-        title="Open a duplicate of this chart for sizing variations"
+        aria-selected={false}
+        aria-disabled={true}
+        disabled
+        onClick={(e) => e.preventDefault()}
+        className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground/60 cursor-not-allowed"
+        title="Grading is coming soon"
       >
         <Shirt className="h-3.5 w-3.5" />
         Grading
+        <span className="ml-1 rounded-full bg-muted/60 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Coming soon
+        </span>
       </button>
     </div>
   );

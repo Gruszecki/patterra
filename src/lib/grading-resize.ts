@@ -10,7 +10,7 @@
 // visual annotations.
 
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
-import type { AnchorAlignment, GradingRegion } from "@/lib/grading";
+import { defaultAnchorAlignment, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
 
 type CellLayer = (string | null)[][];
 

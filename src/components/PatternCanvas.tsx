@@ -1264,6 +1264,13 @@ export function PatternCanvas({
                   onPasteCommit(r, c);
                   return;
                 }
+                if (isRegionTool(tool)) {
+                  isRegionDraftingRef.current = true;
+                  regionDraftAnchorRef.current = { r, c };
+                  setRegionDraft({ r0: r, c0: c, r1: r, c1: c });
+                  lastHoverRef.current = `${r}:${c}`;
+                  return;
+                }
                 if (tool === "text") {
                   if (textObject) return;
                   onTextPlace(c + 0.5, r + 0.5);

@@ -420,7 +420,7 @@ function Index() {
           ...(type === "anchor" ? { alignment: defaultAnchorAlignment() } : {}),
         },
       ]);
-      if (type === "anchor") setActiveRegionId(id);
+      setActiveRegionId(id);
     },
     [],
   );
@@ -430,7 +430,7 @@ function Index() {
       const next = regionToolForType(type);
       setTool((cur) => (cur === next ? "select" : next));
       // Clicking a region tool always means "draw a new region" — clear any
-      // focused anchor so the floating alignment popover doesn't get in the way.
+      // focused region so the floating menu doesn't get in the way.
       setActiveRegionId(null);
     },
     [],
@@ -441,8 +441,15 @@ function Index() {
     setActiveRegionId((cur) => (cur === id ? null : cur));
   }, []);
 
-  const handleSelectAnchor = useCallback((id: string) => {
+  const handleSelectRegion = useCallback((id: string) => {
     setActiveRegionId(id);
+  }, []);
+
+  const handleDeleteActiveRegion = useCallback(() => {
+    setActiveRegionId((cur) => {
+      if (cur) setGradingRegions((prev) => prev.filter((r) => r.id !== cur));
+      return null;
+    });
   }, []);
 
   const handleRegionResize = useCallback(

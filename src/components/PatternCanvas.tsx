@@ -16,7 +16,7 @@ import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
 import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, defaultAnchorAlignment, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
-import { AnchorAlignmentPopover } from "./AnchorAlignmentPopover";
+import { RegionFloatingMenu } from "./RegionFloatingMenu";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
 import { RowSegmentCounts } from "./RowSegmentCounts";
@@ -121,14 +121,16 @@ interface Props {
   onSelectGuideline: (id: string | null) => void;
   /** Grading-mode overlays. Only rendered when provided. */
   gradingRegions?: GradingRegion[];
-  /** Currently selected anchor region id — shows the floating alignment menu. */
-  activeAnchorId?: string | null;
-  /** Click handler for a region overlay (anchor regions become interactive). */
+  /** Currently selected region id — shows the floating menu. */
+  activeRegionId?: string | null;
+  /** Click handler for a region overlay (all region types are interactive). */
   onRegionClick?: (id: string) => void;
   /** Update anchor alignment from the floating menu. */
   onAnchorAlignmentChange?: (id: string, alignment: AnchorAlignment) => void;
-  /** Close the floating alignment menu. */
-  onAnchorMenuClose?: () => void;
+  /** Delete the currently active region (called from the floating menu). */
+  onDeleteActiveRegion?: () => void;
+  /** Close the floating region menu. */
+  onRegionMenuClose?: () => void;
   /** Commit a region rectangle drawn with one of the region tools. */
   onRegionDraftCommit?: (
     type: "anchor" | "repeat" | "growth",
@@ -179,10 +181,11 @@ export function PatternCanvas({
   onGuidelinesChange,
   onSelectGuideline,
   gradingRegions,
-  activeAnchorId,
+  activeRegionId,
   onRegionClick,
   onAnchorAlignmentChange,
-  onAnchorMenuClose,
+  onDeleteActiveRegion,
+  onRegionMenuClose,
   onRegionDraftCommit,
   onRegionResize,
 }: Props) {
@@ -1722,8 +1725,8 @@ export function PatternCanvas({
               gradingRegions.map((rg) => {
                 const style = REGION_TYPE_STYLE[rg.type];
                 const isAnchor = rg.type === "anchor";
-                const isActive = isAnchor && rg.id === activeAnchorId;
-                const interactive = isAnchor && !!onRegionClick;
+                const isActive = rg.id === activeRegionId;
+                const interactive = !!onRegionClick;
                 const preview =
                   regionResizePreview && regionResizePreview.id === rg.id
                     ? regionResizePreview.rect
@@ -1812,17 +1815,24 @@ export function PatternCanvas({
               );
             })()}
 
-            {gradingRegions && activeAnchorId && (() => {
-              const rg = gradingRegions.find((r) => r.id === activeAnchorId && r.type === "anchor");
+            {gradingRegions && activeRegionId && (() => {
+              const rg = gradingRegions.find((r) => r.id === activeRegionId);
               if (!rg) return null;
+              const isAnchor = rg.type === "anchor";
               return (
-                <AnchorAlignmentPopover
+                <RegionFloatingMenu
                   left={rg.x * cellW}
                   top={rg.y * cellH}
                   width={rg.width * cellW}
-                  value={rg.alignment ?? defaultAnchorAlignment()}
-                  onChange={(a) => onAnchorAlignmentChange?.(rg.id, a)}
-                  onClose={() => onAnchorMenuClose?.()}
+                  regionType={rg.type}
+                  alignment={isAnchor ? (rg.alignment ?? defaultAnchorAlignment()) : undefined}
+                  onAlignmentChange={
+                    isAnchor
+                      ? (a: AnchorAlignment) => onAnchorAlignmentChange?.(rg.id, a)
+                      : undefined
+                  }
+                  onDelete={() => onDeleteActiveRegion?.()}
+                  onClose={() => onRegionMenuClose?.()}
                 />
               );
             })()}

@@ -263,7 +263,7 @@ function Index() {
     return defaultGradingSizes(w, h);
   });
   const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(ORIGINAL_SIZE_ID);
-  const [activeAnchorId, setActiveAnchorId] = useState<string | null>(null);
+  const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   // Tool selected on the Chart tab — preserved while in Grading so it can be
   // restored on exit. In Grading, the chart-side tool is disabled and the
   // canvas only responds to the dedicated region tools.
@@ -275,7 +275,12 @@ function Index() {
     gradingHistory.reset(mainHistory.state);
     setGradingBaseState(mainHistory.state);
     setGradingRegions([]);
-    setActiveAnchorId(null);
+    setActiveRegionId(null);
+    // Clear any chart selection rectangle so it doesn't linger when
+    // switching back to the Chart tab later.
+    if (mainHistory.state.selection) {
+      mainHistory.setWithoutHistory((prev) => ({ ...prev, selection: null }));
+    }
     const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
     const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
     setGradingSizes(defaultGradingSizes(baseW, baseH));
@@ -288,7 +293,7 @@ function Index() {
       return "select";
     });
     setWorkspace("grading");
-  }, [mainConfig, mainHistory.state, gradingHistory]);
+  }, [mainConfig, mainHistory, gradingHistory]);
 
 
   const activeGradingSize =
@@ -420,7 +425,7 @@ function Index() {
           ...(type === "anchor" ? { alignment: defaultAnchorAlignment() } : {}),
         },
       ]);
-      if (type === "anchor") setActiveAnchorId(id);
+      setActiveRegionId(id);
     },
     [],
   );
@@ -430,19 +435,26 @@ function Index() {
       const next = regionToolForType(type);
       setTool((cur) => (cur === next ? "select" : next));
       // Clicking a region tool always means "draw a new region" — clear any
-      // focused anchor so the floating alignment popover doesn't get in the way.
-      setActiveAnchorId(null);
+      // focused region so the floating menu doesn't get in the way.
+      setActiveRegionId(null);
     },
     [],
   );
 
   const handleRemoveRegion = useCallback((id: string) => {
     setGradingRegions((prev) => prev.filter((r) => r.id !== id));
-    setActiveAnchorId((cur) => (cur === id ? null : cur));
+    setActiveRegionId((cur) => (cur === id ? null : cur));
   }, []);
 
-  const handleSelectAnchor = useCallback((id: string) => {
-    setActiveAnchorId(id);
+  const handleSelectRegion = useCallback((id: string) => {
+    setActiveRegionId(id);
+  }, []);
+
+  const handleDeleteActiveRegion = useCallback(() => {
+    setActiveRegionId((cur) => {
+      if (cur) setGradingRegions((prev) => prev.filter((r) => r.id !== cur));
+      return null;
+    });
   }, []);
 
   const handleRegionResize = useCallback(
@@ -941,6 +953,11 @@ function Index() {
         return;
       }
       if ((e.key === "Delete" || e.key === "Backspace") && !isEditable) {
+        if (workspace === "grading" && activeRegionId) {
+          e.preventDefault();
+          handleDeleteActiveRegion();
+          return;
+        }
         if (selectedGuidelineId) {
           e.preventDefault();
           handleDeleteSelectedGuideline();
@@ -966,6 +983,9 @@ function Index() {
     handleDeleteSelection,
     startPaste,
     cancelPaste,
+    workspace,
+    activeRegionId,
+    handleDeleteActiveRegion,
   ]);
 
   const stampSize = clipboard ? { rows: clipboard.colors.length, cols: clipboard.colors[0]?.length ?? 0 } : null;
@@ -1333,8 +1353,8 @@ function Index() {
                 : null
             }
             onRemoveRegion={handleRemoveRegion}
-            onSelectAnchor={handleSelectAnchor}
-            activeAnchorId={activeAnchorId}
+            onSelectRegion={handleSelectRegion}
+            activeRegionId={activeRegionId}
             onExitGrading={() => handleWorkspaceChange("main")}
             baseConfig={gradingBaseConfig}
             onUpdateBaseGauge={handleUpdateBaseGauge}
@@ -1407,10 +1427,11 @@ function Index() {
             onGuidelinesChange={handleGuidelinesChange}
             onSelectGuideline={setSelectedGuidelineId}
             gradingRegions={workspace === "grading" ? gradingRegions : undefined}
-            activeAnchorId={workspace === "grading" ? activeAnchorId : null}
-            onRegionClick={handleSelectAnchor}
+            activeRegionId={workspace === "grading" ? activeRegionId : null}
+            onRegionClick={handleSelectRegion}
             onAnchorAlignmentChange={handleAnchorAlignmentChange}
-            onAnchorMenuClose={() => setActiveAnchorId(null)}
+            onDeleteActiveRegion={handleDeleteActiveRegion}
+            onRegionMenuClose={() => setActiveRegionId(null)}
             onRegionDraftCommit={
               workspace === "grading" ? handleRegionDraftCommit : undefined
             }

@@ -272,12 +272,13 @@ function Index() {
   const enterGrading = useCallback(() => {
     setGradingConfig(mainConfig);
     setGradingBaseConfig(mainConfig);
-    gradingHistory.reset(mainHistory.state);
-    setGradingBaseState(mainHistory.state);
+    const clearedMainState = { ...mainHistory.state, selection: null };
+    gradingHistory.reset(clearedMainState);
+    setGradingBaseState(clearedMainState);
     setGradingRegions([]);
     setActiveRegionId(null);
-    // Clear any chart selection rectangle so it doesn't linger when
-    // switching back to the Chart tab later.
+    // Clear any chart selection rectangle so it doesn't linger in either
+    // the Grading view or when switching back to the Chart tab later.
     if (mainHistory.state.selection) {
       mainHistory.setWithoutHistory((prev) => ({ ...prev, selection: null }));
     }

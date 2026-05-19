@@ -9,19 +9,80 @@
 export type GradingRegionType = "anchor" | "repeat" | "growth";
 
 /**
- * Where an anchor region sticks when the chart is resized.
- * - center: centered on both axes (default)
- * - center-h / center-v: centered on one axis only (other axis pinned to its source offset)
- * - left / right / top / bottom: pinned to that edge, keeping its source offset from that edge
+ * Anchor alignment is grouped so the user can combine compatible options:
+ * - Group A (both axes): "center" — exclusive with B and C.
+ * - Group B (horizontal): "center-h" | "left" | "right" — at most one.
+ * - Group C (vertical):   "center-v" | "top"  | "bottom" — at most one.
+ *
+ * Either set Group A alone, OR zero/one from B + zero/one from C.
  */
-export type AnchorAlignment =
-  | "center"
-  | "center-h"
-  | "center-v"
-  | "left"
-  | "right"
-  | "top"
-  | "bottom";
+export type AnchorHorizontal = "center-h" | "left" | "right";
+export type AnchorVertical = "center-v" | "top" | "bottom";
+export type AnchorAlignmentOption = "center" | AnchorHorizontal | AnchorVertical;
+
+export interface AnchorAlignment {
+  /** When set to "center", the anchor is centered on both axes. */
+  both?: "center";
+  horizontal?: AnchorHorizontal;
+  vertical?: AnchorVertical;
+}
+
+export function defaultAnchorAlignment(): AnchorAlignment {
+  return { both: "center" };
+}
+
+export function isAlignmentOptionActive(
+  a: AnchorAlignment | undefined,
+  opt: AnchorAlignmentOption,
+): boolean {
+  const al = a ?? defaultAnchorAlignment();
+  if (opt === "center") return al.both === "center";
+  if (opt === "center-h" || opt === "left" || opt === "right") return al.horizontal === opt;
+  return al.vertical === opt;
+}
+
+/** Toggle one option while preserving group exclusivity rules. */
+export function toggleAlignmentOption(
+  a: AnchorAlignment | undefined,
+  opt: AnchorAlignmentOption,
+): AnchorAlignment {
+  const cur = a ?? defaultAnchorAlignment();
+  const active = isAlignmentOptionActive(cur, opt);
+  if (opt === "center") {
+    // Selecting center clears axis options. Re-clicking it keeps center.
+    return { both: "center" };
+  }
+  const next: AnchorAlignment = {
+    horizontal: cur.horizontal,
+    vertical: cur.vertical,
+  };
+  if (opt === "center-h" || opt === "left" || opt === "right") {
+    next.horizontal = active ? undefined : opt;
+  } else {
+    next.vertical = active ? undefined : opt;
+  }
+  if (!next.horizontal && !next.vertical) return defaultAnchorAlignment();
+  return next;
+}
+
+export const ANCHOR_OPTION_LABEL: Record<AnchorAlignmentOption, string> = {
+  center: "Center (both axes)",
+  "center-h": "Center horizontally",
+  left: "Pin to left",
+  right: "Pin to right",
+  "center-v": "Center vertically",
+  top: "Pin to top",
+  bottom: "Pin to bottom",
+};
+
+export function describeAlignment(a: AnchorAlignment | undefined): string {
+  const al = a ?? defaultAnchorAlignment();
+  if (al.both === "center") return "Center";
+  const parts: string[] = [];
+  if (al.horizontal) parts.push(ANCHOR_OPTION_LABEL[al.horizontal]);
+  if (al.vertical) parts.push(ANCHOR_OPTION_LABEL[al.vertical]);
+  return parts.length > 0 ? parts.join(" + ") : "Center";
+}
 
 export interface GradingRegion {
   id: string;
@@ -34,21 +95,11 @@ export interface GradingRegion {
   width: number;
   /** Height in cells (>= 1). */
   height: number;
-  /** Anchor alignment (only meaningful when type === "anchor"). Defaults to "center". */
+  /** Anchor alignment (only meaningful when type === "anchor"). Defaults to center. */
   alignment?: AnchorAlignment;
   /** Optional free-form metadata for future scaling rules. */
   metadata?: Record<string, unknown>;
 }
-
-export const ANCHOR_ALIGNMENT_LABEL: Record<AnchorAlignment, string> = {
-  center: "Center",
-  "center-h": "Center horizontal",
-  "center-v": "Center vertical",
-  left: "Left",
-  right: "Right",
-  top: "Top",
-  bottom: "Bottom",
-};
 
 export const REGION_TYPE_LABEL: Record<GradingRegionType, string> = {
   anchor: "Anchor",

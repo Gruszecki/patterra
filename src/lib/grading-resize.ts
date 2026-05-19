@@ -305,11 +305,13 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     for (let dr = 0; dr < rp.length; dr++) {
       const sr = rp.srcStart + dr;
       const dstR = rp.dstStart + dr;
+      if (dstR < 0 || dstR >= dstRows) continue;
       const colorRow = state.colors[sr] ?? [];
       const symRow = state.symbols[sr] ?? [];
       for (let dc = 0; dc < cp.length; dc++) {
         const sc = cp.srcStart + dc;
         const dstC = cp.dstStart + dc;
+        if (dstC < 0 || dstC >= dstCols) continue;
         colors[dstR][dstC] = colorRow[sc] ?? null;
         symbols[dstR][dstC] = symRow[sc] ?? null;
       }

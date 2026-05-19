@@ -1725,8 +1725,8 @@ export function PatternCanvas({
               gradingRegions.map((rg) => {
                 const style = REGION_TYPE_STYLE[rg.type];
                 const isAnchor = rg.type === "anchor";
-                const isActive = isAnchor && rg.id === activeAnchorId;
-                const interactive = isAnchor && !!onRegionClick;
+                const isActive = rg.id === activeRegionId;
+                const interactive = !!onRegionClick;
                 const preview =
                   regionResizePreview && regionResizePreview.id === rg.id
                     ? regionResizePreview.rect

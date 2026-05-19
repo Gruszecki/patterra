@@ -1282,6 +1282,10 @@ export function PatternCanvas({
               style={{ touchAction: "none" }}
               onPointerDown={(e) => {
                 if (spaceDown) return; // pan mode owns the gesture
+                // In grading, only the dedicated region tools may interact with
+                // the canvas. Existing region overlays (and their resize handles)
+                // are rendered above this layer and still receive their own events.
+                if (gradingMode && !isRegionTool(tool)) return;
                 if (isGuidelineTool(tool)) {
                   // Guideline interactions — operate in intersection space.
                   const f = fractionalCellFromEvent(e);

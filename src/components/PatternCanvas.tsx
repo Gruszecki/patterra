@@ -459,6 +459,11 @@ export function PatternCanvas({
         selResizeRef.current = null;
         setSelResizePreview(null);
       }
+      if (isRegionDraftingRef.current) {
+        isRegionDraftingRef.current = false;
+        regionDraftAnchorRef.current = null;
+        setRegionDraft(null);
+      }
       if (rafIdRef.current != null) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;

@@ -1,18 +1,13 @@
-Google Search Console is now connected. To finish verification I need build mode to make one small edit, then publish.
+## Re-enable the Grading tab
 
-## Steps
+Restore the Grading tab in `src/components/WorkspaceTabs.tsx` to a fully functional tab, matching the Chart tab's pattern.
 
-1. **Add the verification meta tag** to `src/routes/__root.tsx` (inside the root route's `meta` array, so it renders in the SSR `<head>` on every page):
-   ```tsx
-   { name: "google-site-verification", content: "U6SVaOCJD3oCwZZjCmK_KMy0Ws8gYZvIKYUFcZCbDGc" },
-   ```
+### Change
 
-2. **You publish** the project so the tag goes live at https://patterra.app/.
+Replace the disabled Grading button with an active one:
+- Re-add `aria-selected={workspace === "grading"}` and `onClick={() => onChange("grading")}`
+- Remove `disabled`, `aria-disabled`, `e.preventDefault()`, `title`, and the "Coming soon" badge
+- Use the same conditional className as the Chart tab (active = `bg-card text-foreground shadow-[var(--shadow-soft)]`, inactive = `text-muted-foreground hover:bg-card/60 hover:text-foreground`)
+- Keep the `Shirt` icon and "Grading" label
 
-3. **I call Google's verify endpoint** for `https://patterra.app/` — a 200 means the property is verified under the Google account you just authorized.
-
-4. **Register the verified site** in Search Console (`PUT /webmasters/v3/sites/...`) so it appears in your property list.
-
-5. **Submit `/sitemap.xml`** so Google starts crawling.
-
-After approval, switch to build mode and I'll run steps 1, 3, 4, and 5 — you only need to click Publish between steps 2 and 3.
+No other files change — `GradingSidebar`, grading logic, and the workspace switching wiring already exist and were untouched when the tab was disabled.

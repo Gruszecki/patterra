@@ -735,10 +735,21 @@ export function PatternCanvas({
     if (!m) return;
     pendingMoveRef.current = null;
     const key = `${m.r}:${m.c}`;
-    if (lastHoverRef.current === key && !isPaintingRef.current && !isSelectingRef.current && !isRulingRef.current) {
+    if (
+      lastHoverRef.current === key &&
+      !isPaintingRef.current &&
+      !isSelectingRef.current &&
+      !isRulingRef.current &&
+      !isRegionDraftingRef.current
+    ) {
       return;
     }
     lastHoverRef.current = key;
+    if (isRegionDraftingRef.current && regionDraftAnchorRef.current) {
+      const a = regionDraftAnchorRef.current;
+      setRegionDraft({ r0: a.r, c0: a.c, r1: m.r, c1: m.c });
+      return;
+    }
     if (pasteMode) {
       onPasteHover(m.r, m.c);
       return;

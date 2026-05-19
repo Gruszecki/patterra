@@ -990,17 +990,98 @@ export function PatternCanvas({
       const n = preview.sel;
       if (n.r0 === o.r0 && n.r1 === o.r1 && n.c0 === o.c0 && n.c1 === o.c1) return;
       if (r.adjustOnly) {
-        // Shift-drag on selection edge: change bounds only, do not scale
-        // cells. History was already snapshotted at drag start via
-        // onBeginSelectionStep, so a plain setSelection is enough.
         onSelectionChange(n);
       } else {
-        // Handle drag: scale or tile the underlying cells to the new rect.
         onResizeSelection(n, preview.tile ? "tile" : "scale");
       }
     },
     [selResizePreview, onSelectionChange, onResizeSelection],
   );
+
+  // ---- Region-resize handlers (8 handles per grading region) ----
+  type RegionHandle = "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
+  const regionResizeRef = useRef<{
+    id: string;
+    handle: RegionHandle;
+    startX: number;
+    startY: number;
+    orig: { x: number; y: number; width: number; height: number };
+  } | null>(null);
+  const [regionResizePreview, setRegionResizePreview] = useState<{
+    id: string;
+    rect: { x: number; y: number; width: number; height: number };
+  } | null>(null);
+
+  const beginRegionResize = useCallback(
+    (id: string, handle: RegionHandle) => (e: React.PointerEvent) => {
+      if (!gradingRegions) return;
+      const rg = gradingRegions.find((r) => r.id === id);
+      if (!rg) return;
+      e.preventDefault();
+      e.stopPropagation();
+      regionResizeRef.current = {
+        id,
+        handle,
+        startX: e.clientX,
+        startY: e.clientY,
+        orig: { x: rg.x, y: rg.y, width: rg.width, height: rg.height },
+      };
+      setRegionResizePreview({ id, rect: { x: rg.x, y: rg.y, width: rg.width, height: rg.height } });
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    },
+    [gradingRegions],
+  );
+
+  const onRegionResizeMove = useCallback(
+    (e: React.PointerEvent) => {
+      const r = regionResizeRef.current;
+      if (!r) return;
+      const dx = e.clientX - r.startX;
+      const dy = e.clientY - r.startY;
+      const stepsX = Math.round(dx / cellW);
+      const stepsY = Math.round(dy / cellH);
+      const o = r.orig;
+      let x0 = o.x;
+      let y0 = o.y;
+      let x1 = o.x + o.width;
+      let y1 = o.y + o.height;
+      const movesLeft = r.handle === "w" || r.handle === "nw" || r.handle === "sw";
+      const movesRight = r.handle === "e" || r.handle === "ne" || r.handle === "se";
+      const movesTop = r.handle === "n" || r.handle === "nw" || r.handle === "ne";
+      const movesBottom = r.handle === "s" || r.handle === "sw" || r.handle === "se";
+      if (movesLeft) x0 = Math.min(x1 - 1, o.x + stepsX);
+      if (movesRight) x1 = Math.max(x0 + 1, o.x + o.width + stepsX);
+      if (movesTop) y0 = Math.min(y1 - 1, o.y + stepsY);
+      if (movesBottom) y1 = Math.max(y0 + 1, o.y + o.height + stepsY);
+      x0 = Math.max(0, Math.min(cols, x0));
+      x1 = Math.max(0, Math.min(cols, x1));
+      y0 = Math.max(0, Math.min(rows, y0));
+      y1 = Math.max(0, Math.min(rows, y1));
+      setRegionResizePreview({
+        id: r.id,
+        rect: { x: x0, y: y0, width: Math.max(1, x1 - x0), height: Math.max(1, y1 - y0) },
+      });
+    },
+    [cellW, cellH, rows, cols],
+  );
+
+  const endRegionResize = useCallback(
+    (e: React.PointerEvent) => {
+      const r = regionResizeRef.current;
+      const preview = regionResizePreview;
+      regionResizeRef.current = null;
+      (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+      setRegionResizePreview(null);
+      if (!r || !preview) return;
+      const o = r.orig;
+      const n = preview.rect;
+      if (n.x === o.x && n.y === o.y && n.width === o.width && n.height === o.height) return;
+      onRegionResize?.(r.id, n);
+    },
+    [regionResizePreview, onRegionResize],
+  );
+
+
 
   const previewCols = resizePreview?.cols ?? cols;
   const previewRows = resizePreview?.rows ?? rows;

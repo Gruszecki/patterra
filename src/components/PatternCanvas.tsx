@@ -353,6 +353,14 @@ export function PatternCanvas({
   const moveAnchorRef = useRef<{ r: number; c: number } | null>(null);
   const [moveOffset, setMoveOffset] = useState<{ dr: number; dc: number } | null>(null);
 
+  // Region-tool drag state: drag-to-define an anchor/repeat/growth rectangle,
+  // fully independent from the pixel selection.
+  const isRegionDraftingRef = useRef(false);
+  const regionDraftAnchorRef = useRef<{ r: number; c: number } | null>(null);
+  const [regionDraft, setRegionDraft] = useState<{
+    r0: number; c0: number; r1: number; c1: number;
+  } | null>(null);
+
   // Selection-resize drag state. `handle` derives from the dragged handle;
   // hold Alt on a corner to lock aspect ratio. Hold Ctrl to treat the
   // selection as a repeatable pattern (tile/crop) instead of scaling.

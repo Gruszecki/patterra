@@ -6,11 +6,38 @@ export type Tool =
   | "text"
   | "ruler"
   | "guideline-solid"
-  | "guideline-dashed";
+  | "guideline-dashed"
+  | "region-anchor"
+  | "region-repeat"
+  | "region-growth";
 
 // Helper: is the active tool any guideline tool?
 export function isGuidelineTool(tool: Tool): boolean {
   return tool === "guideline-solid" || tool === "guideline-dashed";
+}
+
+// Helper: is the active tool one of the grading region tools?
+export function isRegionTool(tool: Tool): boolean {
+  return (
+    tool === "region-anchor" || tool === "region-repeat" || tool === "region-growth"
+  );
+}
+
+export function regionTypeFromTool(
+  tool: Tool,
+): "anchor" | "repeat" | "growth" | null {
+  if (tool === "region-anchor") return "anchor";
+  if (tool === "region-repeat") return "repeat";
+  if (tool === "region-growth") return "growth";
+  return null;
+}
+
+export function regionToolForType(
+  type: "anchor" | "repeat" | "growth",
+): Tool {
+  if (type === "anchor") return "region-anchor";
+  if (type === "repeat") return "region-repeat";
+  return "region-growth";
 }
 
 export interface Selection {

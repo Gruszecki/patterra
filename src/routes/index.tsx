@@ -263,7 +263,7 @@ function Index() {
     return defaultGradingSizes(w, h);
   });
   const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(ORIGINAL_SIZE_ID);
-  const [activeAnchorId, setActiveAnchorId] = useState<string | null>(null);
+  const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   // Tool selected on the Chart tab — preserved while in Grading so it can be
   // restored on exit. In Grading, the chart-side tool is disabled and the
   // canvas only responds to the dedicated region tools.

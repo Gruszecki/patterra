@@ -275,7 +275,7 @@ function Index() {
     gradingHistory.reset(mainHistory.state);
     setGradingBaseState(mainHistory.state);
     setGradingRegions([]);
-    setActiveAnchorId(null);
+    setActiveRegionId(null);
     const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
     const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
     setGradingSizes(defaultGradingSizes(baseW, baseH));
@@ -420,7 +420,7 @@ function Index() {
           ...(type === "anchor" ? { alignment: defaultAnchorAlignment() } : {}),
         },
       ]);
-      if (type === "anchor") setActiveAnchorId(id);
+      if (type === "anchor") setActiveRegionId(id);
     },
     [],
   );
@@ -431,18 +431,18 @@ function Index() {
       setTool((cur) => (cur === next ? "select" : next));
       // Clicking a region tool always means "draw a new region" — clear any
       // focused anchor so the floating alignment popover doesn't get in the way.
-      setActiveAnchorId(null);
+      setActiveRegionId(null);
     },
     [],
   );
 
   const handleRemoveRegion = useCallback((id: string) => {
     setGradingRegions((prev) => prev.filter((r) => r.id !== id));
-    setActiveAnchorId((cur) => (cur === id ? null : cur));
+    setActiveRegionId((cur) => (cur === id ? null : cur));
   }, []);
 
   const handleSelectAnchor = useCallback((id: string) => {
-    setActiveAnchorId(id);
+    setActiveRegionId(id);
   }, []);
 
   const handleRegionResize = useCallback(
@@ -1334,7 +1334,7 @@ function Index() {
             }
             onRemoveRegion={handleRemoveRegion}
             onSelectAnchor={handleSelectAnchor}
-            activeAnchorId={activeAnchorId}
+            activeRegionId={activeRegionId}
             onExitGrading={() => handleWorkspaceChange("main")}
             baseConfig={gradingBaseConfig}
             onUpdateBaseGauge={handleUpdateBaseGauge}
@@ -1407,10 +1407,10 @@ function Index() {
             onGuidelinesChange={handleGuidelinesChange}
             onSelectGuideline={setSelectedGuidelineId}
             gradingRegions={workspace === "grading" ? gradingRegions : undefined}
-            activeAnchorId={workspace === "grading" ? activeAnchorId : null}
+            activeRegionId={workspace === "grading" ? activeRegionId : null}
             onRegionClick={handleSelectAnchor}
             onAnchorAlignmentChange={handleAnchorAlignmentChange}
-            onAnchorMenuClose={() => setActiveAnchorId(null)}
+            onAnchorMenuClose={() => setActiveRegionId(null)}
             onRegionDraftCommit={
               workspace === "grading" ? handleRegionDraftCommit : undefined
             }

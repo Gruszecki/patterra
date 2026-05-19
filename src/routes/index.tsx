@@ -1340,7 +1340,7 @@ function Index() {
                 : null
             }
             onRemoveRegion={handleRemoveRegion}
-            onSelectAnchor={handleSelectAnchor}
+            onSelectRegion={handleSelectRegion}
             activeRegionId={activeRegionId}
             onExitGrading={() => handleWorkspaceChange("main")}
             baseConfig={gradingBaseConfig}

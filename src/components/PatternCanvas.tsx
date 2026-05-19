@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  Anchor,
   Copy,
   FlipHorizontal,
   FlipVertical,
@@ -1792,6 +1793,67 @@ export function PatternCanvas({
                   </div>
                 );
               })}
+
+            {gradingRegions && gradingRegions.length > 0 &&
+              gradingRegions.map((rg) => {
+                if (rg.type !== "anchor") return null;
+                const al = rg.alignment ?? defaultAnchorAlignment();
+                const sides: Array<"left" | "right" | "top" | "bottom"> = [];
+                if (al.horizontal === "left") sides.push("left");
+                if (al.horizontal === "right") sides.push("right");
+                if (al.vertical === "top") sides.push("top");
+                if (al.vertical === "bottom") sides.push("bottom");
+                if (sides.length === 0) return null;
+                const left = rg.x * cellW;
+                const top = rg.y * cellH;
+                const width = rg.width * cellW;
+                const height = rg.height * cellH;
+                const cx = left + width / 2;
+                const cy = top + height / 2;
+                const ICON = 14;
+                return (
+                  <div key={`anchor-lines-${rg.id}`} className="pointer-events-none">
+                    {sides.map((side) => {
+                      let x1 = cx, y1 = cy, x2 = cx, y2 = cy;
+                      if (side === "left") { x1 = left; x2 = 0; y1 = y2 = cy; }
+                      else if (side === "right") { x1 = left + width; x2 = gridW; y1 = y2 = cy; }
+                      else if (side === "top") { y1 = top; y2 = 0; x1 = x2 = cx; }
+                      else if (side === "bottom") { y1 = top + height; y2 = gridH; x1 = x2 = cx; }
+                      return (
+                        <div key={side}>
+                          <svg
+                            className="absolute"
+                            style={{ left: 0, top: 0, width: gridW, height: gridH, overflow: "visible" }}
+                          >
+                            <line
+                              x1={x1}
+                              y1={y1}
+                              x2={x2}
+                              y2={y2}
+                              stroke="rgb(168 85 247)"
+                              strokeWidth={1.5}
+                              strokeDasharray="5 4"
+                            />
+                          </svg>
+                          <div
+                            className="absolute flex items-center justify-center rounded-full bg-purple-600 text-white shadow"
+                            style={{
+                              left: x2 - ICON / 2,
+                              top: y2 - ICON / 2,
+                              width: ICON,
+                              height: ICON,
+                            }}
+                          >
+                            <Anchor className="h-2.5 w-2.5" />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+
+
 
 
             {regionDraft && (() => {

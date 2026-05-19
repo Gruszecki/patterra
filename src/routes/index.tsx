@@ -1386,6 +1386,9 @@ function Index() {
             onRegionClick={handleSelectAnchor}
             onAnchorAlignmentChange={handleAnchorAlignmentChange}
             onAnchorMenuClose={() => setActiveAnchorId(null)}
+            onRegionDraftCommit={
+              workspace === "grading" ? handleRegionDraftCommit : undefined
+            }
           />
           {workspace === "grading" && (
             <div

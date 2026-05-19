@@ -22,8 +22,8 @@ interface Props {
   /** The grading region type currently active as a draw tool, if any. */
   activeRegionTool: GradingRegionType | null;
   onRemoveRegion: (id: string) => void;
-  onSelectAnchor?: (id: string) => void;
-  activeAnchorId?: string | null;
+  onSelectRegion?: (id: string) => void;
+  activeRegionId?: string | null;
   onExitGrading: () => void;
 
   // Sizes

@@ -173,6 +173,7 @@ export function PatternCanvas({
   onRegionClick,
   onAnchorAlignmentChange,
   onAnchorMenuClose,
+  onRegionDraftCommit,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
 

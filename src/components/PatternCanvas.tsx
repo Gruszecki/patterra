@@ -1711,6 +1711,29 @@ export function PatternCanvas({
                 const isAnchor = rg.type === "anchor";
                 const isActive = isAnchor && rg.id === activeAnchorId;
                 const interactive = isAnchor && !!onRegionClick;
+                const preview =
+                  regionResizePreview && regionResizePreview.id === rg.id
+                    ? regionResizePreview.rect
+                    : { x: rg.x, y: rg.y, width: rg.width, height: rg.height };
+                const left = preview.x * cellW;
+                const top = preview.y * cellH;
+                const width = preview.width * cellW;
+                const height = preview.height * cellH;
+                const canResize = !!onRegionResize;
+                const HS = 10;
+                const half = HS / 2;
+                const handles: Array<{ key: RegionHandle; x: number; y: number; cursor: string }> = canResize
+                  ? [
+                      { key: "nw", x: 0, y: 0, cursor: "nwse-resize" },
+                      { key: "n", x: width / 2, y: 0, cursor: "ns-resize" },
+                      { key: "ne", x: width, y: 0, cursor: "nesw-resize" },
+                      { key: "e", x: width, y: height / 2, cursor: "ew-resize" },
+                      { key: "se", x: width, y: height, cursor: "nwse-resize" },
+                      { key: "s", x: width / 2, y: height, cursor: "ns-resize" },
+                      { key: "sw", x: 0, y: height, cursor: "nesw-resize" },
+                      { key: "w", x: 0, y: height / 2, cursor: "ew-resize" },
+                    ]
+                  : [];
                 return (
                   <div
                     key={rg.id}
@@ -1721,23 +1744,39 @@ export function PatternCanvas({
                       onRegionClick?.(rg.id);
                     } : undefined}
                     className={`absolute rounded-[3px] border-2 ${style.fill} ${style.border} ${
-                      interactive ? "cursor-pointer" : "pointer-events-none"
+                      interactive ? "cursor-pointer" : ""
                     } ${isActive ? "ring-2 ring-primary ring-offset-1 ring-offset-background" : ""}`}
-                    style={{
-                      left: rg.x * cellW,
-                      top: rg.y * cellH,
-                      width: rg.width * cellW,
-                      height: rg.height * cellH,
-                    }}
+                    style={{ left, top, width, height }}
                   >
                     <span
                       className={`pointer-events-none absolute left-0 top-0 rounded-br-[3px] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide leading-none shadow-sm ${style.label}`}
                     >
                       {REGION_TYPE_LABEL[rg.type]}
                     </span>
+                    {handles.map((h) => (
+                      <div
+                        key={h.key}
+                        aria-label={`Resize region ${h.key}`}
+                        title="Drag to resize region"
+                        className="absolute z-30 rounded-sm border border-primary bg-card shadow-sm hover:bg-primary/30"
+                        style={{
+                          left: h.x - half,
+                          top: h.y - half,
+                          width: HS,
+                          height: HS,
+                          cursor: h.cursor,
+                          touchAction: "none",
+                        }}
+                        onPointerDown={(e) => beginRegionResize(rg.id, h.key)(e)}
+                        onPointerMove={onRegionResizeMove}
+                        onPointerUp={endRegionResize}
+                        onPointerCancel={endRegionResize}
+                      />
+                    ))}
                   </div>
                 );
               })}
+
 
             {regionDraft && (() => {
               const type = regionTypeFromTool(tool);

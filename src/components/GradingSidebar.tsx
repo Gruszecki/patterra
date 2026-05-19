@@ -50,9 +50,10 @@ const REGION_HINT: Record<GradingRegionType, string> = {
 export function GradingSidebar({
   rows,
   cols,
-  hasSelection,
+  hasSelection: _hasSelection,
   regions,
-  onAssignRegion,
+  onActivateRegionTool,
+  activeRegionTool,
   onRemoveRegion,
   onSelectAnchor,
   activeAnchorId,
@@ -71,7 +72,7 @@ export function GradingSidebar({
   const baseWidthCm = (baseConfig.cols * 10) / baseConfig.stitchGauge;
   const baseHeightCm = (baseConfig.rows * 10) / baseConfig.rowGauge;
   const isOriginalActive = activeSizeId === ORIGINAL_SIZE_ID;
-  const canAssign = hasSelection && isOriginalActive;
+  const canAssign = isOriginalActive;
 
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">

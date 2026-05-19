@@ -62,6 +62,32 @@ interface AxisRegion {
  * Place regions along one axis. Returns one Placed per input region (in input
  * order), or null when the region overflows the destination and gets clipped.
  */
+interface Cluster {
+  regions: AxisRegion[];
+  srcStart: number;
+  srcEnd: number;
+  align: Align;
+  dstStart?: number;
+  dstLen?: number;
+}
+
+function clusterAlign(regions: AxisRegion[]): Align {
+  // If any pinned region is in the cluster, that pinning wins.
+  // Priority: start > end > center > proportional. If conflicting pins
+  // exist within the same cluster (shouldn't happen for sensible regions),
+  // the first one in source order wins.
+  for (const r of regions) {
+    if (r.align !== "proportional") return r.align;
+  }
+  return "proportional";
+}
+
+/**
+ * Place regions along one axis. Regions that overlap on the axis are
+ * grouped into a cluster and move together (so two regions stacked on the
+ * opposite axis keep their shared start/end on this axis after a resize).
+ * Returns one Placed per input region, or null when clipped out entirely.
+ */
 function placeAxis(
   srcLen: number,
   dstLen: number,
@@ -70,75 +96,85 @@ function placeAxis(
   const sorted = [...regionsRaw].sort((a, b) => a.srcStart - b.srcStart);
   const out = new Array<Placed | null>(regionsRaw.length).fill(null);
 
-  // 1) Place pinned regions in source order.
+  // Build clusters of regions whose source extents overlap on this axis.
+  const clusters: Cluster[] = [];
+  for (const r of sorted) {
+    const srcEnd = r.srcStart + r.length;
+    const last = clusters[clusters.length - 1];
+    if (last && r.srcStart < last.srcEnd) {
+      last.regions.push(r);
+      last.srcEnd = Math.max(last.srcEnd, srcEnd);
+    } else {
+      clusters.push({ regions: [r], srcStart: r.srcStart, srcEnd, align: "proportional" });
+    }
+  }
+  clusters.forEach((c) => {
+    c.align = clusterAlign(c.regions);
+  });
+
+  // 1) Place pinned clusters in source order.
   let lastPinnedDstEnd = 0;
-  sorted.forEach((a) => {
-    if (a.align === "proportional") return;
-    const length = Math.min(a.length, dstLen);
+  clusters.forEach((c) => {
+    if (c.align === "proportional") return;
+    const length = Math.min(c.srcEnd - c.srcStart, dstLen);
     let dstStart: number;
-    if (a.align === "start") {
-      dstStart = a.srcStart;
-    } else if (a.align === "end") {
-      const fromEnd = srcLen - (a.srcStart + a.length);
+    if (c.align === "start") {
+      dstStart = c.srcStart;
+    } else if (c.align === "end") {
+      const fromEnd = srcLen - c.srcEnd;
       dstStart = dstLen - fromEnd - length;
     } else {
       dstStart = Math.floor((dstLen - length) / 2);
     }
     dstStart = Math.max(lastPinnedDstEnd, Math.min(dstStart, dstLen - length));
     if (dstStart < 0 || dstStart + length > dstLen) return;
-    out[a.index] = { index: a.index, srcStart: a.srcStart, length, dstStart };
+    c.dstStart = dstStart;
+    c.dstLen = length;
     lastPinnedDstEnd = dstStart + length;
   });
 
-  // 2) Place proportional regions within each interval between pinned ones.
+  // 2) Place proportional clusters between pinned ones using gap ratios.
   let i = 0;
-  while (i < sorted.length) {
-    if (out[sorted[i].index] != null) {
+  while (i < clusters.length) {
+    if (clusters[i].dstStart != null) {
       i++;
       continue;
     }
     let j = i;
-    while (j < sorted.length && out[sorted[j].index] == null) j++;
+    while (j < clusters.length && clusters[j].dstStart == null) j++;
 
-    const prevPlaced = (() => {
-      for (let k = i - 1; k >= 0; k--) {
-        const p = out[sorted[k].index];
-        if (p) return p;
-      }
+    const prev = (() => {
+      for (let k = i - 1; k >= 0; k--) if (clusters[k].dstStart != null) return clusters[k];
       return null;
     })();
-    const nextPlaced = (() => {
-      for (let k = j; k < sorted.length; k++) {
-        const p = out[sorted[k].index];
-        if (p) return p;
-      }
+    const next = (() => {
+      for (let k = j; k < clusters.length; k++) if (clusters[k].dstStart != null) return clusters[k];
       return null;
     })();
-    const srcLo = prevPlaced ? prevPlaced.srcStart + prevPlaced.length : 0;
-    const srcHi = nextPlaced ? nextPlaced.srcStart : srcLen;
-    const dstLo = prevPlaced ? prevPlaced.dstStart + prevPlaced.length : 0;
-    const dstHi = nextPlaced ? nextPlaced.dstStart : dstLen;
+    const srcLo = prev ? prev.srcEnd : 0;
+    const srcHi = next ? next.srcStart : srcLen;
+    const dstLo = prev ? prev.dstStart! + prev.dstLen! : 0;
+    const dstHi = next ? next.dstStart! : dstLen;
     const dstInterval = Math.max(0, dstHi - dstLo);
 
-    const regions = sorted.slice(i, j);
+    const group = clusters.slice(i, j);
     const gapsSrc: number[] = [];
     let cursor = srcLo;
-    for (const r of regions) {
-      gapsSrc.push(Math.max(0, r.srcStart - cursor));
-      cursor = r.srcStart + r.length;
+    for (const c of group) {
+      gapsSrc.push(Math.max(0, c.srcStart - cursor));
+      cursor = c.srcEnd;
     }
     gapsSrc.push(Math.max(0, srcHi - cursor));
 
-    const totalRegionLen = regions.reduce((s, r) => s + r.length, 0);
-    const availableForGaps = Math.max(0, dstInterval - totalRegionLen);
+    const totalClusterLen = group.reduce((s, c) => s + (c.srcEnd - c.srcStart), 0);
+    const availableForGaps = Math.max(0, dstInterval - totalClusterLen);
     const totalGapSrc = gapsSrc.reduce((s, g) => s + g, 0);
 
     const gapsDst = gapsSrc.map((g) => {
       if (totalGapSrc === 0) return Math.floor(availableForGaps / gapsSrc.length);
       return Math.floor((g * availableForGaps) / totalGapSrc);
     });
-    let assigned = gapsDst.reduce((s, g) => s + g, 0);
-    let remainder = availableForGaps - assigned;
+    let remainder = availableForGaps - gapsDst.reduce((s, g) => s + g, 0);
     while (remainder > 0) {
       let bestIdx = 0;
       let bestVal = -1;
@@ -154,15 +190,34 @@ function placeAxis(
     }
 
     let dstCursor = dstLo + gapsDst[0];
-    regions.forEach((r, idx) => {
-      const length = Math.min(r.length, Math.max(0, dstHi - dstCursor));
+    group.forEach((c, idx) => {
+      const cLen = c.srcEnd - c.srcStart;
+      const length = Math.min(cLen, Math.max(0, dstHi - dstCursor));
       if (length <= 0) return;
-      out[r.index] = { index: r.index, srcStart: r.srcStart, length, dstStart: dstCursor };
+      c.dstStart = dstCursor;
+      c.dstLen = length;
       dstCursor += length + gapsDst[idx + 1];
     });
 
     i = j;
   }
+
+  // 3) Expand each cluster's placement back to its individual regions.
+  clusters.forEach((c) => {
+    if (c.dstStart == null || c.dstLen == null) return;
+    const srcSpan = c.srcEnd - c.srcStart;
+    for (const r of c.regions) {
+      const offset = r.srcStart - c.srcStart;
+      let dstStart = c.dstStart + offset;
+      // Clip to cluster's destination extent (matters when cluster got clipped).
+      const clusterDstEnd = c.dstStart + c.dstLen;
+      const maxLen = clusterDstEnd - dstStart;
+      const length = Math.min(r.length, Math.max(0, maxLen));
+      if (length <= 0 || dstStart < 0 || dstStart >= dstLen) continue;
+      out[r.index] = { index: r.index, srcStart: r.srcStart, length, dstStart };
+    }
+    void srcSpan;
+  });
 
   return out;
 }
@@ -250,11 +305,13 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     for (let dr = 0; dr < rp.length; dr++) {
       const sr = rp.srcStart + dr;
       const dstR = rp.dstStart + dr;
+      if (dstR < 0 || dstR >= dstRows) continue;
       const colorRow = state.colors[sr] ?? [];
       const symRow = state.symbols[sr] ?? [];
       for (let dc = 0; dc < cp.length; dc++) {
         const sc = cp.srcStart + dc;
         const dstC = cp.dstStart + dc;
+        if (dstC < 0 || dstC >= dstCols) continue;
         colors[dstR][dstC] = colorRow[sc] ?? null;
         symbols[dstR][dstC] = symRow[sc] ?? null;
       }

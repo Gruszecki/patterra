@@ -1432,8 +1432,8 @@ function Index() {
             selectedGuidelineId={selectedGuidelineId}
             onGuidelinesChange={handleGuidelinesChange}
             onSelectGuideline={setSelectedGuidelineId}
-            gradingRegions={workspace === "grading" ? gradingRegions : undefined}
-            activeRegionId={workspace === "grading" ? activeRegionId : null}
+            gradingRegions={workspace === "grading" && isOriginalActive ? gradingRegions : undefined}
+            activeRegionId={workspace === "grading" && isOriginalActive ? activeRegionId : null}
             onRegionClick={handleSelectRegion}
             onAnchorAlignmentChange={handleAnchorAlignmentChange}
             onDeleteActiveRegion={handleDeleteActiveRegion}

@@ -1508,8 +1508,13 @@ export function PatternCanvas({
                     const c1 = Math.max(draft.c0, draft.c1);
                     const w = c1 - c0 + 1;
                     const h = r1 - r0 + 1;
-                    // Ignore a single-cell click — a region must cover at least two cells.
-                    if (w * h >= 2) {
+                    const isSingleCellClick = w === 1 && h === 1;
+                    // If the floating region menu is open and the user just clicks
+                    // a single cell without dragging, treat it as a dismiss — close
+                    // the menu instead of creating a new 1-cell region.
+                    if (isSingleCellClick && activeRegionId && onRegionMenuClose) {
+                      onRegionMenuClose();
+                    } else {
                       onRegionDraftCommit(type, { x: c0, y: r0, width: w, height: h });
                     }
                   }

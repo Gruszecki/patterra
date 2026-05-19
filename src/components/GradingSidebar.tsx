@@ -17,7 +17,10 @@ interface Props {
   cols: number;
   hasSelection: boolean;
   regions: GradingRegion[];
-  onAssignRegion: (type: GradingRegionType) => void;
+  /** Activate the dedicated region drawing tool (Anchor / Repeat / Growth). */
+  onActivateRegionTool: (type: GradingRegionType) => void;
+  /** The grading region type currently active as a draw tool, if any. */
+  activeRegionTool: GradingRegionType | null;
   onRemoveRegion: (id: string) => void;
   onSelectAnchor?: (id: string) => void;
   activeAnchorId?: string | null;

@@ -983,6 +983,9 @@ function Index() {
     handleDeleteSelection,
     startPaste,
     cancelPaste,
+    workspace,
+    activeRegionId,
+    handleDeleteActiveRegion,
   ]);
 
   const stampSize = clipboard ? { rows: clipboard.colors.length, cols: clipboard.colors[0]?.length ?? 0 } : null;

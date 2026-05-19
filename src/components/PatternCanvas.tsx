@@ -1758,7 +1758,7 @@ export function PatternCanvas({
                         key={h.key}
                         aria-label={`Resize region ${h.key}`}
                         title="Drag to resize region"
-                        className="absolute z-30 rounded-sm border border-primary bg-card shadow-sm hover:bg-primary/30"
+                        className="pointer-events-auto absolute z-30 rounded-sm border border-primary bg-card shadow-sm hover:bg-primary/30"
                         style={{
                           left: h.x - half,
                           top: h.y - half,

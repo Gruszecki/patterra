@@ -66,7 +66,6 @@ export function GradingSidebar({
   onAddSize,
   onUpdateSize,
   onRemoveSize,
-  onApplySize,
 }: Props) {
   const baseWidthCm = (baseConfig.cols * 10) / baseConfig.stitchGauge;
   const baseHeightCm = (baseConfig.rows * 10) / baseConfig.rowGauge;

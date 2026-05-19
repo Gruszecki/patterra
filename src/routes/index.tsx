@@ -251,6 +251,11 @@ function Index() {
   // grading (which re-duplicates from the main chart).
   const [gradingRegions, setGradingRegions] = useState<GradingRegion[]>([]);
   const [gradingBaseConfig, setGradingBaseConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
+  // Snapshot of the original chart that all target sizes are derived from.
+  // Resampling always reads from this snapshot — never from the currently-
+  // displayed (possibly already-resampled) grading state — so switching
+  // between sizes always produces a fresh result from the original chart.
+  const [gradingBaseState, setGradingBaseState] = useState<GridState | null>(null);
   const [gradingSizes, setGradingSizes] = useState<GradingSize[]>(() => {
     const w = (DEFAULT_CONFIG.cols * 10) / DEFAULT_CONFIG.stitchGauge;
     const h = (DEFAULT_CONFIG.rows * 10) / DEFAULT_CONFIG.rowGauge;
@@ -258,19 +263,32 @@ function Index() {
   });
   const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(ORIGINAL_SIZE_ID);
   const [activeAnchorId, setActiveAnchorId] = useState<string | null>(null);
+  // Tool selected on the Chart tab — preserved while in Grading so it can be
+  // restored on exit. In Grading, the chart-side tool is disabled and the
+  // canvas only responds to the dedicated region tools.
+  const savedChartToolRef = useRef<Tool>("brush");
 
   const enterGrading = useCallback(() => {
     setGradingConfig(mainConfig);
     setGradingBaseConfig(mainConfig);
     gradingHistory.reset(mainHistory.state);
+    setGradingBaseState(mainHistory.state);
     setGradingRegions([]);
     setActiveAnchorId(null);
     const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
     const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
     setGradingSizes(defaultGradingSizes(baseW, baseH));
     setActiveGradingSizeId(ORIGINAL_SIZE_ID);
+    // Stash the chart tool and disable it in grading. "select" is a no-op
+    // on the grading canvas because painting/erasing/fill only run when the
+    // tool is brush/eraser/fill.
+    setTool((cur) => {
+      savedChartToolRef.current = cur;
+      return "select";
+    });
     setWorkspace("grading");
   }, [mainConfig, mainHistory.state, gradingHistory]);
+
 
   const activeGradingSize =
     gradingSizes.find((s) => s.id === activeGradingSizeId) ?? null;
@@ -312,6 +330,9 @@ function Index() {
       ...prev,
       { id, label: `Size ${prev.length + 1}`, widthCm: 16, heightCm: 18 },
     ]);
+    // Selecting + applying happens via handleSelectGradingSize below, but we
+    // can't reference it yet — just stage the selection here. User can click
+    // the new tile to apply.
     setActiveGradingSizeId(id);
   }, []);
 
@@ -327,54 +348,60 @@ function Index() {
     setActiveGradingSizeId((cur) => (cur === id ? ORIGINAL_SIZE_ID : cur));
   }, []);
 
-  const handleApplyGradingSize = useCallback(() => {
-    let dstCols: number;
-    let dstRows: number;
-    if (isOriginalActive) {
-      dstCols = gradingBaseConfig.cols;
-      dstRows = gradingBaseConfig.rows;
-    } else if (activeGradingSize) {
-      const c = targetCounts(
-        activeGradingSize.widthCm,
-        activeGradingSize.heightCm,
-        gradingBaseConfig,
-      );
-      dstCols = c.cols;
-      dstRows = c.rows;
-    } else {
-      return;
-    }
-    const prev = gradingHistory.state;
-    const srcRows = prev.colors.length;
-    const srcCols = prev.colors[0]?.length ?? 0;
-    if (srcRows === 0 || srcCols === 0) return;
-    const next = resampleGrid({
-      state: prev,
-      srcRows,
-      srcCols,
-      dstRows,
-      dstCols,
-      anchors: gradingRegions,
-    });
-    gradingHistory.commit(next);
-    setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));
-  }, [activeGradingSize, isOriginalActive, gradingBaseConfig, gradingHistory, gradingRegions]);
+
+  const applyGradingSizeById = useCallback(
+    (sizeId: string) => {
+      const base = gradingBaseState;
+      if (!base) return;
+      let dstCols: number;
+      let dstRows: number;
+      if (sizeId === ORIGINAL_SIZE_ID) {
+        dstCols = gradingBaseConfig.cols;
+        dstRows = gradingBaseConfig.rows;
+      } else {
+        const sz = gradingSizes.find((s) => s.id === sizeId);
+        if (!sz) return;
+        const c = targetCounts(sz.widthCm, sz.heightCm, gradingBaseConfig);
+        dstCols = c.cols;
+        dstRows = c.rows;
+      }
+      const srcRows = base.colors.length;
+      const srcCols = base.colors[0]?.length ?? 0;
+      if (srcRows === 0 || srcCols === 0) return;
+      const next = resampleGrid({
+        state: base,
+        srcRows,
+        srcCols,
+        dstRows,
+        dstCols,
+        anchors: gradingRegions,
+      });
+      gradingHistory.commit(next);
+      setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));
+    },
+    [gradingBaseState, gradingBaseConfig, gradingSizes, gradingRegions, gradingHistory],
+  );
+
+  const handleSelectGradingSize = useCallback(
+    (id: string) => {
+      setActiveGradingSizeId(id);
+      applyGradingSizeById(id);
+    },
+    [applyGradingSizeById],
+  );
 
   const handleWorkspaceChange = useCallback(
     (next: WorkspaceTab) => {
       if (next === "grading") enterGrading();
       else {
-        // Region tools only make sense in grading workspace.
-        setTool((cur) =>
-          cur === "region-anchor" || cur === "region-repeat" || cur === "region-growth"
-            ? "select"
-            : cur,
-        );
+        // Restore the chart tool the user had selected before entering grading.
+        setTool(savedChartToolRef.current);
         setWorkspace("main");
       }
     },
     [enterGrading],
   );
+
 
   const handleRegionDraftCommit = useCallback(
     (
@@ -428,9 +455,18 @@ function Index() {
 
   const handleSelectAnchor = useCallback((id: string) => {
     setActiveAnchorId(id);
-    // Auto-activate the anchor draw tool so the next drag redraws this anchor.
-    setTool("region-anchor");
   }, []);
+
+  const handleRegionResize = useCallback(
+    (id: string, rect: { x: number; y: number; width: number; height: number }) => {
+      if (rect.width <= 0 || rect.height <= 0) return;
+      setGradingRegions((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, ...rect } : r)),
+      );
+    },
+    [],
+  );
+
 
   const handleAnchorAlignmentChange = useCallback(
     (id: string, alignment: AnchorAlignment) => {
@@ -1187,6 +1223,7 @@ function Index() {
         !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if (isEditable) return;
       if (textObject) return; // editing a text overlay
+      if (workspace === "grading") return; // chart tools disabled in grading
       const map: Record<string, Tool> = {
         b: "brush",
         e: "eraser",
@@ -1205,7 +1242,7 @@ function Index() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [textObject, mode]);
+  }, [textObject, mode, workspace]);
 
   // Ctrl/Cmd+S triggers a quick save (updates the current pattern in place,
   // or opens the Save dialog if there's no current pattern yet).
@@ -1310,17 +1347,16 @@ function Index() {
             onRemoveRegion={handleRemoveRegion}
             onSelectAnchor={handleSelectAnchor}
             activeAnchorId={activeAnchorId}
-            onExitGrading={() => setWorkspace("main")}
+            onExitGrading={() => handleWorkspaceChange("main")}
             baseConfig={gradingBaseConfig}
             onUpdateBaseGauge={handleUpdateBaseGauge}
             sizes={gradingSizes}
             activeSizeId={activeGradingSizeId}
             previewCounts={gradingPreviewCounts}
-            onSelectSize={setActiveGradingSizeId}
+            onSelectSize={handleSelectGradingSize}
             onAddSize={handleAddGradingSize}
             onUpdateSize={handleUpdateGradingSize}
             onRemoveSize={handleRemoveGradingSize}
-            onApplySize={handleApplyGradingSize}
           />
         ) : (
           <ToolsSidebar
@@ -1389,6 +1425,7 @@ function Index() {
             onRegionDraftCommit={
               workspace === "grading" ? handleRegionDraftCommit : undefined
             }
+            onRegionResize={workspace === "grading" ? handleRegionResize : undefined}
           />
           {workspace === "grading" && (
             <div

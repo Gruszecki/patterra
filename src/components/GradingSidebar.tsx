@@ -36,7 +36,6 @@ interface Props {
   onAddSize: () => void;
   onUpdateSize: (id: string, patch: Partial<Omit<GradingSize, "id">>) => void;
   onRemoveSize: (id: string) => void;
-  onApplySize: () => void;
 }
 
 const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat", "growth"];
@@ -67,7 +66,6 @@ export function GradingSidebar({
   onAddSize,
   onUpdateSize,
   onRemoveSize,
-  onApplySize,
 }: Props) {
   const baseWidthCm = (baseConfig.cols * 10) / baseConfig.stitchGauge;
   const baseHeightCm = (baseConfig.rows * 10) / baseConfig.rowGauge;
@@ -235,8 +233,9 @@ export function GradingSidebar({
 
       <Section title="Target sizes" defaultOpen rightHint="cm">
         <p className="text-[10px] text-muted-foreground">
-          Tap a size to select it, then apply.
+          Tap a size to apply it to the workspace.
         </p>
+
 
         {(() => {
           const customMaxW = Math.max(1, baseWidthCm, ...sizes.map((s) => s.widthCm));
@@ -402,14 +401,6 @@ export function GradingSidebar({
           </span>
         </div>
 
-        <button
-          type="button"
-          disabled={!previewCounts}
-          onClick={onApplySize}
-          className="mt-2 w-full rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Apply to workspace
-        </button>
       </Section>
 
       <section className="rounded-2xl border border-dashed border-border/60 bg-card/40 p-4">

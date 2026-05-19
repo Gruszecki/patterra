@@ -1815,17 +1815,24 @@ export function PatternCanvas({
               );
             })()}
 
-            {gradingRegions && activeAnchorId && (() => {
-              const rg = gradingRegions.find((r) => r.id === activeAnchorId && r.type === "anchor");
+            {gradingRegions && activeRegionId && (() => {
+              const rg = gradingRegions.find((r) => r.id === activeRegionId);
               if (!rg) return null;
+              const isAnchor = rg.type === "anchor";
               return (
-                <AnchorAlignmentPopover
+                <RegionFloatingMenu
                   left={rg.x * cellW}
                   top={rg.y * cellH}
                   width={rg.width * cellW}
-                  value={rg.alignment ?? defaultAnchorAlignment()}
-                  onChange={(a) => onAnchorAlignmentChange?.(rg.id, a)}
-                  onClose={() => onAnchorMenuClose?.()}
+                  regionType={rg.type}
+                  alignment={isAnchor ? (rg.alignment ?? defaultAnchorAlignment()) : undefined}
+                  onAlignmentChange={
+                    isAnchor
+                      ? (a: AnchorAlignment) => onAnchorAlignmentChange?.(rg.id, a)
+                      : undefined
+                  }
+                  onDelete={() => onDeleteActiveRegion?.()}
+                  onClose={() => onRegionMenuClose?.()}
                 />
               );
             })()}

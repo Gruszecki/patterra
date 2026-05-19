@@ -1,12 +1,16 @@
-// Pure resampling helpers for the grading workspace.
+// Pure layout helpers for the grading workspace.
 //
-// Region-aware nearest-neighbour resampling: every region (anchor, repeat,
-// growth) keeps its original size (no stretching inside). Anchor regions
-// honour their explicit alignment to pin to a side or center; repeat /
-// growth regions (and anchors without a pinning side on a given axis) use
-// "proportional" placement — added rows/columns are distributed across
-// the surrounding gaps in proportion to the original gap sizes, so the
-// region keeps the same relative position in the chart as it grows.
+// Region-aware layout: no cells are ever resampled / stretched. The
+// destination grid starts fully blank; each region is blitted from its
+// source rectangle into a placed destination rectangle. Areas outside
+// every region remain blank (null).
+//
+// Region placement per axis:
+//   - Anchor regions with explicit alignment pin to a side / center.
+//   - All other regions (repeat / growth / unaligned anchors) are placed
+//     proportionally — added rows/columns are distributed across the
+//     surrounding gaps in proportion to the original gap sizes, so each
+//     region keeps roughly the same relative position as the chart grows.
 
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { defaultAnchorAlignment, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
@@ -25,17 +29,14 @@ export function targetCounts(
 
 type Align = "start" | "end" | "center" | "proportional";
 
-interface AnchorAxis {
-  /** Source start index, inclusive. */
+interface Placed {
+  /** Original index in the input region list (so callers can pair axes). */
+  index: number;
   srcStart: number;
-  /** Length in cells. */
   length: number;
-  /** Destination start index, inclusive. */
   dstStart: number;
 }
 
-/** Pick anchor alignment for one axis. Returns "proportional" when the
- * anchor has no explicit pinning on that axis. */
 function axisAlignment(align: AnchorAlignment, axis: "x" | "y"): Align {
   if (align.both === "center") return "center";
   if (axis === "x") {
@@ -50,27 +51,28 @@ function axisAlignment(align: AnchorAlignment, axis: "x" | "y"): Align {
   return "proportional";
 }
 
+interface AxisRegion {
+  index: number;
+  srcStart: number;
+  length: number;
+  align: Align;
+}
+
 /**
- * Compute the per-axis index map from destination index → source index.
- * Regions keep their length; gaps between/around them are linearly resampled.
- * - "start"/"end"/"center" anchors are placed first (in source order).
- * - "proportional" regions fill the remaining intervals, distributing the
- *   leftover space across surrounding gaps in proportion to original gap
- *   sizes.
- * If regions overflow the destination, later regions are clipped/skipped.
+ * Place regions along one axis. Returns one Placed per input region (in input
+ * order), or null when the region overflows the destination and gets clipped.
  */
-function buildAxisMap(
+function placeAxis(
   srcLen: number,
   dstLen: number,
-  regionsRaw: Array<{ srcStart: number; length: number; align: Align }>,
-): number[] {
+  regionsRaw: AxisRegion[],
+): Array<Placed | null> {
   const sorted = [...regionsRaw].sort((a, b) => a.srcStart - b.srcStart);
-  // Indexes into `sorted`, kept in source order for later reinsertion.
-  const placedByIndex = new Array<AnchorAxis | null>(sorted.length).fill(null);
+  const out = new Array<Placed | null>(regionsRaw.length).fill(null);
 
-  // 1) Place pinned anchors first, in source order.
+  // 1) Place pinned regions in source order.
   let lastPinnedDstEnd = 0;
-  sorted.forEach((a, i) => {
+  sorted.forEach((a) => {
     if (a.align === "proportional") return;
     const length = Math.min(a.length, dstLen);
     let dstStart: number;
@@ -84,40 +86,40 @@ function buildAxisMap(
     }
     dstStart = Math.max(lastPinnedDstEnd, Math.min(dstStart, dstLen - length));
     if (dstStart < 0 || dstStart + length > dstLen) return;
-    placedByIndex[i] = { srcStart: a.srcStart, length, dstStart };
+    out[a.index] = { index: a.index, srcStart: a.srcStart, length, dstStart };
     lastPinnedDstEnd = dstStart + length;
   });
 
-  // 2) Place proportional regions into the intervals between pinned ones.
-  //    Walk source-order index ranges of consecutive unpinned regions and
-  //    distribute them within the dst interval defined by the surrounding
-  //    pinned anchors (or boundaries).
+  // 2) Place proportional regions within each interval between pinned ones.
   let i = 0;
   while (i < sorted.length) {
-    if (placedByIndex[i] != null) {
+    if (out[sorted[i].index] != null) {
       i++;
       continue;
     }
     let j = i;
-    while (j < sorted.length && placedByIndex[j] == null) j++;
-    // Interval [i, j) is consecutive proportional regions.
+    while (j < sorted.length && out[sorted[j].index] == null) j++;
+
     const prevPlaced = (() => {
-      for (let k = i - 1; k >= 0; k--) if (placedByIndex[k]) return placedByIndex[k]!;
+      for (let k = i - 1; k >= 0; k--) {
+        const p = out[sorted[k].index];
+        if (p) return p;
+      }
       return null;
     })();
     const nextPlaced = (() => {
-      for (let k = j; k < sorted.length; k++) if (placedByIndex[k]) return placedByIndex[k]!;
+      for (let k = j; k < sorted.length; k++) {
+        const p = out[sorted[k].index];
+        if (p) return p;
+      }
       return null;
     })();
     const srcLo = prevPlaced ? prevPlaced.srcStart + prevPlaced.length : 0;
     const srcHi = nextPlaced ? nextPlaced.srcStart : srcLen;
     const dstLo = prevPlaced ? prevPlaced.dstStart + prevPlaced.length : 0;
     const dstHi = nextPlaced ? nextPlaced.dstStart : dstLen;
-    const srcInterval = Math.max(0, srcHi - srcLo);
     const dstInterval = Math.max(0, dstHi - dstLo);
 
-    // Gaps in source: before each region, plus one trailing gap after the
-    // last region in the interval. (n regions → n+1 gaps).
     const regions = sorted.slice(i, j);
     const gapsSrc: number[] = [];
     let cursor = srcLo;
@@ -131,14 +133,10 @@ function buildAxisMap(
     const availableForGaps = Math.max(0, dstInterval - totalRegionLen);
     const totalGapSrc = gapsSrc.reduce((s, g) => s + g, 0);
 
-    // Scale each gap proportionally; fall back to even split if src gaps are
-    // all zero (regions packed back-to-back in source).
-    const gapsDst = gapsSrc.map((g, idx) => {
+    const gapsDst = gapsSrc.map((g) => {
       if (totalGapSrc === 0) return Math.floor(availableForGaps / gapsSrc.length);
       return Math.floor((g * availableForGaps) / totalGapSrc);
     });
-    // Distribute rounding remainder onto the largest source gap (or the last
-    // gap if all source gaps are zero).
     let assigned = gapsDst.reduce((s, g) => s + g, 0);
     let remainder = availableForGaps - assigned;
     while (remainder > 0) {
@@ -155,64 +153,26 @@ function buildAxisMap(
       remainder--;
     }
 
-    // Now lay out the regions inside the interval.
     let dstCursor = dstLo + gapsDst[0];
     regions.forEach((r, idx) => {
       const length = Math.min(r.length, Math.max(0, dstHi - dstCursor));
       if (length <= 0) return;
-      placedByIndex[i + idx] = { srcStart: r.srcStart, length, dstStart: dstCursor };
+      out[r.index] = { index: r.index, srcStart: r.srcStart, length, dstStart: dstCursor };
       dstCursor += length + gapsDst[idx + 1];
     });
 
     i = j;
   }
 
-  // Build dst→src map. Iterate placed regions in dst order.
-  const placed = placedByIndex.filter((p): p is AnchorAxis => p != null)
-    .sort((a, b) => a.dstStart - b.dstStart);
-
-  const map = new Array<number>(dstLen);
-  let dstCursor = 0;
-  let srcCursor = 0;
-  const writeGap = (dstFrom: number, dstTo: number, srcFrom: number, srcTo: number) => {
-    const dLen = dstTo - dstFrom;
-    const sLen = Math.max(0, srcTo - srcFrom);
-    for (let k = 0; k < dLen; k++) {
-      const s = sLen === 0
-        ? Math.min(srcLen - 1, Math.max(0, srcFrom - 1))
-        : srcFrom + Math.min(sLen - 1, Math.floor((k * sLen) / dLen));
-      map[dstFrom + k] = Math.max(0, Math.min(srcLen - 1, s));
-    }
-  };
-  for (const a of placed) {
-    writeGap(dstCursor, a.dstStart, srcCursor, a.srcStart);
-    for (let k = 0; k < a.length; k++) {
-      map[a.dstStart + k] = a.srcStart + k;
-    }
-    dstCursor = a.dstStart + a.length;
-    srcCursor = a.srcStart + a.length;
-  }
-  writeGap(dstCursor, dstLen, srcCursor, srcLen);
-  return map;
+  return out;
 }
 
-function plainNearest(srcLen: number, dstLen: number): number[] {
-  const map = new Array<number>(dstLen);
-  for (let i = 0; i < dstLen; i++) {
-    map[i] = Math.min(srcLen - 1, Math.floor((i * srcLen) / dstLen));
+function blankLayer(rows: number, cols: number): CellLayer {
+  const out: CellLayer = new Array(rows);
+  for (let r = 0; r < rows; r++) {
+    out[r] = new Array(cols).fill(null);
   }
-  return map;
-}
-
-function resampleLayerWithMaps(
-  src: CellLayer,
-  rowMap: number[],
-  colMap: number[],
-): CellLayer {
-  return rowMap.map((sr) => {
-    const row = src[sr] ?? [];
-    return colMap.map((sc) => row[sc] ?? null);
-  });
+  return out;
 }
 
 export interface ResampleInput<S> {
@@ -221,12 +181,11 @@ export interface ResampleInput<S> {
   srcCols: number;
   dstRows: number;
   dstCols: number;
-  /** Optional regions to preserve. All region types keep their pixel size. */
+  /** Regions to preserve. All region types keep their pixel size and content. */
   anchors?: GradingRegion[];
 }
 
-/** Map a region to its per-axis alignment. Repeat/Growth always proportional. */
-function regionAlign(r: GradingRegion, axis: "x" | "y"): Align {
+function regionAxisAlign(r: GradingRegion, axis: "x" | "y"): Align {
   if (r.type === "anchor") {
     return axisAlignment(r.alignment ?? defaultAnchorAlignment(), axis);
   }
@@ -234,42 +193,73 @@ function regionAlign(r: GradingRegion, axis: "x" | "y"): Align {
 }
 
 /**
- * Resample the cell layers (colors + symbols) of a GridState-shaped object.
- * Selection and guidelines are cleared — they don't have meaningful semantics
- * after a resize in this POC.
+ * Build the destination grid. Cells inside placed regions are copied 1:1 from
+ * the source; everything else is blank (null). Selection / guidelines are
+ * cleared because they're meaningless after a resize.
  */
 export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }>(
   input: ResampleInput<S>,
 ): S & { colors: CellLayer; symbols: CellLayer; selection: null; guidelines: [] } {
   const { state, srcRows, srcCols, dstRows, dstCols, anchors } = input;
   const regions = anchors ?? [];
-  const colMap = regions.length === 0
-    ? plainNearest(srcCols, dstCols)
-    : buildAxisMap(
-        srcCols,
-        dstCols,
-        regions.map((r) => ({
-          srcStart: r.x,
-          length: r.width,
-          align: regionAlign(r, "x"),
-        })),
-      );
-  const rowMap = regions.length === 0
-    ? plainNearest(srcRows, dstRows)
-    : buildAxisMap(
-        srcRows,
-        dstRows,
-        regions.map((r) => ({
-          srcStart: r.y,
-          length: r.height,
-          align: regionAlign(r, "y"),
-        })),
-      );
-  return {
-    ...state,
-    colors: resampleLayerWithMaps(state.colors, rowMap, colMap),
-    symbols: resampleLayerWithMaps(state.symbols, rowMap, colMap),
-    selection: null,
-    guidelines: [],
-  };
+
+  const colors = blankLayer(dstRows, dstCols);
+  const symbols = blankLayer(dstRows, dstCols);
+
+  if (regions.length === 0) {
+    // No regions: don't resample. Preserve the source at the top-left,
+    // padding with blanks when growing and clipping when shrinking.
+    const copyRows = Math.min(srcRows, dstRows);
+    const copyCols = Math.min(srcCols, dstCols);
+    for (let r = 0; r < copyRows; r++) {
+      const srcColorRow = state.colors[r] ?? [];
+      const srcSymRow = state.symbols[r] ?? [];
+      for (let c = 0; c < copyCols; c++) {
+        colors[r][c] = srcColorRow[c] ?? null;
+        symbols[r][c] = srcSymRow[c] ?? null;
+      }
+    }
+    return { ...state, colors, symbols, selection: null, guidelines: [] };
+  }
+
+  const colPlaced = placeAxis(
+    srcCols,
+    dstCols,
+    regions.map((r, i) => ({
+      index: i,
+      srcStart: r.x,
+      length: r.width,
+      align: regionAxisAlign(r, "x"),
+    })),
+  );
+  const rowPlaced = placeAxis(
+    srcRows,
+    dstRows,
+    regions.map((r, i) => ({
+      index: i,
+      srcStart: r.y,
+      length: r.height,
+      align: regionAxisAlign(r, "y"),
+    })),
+  );
+
+  regions.forEach((_rg, i) => {
+    const cp = colPlaced[i];
+    const rp = rowPlaced[i];
+    if (!cp || !rp) return;
+    for (let dr = 0; dr < rp.length; dr++) {
+      const sr = rp.srcStart + dr;
+      const dstR = rp.dstStart + dr;
+      const colorRow = state.colors[sr] ?? [];
+      const symRow = state.symbols[sr] ?? [];
+      for (let dc = 0; dc < cp.length; dc++) {
+        const sc = cp.srcStart + dc;
+        const dstC = cp.dstStart + dc;
+        colors[dstR][dstC] = colorRow[sc] ?? null;
+        symbols[dstR][dstC] = symRow[sc] ?? null;
+      }
+    }
+  });
+
+  return { ...state, colors, symbols, selection: null, guidelines: [] };
 }

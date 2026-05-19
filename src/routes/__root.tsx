@@ -31,6 +31,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "U6SVaOCJD3oCwZZjCmK_KMy0Ws8gYZvIKYUFcZCbDGc" },
       { title: "Patterra — Knitting Chart Maker" },
       { name: "description", content: "Design and organize your knitting patterns with ease." },
       { name: "author", content: "Lovable" },

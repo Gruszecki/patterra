@@ -1376,6 +1376,7 @@ export function PatternCanvas({
                   !isSelectingRef.current &&
                   !isMovingRef.current &&
                   !isRulingRef.current &&
+                  !isRegionDraftingRef.current &&
                   !pasteMode
                 ) {
                   return;

@@ -10,6 +10,7 @@ import { GradingSidebar } from "@/components/GradingSidebar";
 import {
   createRegionId,
   createSizeId,
+  defaultAnchorAlignment,
   defaultGradingSizes,
   ORIGINAL_SIZE_ID,
   type AnchorAlignment,

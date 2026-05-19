@@ -83,6 +83,10 @@ interface Props {
   grid: (string | null)[][];
   symbols: (string | null)[][];
   tool: Tool;
+  /** When true, the chart-side tools (select / brush / etc) are disabled
+   *  on the canvas. Only region tools and existing region overlay handles stay
+   *  interactive. */
+  gradingMode?: boolean;
   mode: LayerMode;
   selectedColor: string;
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;

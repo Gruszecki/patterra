@@ -1889,6 +1889,7 @@ export function PatternCanvas({
               const rg = gradingRegions.find((r) => r.id === activeRegionId);
               if (!rg) return null;
               const isAnchor = rg.type === "anchor";
+              const isRepeat = rg.type === "repeat";
               return (
                 <RegionFloatingMenu
                   left={rg.x * cellW}
@@ -1901,11 +1902,18 @@ export function PatternCanvas({
                       ? (a: AnchorAlignment) => onAnchorAlignmentChange?.(rg.id, a)
                       : undefined
                   }
+                  repeat={isRepeat ? (rg.repeat ?? defaultRepeatConfig()) : undefined}
+                  onRepeatChange={
+                    isRepeat
+                      ? (cfg: RepeatRegionConfig) => onRepeatConfigChange?.(rg.id, cfg)
+                      : undefined
+                  }
                   onDelete={() => onDeleteActiveRegion?.()}
                   onClose={() => onRegionMenuClose?.()}
                 />
               );
             })()}
+
 
             {norm && !pasteMode && (() => {
               const moving = moveOffset != null;

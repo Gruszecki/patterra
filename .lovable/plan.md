@@ -1,80 +1,71 @@
-# Grading tab refinements
 
-## 1. Clear Chart selection when switching to Grading
+# Mobile (phone) layout
 
-In `src/routes/index.tsx`, `handleWorkspaceChange` already swaps the active tool (saves the chart tool, sets `"select"` for grading). Extend it so that when entering grading we also clear the chart selection rectangle:
+Goal: when the viewport is narrow (phone, `< md` ≈ 768px), reshape the workspace so the **canvas is pinned at the top (~65% of viewport height)** and **all tools sit underneath in a draggable bottom sheet**. Desktop layout stays exactly as it is today.
 
-- Inside `enterGrading` (or `handleWorkspaceChange` when `next === "grading"`), call `setSelection(null)` on the main history before switching workspaces.
-- This guarantees no marching-ants rectangle is left over when the user returns to Chart later, and no stale `state.selection` is visible during grading.
+## Cost estimate
 
-No other selection logic changes — undo history on the Chart tab keeps the prior selection state.
+Medium-sized change. No new features, no backend, no business-logic changes — only layout, responsive containers, and a few new small components. Should land in a small number of build messages (rough ballpark, not a guarantee).
 
-## 2. Floating menu for all region types + Delete key
+## What changes
 
-### 2a. Generalize the floating popover
+### 1. Responsive layout switch in `src/routes/index.tsx`
+- Use `useIsMobile()` (already exists) to branch the workspace layout.
+- Desktop: untouched (TopBar + WorkspaceTabs + ToolsSidebar | PatternCanvas | AdvancedSettingsSidebar).
+- Mobile: vertical stack
+  ```text
+  [ compact TopBar with hamburger ]
+  [ PatternCanvas — 65vh, fills width ]
+  [ MobileToolsSheet — draggable, ~35vh default ]
+  ```
+- The mobile sheet must NOT cover the canvas at rest. It can be dragged up to ~85vh (covers more canvas) and down to a small handle (~48px).
 
-Today `AnchorAlignmentPopover` only renders for the active *anchor*. Extend it so any selected region (anchor / repeat / growth) gets a floating menu:
+### 2. New `MobileToolsSheet` component
+- Built with `vaul` (already a dependency via `src/components/ui/drawer.tsx`) using its non-modal / inline mode, so the canvas remains interactive while the sheet is visible.
+- Two stacked horizontally-scrollable rows, plus a small header:
+  - **Row 1 — Tools**: Brush, Eraser, Fill, Guideline solid/dashed, Text, Select, Ruler. Each as a chip-sized icon button. Horizontally scrollable with `overflow-x-auto cozy-scrollbar`. Active tool highlighted using existing primary token.
+  - **Row 2 — Palette**: in Color mode shows swatches + "add color"; in Symbol mode shows symbol chips. Mode toggle (Colors / Symbols) sits to the left of the row, same as desktop tabs but compact.
+- Below the two rows, when expanded, a scrollable area exposes the rest of the desktop sidebar content (CanvasConfigPanel, BackgroundColorButton, SegmentCountsPanel). Hidden when the sheet is collapsed.
+- Drag handle (the standard vaul grabber) at the top.
 
-- Rename / repurpose the active-region state from `activeAnchorId` to `activeRegionId` end-to-end (sidebar `onSelectAnchor`, canvas `activeAnchorId`, index state). Selecting works for all region types — `onRegionClick` becomes wired for every region in `PatternCanvas.tsx`, not only anchors.
-- Replace the lone `AnchorAlignmentPopover` render block in `PatternCanvas.tsx` (around line 1815) with a small wrapper `RegionFloatingMenu` that always renders a Delete button (Trash icon) and, when the active region is an `anchor`, also renders the existing alignment toolbar inline. Repeat/Growth regions show only the Delete button (compact width).
-- The Delete button calls a new prop `onDeleteActiveRegion()` provided by `index.tsx`, which calls `handleRemoveRegion(activeRegionId)` and then clears `activeRegionId`.
-- Keep outside-click / Escape close behavior from the existing popover.
+### 3. Compact mobile TopBar + hamburger menu
+- Add `isMobile` branch to `src/components/TopBar.tsx` (or a thin `MobileTopBar` wrapper).
+- Visible on mobile: logo (small), workspace label ("Chart"), hamburger button on the right.
+- Hamburger opens a `Sheet` (side="right") containing:
+  - Account / Sign in (existing AuthDialog trigger)
+  - Patterns dialog trigger
+  - Import StitchFiddle
+  - Language switcher
+  - Theme toggle
+  - "Advanced" entry (opens Export sheet — see #4)
+  - Coming-soon "Grading" item (disabled, same copy as desktop)
+- Workspace tabs row (Chart / Grading / Advanced) is hidden on mobile; their actions move into the hamburger.
 
-### 2b. Delete key
+### 4. Advanced / Export on mobile
+- Replace the right sidebar with a full-screen `Sheet` (side="bottom", height ~92vh) triggered from the hamburger menu's "Advanced" item.
+- Inside, render the existing `AdvancedSettingsSidebar` content as-is. The Export options collapsible (default expanded) stays intact. The sheet itself is dismissable; vertical scrolling inside is enabled via `cozy-scrollbar`.
 
-In the grading workspace, when the canvas has focus and a region is selected, pressing `Delete` or `Backspace` removes that region.
+### 5. Canvas sizing
+- On mobile, the PatternCanvas wrapper gets `h-[65vh] w-full` and the existing pinch/pan/zoom continues to work. No changes to canvas internals.
+- Ensure body/page does not double-scroll: root container is `h-[100dvh] overflow-hidden flex flex-col`, canvas area is `flex-1 min-h-0`, and the sheet is fixed/absolute over the bottom.
 
-- Extend the existing keydown effect in `src/routes/index.tsx` (the block that handles Delete for selection cells, around line 939). Add a branch: if `workspace === "grading"` and `activeRegionId` is set, prevent default and call `handleRemoveRegion(activeRegionId)` + clear `activeRegionId`.
-- Make sure this branch runs *before* the chart-selection Delete branch and is skipped when the user is typing in an input/textarea (the existing `isEditable` guard already covers this).
+### 6. Region floating menu
+- `RegionFloatingMenu` already positions relative to the selection. Verify it stays above the bottom sheet (z-index) and clamps to canvas bounds on small widths. Add `max-w-[calc(100vw-1rem)]` and `flex-wrap` to its container if needed.
 
-### 2c. Sidebar list interaction
+## Technical notes
 
-`GradingSidebar` already supports clicking anchor rows to select. Generalize it: clicking any region row sets `activeRegionId`. The sidebar's existing Trash icon stays; it now syncs with the same selected-region state.
+- Breakpoint: rely on `useIsMobile()` (768px). Render two different trees rather than trying to make the desktop sidebars responsive — cleaner and less regression risk.
+- New files:
+  - `src/components/MobileToolsSheet.tsx`
+  - `src/components/MobileTopBar.tsx` (or inline `isMobile` branch in TopBar)
+  - `src/components/MobileAdvancedSheet.tsx` (thin wrapper around existing AdvancedSettingsSidebar)
+- Reuse all existing state and handlers from `src/routes/index.tsx` — the mobile components receive the same props the desktop sidebars currently receive. No duplication of tool/palette/segment logic.
+- Use `vaul` `Drawer` with `modal={false}` and a controlled snap-point API for the draggable sheet so the canvas remains tappable.
+- Styling stays in semantic tokens (`bg-card`, `border-border`, `text-muted-foreground`, etc.) — no hard-coded colors.
+- No changes to grading logic, repeat regions, export, or any business code.
 
-## 3. Proportional placement around regions during resize
+## Out of scope
 
-Today `resampleGrid` in `src/lib/grading-resize.ts` only honors `type === "anchor"` regions; repeat/growth are visual-only. Extend the behavior so *all* region types preserve their pixel size, and the surrounding rows/columns are distributed proportionally to the original gaps — unless an anchor's alignment explicitly pins the region to a side.
-
-### Behavior
-
-For each axis independently:
-
-1. Collect *all* regions (anchor, repeat, growth) as fixed-size segments on that axis (`srcStart`, `length`).
-2. Determine alignment per region:
-   - Anchor regions use their explicit `alignment` (existing `axisAlignment` helper).
-   - Repeat / Growth regions default to a new `"proportional"` mode (no pinning).
-3. Update `buildAxisMap` to accept a `"proportional"` align value. When all regions on an axis are proportional (or there are none pinned around a given region), the region's destination start is placed so that the ratio
-   `(gap_before / gap_after)` matches the source ratio. Equivalently: distribute the extra rows/cols added (`dstLen - srcLen`) across the gaps in proportion to the original gap lengths.
-4. When an anchor with `left`/`right`/`top`/`bottom` pinning is present, it wins for that side (current behavior preserved). Mixed cases: pinned anchors are placed first by their existing rules; remaining regions and gaps split the leftover space proportionally to original sizes.
-
-### Implementation outline
-
-In `src/lib/grading-resize.ts`:
-
-- Extend the `align` union in `buildAxisMap` to `"start" | "end" | "center" | "proportional"`.
-- New helper `placeProportional(regions, srcLen, dstLen)` that:
-  - Sorts regions by `srcStart`.
-  - Computes original gap lengths between regions (and at both ends).
-  - For axes with no pinned anchors, scales every gap by `(dstLen - totalRegionLen) / (srcLen - totalRegionLen)` (fallback to even split if denominator is 0).
-  - Returns `dstStart` per region.
-- For mixed axes, first place pinned anchors (existing `start`/`end`/`center` logic), then place proportional regions into the remaining intervals using the same gap-ratio scaling.
-- Feed *all* regions (not just `type === "anchor"`) into `buildAxisMap`.
-
-In `applyGradingSizeById` (`src/routes/index.tsx`), keep passing `gradingRegions` unchanged — the resize lib now handles all types.
-
-### Edge cases
-
-- If total region length on an axis ≥ destination length, clip later regions (current overflow logic still applies).
-- If `srcLen === totalRegionLen` (no surrounding cells), nothing to distribute; skip proportional scaling.
-- Repeat / Growth tiles still display unchanged; only their grid-resize semantics change.
-
-## Files touched
-
-- `src/routes/index.tsx` — clear chart selection on enter-grading; rename `activeAnchorId` → `activeRegionId`; add Delete-key branch for grading; wire `onDeleteActiveRegion`.
-- `src/components/WorkspaceTabs.tsx` — no changes (already re-enabled).
-- `src/components/GradingSidebar.tsx` — allow click-to-select on all region rows; rename prop to `activeRegionId`.
-- `src/components/PatternCanvas.tsx` — make every region clickable; replace `AnchorAlignmentPopover` render with new `RegionFloatingMenu`.
-- `src/components/AnchorAlignmentPopover.tsx` — wrap or extract: build a small `RegionFloatingMenu` that conditionally includes alignment + always includes Delete (kept colocated in this file or split into a new `RegionFloatingMenu.tsx`).
-- `src/lib/grading-resize.ts` — add `"proportional"` alignment, include all region types, new placement helper.
-
-No backend / schema changes.
+- Landscape phones get the same layout (no separate landscape tuning).
+- Tablet (`md`–`lg`) keeps the desktop layout for now.
+- No PWA / install banner work.

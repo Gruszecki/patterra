@@ -92,7 +92,7 @@ export function AdvancedSettingsSidebar({
   };
 
   return (
-    <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-l border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
+    <aside className="flex w-full shrink-0 flex-col gap-5 overflow-y-auto border-l border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm cozy-scrollbar md:w-72">
       <div>
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
           <Settings2 className="h-4 w-4" />

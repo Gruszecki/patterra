@@ -66,6 +66,7 @@ function collectUsedColors(grid: (string | null)[][], backgroundColor?: string):
 export function AdvancedSettingsSidebar({
   symbols,
   grid,
+  backgroundColor,
   segmentMode,
   exportSettings,
   onExportSettingsChange,
@@ -77,7 +78,7 @@ export function AdvancedSettingsSidebar({
   const { t } = useI18n();
   const [open, setOpen] = useState(true);
   const usedIds = collectUsedSymbolIds(symbols);
-  const usedColors = collectUsedColors(grid);
+  const usedColors = collectUsedColors(grid, backgroundColor);
 
   const setOpt = <K extends keyof ExportSettings>(key: K, value: ExportSettings[K]) =>
     onExportSettingsChange({ ...exportSettings, [key]: value });

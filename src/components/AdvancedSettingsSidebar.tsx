@@ -42,9 +42,14 @@ function collectUsedSymbolIds(symbols: (string | null)[][]): string[] {
   return out;
 }
 
-function collectUsedColors(grid: (string | null)[][]): string[] {
+function collectUsedColors(grid: (string | null)[][], backgroundColor?: string): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
+  if (backgroundColor) {
+    const bg = backgroundColor.toLowerCase();
+    seen.add(bg);
+    out.push(bg);
+  }
   for (const row of grid) {
     for (const c of row) {
       if (!c) continue;

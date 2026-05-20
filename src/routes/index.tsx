@@ -1315,7 +1315,6 @@ function Index() {
         </p>
       </section>
       <PaymentTestModeBanner />
-      <PaymentTestModeBanner />
       {isMobile ? (
         <MobileTopBar
           onUndo={undo}

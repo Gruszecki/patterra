@@ -128,6 +128,8 @@ interface Props {
   onRegionClick?: (id: string) => void;
   /** Update anchor alignment from the floating menu. */
   onAnchorAlignmentChange?: (id: string, alignment: AnchorAlignment) => void;
+  /** Update repeat config from the floating menu. */
+  onRepeatConfigChange?: (id: string, repeat: RepeatRegionConfig) => void;
   /** Delete the currently active region (called from the floating menu). */
   onDeleteActiveRegion?: () => void;
   /** Close the floating region menu. */

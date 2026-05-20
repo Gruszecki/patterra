@@ -492,6 +492,15 @@ function Index() {
     [],
   );
 
+  const handleRepeatConfigChange = useCallback(
+    (id: string, repeat: RepeatRegionConfig) => {
+      setGradingRegions((prev) =>
+        prev.map((r) => (r.id === id && r.type === "repeat" ? { ...r, repeat } : r)),
+      );
+    },
+    [],
+  );
+
   // Wrap palette.updateColor so editing a palette swatch live-recolors every
   // canvas cell painted with the old hex. Uses setWithoutHistory because the
   // OS color picker fires onChange continuously while dragging.

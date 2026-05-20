@@ -1315,7 +1315,7 @@ function Index() {
         </p>
       </section>
       <PaymentTestModeBanner />
-      {isMobile ? (
+      <div className="contents md:hidden">
         <MobileTopBar
           onUndo={undo}
           onRedo={redo}
@@ -1367,70 +1367,69 @@ function Index() {
           }}
           onOpenAdvanced={() => setAdvancedOpen(true)}
         />
-      ) : (
-        <>
-          <TopBar
-            onUndo={undo}
-            onRedo={redo}
-            canUndo={history.canUndo}
-            canRedo={history.canRedo}
-            onSave={() => void quickSave()}
-            onSaveAs={openSave}
-            onOpenLoad={openLoad}
-            onNewPattern={handleNewPattern}
-            onSignIn={() => setAuthOpen(true)}
-            onExport={() => setExportOpen(true)}
-            onImport={() => setImportOpen(true)}
-            currentName={currentName}
-            canPaste={!!clipboard}
-            pasteActive={pasteMode}
-            onTogglePaste={pasteMode ? cancelPaste : startPaste}
-            savedFlash={savedFlash}
-            isPremium={isPremium}
-            onUpgrade={() => {
-              setUpgradeReason(undefined);
-              setUpgradeOpen(true);
-            }}
-            onManageSubscription={async () => {
-              try {
-                const { createPortalSession } = await import("@/server/subscription.functions");
-                const { getStripeEnvironment } = await import("@/lib/stripe");
-                const url = await createPortalSession({
-                  data: {
-                    environment: getStripeEnvironment(),
-                    returnUrl: window.location.origin,
-                  },
-                });
-                if (url) window.open(url, "_blank");
-              } catch (e) {
-                toast.error((e as Error).message);
-              }
-            }}
-            onDeleteAccount={async () => {
-              try {
-                const { deleteMyAccount } = await import("@/server/account.functions");
-                await deleteMyAccount();
-                const { supabase } = await import("@/integrations/supabase/client");
-                await supabase.auth.signOut();
-                toast.success("Your account has been deleted.");
-                window.location.href = "/";
-              } catch (e) {
-                toast.error((e as Error).message);
-              }
-            }}
-          />
-          <WorkspaceTabs
-            workspace={workspace}
-            onChange={handleWorkspaceChange}
-            advancedOpen={advancedOpen}
-            onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
-          />
-        </>
-      )}
+      </div>
+      <div className="hidden md:contents">
+        <TopBar
+          onUndo={undo}
+          onRedo={redo}
+          canUndo={history.canUndo}
+          canRedo={history.canRedo}
+          onSave={() => void quickSave()}
+          onSaveAs={openSave}
+          onOpenLoad={openLoad}
+          onNewPattern={handleNewPattern}
+          onSignIn={() => setAuthOpen(true)}
+          onExport={() => setExportOpen(true)}
+          onImport={() => setImportOpen(true)}
+          currentName={currentName}
+          canPaste={!!clipboard}
+          pasteActive={pasteMode}
+          onTogglePaste={pasteMode ? cancelPaste : startPaste}
+          savedFlash={savedFlash}
+          isPremium={isPremium}
+          onUpgrade={() => {
+            setUpgradeReason(undefined);
+            setUpgradeOpen(true);
+          }}
+          onManageSubscription={async () => {
+            try {
+              const { createPortalSession } = await import("@/server/subscription.functions");
+              const { getStripeEnvironment } = await import("@/lib/stripe");
+              const url = await createPortalSession({
+                data: {
+                  environment: getStripeEnvironment(),
+                  returnUrl: window.location.origin,
+                },
+              });
+              if (url) window.open(url, "_blank");
+            } catch (e) {
+              toast.error((e as Error).message);
+            }
+          }}
+          onDeleteAccount={async () => {
+            try {
+              const { deleteMyAccount } = await import("@/server/account.functions");
+              await deleteMyAccount();
+              const { supabase } = await import("@/integrations/supabase/client");
+              await supabase.auth.signOut();
+              toast.success("Your account has been deleted.");
+              window.location.href = "/";
+            } catch (e) {
+              toast.error((e as Error).message);
+            }
+          }}
+        />
+        <WorkspaceTabs
+          workspace={workspace}
+          onChange={handleWorkspaceChange}
+          advancedOpen={advancedOpen}
+          onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
+        />
+      </div>
 
-      <div className={`flex flex-1 overflow-hidden ${isMobile ? "flex-col" : ""}`}>
-        {!isMobile && (
-          workspace === "grading" ? (
+      <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
+        <div className="hidden md:contents">
+          {workspace === "grading" ? (
             <GradingSidebar
               rows={config.rows}
               cols={config.cols}
@@ -1481,8 +1480,8 @@ function Index() {
               segmentSide={segmentSide}
               onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
             />
-          )
-        )}
+          )}
+        </div>
         <div className="relative flex flex-1 overflow-hidden min-h-0">
           <PatternCanvas
             config={config}
@@ -1540,7 +1539,7 @@ function Index() {
             />
           )}
         </div>
-        {isMobile && (
+        <div className="contents md:hidden">
           <MobileBottomTools
             config={config}
             onConfigChange={setConfig}
@@ -1561,19 +1560,21 @@ function Index() {
             segmentSide={segmentSide}
             onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
           />
-        )}
-        {!isMobile && advancedOpen && (
-          <AdvancedSettingsSidebar
-            symbols={symbols}
-            grid={grid}
-            segmentMode={segmentMode}
-            exportSettings={exportSettings}
-            onExportSettingsChange={setExportSettings}
-            symbolDescriptions={symbolDescriptions}
-            onSymbolDescriptionsChange={setSymbolDescriptions}
-            colorNames={colorNames}
-            onColorNamesChange={setColorNames}
-          />
+        </div>
+        {advancedOpen && (
+          <div className="hidden md:contents">
+            <AdvancedSettingsSidebar
+              symbols={symbols}
+              grid={grid}
+              segmentMode={segmentMode}
+              exportSettings={exportSettings}
+              onExportSettingsChange={setExportSettings}
+              symbolDescriptions={symbolDescriptions}
+              onSymbolDescriptionsChange={setSymbolDescriptions}
+              colorNames={colorNames}
+              onColorNamesChange={setColorNames}
+            />
+          </div>
         )}
 
       </div>

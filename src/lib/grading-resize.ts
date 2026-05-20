@@ -380,5 +380,45 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     }
   });
 
+  // Post-pass: repeat regions continue tiling across any blank cells along
+  // their active axes — they "skip over" intervening regions instead of
+  // stopping the moment they meet one. Already-written cells (other regions)
+  // are preserved; only nulls get filled, keeping the tile phase aligned to
+  // the repeat's original placement so the pattern stays seamless.
+  regions.forEach((rg, i) => {
+    if (rg.type !== "repeat") return;
+    const cp = colPlaced[i];
+    const rp = rowPlaced[i];
+    if (!cp || !rp || cp.srcLength <= 0 || rp.srcLength <= 0) return;
+    const cfg = rg.repeat ?? defaultRepeatConfig();
+    const horiz = cfg.direction.horizontal;
+    const vert = cfg.direction.vertical;
+    if (!horiz && !vert) return;
+
+    const rowStart = vert ? 0 : rp.dstStart;
+    const rowEnd = vert ? dstRows : rp.dstStart + rp.length;
+    const colStart = horiz ? 0 : cp.dstStart;
+    const colEnd = horiz ? dstCols : cp.dstStart + cp.length;
+    const srLen = rp.srcLength;
+    const scLen = cp.srcLength;
+
+    for (let dstR = rowStart; dstR < rowEnd; dstR++) {
+      if (dstR < 0 || dstR >= dstRows) continue;
+      const rowOffset = dstR - rp.dstStart;
+      const sr = rp.srcStart + ((rowOffset % srLen) + srLen) % srLen;
+      const colorRow = state.colors[sr] ?? [];
+      const symRow = state.symbols[sr] ?? [];
+      for (let dstC = colStart; dstC < colEnd; dstC++) {
+        if (dstC < 0 || dstC >= dstCols) continue;
+        if (colors[dstR][dstC] !== null || symbols[dstR][dstC] !== null) continue;
+        const colOffset = dstC - cp.dstStart;
+        const sc = cp.srcStart + ((colOffset % scLen) + scLen) % scLen;
+        colors[dstR][dstC] = colorRow[sc] ?? null;
+        symbols[dstR][dstC] = symRow[sc] ?? null;
+      }
+    }
+  });
+
+
   return { ...state, colors, symbols, selection: null, guidelines: [] };
 }

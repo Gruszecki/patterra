@@ -142,6 +142,7 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
 
 function Index() {
   const { t } = useI18n();
+  const isMobile = useIsMobile();
   const { user } = useAuth();
   const { isPremium } = useSubscription();
   const [upgradeOpen, setUpgradeOpen] = useState(false);

@@ -187,6 +187,7 @@ export function PatternCanvas({
   activeRegionId,
   onRegionClick,
   onAnchorAlignmentChange,
+  onRepeatConfigChange,
   onDeleteActiveRegion,
   onRegionMenuClose,
   onRegionDraftCommit,

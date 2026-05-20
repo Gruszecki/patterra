@@ -7,13 +7,22 @@
 //
 // Region placement per axis:
 //   - Anchor regions with explicit alignment pin to a side / center.
-//   - All other regions (repeat / growth / unaligned anchors) are placed
-//     proportionally — added rows/columns are distributed across the
-//     surrounding gaps in proportion to the original gap sizes, so each
-//     region keeps roughly the same relative position as the chart grows.
+//   - Repeat regions with an active direction on the axis absorb the
+//     extra space (dstLen - srcLen) FIRST — tiling the source content
+//     into the expanded extent. This has higher priority than gaps,
+//     i.e. blank surrounding cells don't grow until repeats are full.
+//   - All other regions (growth, unaligned anchors, repeats with no
+//     direction on this axis) are placed proportionally — added
+//     rows/columns are distributed across the surrounding gaps in
+//     proportion to the original gap sizes.
 
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
-import { defaultAnchorAlignment, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
+import {
+  defaultAnchorAlignment,
+  defaultRepeatConfig,
+  type AnchorAlignment,
+  type GradingRegion,
+} from "@/lib/grading";
 
 type CellLayer = (string | null)[][];
 
@@ -30,9 +39,11 @@ export function targetCounts(
 type Align = "start" | "end" | "center" | "proportional";
 
 interface Placed {
-  /** Original index in the input region list (so callers can pair axes). */
   index: number;
   srcStart: number;
+  /** Source length (used for tile-blit modulo). */
+  srcLength: number;
+  /** Destination length (== srcLength unless this region tiles on this axis). */
   length: number;
   dstStart: number;
 }
@@ -54,58 +65,91 @@ function axisAlignment(align: AnchorAlignment, axis: "x" | "y"): Align {
 interface AxisRegion {
   index: number;
   srcStart: number;
-  length: number;
+  srcLength: number;
+  /** Destination length on this axis. >= srcLength for repeats expanding here. */
+  dstLength: number;
   align: Align;
+  /** "whole" mode for repeats: extra length must be a multiple of srcLength. */
+  repeatOnAxis: boolean;
+  repeatWhole: boolean;
 }
 
-/**
- * Place regions along one axis. Returns one Placed per input region (in input
- * order), or null when the region overflows the destination and gets clipped.
- */
 interface Cluster {
   regions: AxisRegion[];
   srcStart: number;
   srcEnd: number;
   align: Align;
+  hasRepeat: boolean;
   dstStart?: number;
   dstLen?: number;
 }
 
 function clusterAlign(regions: AxisRegion[]): Align {
-  // If any pinned region is in the cluster, that pinning wins.
-  // Priority: start > end > center > proportional. If conflicting pins
-  // exist within the same cluster (shouldn't happen for sensible regions),
-  // the first one in source order wins.
   for (const r of regions) {
     if (r.align !== "proportional") return r.align;
   }
   return "proportional";
 }
 
+function clusterDstLen(c: Cluster): number {
+  const srcSpan = c.srcEnd - c.srcStart;
+  const extra = c.regions.reduce((s, r) => s + (r.dstLength - r.srcLength), 0);
+  return srcSpan + extra;
+}
+
 /**
- * Place regions along one axis. Regions that overlap on the axis are
- * grouped into a cluster and move together (so two regions stacked on the
- * opposite axis keep their shared start/end on this axis after a resize).
- * Returns one Placed per input region, or null when clipped out entirely.
+ * Place regions along one axis. Regions whose source extents overlap are
+ * normally grouped into a cluster so they move together. Repeat regions
+ * always form singleton clusters so their expansion math stays simple.
  */
 function placeAxis(
   srcLen: number,
   dstLen: number,
   regionsRaw: AxisRegion[],
 ): Array<Placed | null> {
+  // Distribute the available "extra" length to repeat regions on this axis
+  // BEFORE clustering — this is what gives repeats higher priority than gaps.
+  const baseExtra = Math.max(0, dstLen - srcLen);
+  const repeats = regionsRaw.filter((r) => r.repeatOnAxis);
+  const totalRepeatSrc = repeats.reduce((s, r) => s + r.srcLength, 0);
+  if (repeats.length > 0 && baseExtra > 0 && totalRepeatSrc > 0) {
+    let remaining = baseExtra;
+    repeats.forEach((r, i) => {
+      const isLast = i === repeats.length - 1;
+      let share = isLast
+        ? remaining
+        : Math.floor((baseExtra * r.srcLength) / totalRepeatSrc);
+      if (r.repeatWhole && r.srcLength > 0) {
+        // "whole" mode: only add full repetitions of the source content.
+        share = Math.floor(share / r.srcLength) * r.srcLength;
+      }
+      share = Math.max(0, Math.min(share, remaining));
+      r.dstLength = r.srcLength + share;
+      remaining -= share;
+    });
+  }
+
   const sorted = [...regionsRaw].sort((a, b) => a.srcStart - b.srcStart);
   const out = new Array<Placed | null>(regionsRaw.length).fill(null);
 
-  // Build clusters of regions whose source extents overlap on this axis.
   const clusters: Cluster[] = [];
   for (const r of sorted) {
-    const srcEnd = r.srcStart + r.length;
+    const srcEnd = r.srcStart + r.srcLength;
     const last = clusters[clusters.length - 1];
-    if (last && r.srcStart < last.srcEnd) {
+    // Repeat regions form singleton clusters — never merge with neighbours.
+    const canMerge =
+      last && r.srcStart < last.srcEnd && !r.repeatOnAxis && !last.hasRepeat;
+    if (canMerge) {
       last.regions.push(r);
       last.srcEnd = Math.max(last.srcEnd, srcEnd);
     } else {
-      clusters.push({ regions: [r], srcStart: r.srcStart, srcEnd, align: "proportional" });
+      clusters.push({
+        regions: [r],
+        srcStart: r.srcStart,
+        srcEnd,
+        align: "proportional",
+        hasRepeat: r.repeatOnAxis,
+      });
     }
   }
   clusters.forEach((c) => {
@@ -116,7 +160,7 @@ function placeAxis(
   let lastPinnedDstEnd = 0;
   clusters.forEach((c) => {
     if (c.align === "proportional") return;
-    const length = Math.min(c.srcEnd - c.srcStart, dstLen);
+    const length = Math.min(clusterDstLen(c), dstLen);
     let dstStart: number;
     if (c.align === "start") {
       dstStart = c.srcStart;
@@ -166,7 +210,7 @@ function placeAxis(
     }
     gapsSrc.push(Math.max(0, srcHi - cursor));
 
-    const totalClusterLen = group.reduce((s, c) => s + (c.srcEnd - c.srcStart), 0);
+    const totalClusterLen = group.reduce((s, c) => s + clusterDstLen(c), 0);
     const availableForGaps = Math.max(0, dstInterval - totalClusterLen);
     const totalGapSrc = gapsSrc.reduce((s, g) => s + g, 0);
 
@@ -191,7 +235,7 @@ function placeAxis(
 
     let dstCursor = dstLo + gapsDst[0];
     group.forEach((c, idx) => {
-      const cLen = c.srcEnd - c.srcStart;
+      const cLen = clusterDstLen(c);
       const length = Math.min(cLen, Math.max(0, dstHi - dstCursor));
       if (length <= 0) return;
       c.dstStart = dstCursor;
@@ -205,18 +249,21 @@ function placeAxis(
   // 3) Expand each cluster's placement back to its individual regions.
   clusters.forEach((c) => {
     if (c.dstStart == null || c.dstLen == null) return;
-    const srcSpan = c.srcEnd - c.srcStart;
     for (const r of c.regions) {
       const offset = r.srcStart - c.srcStart;
-      let dstStart = c.dstStart + offset;
-      // Clip to cluster's destination extent (matters when cluster got clipped).
+      const dstStart = c.dstStart + offset;
       const clusterDstEnd = c.dstStart + c.dstLen;
       const maxLen = clusterDstEnd - dstStart;
-      const length = Math.min(r.length, Math.max(0, maxLen));
+      const length = Math.min(r.dstLength, Math.max(0, maxLen));
       if (length <= 0 || dstStart < 0 || dstStart >= dstLen) continue;
-      out[r.index] = { index: r.index, srcStart: r.srcStart, length, dstStart };
+      out[r.index] = {
+        index: r.index,
+        srcStart: r.srcStart,
+        srcLength: r.srcLength,
+        length,
+        dstStart,
+      };
     }
-    void srcSpan;
   });
 
   return out;
@@ -247,10 +294,21 @@ function regionAxisAlign(r: GradingRegion, axis: "x" | "y"): Align {
   return "proportional";
 }
 
+function regionRepeatOnAxis(r: GradingRegion, axis: "x" | "y"): boolean {
+  if (r.type !== "repeat") return false;
+  const cfg = r.repeat ?? defaultRepeatConfig();
+  return axis === "x" ? cfg.direction.horizontal : cfg.direction.vertical;
+}
+
+function regionRepeatWhole(r: GradingRegion): boolean {
+  if (r.type !== "repeat") return false;
+  return (r.repeat ?? defaultRepeatConfig()).mode === "whole";
+}
+
 /**
  * Build the destination grid. Cells inside placed regions are copied 1:1 from
- * the source; everything else is blank (null). Selection / guidelines are
- * cleared because they're meaningless after a resize.
+ * the source (or tiled, for repeat regions on that axis); everything else is
+ * blank (null). Selection / guidelines are cleared.
  */
 export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }>(
   input: ResampleInput<S>,
@@ -262,8 +320,6 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
   const symbols = blankLayer(dstRows, dstCols);
 
   if (regions.length === 0) {
-    // No regions: don't resample. Preserve the source at the top-left,
-    // padding with blanks when growing and clipping when shrinking.
     const copyRows = Math.min(srcRows, dstRows);
     const copyCols = Math.min(srcCols, dstCols);
     for (let r = 0; r < copyRows; r++) {
@@ -283,8 +339,11 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     regions.map((r, i) => ({
       index: i,
       srcStart: r.x,
-      length: r.width,
+      srcLength: r.width,
+      dstLength: r.width,
       align: regionAxisAlign(r, "x"),
+      repeatOnAxis: regionRepeatOnAxis(r, "x"),
+      repeatWhole: regionRepeatWhole(r),
     })),
   );
   const rowPlaced = placeAxis(
@@ -293,8 +352,11 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     regions.map((r, i) => ({
       index: i,
       srcStart: r.y,
-      length: r.height,
+      srcLength: r.height,
+      dstLength: r.height,
       align: regionAxisAlign(r, "y"),
+      repeatOnAxis: regionRepeatOnAxis(r, "y"),
+      repeatWhole: regionRepeatWhole(r),
     })),
   );
 
@@ -303,13 +365,13 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     const rp = rowPlaced[i];
     if (!cp || !rp) return;
     for (let dr = 0; dr < rp.length; dr++) {
-      const sr = rp.srcStart + dr;
+      const sr = rp.srcStart + (rp.srcLength > 0 ? dr % rp.srcLength : 0);
       const dstR = rp.dstStart + dr;
       if (dstR < 0 || dstR >= dstRows) continue;
       const colorRow = state.colors[sr] ?? [];
       const symRow = state.symbols[sr] ?? [];
       for (let dc = 0; dc < cp.length; dc++) {
-        const sc = cp.srcStart + dc;
+        const sc = cp.srcStart + (cp.srcLength > 0 ? dc % cp.srcLength : 0);
         const dstC = cp.dstStart + dc;
         if (dstC < 0 || dstC >= dstCols) continue;
         colors[dstR][dstC] = colorRow[sc] ?? null;

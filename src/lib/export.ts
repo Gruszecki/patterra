@@ -954,7 +954,13 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
 
   // --- Legend & colors (always on a fresh page after tiled chart) ---
   const usedSymbols = opts.includeLegend ? collectUsedSymbols(opts.symbols) : [];
-  const usedColors = opts.includeLegend ? collectUsedColors(opts.grid) : [];
+  const gridColors = opts.includeLegend ? collectUsedColors(opts.grid) : [];
+  const bgColor = opts.config.backgroundColor;
+  const usedColors = opts.includeLegend && bgColor
+    ? (gridColors.some((c) => c.toLowerCase() === bgColor.toLowerCase())
+        ? gridColors
+        : [bgColor, ...gridColors])
+    : gridColors;
   const needsLegend = usedSymbols.length > 0 || usedColors.length > 0;
 
   if (needsLegend) {

@@ -1315,117 +1315,176 @@ function Index() {
         </p>
       </section>
       <PaymentTestModeBanner />
-      <TopBar
-        onUndo={undo}
-        onRedo={redo}
-        canUndo={history.canUndo}
-        canRedo={history.canRedo}
-        onSave={() => void quickSave()}
-        onSaveAs={openSave}
-        onOpenLoad={openLoad}
-        onNewPattern={handleNewPattern}
-        onSignIn={() => setAuthOpen(true)}
-        onExport={() => setExportOpen(true)}
-        onImport={() => setImportOpen(true)}
-        currentName={currentName}
-        canPaste={!!clipboard}
-        pasteActive={pasteMode}
-        onTogglePaste={pasteMode ? cancelPaste : startPaste}
-        savedFlash={savedFlash}
-        isPremium={isPremium}
-        onUpgrade={() => {
-          setUpgradeReason(undefined);
-          setUpgradeOpen(true);
-        }}
-        onManageSubscription={async () => {
-          try {
-            const { createPortalSession } = await import("@/server/subscription.functions");
-            const { getStripeEnvironment } = await import("@/lib/stripe");
-            const url = await createPortalSession({
-              data: {
-                environment: getStripeEnvironment(),
-                returnUrl: window.location.origin,
-              },
-            });
-            if (url) window.open(url, "_blank");
-          } catch (e) {
-            toast.error((e as Error).message);
-          }
-        }}
-        onDeleteAccount={async () => {
-          try {
-            const { deleteMyAccount } = await import("@/server/account.functions");
-            await deleteMyAccount();
-            const { supabase } = await import("@/integrations/supabase/client");
-            await supabase.auth.signOut();
-            toast.success("Your account has been deleted.");
-            window.location.href = "/";
-          } catch (e) {
-            toast.error((e as Error).message);
-          }
-        }}
-      />
-      <WorkspaceTabs
-        workspace={workspace}
-        onChange={handleWorkspaceChange}
-        advancedOpen={advancedOpen}
-        onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
-      />
-
-      <div className="flex flex-1 overflow-hidden">
-        {workspace === "grading" ? (
-          <GradingSidebar
-            rows={config.rows}
-            cols={config.cols}
-            hasSelection={selection != null}
-            regions={gradingRegions}
-            onActivateRegionTool={handleActivateRegionTool}
-            activeRegionTool={
-              tool === "region-anchor"
-                ? "anchor"
-                : tool === "region-repeat"
-                ? "repeat"
-                : tool === "region-growth"
-                ? "growth"
-                : null
+      <PaymentTestModeBanner />
+      {isMobile ? (
+        <MobileTopBar
+          onUndo={undo}
+          onRedo={redo}
+          canUndo={history.canUndo}
+          canRedo={history.canRedo}
+          onSave={() => void quickSave()}
+          onSaveAs={openSave}
+          onOpenLoad={openLoad}
+          onNewPattern={handleNewPattern}
+          onSignIn={() => setAuthOpen(true)}
+          onExport={() => setExportOpen(true)}
+          onImport={() => setImportOpen(true)}
+          currentName={currentName}
+          canPaste={!!clipboard}
+          pasteActive={pasteMode}
+          onTogglePaste={pasteMode ? cancelPaste : startPaste}
+          savedFlash={savedFlash}
+          isPremium={isPremium}
+          onUpgrade={() => {
+            setUpgradeReason(undefined);
+            setUpgradeOpen(true);
+          }}
+          onManageSubscription={async () => {
+            try {
+              const { createPortalSession } = await import("@/server/subscription.functions");
+              const { getStripeEnvironment } = await import("@/lib/stripe");
+              const url = await createPortalSession({
+                data: {
+                  environment: getStripeEnvironment(),
+                  returnUrl: window.location.origin,
+                },
+              });
+              if (url) window.open(url, "_blank");
+            } catch (e) {
+              toast.error((e as Error).message);
             }
-            onRemoveRegion={handleRemoveRegion}
-            onSelectRegion={handleSelectRegion}
-            activeRegionId={activeRegionId}
-            onExitGrading={() => handleWorkspaceChange("main")}
-            baseConfig={gradingBaseConfig}
-            onUpdateBaseGauge={handleUpdateBaseGauge}
-            sizes={gradingSizes}
-            activeSizeId={activeGradingSizeId}
-            previewCounts={gradingPreviewCounts}
-            onSelectSize={handleSelectGradingSize}
-            onAddSize={handleAddGradingSize}
-            onUpdateSize={handleUpdateGradingSize}
-            onRemoveSize={handleRemoveGradingSize}
+          }}
+          onDeleteAccount={async () => {
+            try {
+              const { deleteMyAccount } = await import("@/server/account.functions");
+              await deleteMyAccount();
+              const { supabase } = await import("@/integrations/supabase/client");
+              await supabase.auth.signOut();
+              toast.success("Your account has been deleted.");
+              window.location.href = "/";
+            } catch (e) {
+              toast.error((e as Error).message);
+            }
+          }}
+          onOpenAdvanced={() => setAdvancedOpen(true)}
+        />
+      ) : (
+        <>
+          <TopBar
+            onUndo={undo}
+            onRedo={redo}
+            canUndo={history.canUndo}
+            canRedo={history.canRedo}
+            onSave={() => void quickSave()}
+            onSaveAs={openSave}
+            onOpenLoad={openLoad}
+            onNewPattern={handleNewPattern}
+            onSignIn={() => setAuthOpen(true)}
+            onExport={() => setExportOpen(true)}
+            onImport={() => setImportOpen(true)}
+            currentName={currentName}
+            canPaste={!!clipboard}
+            pasteActive={pasteMode}
+            onTogglePaste={pasteMode ? cancelPaste : startPaste}
+            savedFlash={savedFlash}
+            isPremium={isPremium}
+            onUpgrade={() => {
+              setUpgradeReason(undefined);
+              setUpgradeOpen(true);
+            }}
+            onManageSubscription={async () => {
+              try {
+                const { createPortalSession } = await import("@/server/subscription.functions");
+                const { getStripeEnvironment } = await import("@/lib/stripe");
+                const url = await createPortalSession({
+                  data: {
+                    environment: getStripeEnvironment(),
+                    returnUrl: window.location.origin,
+                  },
+                });
+                if (url) window.open(url, "_blank");
+              } catch (e) {
+                toast.error((e as Error).message);
+              }
+            }}
+            onDeleteAccount={async () => {
+              try {
+                const { deleteMyAccount } = await import("@/server/account.functions");
+                await deleteMyAccount();
+                const { supabase } = await import("@/integrations/supabase/client");
+                await supabase.auth.signOut();
+                toast.success("Your account has been deleted.");
+                window.location.href = "/";
+              } catch (e) {
+                toast.error((e as Error).message);
+              }
+            }}
           />
-        ) : (
-          <ToolsSidebar
-            config={config}
-            onConfigChange={setConfig}
-            selectedColor={selectedColor}
-            onSelectColor={setSelectedColor}
-            selectedSymbol={selectedSymbol}
-            onSelectSymbol={setSelectedSymbol}
-            activeSymbols={activeSymbols}
-            onAddSymbol={handleAddSymbol}
-            onRemoveSymbol={handleRemoveSymbol}
-            mode={mode}
-            onModeChange={setMode}
-            tool={tool}
-            onSelectTool={setTool}
-            paletteApi={wrappedPaletteApi}
-            segmentMode={segmentMode}
-            onSegmentModeChange={setSegmentMode}
-            segmentSide={segmentSide}
-            onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
+          <WorkspaceTabs
+            workspace={workspace}
+            onChange={handleWorkspaceChange}
+            advancedOpen={advancedOpen}
+            onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
           />
+        </>
+      )}
+
+      <div className={`flex flex-1 overflow-hidden ${isMobile ? "flex-col" : ""}`}>
+        {!isMobile && (
+          workspace === "grading" ? (
+            <GradingSidebar
+              rows={config.rows}
+              cols={config.cols}
+              hasSelection={selection != null}
+              regions={gradingRegions}
+              onActivateRegionTool={handleActivateRegionTool}
+              activeRegionTool={
+                tool === "region-anchor"
+                  ? "anchor"
+                  : tool === "region-repeat"
+                  ? "repeat"
+                  : tool === "region-growth"
+                  ? "growth"
+                  : null
+              }
+              onRemoveRegion={handleRemoveRegion}
+              onSelectRegion={handleSelectRegion}
+              activeRegionId={activeRegionId}
+              onExitGrading={() => handleWorkspaceChange("main")}
+              baseConfig={gradingBaseConfig}
+              onUpdateBaseGauge={handleUpdateBaseGauge}
+              sizes={gradingSizes}
+              activeSizeId={activeGradingSizeId}
+              previewCounts={gradingPreviewCounts}
+              onSelectSize={handleSelectGradingSize}
+              onAddSize={handleAddGradingSize}
+              onUpdateSize={handleUpdateGradingSize}
+              onRemoveSize={handleRemoveGradingSize}
+            />
+          ) : (
+            <ToolsSidebar
+              config={config}
+              onConfigChange={setConfig}
+              selectedColor={selectedColor}
+              onSelectColor={setSelectedColor}
+              selectedSymbol={selectedSymbol}
+              onSelectSymbol={setSelectedSymbol}
+              activeSymbols={activeSymbols}
+              onAddSymbol={handleAddSymbol}
+              onRemoveSymbol={handleRemoveSymbol}
+              mode={mode}
+              onModeChange={setMode}
+              tool={tool}
+              onSelectTool={setTool}
+              paletteApi={wrappedPaletteApi}
+              segmentMode={segmentMode}
+              onSegmentModeChange={setSegmentMode}
+              segmentSide={segmentSide}
+              onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
+            />
+          )
         )}
-        <div className="relative flex flex-1 overflow-hidden">
+        <div className="relative flex flex-1 overflow-hidden min-h-0">
           <PatternCanvas
             config={config}
             onResize={handleCanvasResize}
@@ -1482,7 +1541,29 @@ function Index() {
             />
           )}
         </div>
-        {advancedOpen && (
+        {isMobile && (
+          <MobileBottomTools
+            config={config}
+            onConfigChange={setConfig}
+            selectedColor={selectedColor}
+            onSelectColor={setSelectedColor}
+            selectedSymbol={selectedSymbol}
+            onSelectSymbol={setSelectedSymbol}
+            activeSymbols={activeSymbols}
+            onAddSymbol={handleAddSymbol}
+            onRemoveSymbol={handleRemoveSymbol}
+            mode={mode}
+            onModeChange={setMode}
+            tool={tool}
+            onSelectTool={setTool}
+            paletteApi={wrappedPaletteApi}
+            segmentMode={segmentMode}
+            onSegmentModeChange={setSegmentMode}
+            segmentSide={segmentSide}
+            onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
+          />
+        )}
+        {!isMobile && advancedOpen && (
           <AdvancedSettingsSidebar
             symbols={symbols}
             grid={grid}
@@ -1497,6 +1578,24 @@ function Index() {
         )}
 
       </div>
+      {isMobile && (
+        <Sheet open={advancedOpen} onOpenChange={setAdvancedOpen}>
+          <SheetContent side="bottom" className="h-[92vh] overflow-hidden p-0">
+            <SheetTitle className="sr-only">Advanced</SheetTitle>
+            <AdvancedSettingsSidebar
+              symbols={symbols}
+              grid={grid}
+              segmentMode={segmentMode}
+              exportSettings={exportSettings}
+              onExportSettingsChange={setExportSettings}
+              symbolDescriptions={symbolDescriptions}
+              onSymbolDescriptionsChange={setSymbolDescriptions}
+              colorNames={colorNames}
+              onColorNamesChange={setColorNames}
+            />
+          </SheetContent>
+        </Sheet>
+      )}
       <PatternsDialog
         open={patternsOpen}
         mode={patternsMode}

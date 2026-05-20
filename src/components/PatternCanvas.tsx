@@ -16,7 +16,7 @@ import { isCellSelected, isRegionTool, normalizeSelection, regionTypeFromTool, s
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
-import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, defaultAnchorAlignment, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
+import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, defaultAnchorAlignment, defaultRepeatConfig, type AnchorAlignment, type GradingRegion, type RepeatRegionConfig } from "@/lib/grading";
 import { RegionFloatingMenu } from "./RegionFloatingMenu";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";

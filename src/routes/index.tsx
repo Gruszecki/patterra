@@ -1477,17 +1477,20 @@ function Index() {
             />
           )}
         </div>
-        <AdvancedSettingsSidebar
-          symbols={symbols}
-          grid={grid}
-          segmentMode={segmentMode}
-          exportSettings={exportSettings}
-          onExportSettingsChange={setExportSettings}
-          symbolDescriptions={symbolDescriptions}
-          onSymbolDescriptionsChange={setSymbolDescriptions}
-          colorNames={colorNames}
-          onColorNamesChange={setColorNames}
-        />
+        {advancedOpen && (
+          <AdvancedSettingsSidebar
+            symbols={symbols}
+            grid={grid}
+            segmentMode={segmentMode}
+            exportSettings={exportSettings}
+            onExportSettingsChange={setExportSettings}
+            symbolDescriptions={symbolDescriptions}
+            onSymbolDescriptionsChange={setSymbolDescriptions}
+            colorNames={colorNames}
+            onColorNamesChange={setColorNames}
+          />
+        )}
+
       </div>
       <PatternsDialog
         open={patternsOpen}

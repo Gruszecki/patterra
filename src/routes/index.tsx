@@ -159,6 +159,8 @@ function Index() {
   // non-destructive workspace for sizing variations. Each workspace has its
   // own config + undo history; toggling between tabs swaps which one is active.
   const [workspace, setWorkspace] = useState<WorkspaceTab>("main");
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+
   const [mainConfig, setMainConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const [gradingConfig, setGradingConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const config = workspace === "grading" ? gradingConfig : mainConfig;

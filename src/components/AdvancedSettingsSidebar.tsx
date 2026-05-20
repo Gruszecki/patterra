@@ -18,6 +18,7 @@ export interface ExportSettings {
 interface Props {
   symbols: (string | null)[][];
   grid: (string | null)[][];
+  backgroundColor?: string;
   segmentMode: SegmentCountMode;
   exportSettings: ExportSettings;
   onExportSettingsChange: (next: ExportSettings) => void;

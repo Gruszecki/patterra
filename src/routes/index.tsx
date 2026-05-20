@@ -437,6 +437,7 @@ function Index() {
           type,
           ...rect,
           ...(type === "anchor" ? { alignment: defaultAnchorAlignment() } : {}),
+          ...(type === "repeat" ? { repeat: defaultRepeatConfig() } : {}),
         },
       ]);
       setActiveRegionId(id);

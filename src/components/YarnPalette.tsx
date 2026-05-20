@@ -109,7 +109,7 @@ export function YarnPalette({
 
       {editMode && (
         <div className="mt-3 space-y-2 rounded-xl border border-border/60 bg-card/60 p-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <label
               className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-card shadow-[var(--shadow-soft)]"
               style={{ background: draftColor }}
@@ -128,13 +128,13 @@ export function YarnPalette({
               value={draftColor}
               onChange={(e) => setDraftColor(e.target.value)}
               placeholder="#aabbcc"
-              className="flex-1 rounded-lg border border-border bg-card px-2 py-1 font-mono text-xs text-foreground outline-none focus:border-primary/60"
+              className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 font-mono text-xs text-foreground outline-none focus:border-primary/60"
             />
             <button
               type="button"
               onClick={handleAdd}
               disabled={!canAdd}
-              className="flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               title={canAdd ? t.palette.addColorTitle(PALETTE_MAX) : t.palette.maxColorsTitle(PALETTE_MAX)}
             >
               <Plus className="h-3 w-3" strokeWidth={3} />

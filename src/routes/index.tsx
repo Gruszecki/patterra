@@ -159,6 +159,8 @@ function Index() {
   // non-destructive workspace for sizing variations. Each workspace has its
   // own config + undo history; toggling between tabs swaps which one is active.
   const [workspace, setWorkspace] = useState<WorkspaceTab>("main");
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+
   const [mainConfig, setMainConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const [gradingConfig, setGradingConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
   const config = workspace === "grading" ? gradingConfig : mainConfig;
@@ -1358,7 +1360,13 @@ function Index() {
           }
         }}
       />
-      <WorkspaceTabs workspace={workspace} onChange={handleWorkspaceChange} />
+      <WorkspaceTabs
+        workspace={workspace}
+        onChange={handleWorkspaceChange}
+        advancedOpen={advancedOpen}
+        onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
+      />
+
       <div className="flex flex-1 overflow-hidden">
         {workspace === "grading" ? (
           <GradingSidebar
@@ -1469,17 +1477,20 @@ function Index() {
             />
           )}
         </div>
-        <AdvancedSettingsSidebar
-          symbols={symbols}
-          grid={grid}
-          segmentMode={segmentMode}
-          exportSettings={exportSettings}
-          onExportSettingsChange={setExportSettings}
-          symbolDescriptions={symbolDescriptions}
-          onSymbolDescriptionsChange={setSymbolDescriptions}
-          colorNames={colorNames}
-          onColorNamesChange={setColorNames}
-        />
+        {advancedOpen && (
+          <AdvancedSettingsSidebar
+            symbols={symbols}
+            grid={grid}
+            segmentMode={segmentMode}
+            exportSettings={exportSettings}
+            onExportSettingsChange={setExportSettings}
+            symbolDescriptions={symbolDescriptions}
+            onSymbolDescriptionsChange={setSymbolDescriptions}
+            colorNames={colorNames}
+            onColorNamesChange={setColorNames}
+          />
+        )}
+
       </div>
       <PatternsDialog
         open={patternsOpen}

@@ -213,7 +213,7 @@ export function MobileBottomTools(props: Props) {
           </button>
         </div>
 
-        <div className="flex flex-1 items-center gap-1.5 overflow-x-auto cozy-scrollbar pb-1">
+        <div className="flex flex-1 items-center gap-1.5 overflow-x-auto cozy-scrollbar px-1 py-1.5">
           {mode === "color"
             ? paletteApi.palette.map((c) => {
                 const isSel = c.toLowerCase() === selectedColor.toLowerCase();
@@ -225,8 +225,8 @@ export function MobileBottomTools(props: Props) {
                     aria-pressed={isSel}
                     aria-label={c}
                     style={{ background: c }}
-                    className={`h-8 w-8 shrink-0 rounded-full border-2 shadow-[var(--shadow-soft)] transition-transform ${
-                      isSel ? "border-foreground scale-110" : "border-card"
+                    className={`h-8 w-8 shrink-0 rounded-full border-2 shadow-[var(--shadow-soft)] transition-all ${
+                      isSel ? "border-foreground ring-2 ring-primary/40 ring-offset-1 ring-offset-sidebar" : "border-card"
                     }`}
                   />
                 );

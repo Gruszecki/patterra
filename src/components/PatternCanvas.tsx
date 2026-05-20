@@ -16,7 +16,7 @@ import { isCellSelected, isRegionTool, normalizeSelection, regionTypeFromTool, s
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
-import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, defaultAnchorAlignment, type AnchorAlignment, type GradingRegion } from "@/lib/grading";
+import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, defaultAnchorAlignment, defaultRepeatConfig, type AnchorAlignment, type GradingRegion, type RepeatRegionConfig } from "@/lib/grading";
 import { RegionFloatingMenu } from "./RegionFloatingMenu";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
@@ -128,6 +128,8 @@ interface Props {
   onRegionClick?: (id: string) => void;
   /** Update anchor alignment from the floating menu. */
   onAnchorAlignmentChange?: (id: string, alignment: AnchorAlignment) => void;
+  /** Update repeat config from the floating menu. */
+  onRepeatConfigChange?: (id: string, repeat: RepeatRegionConfig) => void;
   /** Delete the currently active region (called from the floating menu). */
   onDeleteActiveRegion?: () => void;
   /** Close the floating region menu. */
@@ -185,6 +187,7 @@ export function PatternCanvas({
   activeRegionId,
   onRegionClick,
   onAnchorAlignmentChange,
+  onRepeatConfigChange,
   onDeleteActiveRegion,
   onRegionMenuClose,
   onRegionDraftCommit,
@@ -1886,6 +1889,7 @@ export function PatternCanvas({
               const rg = gradingRegions.find((r) => r.id === activeRegionId);
               if (!rg) return null;
               const isAnchor = rg.type === "anchor";
+              const isRepeat = rg.type === "repeat";
               return (
                 <RegionFloatingMenu
                   left={rg.x * cellW}
@@ -1898,11 +1902,18 @@ export function PatternCanvas({
                       ? (a: AnchorAlignment) => onAnchorAlignmentChange?.(rg.id, a)
                       : undefined
                   }
+                  repeat={isRepeat ? (rg.repeat ?? defaultRepeatConfig()) : undefined}
+                  onRepeatChange={
+                    isRepeat
+                      ? (cfg: RepeatRegionConfig) => onRepeatConfigChange?.(rg.id, cfg)
+                      : undefined
+                  }
                   onDelete={() => onDeleteActiveRegion?.()}
                   onClose={() => onRegionMenuClose?.()}
                 />
               );
             })()}
+
 
             {norm && !pasteMode && (() => {
               const moving = moveOffset != null;

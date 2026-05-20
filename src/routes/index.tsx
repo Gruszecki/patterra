@@ -12,11 +12,13 @@ import {
   createSizeId,
   defaultAnchorAlignment,
   defaultGradingSizes,
+  defaultRepeatConfig,
   ORIGINAL_SIZE_ID,
   type AnchorAlignment,
   type GradingRegion,
   type GradingRegionType,
   type GradingSize,
+  type RepeatRegionConfig,
 } from "@/lib/grading";
 import { resampleGrid, targetCounts } from "@/lib/grading-resize";
 import { PatternsDialog } from "@/components/PatternsDialog";
@@ -435,6 +437,7 @@ function Index() {
           type,
           ...rect,
           ...(type === "anchor" ? { alignment: defaultAnchorAlignment() } : {}),
+          ...(type === "repeat" ? { repeat: defaultRepeatConfig() } : {}),
         },
       ]);
       setActiveRegionId(id);
@@ -484,6 +487,15 @@ function Index() {
     (id: string, alignment: AnchorAlignment) => {
       setGradingRegions((prev) =>
         prev.map((r) => (r.id === id && r.type === "anchor" ? { ...r, alignment } : r)),
+      );
+    },
+    [],
+  );
+
+  const handleRepeatConfigChange = useCallback(
+    (id: string, repeat: RepeatRegionConfig) => {
+      setGradingRegions((prev) =>
+        prev.map((r) => (r.id === id && r.type === "repeat" ? { ...r, repeat } : r)),
       );
     },
     [],
@@ -1442,6 +1454,7 @@ function Index() {
             activeRegionId={workspace === "grading" && isOriginalActive ? activeRegionId : null}
             onRegionClick={handleSelectRegion}
             onAnchorAlignmentChange={handleAnchorAlignmentChange}
+            onRepeatConfigChange={handleRepeatConfigChange}
             onDeleteActiveRegion={handleDeleteActiveRegion}
             onRegionMenuClose={() => setActiveRegionId(null)}
             onRegionDraftCommit={

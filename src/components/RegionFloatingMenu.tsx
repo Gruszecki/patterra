@@ -7,27 +7,31 @@ import {
   ArrowRightToLine,
   ArrowUpToLine,
   ArrowDownToLine,
+  Repeat,
+  Scissors,
   Trash2,
 } from "lucide-react";
 import {
   ANCHOR_OPTION_LABEL,
+  defaultRepeatConfig,
   describeAlignment,
   isAlignmentOptionActive,
   toggleAlignmentOption,
   type AnchorAlignment,
   type AnchorAlignmentOption,
   type GradingRegionType,
+  type RepeatRegionConfig,
 } from "@/lib/grading";
 
 interface Props {
-  /** CSS position (relative to a `position: relative` ancestor) of the region rect. */
   left: number;
   top: number;
   width: number;
   regionType: GradingRegionType;
-  /** Anchor alignment value — required when regionType === "anchor". */
   alignment?: AnchorAlignment;
   onAlignmentChange?: (next: AnchorAlignment) => void;
+  repeat?: RepeatRegionConfig;
+  onRepeatChange?: (next: RepeatRegionConfig) => void;
   onDelete: () => void;
   onClose: () => void;
 }
@@ -35,10 +39,7 @@ interface Props {
 type Group = { id: string; options: Array<{ id: AnchorAlignmentOption; Icon: typeof Move }> };
 
 const GROUPS: Group[] = [
-  {
-    id: "both",
-    options: [{ id: "center", Icon: Move }],
-  },
+  { id: "both", options: [{ id: "center", Icon: Move }] },
   {
     id: "horizontal",
     options: [
@@ -57,6 +58,15 @@ const GROUPS: Group[] = [
   },
 ];
 
+function describeRepeat(cfg: RepeatRegionConfig): string {
+  const dirs: string[] = [];
+  if (cfg.direction.horizontal) dirs.push("Left/right");
+  if (cfg.direction.vertical) dirs.push("Up/down");
+  const dirLabel = dirs.length === 0 ? "No direction" : dirs.join(" + ");
+  const modeLabel = cfg.mode === "whole" ? "whole repeats" : "fill";
+  return `${dirLabel} — ${modeLabel}`;
+}
+
 export function RegionFloatingMenu({
   left,
   top,
@@ -64,6 +74,8 @@ export function RegionFloatingMenu({
   regionType,
   alignment,
   onAlignmentChange,
+  repeat,
+  onRepeatChange,
   onDelete,
   onClose,
 }: Props) {
@@ -85,11 +97,25 @@ export function RegionFloatingMenu({
   }, [onClose]);
 
   const isAnchor = regionType === "anchor";
-  // Anchor: full toolbar ~240; non-anchor: just delete button ~68
-  const POPOVER_W = isAnchor ? 270 : 68;
+  const isRepeat = regionType === "repeat";
+  const repeatCfg = repeat ?? defaultRepeatConfig();
+
+  const POPOVER_W = isAnchor ? 270 : isRepeat ? 200 : 68;
   const center = left + width / 2;
   const px = Math.max(8, center - POPOVER_W / 2);
-  const py = Math.max(8, top - (isAnchor ? 64 : 40));
+  const py = Math.max(8, top - (isAnchor || isRepeat ? 64 : 40));
+
+  const setRepeatDir = (axis: "horizontal" | "vertical") => {
+    if (!onRepeatChange) return;
+    onRepeatChange({
+      ...repeatCfg,
+      direction: { ...repeatCfg.direction, [axis]: !repeatCfg.direction[axis] },
+    });
+  };
+  const setRepeatMode = (mode: "fill" | "whole") => {
+    if (!onRepeatChange) return;
+    onRepeatChange({ ...repeatCfg, mode });
+  };
 
   return (
     <div
@@ -133,6 +159,66 @@ export function RegionFloatingMenu({
             <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
           </>
         )}
+        {isRepeat && onRepeatChange && (
+          <>
+            <div className="flex items-center gap-0.5">
+              {(
+                [
+                  { axis: "horizontal" as const, Icon: MoveHorizontal, label: "Repeat left/right" },
+                  { axis: "vertical" as const, Icon: MoveVertical, label: "Repeat up/down" },
+                ]
+              ).map(({ axis, Icon, label }) => {
+                const active = repeatCfg.direction[axis];
+                return (
+                  <button
+                    key={axis}
+                    type="button"
+                    aria-label={label}
+                    aria-pressed={active}
+                    title={label}
+                    onClick={() => setRepeatDir(axis)}
+                    className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </button>
+                );
+              })}
+            </div>
+            <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
+            <div className="flex items-center gap-0.5">
+              {(
+                [
+                  { mode: "fill" as const, Icon: Repeat, label: "Fill: tile until canvas edge" },
+                  { mode: "whole" as const, Icon: Scissors, label: "Whole: only full repeats" },
+                ]
+              ).map(({ mode, Icon, label }) => {
+                const active = repeatCfg.mode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-label={label}
+                    aria-pressed={active}
+                    title={label}
+                    onClick={() => setRepeatMode(mode)}
+                    className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </button>
+                );
+              })}
+            </div>
+            <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
+          </>
+        )}
         <button
           type="button"
           aria-label="Delete region"
@@ -146,6 +232,11 @@ export function RegionFloatingMenu({
       {isAnchor && alignment && (
         <div className="px-1 text-[10px] leading-tight text-muted-foreground">
           {describeAlignment(alignment)}
+        </div>
+      )}
+      {isRepeat && (
+        <div className="px-1 text-[10px] leading-tight text-muted-foreground">
+          {describeRepeat(repeatCfg)}
         </div>
       )}
     </div>

@@ -84,6 +84,20 @@ export function describeAlignment(a: AnchorAlignment | undefined): string {
   return parts.length > 0 ? parts.join(" + ") : "Center";
 }
 
+export interface RepeatRegionConfig {
+  /** Which axes the pattern repeats along. */
+  direction: { horizontal: boolean; vertical: boolean };
+  /**
+   * "fill": tile until the new canvas extent is reached (last tile may be partial).
+   * "whole": only add whole repetitions of the source content (no partial tile).
+   */
+  mode: "fill" | "whole";
+}
+
+export function defaultRepeatConfig(): RepeatRegionConfig {
+  return { direction: { horizontal: true, vertical: true }, mode: "fill" };
+}
+
 export interface GradingRegion {
   id: string;
   type: GradingRegionType;
@@ -97,6 +111,8 @@ export interface GradingRegion {
   height: number;
   /** Anchor alignment (only meaningful when type === "anchor"). Defaults to center. */
   alignment?: AnchorAlignment;
+  /** Repeat configuration (only meaningful when type === "repeat"). */
+  repeat?: RepeatRegionConfig;
   /** Optional free-form metadata for future scaling rules. */
   metadata?: Record<string, unknown>;
 }

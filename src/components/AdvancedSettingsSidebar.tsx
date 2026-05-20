@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getSymbol, isCustomSymbol, customSymbolText } from "@/lib/symbols";
 import { useI18n } from "@/hooks/use-i18n";
+
 import type { SegmentCountMode } from "@/lib/segments";
 
 export interface ExportSettings {

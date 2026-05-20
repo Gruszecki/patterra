@@ -1360,7 +1360,13 @@ function Index() {
           }
         }}
       />
-      <WorkspaceTabs workspace={workspace} onChange={handleWorkspaceChange} />
+      <WorkspaceTabs
+        workspace={workspace}
+        onChange={handleWorkspaceChange}
+        advancedOpen={advancedOpen}
+        onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
+      />
+
       <div className="flex flex-1 overflow-hidden">
         {workspace === "grading" ? (
           <GradingSidebar

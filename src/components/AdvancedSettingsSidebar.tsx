@@ -18,6 +18,7 @@ export interface ExportSettings {
 interface Props {
   symbols: (string | null)[][];
   grid: (string | null)[][];
+  backgroundColor?: string;
   segmentMode: SegmentCountMode;
   exportSettings: ExportSettings;
   onExportSettingsChange: (next: ExportSettings) => void;
@@ -42,9 +43,14 @@ function collectUsedSymbolIds(symbols: (string | null)[][]): string[] {
   return out;
 }
 
-function collectUsedColors(grid: (string | null)[][]): string[] {
+function collectUsedColors(grid: (string | null)[][], backgroundColor?: string): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
+  if (backgroundColor) {
+    const bg = backgroundColor.toLowerCase();
+    seen.add(bg);
+    out.push(bg);
+  }
   for (const row of grid) {
     for (const c of row) {
       if (!c) continue;
@@ -60,6 +66,7 @@ function collectUsedColors(grid: (string | null)[][]): string[] {
 export function AdvancedSettingsSidebar({
   symbols,
   grid,
+  backgroundColor,
   segmentMode,
   exportSettings,
   onExportSettingsChange,
@@ -71,7 +78,7 @@ export function AdvancedSettingsSidebar({
   const { t } = useI18n();
   const [open, setOpen] = useState(true);
   const usedIds = collectUsedSymbolIds(symbols);
-  const usedColors = collectUsedColors(grid);
+  const usedColors = collectUsedColors(grid, backgroundColor);
 
   const setOpt = <K extends keyof ExportSettings>(key: K, value: ExportSettings[K]) =>
     onExportSettingsChange({ ...exportSettings, [key]: value });

@@ -1566,6 +1566,7 @@ function Index() {
             <AdvancedSettingsSidebar
               symbols={symbols}
               grid={grid}
+              backgroundColor={config.backgroundColor}
               segmentMode={segmentMode}
               exportSettings={exportSettings}
               onExportSettingsChange={setExportSettings}
@@ -1585,6 +1586,7 @@ function Index() {
             <AdvancedSettingsSidebar
               symbols={symbols}
               grid={grid}
+              backgroundColor={config.backgroundColor}
               segmentMode={segmentMode}
               exportSettings={exportSettings}
               onExportSettingsChange={setExportSettings}

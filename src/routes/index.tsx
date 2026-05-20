@@ -12,11 +12,13 @@ import {
   createSizeId,
   defaultAnchorAlignment,
   defaultGradingSizes,
+  defaultRepeatConfig,
   ORIGINAL_SIZE_ID,
   type AnchorAlignment,
   type GradingRegion,
   type GradingRegionType,
   type GradingSize,
+  type RepeatRegionConfig,
 } from "@/lib/grading";
 import { resampleGrid, targetCounts } from "@/lib/grading-resize";
 import { PatternsDialog } from "@/components/PatternsDialog";

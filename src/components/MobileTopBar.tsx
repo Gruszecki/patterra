@@ -238,7 +238,7 @@ export function MobileTopBar(props: Props) {
                         key={l.id}
                         onClick={() => setLang(l.id as Language)}
                       >
-                        <span className="mr-2 text-base leading-none">{l.flag}</span>
+                        <span className="mr-2 text-xs font-semibold leading-none">{l.abbr}</span>
                         <span>{l.label}</span>
                         {lang === l.id ? (
                           <Check className="ml-auto h-4 w-4 text-primary" />

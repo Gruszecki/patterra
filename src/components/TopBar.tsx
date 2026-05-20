@@ -245,7 +245,7 @@ export function TopBar({
                     onClick={() => setLang(l.id as Language)}
                     className={hl}
                   >
-                    <span className="mr-2 text-base leading-none">{l.flag}</span>
+                    <span className="mr-2 text-xs font-semibold leading-none">{l.abbr}</span>
                     <span>{l.label}</span>
                     {lang === l.id ? (
                       <Check className="ml-auto h-4 w-4 text-primary" />

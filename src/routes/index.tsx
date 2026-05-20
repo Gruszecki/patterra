@@ -1427,9 +1427,9 @@ function Index() {
         />
       </div>
 
-      <div className={`flex flex-1 overflow-hidden ${isMobile ? "flex-col" : ""}`}>
-        {!isMobile && (
-          workspace === "grading" ? (
+      <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
+        <div className="hidden md:contents">
+          {workspace === "grading" ? (
             <GradingSidebar
               rows={config.rows}
               cols={config.cols}
@@ -1480,8 +1480,8 @@ function Index() {
               segmentSide={segmentSide}
               onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
             />
-          )
-        )}
+          )}
+        </div>
         <div className="relative flex flex-1 overflow-hidden min-h-0">
           <PatternCanvas
             config={config}

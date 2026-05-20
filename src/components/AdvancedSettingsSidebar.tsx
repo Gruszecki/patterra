@@ -69,7 +69,7 @@ export function AdvancedSettingsSidebar({
   onColorNamesChange,
 }: Props) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const usedIds = collectUsedSymbolIds(symbols);
   const usedColors = collectUsedColors(grid);
 

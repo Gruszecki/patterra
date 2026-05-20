@@ -1539,7 +1539,7 @@ function Index() {
             />
           )}
         </div>
-        {isMobile && (
+        <div className="contents md:hidden">
           <MobileBottomTools
             config={config}
             onConfigChange={setConfig}
@@ -1560,19 +1560,21 @@ function Index() {
             segmentSide={segmentSide}
             onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
           />
-        )}
-        {!isMobile && advancedOpen && (
-          <AdvancedSettingsSidebar
-            symbols={symbols}
-            grid={grid}
-            segmentMode={segmentMode}
-            exportSettings={exportSettings}
-            onExportSettingsChange={setExportSettings}
-            symbolDescriptions={symbolDescriptions}
-            onSymbolDescriptionsChange={setSymbolDescriptions}
-            colorNames={colorNames}
-            onColorNamesChange={setColorNames}
-          />
+        </div>
+        {advancedOpen && (
+          <div className="hidden md:contents">
+            <AdvancedSettingsSidebar
+              symbols={symbols}
+              grid={grid}
+              segmentMode={segmentMode}
+              exportSettings={exportSettings}
+              onExportSettingsChange={setExportSettings}
+              symbolDescriptions={symbolDescriptions}
+              onSymbolDescriptionsChange={setSymbolDescriptions}
+              colorNames={colorNames}
+              onColorNamesChange={setColorNames}
+            />
+          </div>
         )}
 
       </div>

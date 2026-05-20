@@ -1454,6 +1454,7 @@ function Index() {
             activeRegionId={workspace === "grading" && isOriginalActive ? activeRegionId : null}
             onRegionClick={handleSelectRegion}
             onAnchorAlignmentChange={handleAnchorAlignmentChange}
+            onRepeatConfigChange={handleRepeatConfigChange}
             onDeleteActiveRegion={handleDeleteActiveRegion}
             onRegionMenuClose={() => setActiveRegionId(null)}
             onRegionDraftCommit={

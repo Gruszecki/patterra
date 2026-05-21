@@ -109,6 +109,7 @@ interface Props {
   onPasteCommit: (row: number, col: number) => void;
   pasteHover: { row: number; col: number } | null;
   pastePreview: (string | null)[][] | null;
+  pasteSymbolPreview?: (string | null)[][] | null;
   textObject: TextObject | null;
   onTextObjectChange: (next: TextObject | null) => void;
   onTextPlace: (cx: number, cy: number) => void;
@@ -172,6 +173,7 @@ export function PatternCanvas({
   onPasteCommit,
   pasteHover,
   pastePreview,
+  pasteSymbolPreview,
   textObject,
   onTextObjectChange,
   onTextPlace,
@@ -1704,12 +1706,27 @@ export function PatternCanvas({
                       const sr = pasteRect.r0 - pasteHover.row + dr;
                       const sc = pasteRect.c0 - pasteHover.col + dc;
                       const v = pastePreview[sr]?.[sc] ?? null;
+                      const sym = pasteSymbolPreview?.[sr]?.[sc] ?? null;
+                      const symObj = sym ? getSymbol(sym) : null;
+                      const ink = readableInk(v ?? null);
+                      const fontSize = Math.max(6, Math.min(cellW, cellH) * 0.6);
                       return (
                         <div
                           key={i}
                           className="border border-primary/30"
-                          style={{ background: v ?? "transparent" }}
-                        />
+                          style={{
+                            background: v ?? "transparent",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: ink,
+                            fontSize: `${fontSize}px`,
+                            lineHeight: 1,
+                            overflow: "hidden",
+                          }}
+                        >
+                          {symObj?.glyph ?? ""}
+                        </div>
                       );
                     },
                   )}

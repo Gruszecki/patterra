@@ -1509,6 +1509,7 @@ function Index() {
             onPasteCommit={handlePasteCommit}
             pasteHover={pasteHover}
             pastePreview={clipboard?.colors ?? null}
+            pasteSymbolPreview={clipboard?.symbols ?? null}
             textObject={textObject}
             onTextObjectChange={setTextObject}
             onTextPlace={handleTextPlace}

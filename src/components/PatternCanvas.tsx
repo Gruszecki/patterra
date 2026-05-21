@@ -1706,12 +1706,27 @@ export function PatternCanvas({
                       const sr = pasteRect.r0 - pasteHover.row + dr;
                       const sc = pasteRect.c0 - pasteHover.col + dc;
                       const v = pastePreview[sr]?.[sc] ?? null;
+                      const sym = pasteSymbolPreview?.[sr]?.[sc] ?? null;
+                      const symObj = sym ? getSymbol(sym) : null;
+                      const ink = readableInk(v ?? null);
+                      const fontSize = Math.max(6, Math.min(cellW, cellH) * 0.6);
                       return (
                         <div
                           key={i}
                           className="border border-primary/30"
-                          style={{ background: v ?? "transparent" }}
-                        />
+                          style={{
+                            background: v ?? "transparent",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: ink,
+                            fontSize: `${fontSize}px`,
+                            lineHeight: 1,
+                            overflow: "hidden",
+                          }}
+                        >
+                          {symObj?.glyph ?? ""}
+                        </div>
                       );
                     },
                   )}

@@ -109,6 +109,7 @@ interface Props {
   onPasteCommit: (row: number, col: number) => void;
   pasteHover: { row: number; col: number } | null;
   pastePreview: (string | null)[][] | null;
+  pasteSymbolPreview?: (string | null)[][] | null;
   textObject: TextObject | null;
   onTextObjectChange: (next: TextObject | null) => void;
   onTextPlace: (cx: number, cy: number) => void;

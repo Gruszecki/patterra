@@ -173,6 +173,7 @@ export function PatternCanvas({
   onPasteCommit,
   pasteHover,
   pastePreview,
+  pasteSymbolPreview,
   textObject,
   onTextObjectChange,
   onTextPlace,

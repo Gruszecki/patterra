@@ -36,6 +36,8 @@ interface Props {
   onAddSize: () => void;
   onUpdateSize: (id: string, patch: Partial<Omit<GradingSize, "id">>) => void;
   onRemoveSize: (id: string) => void;
+  rulerActive?: boolean;
+  onToggleRuler?: () => void;
 }
 
 const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat", "growth"];

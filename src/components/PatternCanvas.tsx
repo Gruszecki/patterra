@@ -505,7 +505,7 @@ export function PatternCanvas({
       : false;
   const cursorClass = pasteMode
     ? "cursor-copy"
-    : gradingMode && !isRegionTool(tool)
+    : gradingMode && !isRegionTool(tool) && tool !== "ruler"
       ? "cursor-default"
       : isRegionTool(tool)
         ? "cursor-crosshair"
@@ -1384,7 +1384,7 @@ export function PatternCanvas({
                 // In grading, only the dedicated region tools may interact with
                 // the canvas. Existing region overlays (and their resize handles)
                 // are rendered above this layer and still receive their own events.
-                if (gradingMode && !isRegionTool(tool)) return;
+                if (gradingMode && !isRegionTool(tool) && tool !== "ruler") return;
                 if (isGuidelineTool(tool)) {
                   // Guideline interactions — operate in intersection space.
                   const f = fractionalCellFromEvent(e);

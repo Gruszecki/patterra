@@ -551,6 +551,7 @@ export function PatternCanvas({
   // ---- Canvas-based grid rendering ----
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const symbolCanvasRef = useRef<HTMLCanvasElement>(null);
+  const pastePreviewSymbolCanvasRef = useRef<HTMLCanvasElement>(null);
   const prevGridRef = useRef<(string | null)[][] | null>(null);
   const dprRef = useRef<number>(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
 
@@ -739,6 +740,91 @@ export function PatternCanvas({
       }
     }
   }, [symbols, grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill]);
+
+  // Draw paste-preview symbols using the same vector renderer as the main
+  // canvas, so cables/decreases/etc. match what will actually be pasted.
+  useLayoutEffect(() => {
+    const cv = pastePreviewSymbolCanvasRef.current;
+    if (!cv) return;
+    if (!pasteRect || !pasteHover || !pasteSymbolPreview) {
+      const ctx = cv.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+      return;
+    }
+    const pw = (pasteRect.c1 - pasteRect.c0 + 1) * cellW;
+    const ph = (pasteRect.r1 - pasteRect.r0 + 1) * cellH;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(pw * dpr));
+    cv.height = Math.max(1, Math.round(ph * dpr));
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, pw, ph);
+    if (cellW < 4 || cellH < 4) return;
+    const baseFontPx = Math.max(8, Math.min(cellW, cellH) * 0.7);
+    const monoFamily = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const stampH = pasteSymbolPreview.length;
+    const stampW = stampH > 0 ? pasteSymbolPreview[0].length : 0;
+    const rowsCount = pasteRect.r1 - pasteRect.r0 + 1;
+    const colsCount = pasteRect.c1 - pasteRect.c0 + 1;
+    for (let dr = 0; dr < rowsCount; dr++) {
+      const sr = pasteRect.r0 - pasteHover.row + dr;
+      if (sr < 0 || sr >= stampH) continue;
+      const sRow = pasteSymbolPreview[sr];
+      if (!sRow) continue;
+      const runs = findSpanningRuns(sRow, isSpanningDraw);
+      const spanned = new Set<number>();
+      for (const run of runs) {
+        for (let sc = run.c0; sc <= run.c1; sc++) spanned.add(sc);
+        const dc0 = run.c0 - (pasteRect.c0 - pasteHover.col);
+        const dc1 = run.c1 - (pasteRect.c0 - pasteHover.col);
+        if (dc1 < 0 || dc0 >= colsCount) continue;
+        const visDc0 = Math.max(0, dc0);
+        const visDc1 = Math.min(colsCount - 1, dc1);
+        const x0 = visDc0 * cellW;
+        const y0 = dr * cellH;
+        const widthPx = (visDc1 - visDc0 + 1) * cellW;
+        // Use bg-aware ink: look at the first cell color in run
+        const bgRow = pastePreview?.[sr];
+        const bg = bgRow?.[run.c0] ?? emptyFill;
+        const ink = readableInk(bg);
+        drawSpanningSymbol(ctx, run.id, x0, y0, widthPx, cellH, visDc1 - visDc0 + 1, ink);
+      }
+      for (let dc = 0; dc < colsCount; dc++) {
+        const sc = pasteRect.c0 - pasteHover.col + dc;
+        if (sc < 0 || sc >= stampW) continue;
+        if (spanned.has(sc)) continue;
+        const id = sRow[sc];
+        if (!id) continue;
+        const sym = getSymbol(id);
+        if (!sym || (!sym.glyph && !sym.draw)) continue;
+        const bg = pastePreview?.[sr]?.[sc] ?? emptyFill;
+        const ink = readableInk(bg);
+        ctx.fillStyle = ink;
+        const cx = dc * cellW + cellW / 2;
+        const cy = dr * cellH + cellH / 2;
+        if (sym.draw) {
+          drawSymbolById(ctx, sym.draw, cx, cy, Math.min(cellW, cellH) * 0.78, ink);
+          continue;
+        }
+        if (sym.glyph.length > 1) {
+          let fontPx = baseFontPx;
+          ctx.font = `700 ${fontPx}px ${monoFamily}`;
+          const maxW = cellW * 0.85;
+          const w = ctx.measureText(sym.glyph).width;
+          if (w > maxW) {
+            fontPx = Math.max(6, Math.floor(fontPx * (maxW / w)));
+            ctx.font = `700 ${fontPx}px ${monoFamily}`;
+          }
+        } else {
+          ctx.font = `${baseFontPx}px ${monoFamily}`;
+        }
+        ctx.fillText(sym.glyph, cx, cy + 1);
+      }
+    }
+  }, [pasteRect, pasteHover, pasteSymbolPreview, pastePreview, cellW, cellH, emptyFill]);
 
   // Convert a pointer event on the interaction layer into a (row, col) pair.
   const cellFromEvent = useCallback(
@@ -1702,35 +1788,27 @@ export function PatternCanvas({
                       const w = pasteRect.c1 - pasteRect.c0 + 1;
                       const dr = Math.floor(i / w);
                       const dc = i % w;
-                      // Stamp index = visible position relative to anchor.
                       const sr = pasteRect.r0 - pasteHover.row + dr;
                       const sc = pasteRect.c0 - pasteHover.col + dc;
                       const v = pastePreview[sr]?.[sc] ?? null;
-                      const sym = pasteSymbolPreview?.[sr]?.[sc] ?? null;
-                      const symObj = sym ? getSymbol(sym) : null;
-                      const ink = readableInk(v ?? null);
-                      const fontSize = Math.max(6, Math.min(cellW, cellH) * 0.6);
                       return (
                         <div
                           key={i}
                           className="border border-primary/30"
-                          style={{
-                            background: v ?? "transparent",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            color: ink,
-                            fontSize: `${fontSize}px`,
-                            lineHeight: 1,
-                            overflow: "hidden",
-                          }}
-                        >
-                          {symObj?.glyph ?? ""}
-                        </div>
+                          style={{ background: v ?? "transparent", overflow: "hidden" }}
+                        />
                       );
                     },
                   )}
                 </div>
+                <canvas
+                  ref={pastePreviewSymbolCanvasRef}
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    width: (pasteRect.c1 - pasteRect.c0 + 1) * cellW,
+                    height: (pasteRect.r1 - pasteRect.r0 + 1) * cellH,
+                  }}
+                />
               </div>
             )}
 

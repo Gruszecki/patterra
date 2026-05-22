@@ -137,6 +137,27 @@ export function GradingSidebar({
         </div>
       </Section>
 
+      <Section title="Measure" defaultOpen>
+        <button
+          type="button"
+          onClick={onToggleRuler}
+          aria-pressed={rulerActive}
+          className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
+            rulerActive
+              ? "border-primary/70 bg-primary/10 text-foreground ring-1 ring-primary/40"
+              : "border-border/60 bg-card/60 text-card-foreground hover:bg-card"
+          }`}
+        >
+          <Ruler className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="flex-1">
+            <span className="block">Ruler</span>
+            <span className="block text-[10px] font-normal text-muted-foreground">
+              Drag on the chart to measure stitches and rows
+            </span>
+          </span>
+        </button>
+      </Section>
+
       <Section title="Assign region" defaultOpen>
         <p className="text-[11px] text-muted-foreground/80">
           {!isOriginalActive

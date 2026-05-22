@@ -505,7 +505,7 @@ export function PatternCanvas({
       : false;
   const cursorClass = pasteMode
     ? "cursor-copy"
-    : gradingMode && !isRegionTool(tool)
+    : gradingMode && !isRegionTool(tool) && tool !== "ruler"
       ? "cursor-default"
       : isRegionTool(tool)
         ? "cursor-crosshair"

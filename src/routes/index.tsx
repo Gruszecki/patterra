@@ -1262,7 +1262,7 @@ function Index() {
         !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if (isEditable) return;
       if (textObject) return; // editing a text overlay
-      if (workspace === "grading") return; // chart tools disabled in grading
+      if (workspace === "grading" && e.key.toLowerCase() !== "r") return; // only ruler allowed in grading
       const map: Record<string, Tool> = {
         b: "brush",
         e: "eraser",

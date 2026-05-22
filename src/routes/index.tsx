@@ -1458,6 +1458,8 @@ function Index() {
               onAddSize={handleAddGradingSize}
               onUpdateSize={handleUpdateGradingSize}
               onRemoveSize={handleRemoveGradingSize}
+              rulerActive={tool === "ruler"}
+              onToggleRuler={() => setTool(tool === "ruler" ? "select" : "ruler")}
             />
           ) : (
             <ToolsSidebar

@@ -246,6 +246,7 @@ export type Dict = {
     aria: string;
     chart: string;
     grading: string;
+    gradingComingSoon: string;
     advanced: string;
   };
   account: {

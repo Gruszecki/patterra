@@ -242,6 +242,96 @@ export type Dict = {
     importedReplaced: string;
     defaultImportedName: string;
   };
+  workspace: {
+    aria: string;
+    chart: string;
+    grading: string;
+    advanced: string;
+  };
+  account: {
+    freePlan: string;
+    premiumPlan: string;
+    manageSubscription: string;
+    upgradeToPremium: string;
+    deleteAccount: string;
+    deleteTitle: string;
+    deleteDesc: string;
+    deleting: string;
+  };
+  upgrade: {
+    title: string;
+    defaultReason: string;
+    bullets: string[];
+    monthly: string;
+    yearly: string;
+    perMonth: string;
+    perYear: string;
+    save18: string;
+    continueToPayment: string;
+  };
+  advanced: {
+    title: string;
+    subtitle: string;
+    exportOptions: string;
+    legendLabel: string;
+    bwLabel: string;
+    bwHint: string;
+    colorNames: string;
+    colorNamesHint: string;
+    noColors: string;
+    colorNamePlaceholder: string;
+    symbolDescriptions: string;
+    symbolDescHint: string;
+    noSymbols: string;
+    customLabel: string;
+    customSymbolName: string;
+    descPlaceholder: string;
+  };
+  grading: {
+    title: string;
+    subtitle: string;
+    baseSize: string;
+    stitchesWH: string;
+    physicalWH: string;
+    gauge: string;
+    per10cm: string;
+    stitchesLabel: string;
+    rowsLabel: string;
+    measure: string;
+    ruler: string;
+    rulerHint: string;
+    assignRegion: string;
+    selectOriginalHint: string;
+    defineAnchorHint: string;
+    defineRegionHint: (name: string) => string;
+    pickRegionHint: string;
+    regionsCount: (n: number) => string;
+    noRegions: string;
+    anchorLabel: string;
+    repeatLabel: string;
+    growthLabel: string;
+    anchorHint: string;
+    repeatHint: string;
+    growthHint: string;
+    removeRegion: string;
+    targetSizes: string;
+    tapToApply: string;
+    original: string;
+    addSize: string;
+    removeSize: string;
+    resultingChart: string;
+    workspaceNow: (cols: number, rows: number) => string;
+    exitGrading: string;
+  };
+  mobile: {
+    moreTools: string;
+    advancedExport: string;
+    locked: string;
+    readOnlyFreePlan: string;
+    freePlanSavedBanner: string;
+    upgradeReadOnly: string;
+    upgradeSaveLimit: string;
+  };
 };
 
 const en: Dict = {
@@ -474,6 +564,101 @@ const en: Dict = {
     importedReplaced: "Chart imported into the canvas",
     defaultImportedName: "Imported from Stitch Fiddle",
   },
+  workspace: {
+    aria: "Workspace",
+    chart: "Chart",
+    grading: "Grading",
+    advanced: "Advanced",
+  },
+  account: {
+    freePlan: "Free plan",
+    premiumPlan: "Premium plan",
+    manageSubscription: "Manage subscription",
+    upgradeToPremium: "Upgrade to Premium",
+    deleteAccount: "Delete account",
+    deleteTitle: "Delete your account?",
+    deleteDesc: "This permanently deletes your account, all your saved patterns, and cancels any active subscription. This action cannot be undone.",
+    deleting: "Deleting…",
+  },
+  upgrade: {
+    title: "Upgrade to Premium",
+    defaultReason: "Unlock unlimited saved patterns and more.",
+    bullets: [
+      "Unlimited saved patterns",
+      "All editing tools and exports",
+      "Pay with card, Google Pay or Apple Pay",
+      "Cancel anytime",
+    ],
+    monthly: "Monthly",
+    yearly: "Yearly",
+    perMonth: "per month",
+    perYear: "per year",
+    save18: "Save 18%",
+    continueToPayment: "Continue to payment",
+  },
+  advanced: {
+    title: "Advanced",
+    subtitle: "More controls for your pattern.",
+    exportOptions: "Export options",
+    legendLabel: "Symbols & colors legend",
+    bwLabel: "Replace colors with symbols (B&W printing)",
+    bwHint: "Each color gets a unique symbol; cells render without color fills.",
+    colorNames: "Color names",
+    colorNamesHint: "Used in the legend instead of the hex value.",
+    noColors: "No colors used in the pattern yet.",
+    colorNamePlaceholder: "Name (e.g. cream)",
+    symbolDescriptions: "Symbol descriptions",
+    symbolDescHint: "Appear next to each symbol in the legend.",
+    noSymbols: "No symbols used in the pattern yet.",
+    customLabel: "Custom",
+    customSymbolName: "Custom symbol",
+    descPlaceholder: "Description (e.g. knit through back loop)",
+  },
+  grading: {
+    title: "Grading",
+    subtitle: "A non-destructive workspace for sizing variations. Your original chart on the main tab is untouched.",
+    baseSize: "Base size",
+    stitchesWH: "Stitches (W × H)",
+    physicalWH: "Physical (W × H)",
+    gauge: "Gauge",
+    per10cm: "per 10 cm",
+    stitchesLabel: "Stitches",
+    rowsLabel: "Rows",
+    measure: "Measure",
+    ruler: "Ruler",
+    rulerHint: "Drag on the chart to measure stitches and rows",
+    assignRegion: "Assign region",
+    selectOriginalHint: "Select the Original size below to assign regions.",
+    defineAnchorHint: "Drag on the chart to define an anchor area. Anchor tool can be used multiple times to add several anchors.",
+    defineRegionHint: (name) => `Drag on the chart to define the ${name} area.`,
+    pickRegionHint: "Pick a region tool, then drag on the chart to define its area:",
+    regionsCount: (n) => `Regions (${n})`,
+    noRegions: "No regions yet.",
+    anchorLabel: "Anchor",
+    repeatLabel: "Repeat",
+    growthLabel: "Growth",
+    anchorHint: "Stays fixed when grading",
+    repeatHint: "Tiles horizontally to grow width",
+    growthHint: "Rows inserted to grow height",
+    removeRegion: "Remove region",
+    targetSizes: "Target sizes",
+    tapToApply: "Tap a size to apply it to the workspace.",
+    original: "Original",
+    addSize: "Add size",
+    removeSize: "Remove size",
+    resultingChart: "Resulting chart",
+    workspaceNow: (cols, rows) => `Workspace now: ${cols} × ${rows}. Regions are decorative for now; the resizer stretches the chart uniformly.`,
+    exitGrading: "Exit grading",
+  },
+  mobile: {
+    moreTools: "More tools",
+    advancedExport: "Advanced (Export options)",
+    locked: "Locked",
+    readOnlyFreePlan: "Read-only on Free plan",
+    freePlanSavedBanner: "Free plan: 3 saved patterns. Upgrade to Premium for unlimited saves.",
+    upgradeReadOnly: "This pattern is read-only on the Free plan. Upgrade to Premium to edit it.",
+    upgradeSaveLimit: "Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.",
+  },
 };
 
 const es: Dict = {
@@ -705,6 +890,101 @@ const es: Dict = {
     importedAsNew: (name) => `Se importó «${name}» a tus patrones`,
     importedReplaced: "Gráfico importado al lienzo",
     defaultImportedName: "Importado de Stitch Fiddle",
+  },
+  workspace: {
+    aria: "Espacio de trabajo",
+    chart: "Gráfico",
+    grading: "Escalado",
+    advanced: "Avanzado",
+  },
+  account: {
+    freePlan: "Plan gratuito",
+    premiumPlan: "Plan Premium",
+    manageSubscription: "Gestionar suscripción",
+    upgradeToPremium: "Pasar a Premium",
+    deleteAccount: "Eliminar cuenta",
+    deleteTitle: "¿Eliminar tu cuenta?",
+    deleteDesc: "Esto elimina permanentemente tu cuenta, todos tus patrones guardados y cancela cualquier suscripción activa. Esta acción no se puede deshacer.",
+    deleting: "Eliminando…",
+  },
+  upgrade: {
+    title: "Pasar a Premium",
+    defaultReason: "Desbloquea patrones guardados ilimitados y mucho más.",
+    bullets: [
+      "Patrones guardados ilimitados",
+      "Todas las herramientas de edición y exportación",
+      "Paga con tarjeta, Google Pay o Apple Pay",
+      "Cancela cuando quieras",
+    ],
+    monthly: "Mensual",
+    yearly: "Anual",
+    perMonth: "al mes",
+    perYear: "al año",
+    save18: "Ahorra 18%",
+    continueToPayment: "Continuar al pago",
+  },
+  advanced: {
+    title: "Avanzado",
+    subtitle: "Más controles para tu patrón.",
+    exportOptions: "Opciones de exportación",
+    legendLabel: "Leyenda de símbolos y colores",
+    bwLabel: "Reemplazar colores con símbolos (impresión B/N)",
+    bwHint: "Cada color recibe un símbolo único; las celdas se imprimen sin color de fondo.",
+    colorNames: "Nombres de colores",
+    colorNamesHint: "Se usan en la leyenda en lugar del valor hexadecimal.",
+    noColors: "Aún no se usan colores en el patrón.",
+    colorNamePlaceholder: "Nombre (p. ej. crema)",
+    symbolDescriptions: "Descripciones de símbolos",
+    symbolDescHint: "Aparecen junto a cada símbolo en la leyenda.",
+    noSymbols: "Aún no se usan símbolos en el patrón.",
+    customLabel: "Personalizado",
+    customSymbolName: "Símbolo personalizado",
+    descPlaceholder: "Descripción (p. ej. punto del derecho por detrás)",
+  },
+  grading: {
+    title: "Escalado",
+    subtitle: "Un espacio no destructivo para variaciones de talla. Tu gráfico original en la pestaña principal no se modifica.",
+    baseSize: "Talla base",
+    stitchesWH: "Puntos (An × Al)",
+    physicalWH: "Físico (An × Al)",
+    gauge: "Muestra",
+    per10cm: "por 10 cm",
+    stitchesLabel: "Puntos",
+    rowsLabel: "Vueltas",
+    measure: "Medir",
+    ruler: "Regla",
+    rulerHint: "Arrastra sobre el gráfico para medir puntos y vueltas",
+    assignRegion: "Asignar región",
+    selectOriginalHint: "Selecciona la talla Original abajo para asignar regiones.",
+    defineAnchorHint: "Arrastra sobre el gráfico para definir un área de anclaje. Puedes usar la herramienta de anclaje varias veces para añadir varios.",
+    defineRegionHint: (name) => `Arrastra sobre el gráfico para definir el área de ${name}.`,
+    pickRegionHint: "Elige una herramienta de región, luego arrastra sobre el gráfico para definir su área:",
+    regionsCount: (n) => `Regiones (${n})`,
+    noRegions: "Aún no hay regiones.",
+    anchorLabel: "Anclaje",
+    repeatLabel: "Repetición",
+    growthLabel: "Crecimiento",
+    anchorHint: "Permanece fijo al escalar",
+    repeatHint: "Se repite horizontalmente para ampliar el ancho",
+    growthHint: "Se insertan vueltas para ampliar el alto",
+    removeRegion: "Eliminar región",
+    targetSizes: "Tallas objetivo",
+    tapToApply: "Toca una talla para aplicarla al espacio de trabajo.",
+    original: "Original",
+    addSize: "Añadir talla",
+    removeSize: "Eliminar talla",
+    resultingChart: "Gráfico resultante",
+    workspaceNow: (cols, rows) => `Espacio actual: ${cols} × ${rows}. Las regiones son decorativas por ahora; el redimensionador estira el gráfico uniformemente.`,
+    exitGrading: "Salir del escalado",
+  },
+  mobile: {
+    moreTools: "Más herramientas",
+    advancedExport: "Avanzado (Opciones de exportación)",
+    locked: "Bloqueado",
+    readOnlyFreePlan: "Solo lectura en el plan gratuito",
+    freePlanSavedBanner: "Plan gratuito: 3 patrones guardados. Pasa a Premium para guardados ilimitados.",
+    upgradeReadOnly: "Este patrón es de solo lectura en el plan gratuito. Pasa a Premium para editarlo.",
+    upgradeSaveLimit: "El plan gratuito permite 3 patrones guardados. Pasa a Premium para guardados ilimitados.",
   },
 };
 
@@ -939,6 +1219,101 @@ const de: Dict = {
     importedReplaced: "Chart in die Leinwand importiert",
     defaultImportedName: "Aus Stitch Fiddle importiert",
   },
+  workspace: {
+    aria: "Arbeitsbereich",
+    chart: "Chart",
+    grading: "Gradierung",
+    advanced: "Erweitert",
+  },
+  account: {
+    freePlan: "Kostenloses Konto",
+    premiumPlan: "Premium-Konto",
+    manageSubscription: "Abo verwalten",
+    upgradeToPremium: "Auf Premium upgraden",
+    deleteAccount: "Konto löschen",
+    deleteTitle: "Konto löschen?",
+    deleteDesc: "Dies löscht dein Konto, alle gespeicherten Muster und kündigt jedes aktive Abo dauerhaft. Diese Aktion kann nicht rückgängig gemacht werden.",
+    deleting: "Wird gelöscht…",
+  },
+  upgrade: {
+    title: "Auf Premium upgraden",
+    defaultReason: "Schalte unbegrenzt viele gespeicherte Muster und mehr frei.",
+    bullets: [
+      "Unbegrenzt viele gespeicherte Muster",
+      "Alle Bearbeitungs- und Exportfunktionen",
+      "Zahlung mit Karte, Google Pay oder Apple Pay",
+      "Jederzeit kündbar",
+    ],
+    monthly: "Monatlich",
+    yearly: "Jährlich",
+    perMonth: "pro Monat",
+    perYear: "pro Jahr",
+    save18: "Spare 18 %",
+    continueToPayment: "Weiter zur Zahlung",
+  },
+  advanced: {
+    title: "Erweitert",
+    subtitle: "Mehr Einstellungen für dein Muster.",
+    exportOptions: "Export-Optionen",
+    legendLabel: "Legende für Symbole & Farben",
+    bwLabel: "Farben durch Symbole ersetzen (S/W-Druck)",
+    bwHint: "Jede Farbe erhält ein eigenes Symbol; Zellen werden ohne Farbfüllung gedruckt.",
+    colorNames: "Farbnamen",
+    colorNamesHint: "Werden in der Legende statt des Hex-Werts verwendet.",
+    noColors: "Im Muster werden noch keine Farben verwendet.",
+    colorNamePlaceholder: "Name (z. B. creme)",
+    symbolDescriptions: "Symbol-Beschreibungen",
+    symbolDescHint: "Erscheinen neben jedem Symbol in der Legende.",
+    noSymbols: "Im Muster werden noch keine Symbole verwendet.",
+    customLabel: "Eigene",
+    customSymbolName: "Eigenes Symbol",
+    descPlaceholder: "Beschreibung (z. B. rechts verschränkt)",
+  },
+  grading: {
+    title: "Gradierung",
+    subtitle: "Ein nicht-destruktiver Arbeitsbereich für Größenvarianten. Dein Original-Chart im Haupttab bleibt unverändert.",
+    baseSize: "Basisgröße",
+    stitchesWH: "Maschen (B × H)",
+    physicalWH: "Maße (B × H)",
+    gauge: "Maschenprobe",
+    per10cm: "pro 10 cm",
+    stitchesLabel: "Maschen",
+    rowsLabel: "Reihen",
+    measure: "Messen",
+    ruler: "Lineal",
+    rulerHint: "Im Chart ziehen, um Maschen und Reihen zu messen",
+    assignRegion: "Bereich zuweisen",
+    selectOriginalHint: "Wähle unten die Original-Größe, um Bereiche zuzuweisen.",
+    defineAnchorHint: "Im Chart ziehen, um einen Anker-Bereich zu definieren. Das Anker-Werkzeug kann mehrfach verwendet werden.",
+    defineRegionHint: (name) => `Im Chart ziehen, um den ${name}-Bereich zu definieren.`,
+    pickRegionHint: "Wähle ein Bereichs-Werkzeug und ziehe dann im Chart, um den Bereich zu definieren:",
+    regionsCount: (n) => `Bereiche (${n})`,
+    noRegions: "Noch keine Bereiche.",
+    anchorLabel: "Anker",
+    repeatLabel: "Wiederholung",
+    growthLabel: "Wachstum",
+    anchorHint: "Bleibt beim Gradieren fixiert",
+    repeatHint: "Wird horizontal gekachelt, um die Breite zu vergrößern",
+    growthHint: "Reihen werden eingefügt, um die Höhe zu vergrößern",
+    removeRegion: "Bereich entfernen",
+    targetSizes: "Zielgrößen",
+    tapToApply: "Tippe auf eine Größe, um sie anzuwenden.",
+    original: "Original",
+    addSize: "Größe hinzufügen",
+    removeSize: "Größe entfernen",
+    resultingChart: "Resultierendes Chart",
+    workspaceNow: (cols, rows) => `Arbeitsbereich aktuell: ${cols} × ${rows}. Bereiche sind aktuell dekorativ; die Größenanpassung streckt das Chart gleichmäßig.`,
+    exitGrading: "Gradierung verlassen",
+  },
+  mobile: {
+    moreTools: "Weitere Werkzeuge",
+    advancedExport: "Erweitert (Export-Optionen)",
+    locked: "Gesperrt",
+    readOnlyFreePlan: "Im kostenlosen Plan nur lesbar",
+    freePlanSavedBanner: "Kostenloser Plan: 3 gespeicherte Muster. Upgrade auf Premium für unbegrenzte Speicherplätze.",
+    upgradeReadOnly: "Dieses Muster ist im kostenlosen Plan nur lesbar. Upgrade auf Premium, um es zu bearbeiten.",
+    upgradeSaveLimit: "Der kostenlose Plan erlaubt 3 gespeicherte Muster. Upgrade auf Premium für unbegrenzte Speicherplätze.",
+  },
 };
 
 const pl: Dict = {
@@ -1170,6 +1545,101 @@ const pl: Dict = {
     importedAsNew: (name) => `Zaimportowano „${name}" do twoich wzorów`,
     importedReplaced: "Wzór zaimportowany do płótna",
     defaultImportedName: "Zaimportowano ze Stitch Fiddle",
+  },
+  workspace: {
+    aria: "Obszar roboczy",
+    chart: "Wzór",
+    grading: "Gradacja",
+    advanced: "Zaawansowane",
+  },
+  account: {
+    freePlan: "Plan darmowy",
+    premiumPlan: "Plan Premium",
+    manageSubscription: "Zarządzaj subskrypcją",
+    upgradeToPremium: "Przejdź na Premium",
+    deleteAccount: "Usuń konto",
+    deleteTitle: "Usunąć Twoje konto?",
+    deleteDesc: "Spowoduje to trwałe usunięcie Twojego konta, wszystkich zapisanych wzorów oraz anulowanie aktywnych subskrypcji. Tej operacji nie można cofnąć.",
+    deleting: "Usuwanie…",
+  },
+  upgrade: {
+    title: "Przejdź na Premium",
+    defaultReason: "Odblokuj nieograniczoną liczbę zapisanych wzorów i więcej.",
+    bullets: [
+      "Nieograniczona liczba zapisanych wzorów",
+      "Wszystkie narzędzia edycji i eksportu",
+      "Płatność kartą, Google Pay lub Apple Pay",
+      "Anuluj w dowolnym momencie",
+    ],
+    monthly: "Miesięcznie",
+    yearly: "Rocznie",
+    perMonth: "miesięcznie",
+    perYear: "rocznie",
+    save18: "Oszczędź 18%",
+    continueToPayment: "Przejdź do płatności",
+  },
+  advanced: {
+    title: "Zaawansowane",
+    subtitle: "Więcej ustawień dla Twojego wzoru.",
+    exportOptions: "Opcje eksportu",
+    legendLabel: "Legenda symboli i kolorów",
+    bwLabel: "Zastąp kolory symbolami (druk czarno-biały)",
+    bwHint: "Każdy kolor otrzymuje unikalny symbol; komórki są drukowane bez wypełnienia kolorem.",
+    colorNames: "Nazwy kolorów",
+    colorNamesHint: "Używane w legendzie zamiast wartości hex.",
+    noColors: "We wzorze nie użyto jeszcze żadnych kolorów.",
+    colorNamePlaceholder: "Nazwa (np. kremowy)",
+    symbolDescriptions: "Opisy symboli",
+    symbolDescHint: "Pojawiają się obok każdego symbolu w legendzie.",
+    noSymbols: "We wzorze nie użyto jeszcze żadnych symboli.",
+    customLabel: "Własny",
+    customSymbolName: "Własny symbol",
+    descPlaceholder: "Opis (np. oczko prawe przez tylną nitkę)",
+  },
+  grading: {
+    title: "Gradacja",
+    subtitle: "Nieinwazyjny obszar do tworzenia wariantów rozmiarowych. Twój oryginalny wzór w głównej zakładce pozostaje nietknięty.",
+    baseSize: "Rozmiar bazowy",
+    stitchesWH: "Oczka (Szer × Wys)",
+    physicalWH: "Wymiary (Szer × Wys)",
+    gauge: "Próbka",
+    per10cm: "na 10 cm",
+    stitchesLabel: "Oczka",
+    rowsLabel: "Rzędy",
+    measure: "Pomiar",
+    ruler: "Linijka",
+    rulerHint: "Przeciągnij na wzorze, aby zmierzyć oczka i rzędy",
+    assignRegion: "Przypisz obszar",
+    selectOriginalHint: "Wybierz poniżej rozmiar Oryginalny, aby przypisywać obszary.",
+    defineAnchorHint: "Przeciągnij na wzorze, aby zdefiniować obszar zakotwiczenia. Narzędzia zakotwiczenia można użyć wielokrotnie, aby dodać kilka kotwic.",
+    defineRegionHint: (name) => `Przeciągnij na wzorze, aby zdefiniować obszar „${name}".`,
+    pickRegionHint: "Wybierz narzędzie obszaru, a następnie przeciągnij na wzorze, aby określić jego zasięg:",
+    regionsCount: (n) => `Obszary (${n})`,
+    noRegions: "Brak obszarów.",
+    anchorLabel: "Zakotwiczenie",
+    repeatLabel: "Powtórzenie",
+    growthLabel: "Wzrost",
+    anchorHint: "Pozostaje nieruchome podczas gradacji",
+    repeatHint: "Powtarza się poziomo, aby zwiększyć szerokość",
+    growthHint: "Wstawia rzędy, aby zwiększyć wysokość",
+    removeRegion: "Usuń obszar",
+    targetSizes: "Rozmiary docelowe",
+    tapToApply: "Dotknij rozmiar, aby zastosować go w obszarze roboczym.",
+    original: "Oryginał",
+    addSize: "Dodaj rozmiar",
+    removeSize: "Usuń rozmiar",
+    resultingChart: "Wzór wynikowy",
+    workspaceNow: (cols, rows) => `Obszar roboczy: ${cols} × ${rows}. Obszary są na razie wyłącznie poglądowe; zmiana rozmiaru rozciąga wzór równomiernie.`,
+    exitGrading: "Wyjdź z gradacji",
+  },
+  mobile: {
+    moreTools: "Więcej narzędzi",
+    advancedExport: "Zaawansowane (Opcje eksportu)",
+    locked: "Zablokowany",
+    readOnlyFreePlan: "Tylko do odczytu w planie darmowym",
+    freePlanSavedBanner: "Plan darmowy: 3 zapisane wzory. Przejdź na Premium, aby zapisywać bez limitu.",
+    upgradeReadOnly: "Ten wzór jest tylko do odczytu w planie darmowym. Przejdź na Premium, aby go edytować.",
+    upgradeSaveLimit: "Plan darmowy pozwala zapisać 3 wzory. Przejdź na Premium, aby zapisywać bez limitu.",
   },
 };
 

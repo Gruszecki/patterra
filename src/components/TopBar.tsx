@@ -286,17 +286,17 @@ export function TopBar({
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="flex items-center gap-2 text-xs">
                 <Sparkles className={`h-3.5 w-3.5 ${isPremium ? "text-primary" : "text-muted-foreground"}`} />
-                {isPremium ? "Premium plan" : "Free plan"}
+                {isPremium ? t.account.premiumPlan : t.account.freePlan}
               </DropdownMenuLabel>
               {isPremium ? (
                 <DropdownMenuItem onClick={() => onManageSubscription?.()} className={hl}>
                   <CreditCard className="mr-2 h-4 w-4" />
-                  Manage subscription
+                  {t.account.manageSubscription}
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem onClick={() => onUpgrade?.()} className={hl}>
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Upgrade to Premium
+                  {t.account.upgradeToPremium}
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
@@ -313,7 +313,7 @@ export function TopBar({
                   className="text-destructive focus:bg-destructive/10 focus:text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
-                  Delete account
+                  {t.account.deleteAccount}
                 </DropdownMenuItem>
               ) : null}
             </DropdownMenuContent>
@@ -333,14 +333,13 @@ export function TopBar({
       <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+            <AlertDialogTitle>{t.account.deleteTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently deletes your account, all your saved patterns, and cancels any
-              active subscription. This action cannot be undone.
+              {t.account.deleteDesc}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{t.patterns.cancel}</AlertDialogCancel>
             <AlertDialogAction
               disabled={deleting}
               onClick={async (e) => {
@@ -356,7 +355,7 @@ export function TopBar({
               }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleting ? "Deleting…" : "Delete account"}
+              {deleting ? t.account.deleting : t.account.deleteAccount}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

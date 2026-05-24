@@ -103,10 +103,10 @@ export function AdvancedSettingsSidebar({
       <div>
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
           <Settings2 className="h-4 w-4" />
-          Advanced
+          {t.advanced.title}
         </h2>
         <p className="mt-1 text-xs text-muted-foreground/80">
-          More controls for your pattern.
+          {t.advanced.subtitle}
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export function AdvancedSettingsSidebar({
           <CollapsibleTrigger className="group flex w-full items-center justify-between gap-2 text-left">
             <div className="flex items-center gap-2 text-sm font-medium text-foreground">
               <FileDown className="h-4 w-4 text-primary" />
-              Export options
+              {t.advanced.exportOptions}
             </div>
             <ChevronDown
               className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
@@ -137,13 +137,13 @@ export function AdvancedSettingsSidebar({
                 onChange={(v) => setOpt("includeStitchCountsPage", v)}
               />
               <ToggleRow
-                label="Symbols & colors legend"
+                label={t.advanced.legendLabel}
                 checked={exportSettings.includeLegend}
                 onChange={(v) => setOpt("includeLegend", v)}
               />
               <ToggleRow
-                label="Replace colors with symbols (B&W printing)"
-                hint="Each color gets a unique symbol; cells render without color fills."
+                label={t.advanced.bwLabel}
+                hint={t.advanced.bwHint}
                 checked={exportSettings.bwPrint}
                 onChange={(v) =>
                   onExportSettingsChange({
@@ -157,13 +157,13 @@ export function AdvancedSettingsSidebar({
             </div>
 
             <div className="mt-4 border-t border-border/50 pt-3">
-              <div className="text-xs font-medium text-foreground">Color names</div>
+              <div className="text-xs font-medium text-foreground">{t.advanced.colorNames}</div>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Used in the legend instead of the hex value.
+                {t.advanced.colorNamesHint}
               </p>
               {usedColors.length === 0 ? (
                 <p className="mt-3 rounded-lg border border-dashed border-border/50 bg-background/40 p-2 text-[11px] text-muted-foreground">
-                  No colors used in the pattern yet.
+                  {t.advanced.noColors}
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
@@ -180,7 +180,7 @@ export function AdvancedSettingsSidebar({
                       <Input
                         value={colorNames[hex] ?? ""}
                         onChange={(e) => setColorName(hex, e.target.value)}
-                        placeholder="Name (e.g. cream)"
+                        placeholder={t.advanced.colorNamePlaceholder}
                         className="h-7 text-xs"
                         disabled={!exportSettings.includeLegend && !exportSettings.bwPrint}
                       />
@@ -191,23 +191,23 @@ export function AdvancedSettingsSidebar({
             </div>
 
             <div className="mt-4 border-t border-border/50 pt-3">
-              <div className="text-xs font-medium text-foreground">Symbol descriptions</div>
+              <div className="text-xs font-medium text-foreground">{t.advanced.symbolDescriptions}</div>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Appear next to each symbol in the legend.
+                {t.advanced.symbolDescHint}
               </p>
               {usedIds.length === 0 ? (
                 <p className="mt-3 rounded-lg border border-dashed border-border/50 bg-background/40 p-2 text-[11px] text-muted-foreground">
-                  No symbols used in the pattern yet.
+                  {t.advanced.noSymbols}
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
                   {usedIds.map((id) => {
                     const sym = getSymbol(id);
                     const label = isCustomSymbol(id)
-                      ? customSymbolText(id) || "Custom"
+                      ? customSymbolText(id) || t.advanced.customLabel
                       : sym?.label ?? id;
                     const name = isCustomSymbol(id)
-                      ? "Custom symbol"
+                      ? t.advanced.customSymbolName
                       : sym?.name ?? "";
                     return (
                       <li key={id} className="rounded-lg border border-border/50 bg-background/50 p-2">
@@ -218,7 +218,7 @@ export function AdvancedSettingsSidebar({
                         <Input
                           value={symbolDescriptions[id] ?? ""}
                           onChange={(e) => setDesc(id, e.target.value)}
-                          placeholder="Description (e.g. knit through back loop)"
+                          placeholder={t.advanced.descPlaceholder}
                           className="mt-1.5 h-7 text-xs"
                           disabled={!exportSettings.includeLegend}
                         />
@@ -228,6 +228,7 @@ export function AdvancedSettingsSidebar({
                 </ul>
               )}
             </div>
+
           </CollapsibleContent>
         </Collapsible>
       </section>

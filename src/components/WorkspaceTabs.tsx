@@ -1,4 +1,5 @@
 import { PenTool, Shirt, Settings2 } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export type WorkspaceTab = "main" | "grading";
 
@@ -10,10 +11,11 @@ interface Props {
 }
 
 export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvanced }: Props) {
+  const { t } = useI18n();
   return (
     <div
       role="tablist"
-      aria-label="Workspace"
+      aria-label={t.workspace.aria}
       className="flex items-center gap-1 border-b border-border/60 bg-sidebar/40 px-4 py-1.5 backdrop-blur-sm"
     >
       <button
@@ -28,7 +30,7 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
         }`}
       >
         <PenTool className="h-3.5 w-3.5" />
-        Chart
+        {t.workspace.chart}
       </button>
       <button
         role="tab"
@@ -42,7 +44,7 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
         }`}
       >
         <Shirt className="h-3.5 w-3.5" />
-        Grading
+        {t.workspace.grading}
       </button>
       <button
         type="button"
@@ -55,7 +57,7 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
         }`}
       >
         <Settings2 className="h-3.5 w-3.5" />
-        Advanced
+        {t.workspace.advanced}
       </button>
     </div>
   );

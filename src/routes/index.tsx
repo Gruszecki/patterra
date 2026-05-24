@@ -72,20 +72,25 @@ import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => {
-    const title = "Patterra — Free Online Knitting Chart Maker";
+    const title = "Patterra — Free Knitting Chart Maker (Colorwork, Fair Isle, Lace)";
     const description =
-      "Free knitting chart maker for colorwork, fair isle, and intarsia. Design knitting charts online with custom symbols, yarn colors, and export to PDF.";
+      "Free online knitting chart maker for colorwork, fair isle, intarsia, and lace. Design knitting charts with custom symbols and yarn colors, import from images, and export to PDF — no download required.";
     const url = "https://patterra.app/";
+    const image =
+      "https://storage.googleapis.com/gpt-engineer-file-uploads/MMthtxbYcuTCVey4SzebltIYUGg1/social-images/social-1777204104634-ChatGPT_Image_26_kwi_2026,_13_19_18.webp";
     return {
       meta: [
         { title },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        { property: "og:type", content: "website" },
         { property: "og:url", content: url },
+        { property: "og:image", content: image },
+        { property: "og:image:alt", content: "Patterra knitting chart maker preview" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
+        { name: "twitter:image", content: image },
+        { name: "keywords", content: "knitting chart maker, knitting pattern maker, knitting chart generator, free knitting chart maker, colorwork chart, fair isle chart, intarsia chart, lace chart, knitting chart from image" },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -99,12 +104,65 @@ export const Route = createFileRoute("/")({
             operatingSystem: "Web",
             url,
             description,
+            inLanguage: ["en", "pl", "es", "de"],
+            featureList: [
+              "Free knitting chart maker",
+              "Colorwork, fair isle, intarsia, and lace charts",
+              "Custom stitch symbols and yarn palette",
+              "Import knitting chart from image",
+              "True-gauge preview",
+              "Export pattern to PDF",
+              "Grading and resizing tools",
+            ],
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+            creator: { "@type": "Organization", name: "Patterra" },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: "Is Patterra free?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Yes. Patterra is a free online knitting chart maker. You can design colorwork, fair isle, intarsia, and lace charts in your browser without paying or installing anything.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Can I create a knitting chart from an image?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Yes. You can import a picture and Patterra converts it into a knitting chart that you can edit cell-by-cell with your own yarn palette.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Does Patterra support colorwork and fair isle?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Yes. Patterra is built for colorwork, fair isle, intarsia, and stranded knitting, with a true-gauge preview so your chart matches the finished fabric.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Can I export my knitting chart as a PDF?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Yes. Finished charts can be exported as print-ready PDFs with symbols, colors, and a legend.",
+                },
+              },
+            ],
           }),
         },
       ],
     };
   },
+
 });
 
 const DEFAULT_CONFIG: CanvasConfig = {
@@ -1300,20 +1358,33 @@ function Index() {
   return (
     <div className="relative flex h-screen flex-col">
       <section className="sr-only" aria-label="About Patterra">
-        <h1>Knitting Chart Maker</h1>
+        <h1>Free Knitting Chart Maker</h1>
         <p>
           Patterra is a free online knitting chart maker for designing colorwork,
-          fair isle, intarsia, and stranded knitting patterns. Create custom
-          knitting charts with yarn colors and stitch symbols, preview your
-          design on a true-gauge grid, and export print-ready PDFs.
+          fair isle, intarsia, lace, and stranded knitting patterns. Create
+          custom knitting charts with your own yarn palette and stitch symbols,
+          import a chart from an image, preview your design on a true-gauge
+          grid, and export print-ready PDFs — all in your browser, with no
+          download required.
         </p>
         <h2>Design knitting charts online</h2>
         <p>
-          Build charts of any size, paint with your own yarn palette, drop in
-          stitch symbols, and share or print your finished pattern — all in your
-          browser, with no download required.
+          Build knitting charts of any size, paint with custom yarn colors, drop
+          in stitch symbols, grade patterns across sizes, and share or print the
+          finished chart. Patterra works on desktop and mobile and supports
+          English, Polish, Spanish, and German.
         </p>
+        <h2>Frequently asked questions</h2>
+        <h3>Is Patterra free?</h3>
+        <p>Yes. Patterra is a free knitting chart maker you can use in your browser.</p>
+        <h3>Can I make a knitting chart from a picture?</h3>
+        <p>Yes. Import an image and Patterra converts it into an editable knitting chart.</p>
+        <h3>Does Patterra support colorwork and fair isle?</h3>
+        <p>Yes. Patterra is built for colorwork, fair isle, intarsia, and lace charts.</p>
+        <h3>Can I export my knitting chart as a PDF?</h3>
+        <p>Yes. Finished charts export as print-ready PDFs with symbols, colors, and a legend.</p>
       </section>
+
       <PaymentTestModeBanner />
       <div className="contents md:hidden">
         <MobileTopBar

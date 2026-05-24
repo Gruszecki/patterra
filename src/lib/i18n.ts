@@ -246,6 +246,7 @@ export type Dict = {
     aria: string;
     chart: string;
     grading: string;
+    gradingComingSoon: string;
     advanced: string;
   };
   account: {
@@ -567,7 +568,8 @@ const en: Dict = {
   workspace: {
     aria: "Workspace",
     chart: "Chart",
-    grading: "Grading",
+    grading: "Sizing",
+    gradingComingSoon: "Sizing — coming soon",
     advanced: "Advanced",
   },
   account: {
@@ -894,7 +896,8 @@ const es: Dict = {
   workspace: {
     aria: "Espacio de trabajo",
     chart: "Gráfico",
-    grading: "Escalado",
+    grading: "Tallaje",
+    gradingComingSoon: "Tallaje — próximamente",
     advanced: "Avanzado",
   },
   account: {
@@ -1222,7 +1225,8 @@ const de: Dict = {
   workspace: {
     aria: "Arbeitsbereich",
     chart: "Chart",
-    grading: "Gradierung",
+    grading: "Größen",
+    gradingComingSoon: "Größen — bald verfügbar",
     advanced: "Erweitert",
   },
   account: {
@@ -1549,7 +1553,8 @@ const pl: Dict = {
   workspace: {
     aria: "Obszar roboczy",
     chart: "Wzór",
-    grading: "Gradacja",
+    grading: "Rozmiarowanie",
+    gradingComingSoon: "Rozmiarowanie — już wkrótce",
     advanced: "Zaawansowane",
   },
   account: {

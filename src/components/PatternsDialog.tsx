@@ -130,7 +130,7 @@ export function PatternsDialog({
       if (currentId) {
         const target = patterns.find((p) => p.id === currentId);
         if (target && target.isEditable === false) {
-          onUpgrade?.("This pattern is read-only on the Free plan. Upgrade to Premium to edit it.");
+          onUpgrade?.(t.mobile.upgradeReadOnly);
           return;
         }
       } else {

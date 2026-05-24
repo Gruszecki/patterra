@@ -136,7 +136,7 @@ export function MobileBottomTools(props: Props) {
           <SheetTrigger asChild>
             <button
               type="button"
-              aria-label="More tools"
+              aria-label={t.mobile.moreTools}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-card/60 text-muted-foreground"
             >
               <Settings2 className="h-4 w-4" />
@@ -144,7 +144,7 @@ export function MobileBottomTools(props: Props) {
           </SheetTrigger>
           <SheetContent side="bottom" className="h-[88vh] overflow-y-auto cozy-scrollbar p-0">
             <SheetHeader className="border-b border-border/60 p-4">
-              <SheetTitle className="font-display text-base">More tools</SheetTitle>
+              <SheetTitle className="font-display text-base">{t.mobile.moreTools}</SheetTitle>
             </SheetHeader>
             <div className="flex flex-col gap-5 p-4">
               <CanvasConfigPanel config={config} onChange={onConfigChange} />

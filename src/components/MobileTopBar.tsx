@@ -195,7 +195,7 @@ export function MobileTopBar(props: Props) {
             </SheetHeader>
 
             <div className="flex flex-col p-2">
-              <MenuSection label="Pattern">
+              <MenuSection label={t.topbar.pattern}>
                 <MenuItem icon={FilePlus} label={t.topbar.newPattern} onClick={run(onNewPattern)} />
                 <MenuItem icon={Save} label={t.topbar.savePattern} onClick={run(onSave)} />
                 <MenuItem icon={Save} label={t.topbar.saveAs} onClick={run(onSaveAs)} />
@@ -204,7 +204,7 @@ export function MobileTopBar(props: Props) {
                 <MenuItem icon={Download} label={t.export.button} onClick={run(onExport)} />
               </MenuSection>
 
-              <MenuSection label="Edit">
+              <MenuSection label={t.tools.title}>
                 <MenuItem
                   icon={pasteActive ? X : Clipboard}
                   label={pasteActive ? t.topbar.cancelPaste : t.tools.paste}
@@ -213,15 +213,15 @@ export function MobileTopBar(props: Props) {
                 />
               </MenuSection>
 
-              <MenuSection label="Workspace">
+              <MenuSection label={t.workspace.aria}>
                 <MenuItem
                   icon={Settings2}
-                  label="Advanced (Export options)"
+                  label={t.mobile.advancedExport}
                   onClick={run(onOpenAdvanced)}
                 />
               </MenuSection>
 
-              <MenuSection label="Settings">
+              <MenuSection label={t.topbar.settings}>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-foreground hover:bg-muted">
@@ -254,25 +254,25 @@ export function MobileTopBar(props: Props) {
                 />
               </MenuSection>
 
-              <MenuSection label="Account">
+              <MenuSection label={t.auth.account}>
                 {user ? (
                   <>
                     <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
                       <Sparkles
                         className={`h-3.5 w-3.5 ${isPremium ? "text-primary" : "text-muted-foreground"}`}
                       />
-                      {isPremium ? "Premium plan" : "Free plan"}
+                      {isPremium ? t.account.premiumPlan : t.account.freePlan}
                     </div>
                     {isPremium ? (
                       <MenuItem
                         icon={CreditCard}
-                        label="Manage subscription"
+                        label={t.account.manageSubscription}
                         onClick={run(() => onManageSubscription?.())}
                       />
                     ) : (
                       <MenuItem
                         icon={Sparkles}
-                        label="Upgrade to Premium"
+                        label={t.account.upgradeToPremium}
                         onClick={run(() => onUpgrade?.())}
                       />
                     )}
@@ -280,7 +280,7 @@ export function MobileTopBar(props: Props) {
                     {onDeleteAccount ? (
                       <MenuItem
                         icon={Trash2}
-                        label="Delete account"
+                        label={t.account.deleteAccount}
                         destructive
                         onClick={() => {
                           close();

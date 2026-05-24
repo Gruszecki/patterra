@@ -896,7 +896,8 @@ const es: Dict = {
   workspace: {
     aria: "Espacio de trabajo",
     chart: "Gráfico",
-    grading: "Escalado",
+    grading: "Tallaje",
+    gradingComingSoon: "Tallaje — próximamente",
     advanced: "Avanzado",
   },
   account: {

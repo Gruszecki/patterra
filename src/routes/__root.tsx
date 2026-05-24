@@ -32,23 +32,29 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "google-site-verification", content: "U6SVaOCJD3oCwZZjCmK_KMy0Ws8gYZvIKYUFcZCbDGc" },
-      { title: "Patterra — Knitting Chart Maker" },
-      { name: "description", content: "Design and organize your knitting patterns with ease." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Patterra — Knitting Chart Maker" },
-      { property: "og:description", content: "Design and organize your knitting patterns with ease." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:site_name", content: "Patterra" },
+      { property: "og:locale", content: "en_US" },
+      { property: "og:locale:alternate", content: "pl_PL" },
+      { property: "og:locale:alternate", content: "de_DE" },
+      { property: "og:locale:alternate", content: "es_ES" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Patterra — Knitting Chart Maker" },
-      { name: "twitter:description", content: "Design and organize your knitting patterns with ease." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/MMthtxbYcuTCVey4SzebltIYUGg1/social-images/social-1777204104634-ChatGPT_Image_26_kwi_2026,_13_19_18.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/MMthtxbYcuTCVey4SzebltIYUGg1/social-images/social-1777204104634-ChatGPT_Image_26_kwi_2026,_13_19_18.webp" },
     ],
     links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+    ],
+    scripts: [
       {
-        rel: "stylesheet",
-        href: appCss,
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Patterra",
+          url: "https://patterra.app",
+          logo: "https://patterra.app/favicon.ico",
+        }),
       },
     ],
   }),
@@ -56,6 +62,7 @@ export const Route = createRootRoute({
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
 });
+
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (

@@ -67,6 +67,17 @@ export function GradingSidebar({
   rulerActive = false,
   onToggleRuler,
 }: Props) {
+  const { t } = useI18n();
+  const REGION_LABEL: Record<GradingRegionType, string> = {
+    anchor: t.grading.anchorLabel,
+    repeat: t.grading.repeatLabel,
+    growth: t.grading.growthLabel,
+  };
+  const REGION_HINT: Record<GradingRegionType, string> = {
+    anchor: t.grading.anchorHint,
+    repeat: t.grading.repeatHint,
+    growth: t.grading.growthHint,
+  };
   const baseWidthCm = (baseConfig.cols * 10) / baseConfig.stitchGauge;
   const baseHeightCm = (baseConfig.rows * 10) / baseConfig.rowGauge;
   const isOriginalActive = activeSizeId === ORIGINAL_SIZE_ID;
@@ -77,21 +88,20 @@ export function GradingSidebar({
       <div className="flex items-center gap-2">
         <Shirt className="h-4 w-4 text-primary" />
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Grading
+          {t.grading.title}
         </h2>
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground/80">
-        A non-destructive workspace for sizing variations. Your original chart
-        on the main tab is untouched.
+        {t.grading.subtitle}
       </p>
 
-      <Section title="Base size" defaultOpen>
+      <Section title={t.grading.baseSize} defaultOpen>
         <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs">
-          <dt className="text-muted-foreground">Stitches (W × H)</dt>
+          <dt className="text-muted-foreground">{t.grading.stitchesWH}</dt>
           <dd className="text-right font-medium tabular-nums">
             {baseConfig.cols} × {baseConfig.rows}
           </dd>
-          <dt className="text-muted-foreground">Physical (W × H)</dt>
+          <dt className="text-muted-foreground">{t.grading.physicalWH}</dt>
           <dd className="text-right font-medium tabular-nums">
             {baseWidthCm.toFixed(1)} × {baseHeightCm.toFixed(1)} cm
           </dd>
@@ -99,12 +109,12 @@ export function GradingSidebar({
 
         <div className="mt-3 border-t border-border/60 pt-3">
           <div className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            <span>Gauge</span>
-            <span>per 10 cm</span>
+            <span>{t.grading.gauge}</span>
+            <span>{t.grading.per10cm}</span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] text-muted-foreground">Stitches</span>
+              <span className="text-[10px] text-muted-foreground">{t.grading.stitchesLabel}</span>
               <input
                 type="number"
                 min={1}
@@ -117,7 +127,7 @@ export function GradingSidebar({
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] text-muted-foreground">Rows</span>
+              <span className="text-[10px] text-muted-foreground">{t.grading.rowsLabel}</span>
               <input
                 type="number"
                 min={1}
@@ -133,7 +143,7 @@ export function GradingSidebar({
         </div>
       </Section>
 
-      <Section title="Measure" defaultOpen>
+      <Section title={t.grading.measure} defaultOpen>
         <button
           type="button"
           onClick={onToggleRuler}
@@ -146,23 +156,23 @@ export function GradingSidebar({
         >
           <Ruler className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="flex-1">
-            <span className="block">Ruler</span>
+            <span className="block">{t.grading.ruler}</span>
             <span className="block text-[10px] font-normal text-muted-foreground">
-              Drag on the chart to measure stitches and rows
+              {t.grading.rulerHint}
             </span>
           </span>
         </button>
       </Section>
 
-      <Section title="Assign region" defaultOpen>
+      <Section title={t.grading.assignRegion} defaultOpen>
         <p className="text-[11px] text-muted-foreground/80">
           {!isOriginalActive
-            ? "Select the Original size below to assign regions."
+            ? t.grading.selectOriginalHint
             : activeRegionTool
-            ? `Drag on the chart to define ${
-                activeRegionTool === "anchor" ? "an anchor" : `the ${REGION_TYPE_LABEL[activeRegionTool].toLowerCase()}`
-              } area. Anchor tool can be used multiple times to add several anchors.`
-            : "Pick a region tool, then drag on the chart to define its area:"}
+            ? activeRegionTool === "anchor"
+              ? t.grading.defineAnchorHint
+              : t.grading.defineRegionHint(REGION_LABEL[activeRegionTool].toLowerCase())
+            : t.grading.pickRegionHint}
         </p>
         <div className="mt-3 flex flex-col gap-1.5">
           {REGION_TYPES.map((type) => {
@@ -186,7 +196,7 @@ export function GradingSidebar({
                   aria-hidden="true"
                 />
                 <span className="flex-1">
-                  <span className="block">{REGION_TYPE_LABEL[type]}</span>
+                  <span className="block">{REGION_LABEL[type]}</span>
                   <span className="block text-[10px] font-normal text-muted-foreground">
                     {REGION_HINT[type]}
                   </span>
@@ -197,9 +207,9 @@ export function GradingSidebar({
         </div>
       </Section>
 
-      <Section title={`Regions (${regions.length})`} defaultOpen>
+      <Section title={t.grading.regionsCount(regions.length)} defaultOpen>
         {regions.length === 0 ? (
-          <p className="text-[11px] text-muted-foreground/70">No regions yet.</p>
+          <p className="text-[11px] text-muted-foreground/70">{t.grading.noRegions}</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {regions.map((rg) => {
@@ -219,7 +229,7 @@ export function GradingSidebar({
                     aria-hidden="true"
                   />
                   <span className="flex-1 truncate">
-                    <span className="font-medium">{REGION_TYPE_LABEL[rg.type]}</span>{" "}
+                    <span className="font-medium">{REGION_LABEL[rg.type]}</span>{" "}
                     <span className="text-muted-foreground tabular-nums">
                       {rg.width}×{rg.height}
                     </span>
@@ -231,7 +241,7 @@ export function GradingSidebar({
                   </span>
                   <button
                     type="button"
-                    aria-label="Remove region"
+                    aria-label={t.grading.removeRegion}
                     onClick={(e) => {
                       e.stopPropagation();
                       onRemoveRegion(rg.id);
@@ -247,10 +257,12 @@ export function GradingSidebar({
         )}
       </Section>
 
-      <Section title="Target sizes" defaultOpen rightHint="cm">
+      <Section title={t.grading.targetSizes} defaultOpen rightHint="cm">
         <p className="text-[10px] text-muted-foreground">
-          Tap a size to apply it to the workspace.
+          {t.grading.tapToApply}
         </p>
+
+
 
 
         {(() => {

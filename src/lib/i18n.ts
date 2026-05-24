@@ -242,6 +242,96 @@ export type Dict = {
     importedReplaced: string;
     defaultImportedName: string;
   };
+  workspace: {
+    aria: string;
+    chart: string;
+    grading: string;
+    advanced: string;
+  };
+  account: {
+    freePlan: string;
+    premiumPlan: string;
+    manageSubscription: string;
+    upgradeToPremium: string;
+    deleteAccount: string;
+    deleteTitle: string;
+    deleteDesc: string;
+    deleting: string;
+  };
+  upgrade: {
+    title: string;
+    defaultReason: string;
+    bullets: string[];
+    monthly: string;
+    yearly: string;
+    perMonth: string;
+    perYear: string;
+    save18: string;
+    continueToPayment: string;
+  };
+  advanced: {
+    title: string;
+    subtitle: string;
+    exportOptions: string;
+    legendLabel: string;
+    bwLabel: string;
+    bwHint: string;
+    colorNames: string;
+    colorNamesHint: string;
+    noColors: string;
+    colorNamePlaceholder: string;
+    symbolDescriptions: string;
+    symbolDescHint: string;
+    noSymbols: string;
+    customLabel: string;
+    customSymbolName: string;
+    descPlaceholder: string;
+  };
+  grading: {
+    title: string;
+    subtitle: string;
+    baseSize: string;
+    stitchesWH: string;
+    physicalWH: string;
+    gauge: string;
+    per10cm: string;
+    stitchesLabel: string;
+    rowsLabel: string;
+    measure: string;
+    ruler: string;
+    rulerHint: string;
+    assignRegion: string;
+    selectOriginalHint: string;
+    defineAnchorHint: string;
+    defineRegionHint: (name: string) => string;
+    pickRegionHint: string;
+    regionsCount: (n: number) => string;
+    noRegions: string;
+    anchorLabel: string;
+    repeatLabel: string;
+    growthLabel: string;
+    anchorHint: string;
+    repeatHint: string;
+    growthHint: string;
+    removeRegion: string;
+    targetSizes: string;
+    tapToApply: string;
+    original: string;
+    addSize: string;
+    removeSize: string;
+    resultingChart: string;
+    workspaceNow: (cols: number, rows: number) => string;
+    exitGrading: string;
+  };
+  mobile: {
+    moreTools: string;
+    advancedExport: string;
+    locked: string;
+    readOnlyFreePlan: string;
+    freePlanSavedBanner: string;
+    upgradeReadOnly: string;
+    upgradeSaveLimit: string;
+  };
 };
 
 const en: Dict = {

@@ -298,7 +298,7 @@ export function GradingSidebar({
                     {isActive && (
                       <Check className="absolute left-1.5 top-1.5 h-3 w-3 text-primary" />
                     )}
-                    <div className="text-xs font-semibold text-foreground">Original</div>
+                    <div className="text-xs font-semibold text-foreground">{t.grading.original}</div>
                     <div
                       className="flex items-center justify-center"
                       style={{ width: PREVIEW_BOX, height: PREVIEW_BOX }}

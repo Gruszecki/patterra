@@ -1553,7 +1553,8 @@ const pl: Dict = {
   workspace: {
     aria: "Obszar roboczy",
     chart: "Wzór",
-    grading: "Gradacja",
+    grading: "Rozmiarowanie",
+    gradingComingSoon: "Rozmiarowanie — już wkrótce",
     advanced: "Zaawansowane",
   },
   account: {

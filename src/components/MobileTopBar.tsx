@@ -302,14 +302,13 @@ export function MobileTopBar(props: Props) {
       <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+            <AlertDialogTitle>{t.account.deleteTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently deletes your account, all your saved patterns, and cancels any
-              active subscription. This action cannot be undone.
+              {t.account.deleteDesc}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{t.patterns.cancel}</AlertDialogCancel>
             <AlertDialogAction
               disabled={deleting}
               onClick={async (e) => {
@@ -325,7 +324,7 @@ export function MobileTopBar(props: Props) {
               }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleting ? "Deleting…" : "Delete account"}
+              {deleting ? t.account.deleting : t.account.deleteAccount}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

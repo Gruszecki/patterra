@@ -353,7 +353,7 @@ export function GradingSidebar({
                     )}
                     <button
                       type="button"
-                      aria-label="Remove size"
+                      aria-label={t.grading.removeSize}
                       onClick={(e) => {
                         e.stopPropagation();
                         onRemoveSize(sz.id);

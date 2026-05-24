@@ -43,11 +43,6 @@ interface Props {
 
 const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat", "growth"];
 
-const REGION_HINT: Record<GradingRegionType, string> = {
-  anchor: "Stays fixed when grading",
-  repeat: "Tiles horizontally to grow width",
-  growth: "Rows inserted to grow height",
-};
 
 export function GradingSidebar({
   rows,

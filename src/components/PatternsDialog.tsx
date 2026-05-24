@@ -136,7 +136,7 @@ export function PatternsDialog({
       } else {
         const editable = patterns.filter((p) => p.isEditable !== false).length;
         if (editable >= 3) {
-          onUpgrade?.("Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.");
+          onUpgrade?.(t.mobile.upgradeSaveLimit);
           return;
         }
       }

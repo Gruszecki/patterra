@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
 import { getStripeEnvironment } from "@/lib/stripe";
+import { useI18n } from "@/hooks/use-i18n";
 
 interface Props {
   open: boolean;
@@ -27,12 +28,6 @@ interface Props {
 type Currency = "usd" | "eur" | "gbp" | "cad" | "aud" | "pln" | "sek" | "nok" | "dkk";
 type Interval = "monthly" | "yearly";
 
-const BULLETS = [
-  "Unlimited saved patterns",
-  "All editing tools and exports",
-  "Pay with card, Google Pay or Apple Pay",
-  "Cancel anytime",
-];
 
 type PriceInfo = { monthly: number; yearly: number; symbol: string; suffix?: boolean; label: string };
 

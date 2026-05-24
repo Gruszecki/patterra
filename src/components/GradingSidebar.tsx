@@ -416,7 +416,7 @@ export function GradingSidebar({
                 className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border/70 bg-transparent text-muted-foreground transition-colors hover:border-primary/60 hover:bg-card/60 hover:text-foreground"
               >
                 <Plus className="h-4 w-4" />
-                <span className="text-[10px] font-medium">Add size</span>
+                <span className="text-[10px] font-medium">{t.grading.addSize}</span>
               </button>
             </div>
           );

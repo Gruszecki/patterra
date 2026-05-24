@@ -423,7 +423,7 @@ export function GradingSidebar({
         })()}
 
         <div className="mt-3 flex items-center justify-between rounded-md border border-border/60 bg-background/60 px-2.5 py-2 text-xs">
-          <span className="text-muted-foreground">Resulting chart</span>
+          <span className="text-muted-foreground">{t.grading.resultingChart}</span>
           <span className="font-medium tabular-nums">
             {previewCounts ? `${previewCounts.cols} × ${previewCounts.rows}` : "—"}
           </span>
@@ -435,11 +435,11 @@ export function GradingSidebar({
         <div className="flex items-start gap-2">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Workspace now: {cols} × {rows}. Regions are decorative for now;
-            the resizer stretches the chart uniformly.
+            {t.grading.workspaceNow(cols, rows)}
           </p>
         </div>
       </section>
+
 
       <button
         type="button"

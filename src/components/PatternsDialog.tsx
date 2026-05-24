@@ -298,11 +298,11 @@ export function PatternsDialog({
                             )}
                             {p.isEditable === false && (
                               <span
-                                title="Read-only on Free plan"
+                                title={t.mobile.readOnlyFreePlan}
                                 className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground shadow"
                               >
                                 <Lock className="h-3 w-3" />
-                                Locked
+                                {t.mobile.locked}
                               </span>
                             )}
                           </div>

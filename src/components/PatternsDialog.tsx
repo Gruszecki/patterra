@@ -136,7 +136,7 @@ export function PatternsDialog({
       } else {
         const editable = patterns.filter((p) => p.isEditable !== false).length;
         if (editable >= 3) {
-          onUpgrade?.("Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.");
+          onUpgrade?.(t.mobile.upgradeSaveLimit);
           return;
         }
       }
@@ -164,7 +164,7 @@ export function PatternsDialog({
     if (!isPremium) {
       const editable = patterns.filter((p) => p.isEditable !== false).length;
       if (editable >= 3) {
-        onUpgrade?.("Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.");
+        onUpgrade?.(t.mobile.upgradeSaveLimit);
         return;
       }
     }
@@ -235,17 +235,11 @@ export function PatternsDialog({
             {isSave && !isPremium && (
               <button
                 type="button"
-                onClick={() =>
-                  onUpgrade?.(
-                    "Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.",
-                  )
-                }
+                onClick={() => onUpgrade?.(t.mobile.upgradeSaveLimit)}
                 className="flex w-full items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-left text-xs text-foreground transition-colors hover:bg-primary/10"
               >
                 <Sparkles className="h-4 w-4 text-primary" />
-                <span className="flex-1">
-                  Free plan: 3 saved patterns. <span className="font-medium">Upgrade to Premium</span> for unlimited saves.
-                </span>
+                <span className="flex-1">{t.mobile.freePlanSavedBanner}</span>
               </button>
             )}
             {isSave && (
@@ -304,11 +298,11 @@ export function PatternsDialog({
                             )}
                             {p.isEditable === false && (
                               <span
-                                title="Read-only on Free plan"
+                                title={t.mobile.readOnlyFreePlan}
                                 className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[10px] uppercase tracking-wider text-muted-foreground shadow"
                               >
                                 <Lock className="h-3 w-3" />
-                                Locked
+                                {t.mobile.locked}
                               </span>
                             )}
                           </div>

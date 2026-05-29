@@ -119,11 +119,12 @@ function placeAxis(
       let share = isLast
         ? remaining
         : Math.floor((baseExtra * r.srcLength) / totalRepeatSrc);
+      share = Math.max(0, Math.min(share, remaining));
       if (r.repeatWhole && r.srcLength > 0) {
         // "whole" mode: only add full repetitions of the source content.
+        // Applies to the last repeat too — never grant a partial tile.
         share = Math.floor(share / r.srcLength) * r.srcLength;
       }
-      share = Math.max(0, Math.min(share, remaining));
       r.dstLength = r.srcLength + share;
       remaining -= share;
     });
@@ -426,40 +427,42 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     const horiz = cfg.direction.horizontal;
     const vert = cfg.direction.vertical;
     if (!horiz && !vert) return;
+    const whole = cfg.mode === "whole";
 
     const srLen = rp.srcLength;
     const scLen = cp.srcLength;
 
-    const tileAt = (dstR: number, dstC: number): boolean => {
+    const canWrite = (dstR: number, dstC: number): boolean => {
       if (dstR < 0 || dstR >= dstRows || dstC < 0 || dstC >= dstCols) return false;
       if (colors[dstR][dstC] !== null || symbols[dstR][dstC] !== null) return false;
-      // Never tile into another region's placed rectangle — even if that
-      // region's cells happen to be blank (e.g. an anchor over background).
       const inOwnRect =
         dstR >= rp.dstStart && dstR < rp.dstStart + rp.length &&
         dstC >= cp.dstStart && dstC < cp.dstStart + cp.length;
       if (!inOwnRect && claimed[dstR][dstC]) return false;
+      return true;
+    };
+
+    const writeAt = (dstR: number, dstC: number) => {
       const rowOffset = dstR - rp.dstStart;
       const colOffset = dstC - cp.dstStart;
       const sr = rp.srcStart + ((rowOffset % srLen) + srLen) % srLen;
       const sc = cp.srcStart + ((colOffset % scLen) + scLen) % scLen;
       colors[dstR][dstC] = (state.colors[sr] ?? [])[sc] ?? null;
       symbols[dstR][dstC] = (state.symbols[sr] ?? [])[sc] ?? null;
+    };
+
+    const tileAt = (dstR: number, dstC: number): boolean => {
+      if (!canWrite(dstR, dstC)) return false;
+      writeAt(dstR, dstC);
       return true;
     };
 
-    // Row band the region occupies (extended vertically if vert repeat).
     const bandRowStart = rp.dstStart;
     const bandRowEnd = rp.dstStart + rp.length;
     const bandColStart = cp.dstStart;
     const bandColEnd = cp.dstStart + cp.length;
 
     if (horiz) {
-      // When another horizontal repeat shares any row with this one, the
-      // left-side repeat must stop at the right-side repeat's left edge,
-      // and the right-side repeat must not tile leftward at all. This
-      // prevents repeats from invading each other's horizontal lane even
-      // when their row bands only partially overlap.
       let rightWall = dstCols;
       let allowLeft = true;
       regions.forEach((other, j) => {
@@ -473,38 +476,78 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
           orp.dstStart < bandRowEnd && orp.dstStart + orp.length > bandRowStart;
         if (!rowsOverlap) return;
         if (ocp.dstStart >= bandColEnd) {
-          // other is to the right → cap right extension at its left edge
           if (ocp.dstStart < rightWall) rightWall = ocp.dstStart;
         } else if (ocp.dstStart + ocp.length <= bandColStart) {
-          // other is to the left → we are the right one, disallow leftward tile
           allowLeft = false;
         }
       });
-      for (let dstR = bandRowStart; dstR < bandRowEnd; dstR++) {
-        // Walk right from the region's right edge until we hit a written cell
-        // or the neighbouring repeat's left edge.
-        for (let dstC = bandColEnd; dstC < rightWall; dstC++) {
-          if (!tileAt(dstR, dstC)) break;
+
+      if (whole) {
+        // "Only full repeats": extend in whole srcLength-wide blocks spanning
+        // the entire row band. If any cell in the block can't be written,
+        // skip the block and stop extending in that direction.
+        const tryBlockH = (startCol: number): boolean => {
+          for (let dstR = bandRowStart; dstR < bandRowEnd; dstR++) {
+            for (let dc = 0; dc < scLen; dc++) {
+              if (!canWrite(dstR, startCol + dc)) return false;
+            }
+          }
+          for (let dstR = bandRowStart; dstR < bandRowEnd; dstR++) {
+            for (let dc = 0; dc < scLen; dc++) writeAt(dstR, startCol + dc);
+          }
+          return true;
+        };
+        for (let startCol = bandColEnd; startCol + scLen <= rightWall; startCol += scLen) {
+          if (!tryBlockH(startCol)) break;
         }
-        if (!allowLeft) continue;
-        // Walk left from the region's left edge.
-        for (let dstC = bandColStart - 1; dstC >= 0; dstC--) {
-          if (!tileAt(dstR, dstC)) break;
+        if (allowLeft) {
+          for (let startCol = bandColStart - scLen; startCol >= 0; startCol -= scLen) {
+            if (!tryBlockH(startCol)) break;
+          }
+        }
+      } else {
+        for (let dstR = bandRowStart; dstR < bandRowEnd; dstR++) {
+          for (let dstC = bandColEnd; dstC < rightWall; dstC++) {
+            if (!tileAt(dstR, dstC)) break;
+          }
+          if (!allowLeft) continue;
+          for (let dstC = bandColStart - 1; dstC >= 0; dstC--) {
+            if (!tileAt(dstR, dstC)) break;
+          }
         }
       }
     }
 
     if (vert) {
-      // Vertical extension uses the (possibly horizontally-extended) column
-      // band so vert+horiz repeats fill their full rectangular footprint.
       const colLo = horiz ? 0 : bandColStart;
       const colHi = horiz ? dstCols : bandColEnd;
-      for (let dstC = colLo; dstC < colHi; dstC++) {
-        for (let dstR = bandRowEnd; dstR < dstRows; dstR++) {
-          if (!tileAt(dstR, dstC)) break;
+
+      if (whole) {
+        const tryBlockV = (startRow: number): boolean => {
+          for (let dr = 0; dr < srLen; dr++) {
+            for (let dstC = colLo; dstC < colHi; dstC++) {
+              if (!canWrite(startRow + dr, dstC)) return false;
+            }
+          }
+          for (let dr = 0; dr < srLen; dr++) {
+            for (let dstC = colLo; dstC < colHi; dstC++) writeAt(startRow + dr, dstC);
+          }
+          return true;
+        };
+        for (let startRow = bandRowEnd; startRow + srLen <= dstRows; startRow += srLen) {
+          if (!tryBlockV(startRow)) break;
         }
-        for (let dstR = bandRowStart - 1; dstR >= 0; dstR--) {
-          if (!tileAt(dstR, dstC)) break;
+        for (let startRow = bandRowStart - srLen; startRow >= 0; startRow -= srLen) {
+          if (!tryBlockV(startRow)) break;
+        }
+      } else {
+        for (let dstC = colLo; dstC < colHi; dstC++) {
+          for (let dstR = bandRowEnd; dstR < dstRows; dstR++) {
+            if (!tileAt(dstR, dstC)) break;
+          }
+          for (let dstR = bandRowStart - 1; dstR >= 0; dstR--) {
+            if (!tileAt(dstR, dstC)) break;
+          }
         }
       }
     }

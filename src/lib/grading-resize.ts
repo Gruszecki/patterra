@@ -519,8 +519,11 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     }
 
     if (vert) {
-      const colLo = horiz ? 0 : bandColStart;
-      const colHi = horiz ? dstCols : bandColEnd;
+      // Vertical repeat extends rows only within this region's own column
+      // band — it adds rows for larger sizes, never overwrites the design
+      // to the left/right of the region.
+      const colLo = bandColStart;
+      const colHi = bandColEnd;
 
       if (whole) {
         const tryBlockV = (startRow: number): boolean => {

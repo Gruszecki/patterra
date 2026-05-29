@@ -433,6 +433,12 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     const tileAt = (dstR: number, dstC: number): boolean => {
       if (dstR < 0 || dstR >= dstRows || dstC < 0 || dstC >= dstCols) return false;
       if (colors[dstR][dstC] !== null || symbols[dstR][dstC] !== null) return false;
+      // Never tile into another region's placed rectangle — even if that
+      // region's cells happen to be blank (e.g. an anchor over background).
+      const inOwnRect =
+        dstR >= rp.dstStart && dstR < rp.dstStart + rp.length &&
+        dstC >= cp.dstStart && dstC < cp.dstStart + cp.length;
+      if (!inOwnRect && claimed[dstR][dstC]) return false;
       const rowOffset = dstR - rp.dstStart;
       const colOffset = dstC - cp.dstStart;
       const sr = rp.srcStart + ((rowOffset % srLen) + srLen) % srLen;

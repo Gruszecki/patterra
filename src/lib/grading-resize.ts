@@ -312,9 +312,10 @@ function regionRepeatOnAxis(r: GradingRegion, axis: "x" | "y"): boolean {
   return axis === "x" ? cfg.direction.horizontal : cfg.direction.vertical;
 }
 
-function regionRepeatWhole(r: GradingRegion): boolean {
+function regionRepeatWhole(r: GradingRegion, axis: "x" | "y"): boolean {
   if (r.type !== "repeat") return false;
-  return (r.repeat ?? defaultRepeatConfig()).mode === "whole";
+  const cfg = r.repeat ?? defaultRepeatConfig();
+  return repeatModeForAxis(cfg, axis === "x" ? "horizontal" : "vertical") === "whole";
 }
 
 /**

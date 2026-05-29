@@ -390,11 +390,11 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     }
   });
 
-  // Post-pass: repeat regions continue tiling across any blank cells along
-  // their active axes — they "skip over" intervening regions instead of
-  // stopping the moment they meet one. Already-written cells (other regions)
-  // are preserved; only nulls get filled, keeping the tile phase aligned to
-  // the repeat's original placement so the pattern stays seamless.
+  // Post-pass: each repeat region extends outward from its placed rect into
+  // adjacent blank cells along its active axes, stopping per-row/col at the
+  // first non-blank cell (another region or another repeat that already
+  // claimed this space). This keeps every repeat visible — they share the
+  // canvas instead of one overwriting the other's tiling zone.
   regions.forEach((rg, i) => {
     if (rg.type !== "repeat") return;
     const cp = colPlaced[i];
@@ -405,26 +405,51 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     const vert = cfg.direction.vertical;
     if (!horiz && !vert) return;
 
-    const rowStart = vert ? 0 : rp.dstStart;
-    const rowEnd = vert ? dstRows : rp.dstStart + rp.length;
-    const colStart = horiz ? 0 : cp.dstStart;
-    const colEnd = horiz ? dstCols : cp.dstStart + cp.length;
     const srLen = rp.srcLength;
     const scLen = cp.srcLength;
 
-    for (let dstR = rowStart; dstR < rowEnd; dstR++) {
-      if (dstR < 0 || dstR >= dstRows) continue;
+    const tileAt = (dstR: number, dstC: number): boolean => {
+      if (dstR < 0 || dstR >= dstRows || dstC < 0 || dstC >= dstCols) return false;
+      if (colors[dstR][dstC] !== null || symbols[dstR][dstC] !== null) return false;
       const rowOffset = dstR - rp.dstStart;
+      const colOffset = dstC - cp.dstStart;
       const sr = rp.srcStart + ((rowOffset % srLen) + srLen) % srLen;
-      const colorRow = state.colors[sr] ?? [];
-      const symRow = state.symbols[sr] ?? [];
-      for (let dstC = colStart; dstC < colEnd; dstC++) {
-        if (dstC < 0 || dstC >= dstCols) continue;
-        if (colors[dstR][dstC] !== null || symbols[dstR][dstC] !== null) continue;
-        const colOffset = dstC - cp.dstStart;
-        const sc = cp.srcStart + ((colOffset % scLen) + scLen) % scLen;
-        colors[dstR][dstC] = colorRow[sc] ?? null;
-        symbols[dstR][dstC] = symRow[sc] ?? null;
+      const sc = cp.srcStart + ((colOffset % scLen) + scLen) % scLen;
+      colors[dstR][dstC] = (state.colors[sr] ?? [])[sc] ?? null;
+      symbols[dstR][dstC] = (state.symbols[sr] ?? [])[sc] ?? null;
+      return true;
+    };
+
+    // Row band the region occupies (extended vertically if vert repeat).
+    const bandRowStart = rp.dstStart;
+    const bandRowEnd = rp.dstStart + rp.length;
+    const bandColStart = cp.dstStart;
+    const bandColEnd = cp.dstStart + cp.length;
+
+    if (horiz) {
+      for (let dstR = bandRowStart; dstR < bandRowEnd; dstR++) {
+        // Walk right from the region's right edge until we hit a written cell.
+        for (let dstC = bandColEnd; dstC < dstCols; dstC++) {
+          if (!tileAt(dstR, dstC)) break;
+        }
+        // Walk left from the region's left edge.
+        for (let dstC = bandColStart - 1; dstC >= 0; dstC--) {
+          if (!tileAt(dstR, dstC)) break;
+        }
+      }
+    }
+    if (vert) {
+      // Vertical extension uses the (possibly horizontally-extended) column
+      // band so vert+horiz repeats fill their full rectangular footprint.
+      const colLo = horiz ? 0 : bandColStart;
+      const colHi = horiz ? dstCols : bandColEnd;
+      for (let dstC = colLo; dstC < colHi; dstC++) {
+        for (let dstR = bandRowEnd; dstR < dstRows; dstR++) {
+          if (!tileAt(dstR, dstC)) break;
+        }
+        for (let dstR = bandRowStart - 1; dstR >= 0; dstR--) {
+          if (!tileAt(dstR, dstC)) break;
+        }
       }
     }
   });

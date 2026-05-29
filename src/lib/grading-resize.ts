@@ -446,7 +446,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     if (!cp || !rp) return;
     const scLen = cp.srcLength;
     if (scLen <= 0) return;
-    const whole = regionRepeatWhole(rg);
+    const whole = regionRepeatWhole(rg, "x");
     const vertRepeat = regionRepeatOnAxis(rg, "y");
     const rowShift = vertRepeat ? rp.length - rp.srcLength : 0;
     const srLen = rp.srcLength;

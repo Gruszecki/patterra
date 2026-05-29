@@ -182,30 +182,48 @@ export function GradingSidebar({
           {REGION_TYPES.map((type) => {
             const style = REGION_TYPE_STYLE[type];
             const isToolActive = activeRegionTool === type;
+            const isVisible = regionVisibility ? regionVisibility[type] : true;
             return (
-              <button
-                key={type}
-                type="button"
-                disabled={!canAssign}
-                onClick={() => onActivateRegionTool(type)}
-                aria-pressed={isToolActive}
-                className={`group flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                  isToolActive
-                    ? "border-primary/70 bg-primary/10 text-foreground ring-1 ring-primary/40"
-                    : "border-border/60 bg-card/60 text-card-foreground hover:bg-card"
-                }`}
-              >
-                <span
-                  className={`h-3 w-3 shrink-0 rounded-sm ${style.swatch}`}
-                  aria-hidden="true"
-                />
-                <span className="flex-1">
-                  <span className="block">{REGION_LABEL[type]}</span>
-                  <span className="block text-[10px] font-normal text-muted-foreground">
-                    {REGION_HINT[type]}
+              <div key={type} className="flex items-stretch gap-1">
+                <button
+                  type="button"
+                  disabled={!canAssign}
+                  onClick={() => onActivateRegionTool(type)}
+                  aria-pressed={isToolActive}
+                  className={`group flex flex-1 items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                    isToolActive
+                      ? "border-primary/70 bg-primary/10 text-foreground ring-1 ring-primary/40"
+                      : "border-border/60 bg-card/60 text-card-foreground hover:bg-card"
+                  } ${!isVisible ? "opacity-60" : ""}`}
+                >
+                  <span
+                    className={`h-3 w-3 shrink-0 rounded-sm ${style.swatch}`}
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1">
+                    <span className="block">{REGION_LABEL[type]}</span>
+                    <span className="block text-[10px] font-normal text-muted-foreground">
+                      {REGION_HINT[type]}
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+                {onToggleRegionVisibility && (
+                  <button
+                    type="button"
+                    onClick={() => onToggleRegionVisibility(type)}
+                    aria-pressed={isVisible}
+                    aria-label={isVisible ? `Hide ${REGION_LABEL[type]} regions` : `Show ${REGION_LABEL[type]} regions`}
+                    title={isVisible ? `Hide ${REGION_LABEL[type]} regions` : `Show ${REGION_LABEL[type]} regions`}
+                    className={`flex w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                      isVisible
+                        ? "border-border/60 bg-card/60 text-foreground hover:bg-card"
+                        : "border-border/60 bg-transparent text-muted-foreground hover:bg-card/60"
+                    }`}
+                  >
+                    {isVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>

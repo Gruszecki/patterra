@@ -286,9 +286,6 @@ export interface ResampleInput<S> {
   dstCols: number;
   /** Regions to preserve. All region types keep their pixel size and content. */
   anchors?: GradingRegion[];
-  /** Canvas background color. Source cells matching this color are treated as
-   *  background and ignored by the proportional-placement pass. */
-  backgroundColor?: string | null;
 }
 
 function regionAxisAlign(r: GradingRegion, axis: "x" | "y"): Align {
@@ -317,8 +314,7 @@ function regionRepeatWhole(r: GradingRegion): boolean {
 export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }>(
   input: ResampleInput<S>,
 ): S & { colors: CellLayer; symbols: CellLayer; selection: null; guidelines: [] } {
-  const { state, srcRows, srcCols, dstRows, dstCols, anchors, backgroundColor } = input;
-  const bgKey = backgroundColor ? backgroundColor.toLowerCase() : null;
+  const { state, srcRows, srcCols, dstRows, dstCols, anchors } = input;
   const regions = anchors ?? [];
 
   const colors = blankLayer(dstRows, dstCols);
@@ -557,56 +553,6 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     }
   });
 
-
-  // Proportional placement of "free" pattern stitches: any non-background
-  // source cell that does not belong to any defined region keeps its relative
-  // position in the resized grid. Background cells (null, or color equal to
-  // the canvas background) are ignored. Destination cells already written
-  // by a region (or claimed by a region's rect) are not overwritten.
-  const srcClaimed: boolean[][] = new Array(srcRows);
-  for (let r = 0; r < srcRows; r++) srcClaimed[r] = new Array(srcCols).fill(false);
-  regions.forEach((rg) => {
-    for (let r = 0; r < rg.height; r++) {
-      const sr = rg.y + r;
-      if (sr < 0 || sr >= srcRows) continue;
-      for (let c = 0; c < rg.width; c++) {
-        const sc = rg.x + c;
-        if (sc < 0 || sc >= srcCols) continue;
-        srcClaimed[sr][sc] = true;
-      }
-    }
-  });
-
-  const isBgColor = (v: string | null): boolean => {
-    if (v === null) return true;
-    if (bgKey === null) return false;
-    return v.toLowerCase() === bgKey;
-  };
-
-  for (let sr = 0; sr < srcRows; sr++) {
-    const colorRow = state.colors[sr] ?? [];
-    const symRow = state.symbols[sr] ?? [];
-    for (let sc = 0; sc < srcCols; sc++) {
-      if (srcClaimed[sr][sc]) continue;
-      const colorVal = colorRow[sc] ?? null;
-      const symVal = symRow[sc] ?? null;
-      const hasPatternColor = !isBgColor(colorVal);
-      const hasSymbol = symVal !== null;
-      if (!hasPatternColor && !hasSymbol) continue;
-      const dstR = Math.min(
-        dstRows - 1,
-        Math.max(0, Math.floor(((sr + 0.5) / srcRows) * dstRows)),
-      );
-      const dstC = Math.min(
-        dstCols - 1,
-        Math.max(0, Math.floor(((sc + 0.5) / srcCols) * dstCols)),
-      );
-      if (claimed[dstR][dstC]) continue;
-      if (colors[dstR][dstC] !== null || symbols[dstR][dstC] !== null) continue;
-      if (hasPatternColor) colors[dstR][dstC] = colorVal;
-      if (hasSymbol) symbols[dstR][dstC] = symVal;
-    }
-  }
 
   return { ...state, colors, symbols, selection: null, guidelines: [] };
 }

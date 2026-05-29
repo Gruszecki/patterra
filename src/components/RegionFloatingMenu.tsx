@@ -108,7 +108,7 @@ export function RegionFloatingMenu({
   const isRepeat = regionType === "repeat";
   const repeatCfg = repeat ?? defaultRepeatConfig();
 
-  const POPOVER_W = isAnchor ? 270 : isRepeat ? 200 : 68;
+  const POPOVER_W = isAnchor ? 270 : isRepeat ? 260 : 68;
   const center = left + width / 2;
   const px = Math.max(8, center - POPOVER_W / 2);
   const py = Math.max(8, top - (isAnchor || isRepeat ? 64 : 40));
@@ -120,9 +120,16 @@ export function RegionFloatingMenu({
       direction: { ...repeatCfg.direction, [axis]: !repeatCfg.direction[axis] },
     });
   };
-  const setRepeatMode = (mode: "fill" | "whole") => {
+  const setRepeatMode = (axis: "horizontal" | "vertical", mode: RepeatMode) => {
     if (!onRepeatChange) return;
-    onRepeatChange({ ...repeatCfg, mode });
+    onRepeatChange({
+      ...repeatCfg,
+      mode: {
+        horizontal: repeatModeForAxis(repeatCfg, "horizontal"),
+        vertical: repeatModeForAxis(repeatCfg, "vertical"),
+        [axis]: mode,
+      },
+    });
   };
 
   return (

@@ -61,12 +61,18 @@ const GROUPS: Group[] = [
 ];
 
 function describeRepeat(cfg: RepeatRegionConfig): string {
-  const dirs: string[] = [];
-  if (cfg.direction.horizontal) dirs.push("Left/right");
-  if (cfg.direction.vertical) dirs.push("Up/down");
-  const dirLabel = dirs.length === 0 ? "No direction" : dirs.join(" + ");
-  if (cfg.mode === "whole") return `${dirLabel} — whole repeats`;
-  return dirLabel;
+  const parts: string[] = [];
+  if (cfg.direction.horizontal) {
+    parts.push(
+      `Left/right${repeatModeForAxis(cfg, "horizontal") === "whole" ? " (whole)" : ""}`,
+    );
+  }
+  if (cfg.direction.vertical) {
+    parts.push(
+      `Up/down${repeatModeForAxis(cfg, "vertical") === "whole" ? " (whole)" : ""}`,
+    );
+  }
+  return parts.length === 0 ? "No direction" : parts.join(" + ");
 }
 
 export function RegionFloatingMenu({

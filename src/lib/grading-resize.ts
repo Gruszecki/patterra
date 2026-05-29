@@ -427,17 +427,45 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     const bandColEnd = cp.dstStart + cp.length;
 
     if (horiz) {
+      // When another horizontal repeat shares any row with this one, the
+      // left-side repeat must stop at the right-side repeat's left edge,
+      // and the right-side repeat must not tile leftward at all. This
+      // prevents repeats from invading each other's horizontal lane even
+      // when their row bands only partially overlap.
+      let rightWall = dstCols;
+      let allowLeft = true;
+      regions.forEach((other, j) => {
+        if (j === i || other.type !== "repeat") return;
+        const ocp = colPlaced[j];
+        const orp = rowPlaced[j];
+        if (!ocp || !orp) return;
+        const ocfg = other.repeat ?? defaultRepeatConfig();
+        if (!ocfg.direction.horizontal) return;
+        const rowsOverlap =
+          orp.dstStart < bandRowEnd && orp.dstStart + orp.length > bandRowStart;
+        if (!rowsOverlap) return;
+        if (ocp.dstStart >= bandColEnd) {
+          // other is to the right → cap right extension at its left edge
+          if (ocp.dstStart < rightWall) rightWall = ocp.dstStart;
+        } else if (ocp.dstStart + ocp.length <= bandColStart) {
+          // other is to the left → we are the right one, disallow leftward tile
+          allowLeft = false;
+        }
+      });
       for (let dstR = bandRowStart; dstR < bandRowEnd; dstR++) {
-        // Walk right from the region's right edge until we hit a written cell.
-        for (let dstC = bandColEnd; dstC < dstCols; dstC++) {
+        // Walk right from the region's right edge until we hit a written cell
+        // or the neighbouring repeat's left edge.
+        for (let dstC = bandColEnd; dstC < rightWall; dstC++) {
           if (!tileAt(dstR, dstC)) break;
         }
+        if (!allowLeft) continue;
         // Walk left from the region's left edge.
         for (let dstC = bandColStart - 1; dstC >= 0; dstC--) {
           if (!tileAt(dstR, dstC)) break;
         }
       }
     }
+
     if (vert) {
       // Vertical extension uses the (possibly horizontally-extended) column
       // band so vert+horiz repeats fill their full rectangular footprint.

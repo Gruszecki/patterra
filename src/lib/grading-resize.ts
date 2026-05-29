@@ -36,6 +36,39 @@ export function targetCounts(
   return { cols, rows };
 }
 
+/**
+ * If any region is a vertical repeat in "only full repeats" mode, snap the
+ * requested destination row count so the extra rows (dstRows - srcRows) are
+ * a whole multiple of the LCM of those regions' source heights. This lets
+ * each whole-mode vertical repeat extend by an integer number of full tiles
+ * instead of getting zero added rows when the gauge-derived target lands
+ * mid-tile. No-op when shrinking, when no qualifying region exists, or when
+ * the extra is already 0.
+ */
+export function snapRowsForWholeRepeats(
+  rows: number,
+  srcRows: number,
+  regions: GradingRegion[],
+): number {
+  const extra = rows - srcRows;
+  if (extra <= 0) return rows;
+  const heights: number[] = [];
+  for (const r of regions) {
+    if (r.type !== "repeat") continue;
+    const cfg = r.repeat ?? defaultRepeatConfig();
+    if (!cfg.direction.vertical) continue;
+    if (cfg.mode !== "whole") continue;
+    if (r.height > 0) heights.push(r.height);
+  }
+  if (heights.length === 0) return rows;
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const lcm = (a: number, b: number) => (a / gcd(a, b)) * b;
+  const unit = heights.reduce((acc, h) => lcm(acc, h), heights[0]);
+  if (unit <= 0) return rows;
+  const snapped = Math.max(0, Math.round(extra / unit)) * unit;
+  return srcRows + snapped;
+}
+
 type Align = "start" | "end" | "center" | "proportional";
 
 interface Placed {

@@ -24,7 +24,7 @@ import {
   type GradingSize,
   type RepeatRegionConfig,
 } from "@/lib/grading";
-import { resampleGrid, targetCounts } from "@/lib/grading-resize";
+import { resampleGrid, snapRowsForWholeRepeats, targetCounts } from "@/lib/grading-resize";
 import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
 import { AuthDialog } from "@/components/AuthDialog";

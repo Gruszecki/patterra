@@ -286,6 +286,9 @@ export interface ResampleInput<S> {
   dstCols: number;
   /** Regions to preserve. All region types keep their pixel size and content. */
   anchors?: GradingRegion[];
+  /** Canvas background color. Source cells matching this color are treated as
+   *  background and ignored by the proportional-placement pass. */
+  backgroundColor?: string | null;
 }
 
 function regionAxisAlign(r: GradingRegion, axis: "x" | "y"): Align {

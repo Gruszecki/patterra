@@ -36,17 +36,15 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
         role="tab"
         type="button"
         aria-selected={workspace === "grading"}
-        aria-disabled
-        disabled
-        title={t.workspace.gradingComingSoon}
-        onClick={(e) => e.preventDefault()}
-        className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground/60 cursor-not-allowed opacity-60"
+        onClick={() => onChange("grading")}
+        className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+          workspace === "grading"
+            ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
+            : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
+        }`}
       >
         <Shirt className="h-3.5 w-3.5" />
         {t.workspace.grading}
-        <span className="ml-1 rounded-sm bg-muted px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {t.workspace.gradingComingSoon.split("—")[1]?.trim() || "Soon"}
-        </span>
       </button>
       <button
         type="button"

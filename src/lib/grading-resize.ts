@@ -369,6 +369,28 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     .map((_, i) => i)
     .sort((a, b) => priority(regions[a].type) - priority(regions[b].type));
 
+  // Build an occupancy mask of every placed region's destination rect.
+  // Repeat tiling must not invade another region's rect — even when that
+  // rect contains "empty" (null) background cells (e.g. an anchor over a
+  // blank area). Without this, a neighbouring repeat would happily tile
+  // through the blank cells because they pass the `=== null` check.
+  const claimed: boolean[][] = new Array(dstRows);
+  for (let r = 0; r < dstRows; r++) claimed[r] = new Array(dstCols).fill(false);
+  regions.forEach((_, i) => {
+    const cp = colPlaced[i];
+    const rp = rowPlaced[i];
+    if (!cp || !rp) return;
+    for (let dr = 0; dr < rp.length; dr++) {
+      const dstR = rp.dstStart + dr;
+      if (dstR < 0 || dstR >= dstRows) continue;
+      for (let dc = 0; dc < cp.length; dc++) {
+        const dstC = cp.dstStart + dc;
+        if (dstC < 0 || dstC >= dstCols) continue;
+        claimed[dstR][dstC] = true;
+      }
+    }
+  });
+
   order.forEach((i) => {
     const cp = colPlaced[i];
     const rp = rowPlaced[i];

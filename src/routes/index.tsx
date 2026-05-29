@@ -1602,8 +1602,18 @@ function Index() {
             selectedGuidelineId={selectedGuidelineId}
             onGuidelinesChange={handleGuidelinesChange}
             onSelectGuideline={setSelectedGuidelineId}
-            gradingRegions={workspace === "grading" && isOriginalActive ? gradingRegions : undefined}
-            activeRegionId={workspace === "grading" && isOriginalActive ? activeRegionId : null}
+            gradingRegions={
+              workspace === "grading" && isOriginalActive
+                ? gradingRegions.filter((r) => regionVisibility[r.type])
+                : undefined
+            }
+            activeRegionId={
+              workspace === "grading" && isOriginalActive && activeRegionId
+                ? (gradingRegions.find((r) => r.id === activeRegionId && regionVisibility[r.type])
+                    ? activeRegionId
+                    : null)
+                : null
+            }
             onRegionClick={handleSelectRegion}
             onAnchorAlignmentChange={handleAnchorAlignmentChange}
             onRepeatConfigChange={handleRepeatConfigChange}

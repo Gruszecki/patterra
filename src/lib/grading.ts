@@ -95,7 +95,7 @@ export interface RepeatRegionConfig {
 }
 
 export function defaultRepeatConfig(): RepeatRegionConfig {
-  return { direction: { horizontal: true, vertical: true }, mode: "fill" };
+  return { direction: { horizontal: true, vertical: false }, mode: "fill" };
 }
 
 export interface GradingRegion {

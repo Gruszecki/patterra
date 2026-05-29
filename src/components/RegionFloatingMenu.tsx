@@ -63,8 +63,8 @@ function describeRepeat(cfg: RepeatRegionConfig): string {
   if (cfg.direction.horizontal) dirs.push("Left/right");
   if (cfg.direction.vertical) dirs.push("Up/down");
   const dirLabel = dirs.length === 0 ? "No direction" : dirs.join(" + ");
-  const modeLabel = cfg.mode === "whole" ? "whole repeats" : "fill";
-  return `${dirLabel} — ${modeLabel}`;
+  if (cfg.mode === "whole") return `${dirLabel} — whole repeats`;
+  return dirLabel;
 }
 
 export function RegionFloatingMenu({

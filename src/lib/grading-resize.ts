@@ -20,6 +20,7 @@ import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import {
   defaultAnchorAlignment,
   defaultRepeatConfig,
+  repeatModeForAxis,
   type AnchorAlignment,
   type GradingRegion,
 } from "@/lib/grading";

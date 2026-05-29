@@ -101,16 +101,26 @@ function clusterDstLen(c: Cluster): number {
  * Place regions along one axis. Regions whose source extents overlap are
  * normally grouped into a cluster so they move together. Repeat regions
  * always form singleton clusters so their expansion math stays simple.
+ *
+ * `axis` controls whether repeat regions absorb the extra length here.
+ * On Y we grow each vertical repeat's dstLength so the rect itself holds
+ * the added rows (with tiling bottom-aligned within the rect). On X we
+ * leave horizontal repeats at their source width — the post-pass tiles
+ * them across the row band into the surrounding blank cells.
  */
 function placeAxis(
   srcLen: number,
   dstLen: number,
   regionsRaw: AxisRegion[],
+  axis: "x" | "y",
 ): Array<Placed | null> {
   // Distribute the available "extra" length to repeat regions on this axis
   // BEFORE clustering — this is what gives repeats higher priority than gaps.
+  // Only applied to the Y axis: vertical repeats grow their rect to fit added
+  // rows. Horizontal repeats keep their source width and tile via post-pass.
   const baseExtra = Math.max(0, dstLen - srcLen);
-  const repeats = regionsRaw.filter((r) => r.repeatOnAxis);
+  const repeats =
+    axis === "y" ? regionsRaw.filter((r) => r.repeatOnAxis) : [];
   const totalRepeatSrc = repeats.reduce((s, r) => s + r.srcLength, 0);
   if (repeats.length > 0 && baseExtra > 0 && totalRepeatSrc > 0) {
     let remaining = baseExtra;
@@ -129,6 +139,7 @@ function placeAxis(
       remaining -= share;
     });
   }
+
 
   const sorted = [...regionsRaw].sort((a, b) => a.srcStart - b.srcStart);
   const out = new Array<Placed | null>(regionsRaw.length).fill(null);
@@ -346,6 +357,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
       repeatOnAxis: regionRepeatOnAxis(r, "x"),
       repeatWhole: regionRepeatWhole(r),
     })),
+    "x",
   );
   const rowPlaced = placeAxis(
     srcRows,
@@ -359,6 +371,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
       repeatOnAxis: regionRepeatOnAxis(r, "y"),
       repeatWhole: regionRepeatWhole(r),
     })),
+    "y",
   );
 
   // Priority: anchors > growth > repeats. Process highest priority first
@@ -370,19 +383,35 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     .map((_, i) => i)
     .sort((a, b) => priority(regions[a].type) - priority(regions[b].type));
 
+  // Mark every cell that belongs to some region's placed rect. Used by
+  // the horizontal post-pass to stop tiling at neighbouring regions.
+  const claimed: boolean[][] = new Array(dstRows);
+  for (let r = 0; r < dstRows; r++) claimed[r] = new Array(dstCols).fill(false);
+  regions.forEach((_, i) => {
+    const cp = colPlaced[i];
+    const rp = rowPlaced[i];
+    if (!cp || !rp) return;
+    for (let dr = 0; dr < rp.length; dr++) {
+      const dstR = rp.dstStart + dr;
+      if (dstR < 0 || dstR >= dstRows) continue;
+      for (let dc = 0; dc < cp.length; dc++) {
+        const dstC = cp.dstStart + dc;
+        if (dstC < 0 || dstC >= dstCols) continue;
+        claimed[dstR][dstC] = true;
+      }
+    }
+  });
+
   order.forEach((i) => {
     const cp = colPlaced[i];
     const rp = rowPlaced[i];
     if (!cp || !rp) return;
     const rg = regions[i];
     const vertRepeat = regionRepeatOnAxis(rg, "y");
-    const horizRepeat = regionRepeatOnAxis(rg, "x");
-    // Bottom/right-align tiling within the placed rect so that the original
-    // srcLength rows/cols of the source pattern occupy the bottom (vertical
-    // repeat) or right (horizontal repeat) of the rect. Extra rows/cols
-    // added by the resize appear above / to the left of the original pattern.
+    // Bottom-align vertical tiling within the placed rect so the original
+    // srcLength rows of the source pattern occupy the bottom of the rect;
+    // extra rows added by resize appear above the original pattern.
     const rowShift = vertRepeat ? rp.length - rp.srcLength : 0;
-    const colShift = horizRepeat ? cp.length - cp.srcLength : 0;
     const srLen = rp.srcLength;
     const scLen = cp.srcLength;
     for (let dr = 0; dr < rp.length; dr++) {
@@ -393,8 +422,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
       const colorRow = state.colors[sr] ?? [];
       const symRow = state.symbols[sr] ?? [];
       for (let dc = 0; dc < cp.length; dc++) {
-        const colOff = dc - colShift;
-        const sc = cp.srcStart + (scLen > 0 ? ((colOff % scLen) + scLen) % scLen : 0);
+        const sc = cp.srcStart + (scLen > 0 ? dc % scLen : 0);
         const dstC = cp.dstStart + dc;
         if (dstC < 0 || dstC >= dstCols) continue;
         if (colors[dstR][dstC] !== null || symbols[dstR][dstC] !== null) continue;
@@ -403,6 +431,94 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
       }
     }
   });
+
+  // Horizontal post-pass: tile horizontal-repeat regions across their row
+  // band into blank cells, stopping at other regions' rects. Walks left
+  // from the rect's left edge and right from its right edge in chunks of
+  // srcLength when "whole" mode is on, or single cells otherwise.
+  regions.forEach((rg, i) => {
+    if (rg.type !== "repeat") return;
+    if (!regionRepeatOnAxis(rg, "x")) return;
+    const cp = colPlaced[i];
+    const rp = rowPlaced[i];
+    if (!cp || !rp) return;
+    const scLen = cp.srcLength;
+    if (scLen <= 0) return;
+    const whole = regionRepeatWhole(rg);
+    const vertRepeat = regionRepeatOnAxis(rg, "y");
+    const rowShift = vertRepeat ? rp.length - rp.srcLength : 0;
+    const srLen = rp.srcLength;
+
+    const writeColumn = (dstC: number, srcColOffset: number): boolean => {
+      // srcColOffset is the column index within the source pattern (0..scLen-1)
+      let anyWritten = false;
+      for (let dr = 0; dr < rp.length; dr++) {
+        const dstR = rp.dstStart + dr;
+        if (dstR < 0 || dstR >= dstRows) return false;
+        if (claimed[dstR][dstC]) return false; // hit another region
+        const rowOff = dr - rowShift;
+        const sr = rp.srcStart + (srLen > 0 ? ((rowOff % srLen) + srLen) % srLen : 0);
+        const sc = cp.srcStart + srcColOffset;
+        if (colors[dstR][dstC] === null && symbols[dstR][dstC] === null) {
+          colors[dstR][dstC] = state.colors[sr]?.[sc] ?? null;
+          symbols[dstR][dstC] = state.symbols[sr]?.[sc] ?? null;
+          anyWritten = true;
+        }
+      }
+      return anyWritten || true; // column was viable (no collision)
+    };
+
+    const canWriteBlock = (startC: number, len: number, dir: 1 | -1): boolean => {
+      // Verify the next `len` columns in direction `dir` are in-bounds and unclaimed for every row.
+      for (let k = 0; k < len; k++) {
+        const dstC = startC + dir * k;
+        if (dstC < 0 || dstC >= dstCols) return false;
+        for (let dr = 0; dr < rp.length; dr++) {
+          const dstR = rp.dstStart + dr;
+          if (dstR < 0 || dstR >= dstRows) return false;
+          if (claimed[dstR][dstC]) return false;
+        }
+      }
+      return true;
+    };
+
+    // Extend right
+    {
+      let dstC = cp.dstStart + cp.length;
+      let srcIdx = 0; // restart pattern at left edge of source
+      while (dstC < dstCols) {
+        if (whole) {
+          if (!canWriteBlock(dstC, scLen, 1)) break;
+          for (let k = 0; k < scLen; k++) writeColumn(dstC + k, k);
+          dstC += scLen;
+        } else {
+          if (!writeColumn(dstC, srcIdx)) break;
+          dstC += 1;
+          srcIdx = (srcIdx + 1) % scLen;
+        }
+      }
+    }
+
+    // Extend left
+    {
+      let dstC = cp.dstStart - 1;
+      // Continue the pattern so the cell immediately left of the rect is
+      // the last column of a full pattern repeat (scLen - 1).
+      let srcIdx = scLen - 1;
+      while (dstC >= 0) {
+        if (whole) {
+          if (!canWriteBlock(dstC, scLen, -1)) break;
+          for (let k = 0; k < scLen; k++) writeColumn(dstC - k, scLen - 1 - k);
+          dstC -= scLen;
+        } else {
+          if (!writeColumn(dstC, srcIdx)) break;
+          dstC -= 1;
+          srcIdx = (srcIdx - 1 + scLen) % scLen;
+        }
+      }
+    }
+  });
+
 
 
 

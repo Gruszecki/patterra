@@ -369,6 +369,28 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     .map((_, i) => i)
     .sort((a, b) => priority(regions[a].type) - priority(regions[b].type));
 
+  // Build an occupancy mask of every placed region's destination rect.
+  // Repeat tiling must not invade another region's rect — even when that
+  // rect contains "empty" (null) background cells (e.g. an anchor over a
+  // blank area). Without this, a neighbouring repeat would happily tile
+  // through the blank cells because they pass the `=== null` check.
+  const claimed: boolean[][] = new Array(dstRows);
+  for (let r = 0; r < dstRows; r++) claimed[r] = new Array(dstCols).fill(false);
+  regions.forEach((_, i) => {
+    const cp = colPlaced[i];
+    const rp = rowPlaced[i];
+    if (!cp || !rp) return;
+    for (let dr = 0; dr < rp.length; dr++) {
+      const dstR = rp.dstStart + dr;
+      if (dstR < 0 || dstR >= dstRows) continue;
+      for (let dc = 0; dc < cp.length; dc++) {
+        const dstC = cp.dstStart + dc;
+        if (dstC < 0 || dstC >= dstCols) continue;
+        claimed[dstR][dstC] = true;
+      }
+    }
+  });
+
   order.forEach((i) => {
     const cp = colPlaced[i];
     const rp = rowPlaced[i];
@@ -411,6 +433,12 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     const tileAt = (dstR: number, dstC: number): boolean => {
       if (dstR < 0 || dstR >= dstRows || dstC < 0 || dstC >= dstCols) return false;
       if (colors[dstR][dstC] !== null || symbols[dstR][dstC] !== null) return false;
+      // Never tile into another region's placed rectangle — even if that
+      // region's cells happen to be blank (e.g. an anchor over background).
+      const inOwnRect =
+        dstR >= rp.dstStart && dstR < rp.dstStart + rp.length &&
+        dstC >= cp.dstStart && dstC < cp.dstStart + cp.length;
+      if (!inOwnRect && claimed[dstR][dstC]) return false;
       const rowOffset = dstR - rp.dstStart;
       const colOffset = dstC - cp.dstStart;
       const sr = rp.srcStart + ((rowOffset % srLen) + srLen) % srLen;

@@ -468,6 +468,7 @@ function Index() {
         dstRows,
         dstCols,
         anchors: gradingRegions,
+        backgroundColor: gradingBaseConfig.backgroundColor,
       });
       gradingHistory.commit(next);
       setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));

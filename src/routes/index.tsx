@@ -1525,6 +1525,8 @@ function Index() {
                   : null
               }
               onRemoveRegion={handleRemoveRegion}
+              regionVisibility={regionVisibility}
+              onToggleRegionVisibility={handleToggleRegionVisibility}
               onSelectRegion={handleSelectRegion}
               activeRegionId={activeRegionId}
               onExitGrading={() => handleWorkspaceChange("main")}

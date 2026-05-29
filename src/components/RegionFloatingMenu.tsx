@@ -16,10 +16,12 @@ import {
   defaultRepeatConfig,
   describeAlignment,
   isAlignmentOptionActive,
+  repeatModeForAxis,
   toggleAlignmentOption,
   type AnchorAlignment,
   type AnchorAlignmentOption,
   type GradingRegionType,
+  type RepeatMode,
   type RepeatRegionConfig,
 } from "@/lib/grading";
 

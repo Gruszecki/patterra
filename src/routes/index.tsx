@@ -331,6 +331,14 @@ function Index() {
   });
   const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(ORIGINAL_SIZE_ID);
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
+  const [regionVisibility, setRegionVisibility] = useState<Record<GradingRegionType, boolean>>({
+    anchor: true,
+    repeat: true,
+    growth: true,
+  });
+  const handleToggleRegionVisibility = useCallback((type: GradingRegionType) => {
+    setRegionVisibility((v) => ({ ...v, [type]: !v[type] }));
+  }, []);
   // Tool selected on the Chart tab — preserved while in Grading so it can be
   // restored on exit. In Grading, the chart-side tool is disabled and the
   // canvas only responds to the dedicated region tools.
@@ -1517,6 +1525,8 @@ function Index() {
                   : null
               }
               onRemoveRegion={handleRemoveRegion}
+              regionVisibility={regionVisibility}
+              onToggleRegionVisibility={handleToggleRegionVisibility}
               onSelectRegion={handleSelectRegion}
               activeRegionId={activeRegionId}
               onExitGrading={() => handleWorkspaceChange("main")}
@@ -1594,8 +1604,18 @@ function Index() {
             selectedGuidelineId={selectedGuidelineId}
             onGuidelinesChange={handleGuidelinesChange}
             onSelectGuideline={setSelectedGuidelineId}
-            gradingRegions={workspace === "grading" && isOriginalActive ? gradingRegions : undefined}
-            activeRegionId={workspace === "grading" && isOriginalActive ? activeRegionId : null}
+            gradingRegions={
+              workspace === "grading" && isOriginalActive
+                ? gradingRegions.filter((r) => regionVisibility[r.type])
+                : undefined
+            }
+            activeRegionId={
+              workspace === "grading" && isOriginalActive && activeRegionId
+                ? (gradingRegions.find((r) => r.id === activeRegionId && regionVisibility[r.type])
+                    ? activeRegionId
+                    : null)
+                : null
+            }
             onRegionClick={handleSelectRegion}
             onAnchorAlignmentChange={handleAnchorAlignmentChange}
             onRepeatConfigChange={handleRepeatConfigChange}

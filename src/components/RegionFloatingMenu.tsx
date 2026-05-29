@@ -176,61 +176,71 @@ export function RegionFloatingMenu({
         )}
         {isRepeat && onRepeatChange && (
           <>
-            <div className="flex items-center gap-0.5">
-              {(
-                [
-                  { axis: "horizontal" as const, Icon: MoveHorizontal, label: "Repeat left/right" },
-                  { axis: "vertical" as const, Icon: MoveVertical, label: "Repeat up/down" },
-                ]
-              ).map(({ axis, Icon, label }) => {
-                const active = repeatCfg.direction[axis];
-                return (
+            {(
+              [
+                {
+                  axis: "horizontal" as const,
+                  DirIcon: MoveHorizontal,
+                  dirLabel: "Repeat left/right",
+                  fillLabel: "Left/right: fill until canvas edge",
+                  wholeLabel: "Left/right: only full repeats",
+                },
+                {
+                  axis: "vertical" as const,
+                  DirIcon: MoveVertical,
+                  dirLabel: "Repeat up/down",
+                  fillLabel: "Up/down: fill until canvas edge",
+                  wholeLabel: "Up/down: only full repeats",
+                },
+              ]
+            ).map(({ axis, DirIcon, dirLabel, fillLabel, wholeLabel }, gi) => {
+              const dirActive = repeatCfg.direction[axis];
+              const currentMode = repeatModeForAxis(repeatCfg, axis);
+              const modes: Array<{ mode: RepeatMode; Icon: typeof Repeat; label: string }> = [
+                { mode: "fill", Icon: Repeat, label: fillLabel },
+                { mode: "whole", Icon: Scissors, label: wholeLabel },
+              ];
+              return (
+                <div key={axis} className="flex items-center gap-0.5">
+                  {gi > 0 && <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />}
                   <button
-                    key={axis}
                     type="button"
-                    aria-label={label}
-                    aria-pressed={active}
-                    title={label}
+                    aria-label={dirLabel}
+                    aria-pressed={dirActive}
+                    title={dirLabel}
                     onClick={() => setRepeatDir(axis)}
                     className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
-                      active
+                      dirActive
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <DirIcon className="h-3.5 w-3.5" />
                   </button>
-                );
-              })}
-            </div>
-            <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
-            <div className="flex items-center gap-0.5">
-              {(
-                [
-                  { mode: "fill" as const, Icon: Repeat, label: "Fill: tile until canvas edge" },
-                  { mode: "whole" as const, Icon: Scissors, label: "Whole: only full repeats" },
-                ]
-              ).map(({ mode, Icon, label }) => {
-                const active = repeatCfg.mode === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-label={label}
-                    aria-pressed={active}
-                    title={label}
-                    onClick={() => setRepeatMode(mode)}
-                    className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
-                      active
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </button>
-                );
-              })}
-            </div>
+                  {modes.map(({ mode, Icon, label }) => {
+                    const active = dirActive && currentMode === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-label={label}
+                        aria-pressed={active}
+                        title={label}
+                        disabled={!dirActive}
+                        onClick={() => setRepeatMode(axis, mode)}
+                        className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
+                          active
+                            ? "bg-primary text-primary-foreground"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        } disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground disabled:cursor-not-allowed`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
             <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
           </>
         )}

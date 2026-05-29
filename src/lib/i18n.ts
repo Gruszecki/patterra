@@ -568,7 +568,6 @@ const en: Dict = {
     aria: "Workspace",
     chart: "Chart",
     grading: "Sizing",
-    gradingComingSoon: "Sizing — coming soon",
     advanced: "Advanced",
   },
   account: {

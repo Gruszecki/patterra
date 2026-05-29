@@ -68,6 +68,8 @@ export function GradingSidebar({
   onRemoveSize,
   rulerActive = false,
   onToggleRuler,
+  regionVisibility,
+  onToggleRegionVisibility,
 }: Props) {
   const { t } = useI18n();
   const REGION_LABEL: Record<GradingRegionType, string> = {

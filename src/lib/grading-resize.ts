@@ -101,16 +101,26 @@ function clusterDstLen(c: Cluster): number {
  * Place regions along one axis. Regions whose source extents overlap are
  * normally grouped into a cluster so they move together. Repeat regions
  * always form singleton clusters so their expansion math stays simple.
+ *
+ * `axis` controls whether repeat regions absorb the extra length here.
+ * On Y we grow each vertical repeat's dstLength so the rect itself holds
+ * the added rows (with tiling bottom-aligned within the rect). On X we
+ * leave horizontal repeats at their source width — the post-pass tiles
+ * them across the row band into the surrounding blank cells.
  */
 function placeAxis(
   srcLen: number,
   dstLen: number,
   regionsRaw: AxisRegion[],
+  axis: "x" | "y",
 ): Array<Placed | null> {
   // Distribute the available "extra" length to repeat regions on this axis
   // BEFORE clustering — this is what gives repeats higher priority than gaps.
+  // Only applied to the Y axis: vertical repeats grow their rect to fit added
+  // rows. Horizontal repeats keep their source width and tile via post-pass.
   const baseExtra = Math.max(0, dstLen - srcLen);
-  const repeats = regionsRaw.filter((r) => r.repeatOnAxis);
+  const repeats =
+    axis === "y" ? regionsRaw.filter((r) => r.repeatOnAxis) : [];
   const totalRepeatSrc = repeats.reduce((s, r) => s + r.srcLength, 0);
   if (repeats.length > 0 && baseExtra > 0 && totalRepeatSrc > 0) {
     let remaining = baseExtra;
@@ -129,6 +139,7 @@ function placeAxis(
       remaining -= share;
     });
   }
+
 
   const sorted = [...regionsRaw].sort((a, b) => a.srcStart - b.srcStart);
   const out = new Array<Placed | null>(regionsRaw.length).fill(null);

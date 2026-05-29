@@ -895,7 +895,6 @@ const es: Dict = {
     aria: "Espacio de trabajo",
     chart: "Gráfico",
     grading: "Tallaje",
-    gradingComingSoon: "Tallaje — próximamente",
     advanced: "Avanzado",
   },
   account: {
@@ -1224,7 +1223,6 @@ const de: Dict = {
     aria: "Arbeitsbereich",
     chart: "Chart",
     grading: "Größen",
-    gradingComingSoon: "Größen — bald verfügbar",
     advanced: "Erweitert",
   },
   account: {
@@ -1552,7 +1550,6 @@ const pl: Dict = {
     aria: "Obszar roboczy",
     chart: "Wzór",
     grading: "Rozmiarowanie",
-    gradingComingSoon: "Rozmiarowanie — już wkrótce",
     advanced: "Zaawansowane",
   },
   account: {

@@ -119,11 +119,12 @@ function placeAxis(
       let share = isLast
         ? remaining
         : Math.floor((baseExtra * r.srcLength) / totalRepeatSrc);
+      share = Math.max(0, Math.min(share, remaining));
       if (r.repeatWhole && r.srcLength > 0) {
         // "whole" mode: only add full repetitions of the source content.
+        // Applies to the last repeat too — never grant a partial tile.
         share = Math.floor(share / r.srcLength) * r.srcLength;
       }
-      share = Math.max(0, Math.min(share, remaining));
       r.dstLength = r.srcLength + share;
       remaining -= share;
     });

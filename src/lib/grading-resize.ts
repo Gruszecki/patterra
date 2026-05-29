@@ -357,6 +357,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
       repeatOnAxis: regionRepeatOnAxis(r, "x"),
       repeatWhole: regionRepeatWhole(r),
     })),
+    "x",
   );
   const rowPlaced = placeAxis(
     srcRows,

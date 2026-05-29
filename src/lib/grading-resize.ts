@@ -371,7 +371,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
       dstLength: r.height,
       align: regionAxisAlign(r, "y"),
       repeatOnAxis: regionRepeatOnAxis(r, "y"),
-      repeatWhole: regionRepeatWhole(r),
+      repeatWhole: regionRepeatWhole(r, "y"),
     })),
     "y",
   );

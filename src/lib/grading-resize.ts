@@ -360,7 +360,16 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     })),
   );
 
-  regions.forEach((_rg, i) => {
+  // Priority: anchors > growth > repeats. Process highest priority first
+  // and skip cells already written, so a higher-priority region's content
+  // never gets overwritten by an overlapping lower-priority region.
+  const priority = (t: GradingRegion["type"]) =>
+    t === "anchor" ? 0 : t === "growth" ? 1 : 2;
+  const order = regions
+    .map((_, i) => i)
+    .sort((a, b) => priority(regions[a].type) - priority(regions[b].type));
+
+  order.forEach((i) => {
     const cp = colPlaced[i];
     const rp = rowPlaced[i];
     if (!cp || !rp) return;
@@ -374,6 +383,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
         const sc = cp.srcStart + (cp.srcLength > 0 ? dc % cp.srcLength : 0);
         const dstC = cp.dstStart + dc;
         if (dstC < 0 || dstC >= dstCols) continue;
+        if (colors[dstR][dstC] !== null || symbols[dstR][dstC] !== null) continue;
         colors[dstR][dstC] = colorRow[sc] ?? null;
         symbols[dstR][dstC] = symRow[sc] ?? null;
       }

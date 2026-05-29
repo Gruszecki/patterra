@@ -20,6 +20,7 @@ import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import {
   defaultAnchorAlignment,
   defaultRepeatConfig,
+  repeatModeForAxis,
   type AnchorAlignment,
   type GradingRegion,
 } from "@/lib/grading";
@@ -312,9 +313,10 @@ function regionRepeatOnAxis(r: GradingRegion, axis: "x" | "y"): boolean {
   return axis === "x" ? cfg.direction.horizontal : cfg.direction.vertical;
 }
 
-function regionRepeatWhole(r: GradingRegion): boolean {
+function regionRepeatWhole(r: GradingRegion, axis: "x" | "y"): boolean {
   if (r.type !== "repeat") return false;
-  return (r.repeat ?? defaultRepeatConfig()).mode === "whole";
+  const cfg = r.repeat ?? defaultRepeatConfig();
+  return repeatModeForAxis(cfg, axis === "x" ? "horizontal" : "vertical") === "whole";
 }
 
 /**
@@ -355,7 +357,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
       dstLength: r.width,
       align: regionAxisAlign(r, "x"),
       repeatOnAxis: regionRepeatOnAxis(r, "x"),
-      repeatWhole: regionRepeatWhole(r),
+      repeatWhole: regionRepeatWhole(r, "x"),
     })),
     "x",
   );
@@ -369,7 +371,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
       dstLength: r.height,
       align: regionAxisAlign(r, "y"),
       repeatOnAxis: regionRepeatOnAxis(r, "y"),
-      repeatWhole: regionRepeatWhole(r),
+      repeatWhole: regionRepeatWhole(r, "y"),
     })),
     "y",
   );
@@ -444,7 +446,7 @@ export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }
     if (!cp || !rp) return;
     const scLen = cp.srcLength;
     if (scLen <= 0) return;
-    const whole = regionRepeatWhole(rg);
+    const whole = regionRepeatWhole(rg, "x");
     const vertRepeat = regionRepeatOnAxis(rg, "y");
     const rowShift = vertRepeat ? rp.length - rp.srcLength : 0;
     const srLen = rp.srcLength;

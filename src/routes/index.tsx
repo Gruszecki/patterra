@@ -453,7 +453,7 @@ function Index() {
       }
       const sz = gradingSizes.find((s) => s.id === sizeId);
       if (!sz) return;
-      const { cols: dstCols, rows: dstRows } = targetCounts(
+      const { cols: dstCols, rows: rawDstRows } = targetCounts(
         sz.widthCm,
         sz.heightCm,
         gradingBaseConfig,
@@ -461,6 +461,9 @@ function Index() {
       const srcRows = base.colors.length;
       const srcCols = base.colors[0]?.length ?? 0;
       if (srcRows === 0 || srcCols === 0) return;
+      // Snap row count so vertical "only full repeats" regions can extend
+      // by a whole number of tiles instead of getting zero added rows.
+      const dstRows = snapRowsForWholeRepeats(rawDstRows, srcRows, gradingRegions);
       const next = resampleGrid({
         state: base,
         srcRows,

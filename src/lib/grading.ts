@@ -84,18 +84,37 @@ export function describeAlignment(a: AnchorAlignment | undefined): string {
   return parts.length > 0 ? parts.join(" + ") : "Center";
 }
 
+export type RepeatMode = "fill" | "whole";
+
 export interface RepeatRegionConfig {
   /** Which axes the pattern repeats along. */
   direction: { horizontal: boolean; vertical: boolean };
   /**
+   * Per-axis tile mode.
    * "fill": tile until the new canvas extent is reached (last tile may be partial).
    * "whole": only add whole repetitions of the source content (no partial tile).
    */
-  mode: "fill" | "whole";
+  mode: { horizontal: RepeatMode; vertical: RepeatMode };
 }
 
 export function defaultRepeatConfig(): RepeatRegionConfig {
-  return { direction: { horizontal: true, vertical: false }, mode: "fill" };
+  return {
+    direction: { horizontal: true, vertical: false },
+    mode: { horizontal: "fill", vertical: "fill" },
+  };
+}
+
+/** Backward-compatible read of the per-axis mode (handles legacy string `mode`). */
+export function repeatModeForAxis(
+  cfg: RepeatRegionConfig,
+  axis: "horizontal" | "vertical",
+): RepeatMode {
+  const m = cfg.mode as unknown;
+  if (typeof m === "string") return (m as RepeatMode) ?? "fill";
+  if (m && typeof m === "object") {
+    return (m as { horizontal?: RepeatMode; vertical?: RepeatMode })[axis] ?? "fill";
+  }
+  return "fill";
 }
 
 export interface GradingRegion {

@@ -317,7 +317,8 @@ function regionRepeatWhole(r: GradingRegion): boolean {
 export function resampleGrid<S extends { colors: CellLayer; symbols: CellLayer }>(
   input: ResampleInput<S>,
 ): S & { colors: CellLayer; symbols: CellLayer; selection: null; guidelines: [] } {
-  const { state, srcRows, srcCols, dstRows, dstCols, anchors } = input;
+  const { state, srcRows, srcCols, dstRows, dstCols, anchors, backgroundColor } = input;
+  const bgKey = backgroundColor ? backgroundColor.toLowerCase() : null;
   const regions = anchors ?? [];
 
   const colors = blankLayer(dstRows, dstCols);

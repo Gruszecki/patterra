@@ -74,6 +74,8 @@ export function GradingSidebar({
   onToggleRuler,
   regionVisibility,
   onToggleRegionVisibility,
+  sizeChartStatus,
+  onRevertSize,
 }: Props) {
   const { t } = useI18n();
   const REGION_LABEL: Record<GradingRegionType, string> = {

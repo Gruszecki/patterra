@@ -41,6 +41,10 @@ interface Props {
   onToggleRuler?: () => void;
   regionVisibility?: Record<GradingRegionType, boolean>;
   onToggleRegionVisibility?: (type: GradingRegionType) => void;
+  /** Per-size edit status. Keyed by size id; missing entries = pristine. */
+  sizeChartStatus?: Record<string, { dirty: boolean; outOfSync: boolean }>;
+  /** Regenerate this size from the current Original + regions. */
+  onRevertSize?: (id: string) => void;
 }
 
 const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat", "growth"];

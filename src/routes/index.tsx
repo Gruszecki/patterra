@@ -374,7 +374,16 @@ function Index() {
     });
     const clearedMainState = { ...mainHistory.state, selection: null };
     gradingHistory.reset(clearedMainState);
-    setGradingBaseState(clearedMainState);
+    // Only swap the base ref when content actually changes — otherwise
+    // re-entering grading would flag every edited size as out-of-sync.
+    setGradingBaseState((prev) => {
+      try {
+        if (prev && JSON.stringify(prev) === JSON.stringify(clearedMainState)) return prev;
+      } catch {
+        /* fall through */
+      }
+      return clearedMainState;
+    });
     // Clear any chart selection rectangle so it doesn't linger in either
     // the Grading view or when switching back to the Chart tab later.
     if (mainHistory.state.selection) {

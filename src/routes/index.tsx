@@ -330,6 +330,18 @@ function Index() {
     return defaultGradingSizes(w, h);
   });
   const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(ORIGINAL_SIZE_ID);
+  // Per-size cached chart. Each non-Original size that's been visited keeps
+  // its own grid here. `dirty` = user painted on it (never auto-overwritten).
+  // `outOfSync` = the generation source changed since the last revert.
+  interface SizeChart {
+    state: GridState;
+    sourceState: GridState; // the generated baseline used to detect dirty
+    cols: number;
+    rows: number;
+    dirty: boolean;
+    outOfSync: boolean;
+  }
+  const [sizeCharts, setSizeCharts] = useState<Record<string, SizeChart>>({});
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const [regionVisibility, setRegionVisibility] = useState<Record<GradingRegionType, boolean>>({
     anchor: true,

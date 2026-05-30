@@ -1669,6 +1669,13 @@ function Index() {
               onAddSize={handleAddGradingSize}
               onUpdateSize={handleUpdateGradingSize}
               onRemoveSize={handleRemoveGradingSize}
+              sizeChartStatus={Object.fromEntries(
+                Object.entries(sizeCharts).map(([id, c]) => [
+                  id,
+                  { dirty: c.dirty, outOfSync: c.outOfSync },
+                ]),
+              )}
+              onRevertSize={handleRevertGradingSize}
               rulerActive={tool === "ruler"}
               onToggleRuler={() => setTool(tool === "ruler" ? "select" : "ruler")}
             />

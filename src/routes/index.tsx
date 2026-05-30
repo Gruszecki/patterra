@@ -364,12 +364,11 @@ function Index() {
     setGradingBaseConfig((prev) => {
       // If the main chart dimensions changed since last grading session,
       // regions are no longer valid against the new canvas — reset them.
+      // Sizes are preserved; the source-change effect will flag any edited
+      // sizes as out-of-sync so the user can decide whether to revert.
       if (prev.rows !== mainConfig.rows || prev.cols !== mainConfig.cols) {
         setGradingRegions([]);
         setActiveRegionId(null);
-        const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
-        const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
-        setGradingSizes(defaultGradingSizes(baseW, baseH));
       }
       return mainConfig;
     });
@@ -382,22 +381,24 @@ function Index() {
       mainHistory.setWithoutHistory((prev) => ({ ...prev, selection: null }));
     }
     setActiveGradingSizeId(ORIGINAL_SIZE_ID);
-    // Stash the chart tool and disable it in grading. "select" is a no-op
-    // on the grading canvas because painting/erasing/fill only run when the
-    // tool is brush/eraser/fill.
-    setTool((cur) => {
-      savedChartToolRef.current = cur;
-      return "select";
-    });
+    // Stash the chart tool so it's restored on exit. We no longer force
+    // "select" here — the user has full tools available on every size.
+    savedChartToolRef.current = tool;
     setWorkspace("grading");
-  }, [mainConfig, mainHistory, gradingHistory]);
+  }, [mainConfig, mainHistory, gradingHistory, tool]);
 
 
   const activeGradingSize =
     gradingSizes.find((s) => s.id === activeGradingSizeId) ?? null;
   const isOriginalActive = activeGradingSizeId === ORIGINAL_SIZE_ID;
+  const activeSizeCache =
+    activeGradingSizeId && activeGradingSizeId !== ORIGINAL_SIZE_ID
+      ? sizeCharts[activeGradingSizeId]
+      : null;
   const gradingPreviewCounts = isOriginalActive
     ? { cols: gradingBaseConfig.cols, rows: gradingBaseConfig.rows }
+    : activeSizeCache
+    ? { cols: activeSizeCache.cols, rows: activeSizeCache.rows }
     : activeGradingSize
     ? targetCounts(activeGradingSize.widthCm, activeGradingSize.heightCm, gradingBaseConfig)
     : null;

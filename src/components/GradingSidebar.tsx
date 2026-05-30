@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
-import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown, Ruler, Eye, EyeOff } from "lucide-react";
+import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown, Ruler, Eye, EyeOff, RotateCcw } from "lucide-react";
 import {
   REGION_TYPE_STYLE,
   describeAlignment,
@@ -41,6 +41,10 @@ interface Props {
   onToggleRuler?: () => void;
   regionVisibility?: Record<GradingRegionType, boolean>;
   onToggleRegionVisibility?: (type: GradingRegionType) => void;
+  /** Per-size edit status. Keyed by size id; missing entries = pristine. */
+  sizeChartStatus?: Record<string, { dirty: boolean; outOfSync: boolean }>;
+  /** Regenerate this size from the current Original + regions. */
+  onRevertSize?: (id: string) => void;
 }
 
 const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat", "growth"];
@@ -70,6 +74,8 @@ export function GradingSidebar({
   onToggleRuler,
   regionVisibility,
   onToggleRegionVisibility,
+  sizeChartStatus,
+  onRevertSize,
 }: Props) {
   const { t } = useI18n();
   const REGION_LABEL: Record<GradingRegionType, string> = {
@@ -352,6 +358,14 @@ export function GradingSidebar({
                 const counts = targetCounts(sz.widthCm, sz.heightCm, baseConfig);
                 const pw = Math.max(8, (sz.widthCm / customMaxW) * PREVIEW_BOX);
                 const ph = Math.max(8, (sz.heightCm / customMaxH) * PREVIEW_BOX);
+                const status = sizeChartStatus?.[sz.id];
+                const dirty = !!status?.dirty;
+                const outOfSync = !!status?.outOfSync;
+                const dotTitle = dirty
+                  ? outOfSync
+                    ? "Edited · out of sync since Original changed"
+                    : "Edited"
+                  : "";
                 return (
                   <div
                     key={sz.id}
@@ -373,6 +387,15 @@ export function GradingSidebar({
                     {isActive && (
                       <Check className="absolute left-1.5 top-1.5 h-3 w-3 text-primary" />
                     )}
+                    {dirty && (
+                      <span
+                        title={dotTitle}
+                        aria-label={dotTitle}
+                        className={`absolute ${isActive ? "left-5" : "left-1.5"} top-1.5 h-1.5 w-1.5 rounded-full ${
+                          outOfSync ? "bg-amber-500" : "bg-primary"
+                        }`}
+                      />
+                    )}
                     <button
                       type="button"
                       aria-label={t.grading.removeSize}
@@ -393,7 +416,7 @@ export function GradingSidebar({
                     />
 
                     <div
-                      className="flex items-center justify-center"
+                      className="relative flex items-center justify-center"
                       style={{ width: PREVIEW_BOX, height: PREVIEW_BOX }}
                     >
                       <div
@@ -405,6 +428,20 @@ export function GradingSidebar({
                         style={{ width: pw, height: ph }}
                         aria-hidden="true"
                       />
+                      {dirty && onRevertSize && (
+                        <button
+                          type="button"
+                          aria-label="Revert to generated"
+                          title="Revert to generated"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onRevertSize(sz.id);
+                          }}
+                          className="absolute inset-0 flex items-center justify-center gap-1 rounded bg-background/85 text-[10px] font-medium text-foreground opacity-0 transition-opacity hover:bg-background group-hover:opacity-100"
+                        >
+                          <RotateCcw className="h-3 w-3" /> Revert
+                        </button>
+                      )}
                     </div>
 
                     <div className="flex w-full flex-col gap-0.5">

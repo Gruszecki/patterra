@@ -330,6 +330,21 @@ function Index() {
     return defaultGradingSizes(w, h);
   });
   const [activeGradingSizeId, setActiveGradingSizeId] = useState<string | null>(ORIGINAL_SIZE_ID);
+  // Per-size cached chart. Each non-Original size that's been visited keeps
+  // its own grid here. `dirty` = user painted on it (never auto-overwritten).
+  // `outOfSync` = the generation source changed since the last revert.
+  // Per-size cached chart. Each non-Original size that's been visited keeps
+  // its own grid here. `dirty` = user painted on it (never auto-overwritten).
+  // `outOfSync` = the generation source changed since the last revert.
+  type SizeChart = {
+    state: GridState;
+    sourceState: GridState; // the generated baseline used to detect dirty
+    cols: number;
+    rows: number;
+    dirty: boolean;
+    outOfSync: boolean;
+  };
+  const [sizeCharts, setSizeCharts] = useState<Record<string, SizeChart>>({});
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const [regionVisibility, setRegionVisibility] = useState<Record<GradingRegionType, boolean>>({
     anchor: true,
@@ -349,40 +364,50 @@ function Index() {
     setGradingBaseConfig((prev) => {
       // If the main chart dimensions changed since last grading session,
       // regions are no longer valid against the new canvas — reset them.
+      // Sizes are preserved; the source-change effect will flag any edited
+      // sizes as out-of-sync so the user can decide whether to revert.
       if (prev.rows !== mainConfig.rows || prev.cols !== mainConfig.cols) {
         setGradingRegions([]);
         setActiveRegionId(null);
-        const baseW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
-        const baseH = (mainConfig.rows * 10) / mainConfig.rowGauge;
-        setGradingSizes(defaultGradingSizes(baseW, baseH));
       }
       return mainConfig;
     });
     const clearedMainState = { ...mainHistory.state, selection: null };
     gradingHistory.reset(clearedMainState);
-    setGradingBaseState(clearedMainState);
+    // Only swap the base ref when content actually changes — otherwise
+    // re-entering grading would flag every edited size as out-of-sync.
+    setGradingBaseState((prev) => {
+      try {
+        if (prev && JSON.stringify(prev) === JSON.stringify(clearedMainState)) return prev;
+      } catch {
+        /* fall through */
+      }
+      return clearedMainState;
+    });
     // Clear any chart selection rectangle so it doesn't linger in either
     // the Grading view or when switching back to the Chart tab later.
     if (mainHistory.state.selection) {
       mainHistory.setWithoutHistory((prev) => ({ ...prev, selection: null }));
     }
     setActiveGradingSizeId(ORIGINAL_SIZE_ID);
-    // Stash the chart tool and disable it in grading. "select" is a no-op
-    // on the grading canvas because painting/erasing/fill only run when the
-    // tool is brush/eraser/fill.
-    setTool((cur) => {
-      savedChartToolRef.current = cur;
-      return "select";
-    });
+    // Stash the chart tool so it's restored on exit. We no longer force
+    // "select" here — the user has full tools available on every size.
+    savedChartToolRef.current = tool;
     setWorkspace("grading");
-  }, [mainConfig, mainHistory, gradingHistory]);
+  }, [mainConfig, mainHistory, gradingHistory, tool]);
 
 
   const activeGradingSize =
     gradingSizes.find((s) => s.id === activeGradingSizeId) ?? null;
   const isOriginalActive = activeGradingSizeId === ORIGINAL_SIZE_ID;
+  const activeSizeCache =
+    activeGradingSizeId && activeGradingSizeId !== ORIGINAL_SIZE_ID
+      ? sizeCharts[activeGradingSizeId]
+      : null;
   const gradingPreviewCounts = isOriginalActive
     ? { cols: gradingBaseConfig.cols, rows: gradingBaseConfig.rows }
+    : activeSizeCache
+    ? { cols: activeSizeCache.cols, rows: activeSizeCache.rows }
     : activeGradingSize
     ? targetCounts(activeGradingSize.widthCm, activeGradingSize.heightCm, gradingBaseConfig)
     : null;
@@ -394,22 +419,14 @@ function Index() {
       if (patch.rowGauge !== undefined) norm.rowGauge = Math.max(1, patch.rowGauge);
       // Propagate the new stitch shape to all three configs so the cell
       // aspect ratio updates everywhere — grading canvas now, chart canvas
-      // when the user switches tabs. Pixel layers are untouched.
-      let newBase: CanvasConfig = gradingBaseConfig;
-      setGradingBaseConfig((prev) => {
-        newBase = { ...prev, ...norm };
-        return newBase;
-      });
+      // when the user switches tabs. Pixel layers are untouched. Sizes are
+      // preserved (cm stays the same; stitch count derived from gauge will
+      // change). The source-change effect flags edited sizes as out-of-sync.
+      setGradingBaseConfig((prev) => ({ ...prev, ...norm }));
       setGradingConfig((prev) => ({ ...prev, ...norm }));
       setMainConfig((prev) => ({ ...prev, ...norm }));
-      // Re-anchor default target sizes to the new gauge so S/M/L/XL stay
-      // proportional to the actual chart in physical cm.
-      const baseW = (newBase.cols * 10) / newBase.stitchGauge;
-      const baseH = (newBase.rows * 10) / newBase.rowGauge;
-      setGradingSizes(defaultGradingSizes(baseW, baseH));
-      setActiveGradingSizeId(ORIGINAL_SIZE_ID);
     },
-    [gradingBaseConfig],
+    [],
   );
 
   const handleAddGradingSize = useCallback(() => {
@@ -418,69 +435,190 @@ function Index() {
       ...prev,
       { id, label: `Size ${prev.length + 1}`, widthCm: 16, heightCm: 18 },
     ]);
-    // Selecting + applying happens via handleSelectGradingSize below, but we
-    // can't reference it yet — just stage the selection here. User can click
-    // the new tile to apply.
     setActiveGradingSizeId(id);
   }, []);
 
   const handleUpdateGradingSize = useCallback(
     (id: string, patch: Partial<Omit<GradingSize, "id">>) => {
+      const dimChanged = patch.widthCm !== undefined || patch.heightCm !== undefined;
       setGradingSizes((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+      if (dimChanged) {
+        // Per-size geometry change: mark edited as out-of-sync, evict
+        // non-edited so it regenerates on next visit.
+        setSizeCharts((prev) => {
+          const cur = prev[id];
+          if (!cur) return prev;
+          if (cur.dirty) {
+            return cur.outOfSync ? prev : { ...prev, [id]: { ...cur, outOfSync: true } };
+          }
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      }
     },
     [],
   );
 
   const handleRemoveGradingSize = useCallback((id: string) => {
     setGradingSizes((prev) => prev.filter((s) => s.id !== id));
+    setSizeCharts((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
     setActiveGradingSizeId((cur) => (cur === id ? ORIGINAL_SIZE_ID : cur));
   }, []);
 
-
-  const applyGradingSizeById = useCallback(
-    (sizeId: string) => {
-      const base = gradingBaseState;
-      if (!base) return;
-      if (sizeId === ORIGINAL_SIZE_ID) {
-        // Original is read-only: never re-place regions, just restore base.
-        gradingHistory.commit(base);
-        setGradingConfig((cfg) => ({
-          ...cfg,
-          rows: gradingBaseConfig.rows,
-          cols: gradingBaseConfig.cols,
-        }));
-        return;
-      }
+  // Build a freshly-generated SizeChart from current sources. Returns null
+  // when sources aren't ready (no base state, empty grid, missing size).
+  const buildSizeChart = useCallback(
+    (sizeId: string): SizeChart | null => {
       const sz = gradingSizes.find((s) => s.id === sizeId);
-      if (!sz) return;
+      if (!sz || !gradingBaseState) return null;
       const { cols: dstCols, rows: dstRows } = targetCounts(
         sz.widthCm,
         sz.heightCm,
         gradingBaseConfig,
       );
-      const srcRows = base.colors.length;
-      const srcCols = base.colors[0]?.length ?? 0;
-      if (srcRows === 0 || srcCols === 0) return;
+      const srcRows = gradingBaseState.colors.length;
+      const srcCols = gradingBaseState.colors[0]?.length ?? 0;
+      if (srcRows === 0 || srcCols === 0) return null;
       const next = resampleGrid({
-        state: base,
+        state: gradingBaseState,
         srcRows,
         srcCols,
         dstRows,
         dstCols,
         anchors: gradingRegions,
       });
-      gradingHistory.commit(next);
-      setGradingConfig((cfg) => ({ ...cfg, rows: dstRows, cols: dstCols }));
+      return {
+        state: next,
+        sourceState: next,
+        cols: dstCols,
+        rows: dstRows,
+        dirty: false,
+        outOfSync: false,
+      };
     },
-    [gradingBaseState, gradingBaseConfig, gradingSizes, gradingRegions, gradingHistory],
+    [gradingBaseState, gradingBaseConfig, gradingSizes, gradingRegions],
   );
 
-  const handleSelectGradingSize = useCallback(
+  const handleSelectGradingSize = useCallback((id: string) => {
+    setActiveGradingSizeId(id);
+  }, []);
+
+  // Apply the active grading size to the canvas: restore the cached chart
+  // if one exists, otherwise generate a fresh one. Runs whenever the active
+  // size id changes or we enter the grading workspace.
+  useEffect(() => {
+    if (workspace !== "grading") return;
+    if (!activeGradingSizeId) return;
+    if (activeGradingSizeId === ORIGINAL_SIZE_ID) {
+      if (!gradingBaseState) return;
+      gradingHistory.reset(gradingBaseState);
+      setGradingConfig((cfg) => ({
+        ...cfg,
+        rows: gradingBaseConfig.rows,
+        cols: gradingBaseConfig.cols,
+      }));
+      return;
+    }
+    const cached = sizeCharts[activeGradingSizeId];
+    if (cached) {
+      gradingHistory.reset(cached.state);
+      setGradingConfig((cfg) => ({ ...cfg, rows: cached.rows, cols: cached.cols }));
+      return;
+    }
+    const sc = buildSizeChart(activeGradingSizeId);
+    if (!sc) return;
+    setSizeCharts((prev) => ({ ...prev, [activeGradingSizeId]: sc }));
+    gradingHistory.reset(sc.state);
+    setGradingConfig((cfg) => ({ ...cfg, rows: sc.rows, cols: sc.cols }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeGradingSizeId, workspace]);
+
+  // Mirror current grading history state into the active size's cache,
+  // flipping `dirty` once the user paints/edits anything.
+  useEffect(() => {
+    if (workspace !== "grading") return;
+    if (!activeGradingSizeId || activeGradingSizeId === ORIGINAL_SIZE_ID) return;
+    const id = activeGradingSizeId;
+    setSizeCharts((prev) => {
+      const cur = prev[id];
+      if (!cur) return prev;
+      if (cur.state === gradingHistory.state) return prev;
+      const becameDirty = cur.dirty || gradingHistory.state !== cur.sourceState;
+      return {
+        ...prev,
+        [id]: { ...cur, state: gradingHistory.state, dirty: becameDirty },
+      };
+    });
+  }, [gradingHistory.state, workspace, activeGradingSizeId]);
+
+  // React to source changes (Original chart, base canvas dims/gauge,
+  // regions): mark edited caches as out-of-sync; evict non-edited so they
+  // regenerate on next visit. A follow-up effect regenerates the active
+  // size when its cache was just evicted.
+  useEffect(() => {
+    setSizeCharts((prev) => {
+      let changed = false;
+      const next: Record<string, SizeChart> = {};
+      for (const [id, c] of Object.entries(prev)) {
+        if (c.dirty) {
+          if (!c.outOfSync) {
+            next[id] = { ...c, outOfSync: true };
+            changed = true;
+          } else {
+            next[id] = c;
+          }
+        } else {
+          changed = true;
+          // drop — will regenerate on next selection
+        }
+      }
+      return changed ? next : prev;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    gradingBaseState,
+    gradingBaseConfig.rows,
+    gradingBaseConfig.cols,
+    gradingBaseConfig.stitchGauge,
+    gradingBaseConfig.rowGauge,
+    gradingRegions,
+  ]);
+
+  // After eviction, if the active non-Original size lost its cache and
+  // wasn't dirty, regenerate it now so the canvas reflects the new source.
+  useEffect(() => {
+    if (workspace !== "grading") return;
+    if (!activeGradingSizeId || activeGradingSizeId === ORIGINAL_SIZE_ID) return;
+    if (sizeCharts[activeGradingSizeId]) return;
+    const sc = buildSizeChart(activeGradingSizeId);
+    if (!sc) return;
+    setSizeCharts((prev) => ({ ...prev, [activeGradingSizeId]: sc }));
+    gradingHistory.reset(sc.state);
+    setGradingConfig((cfg) => ({ ...cfg, rows: sc.rows, cols: sc.cols }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sizeCharts, activeGradingSizeId, workspace]);
+
+  const handleRevertGradingSize = useCallback(
     (id: string) => {
-      setActiveGradingSizeId(id);
-      applyGradingSizeById(id);
+      const sc = buildSizeChart(id);
+      setSizeCharts((prev) => {
+        const next = { ...prev };
+        if (sc) next[id] = sc;
+        else delete next[id];
+        return next;
+      });
+      if (sc && id === activeGradingSizeId) {
+        gradingHistory.reset(sc.state);
+        setGradingConfig((cfg) => ({ ...cfg, rows: sc.rows, cols: sc.cols }));
+      }
     },
-    [applyGradingSizeById],
+    [activeGradingSizeId, buildSizeChart, gradingHistory],
   );
 
   const handleWorkspaceChange = useCallback(
@@ -1328,7 +1466,8 @@ function Index() {
         !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if (isEditable) return;
       if (textObject) return; // editing a text overlay
-      if (workspace === "grading" && e.key.toLowerCase() !== "r") return; // only ruler allowed in grading
+      // Tools are available in grading too; only restrict region-drawing
+      // keys, which aren't in this map.
       const map: Record<string, Tool> = {
         b: "brush",
         e: "eraser",
@@ -1539,6 +1678,13 @@ function Index() {
               onAddSize={handleAddGradingSize}
               onUpdateSize={handleUpdateGradingSize}
               onRemoveSize={handleRemoveGradingSize}
+              sizeChartStatus={Object.fromEntries(
+                Object.entries(sizeCharts).map(([id, c]) => [
+                  id,
+                  { dirty: c.dirty, outOfSync: c.outOfSync },
+                ]),
+              )}
+              onRevertSize={handleRevertGradingSize}
               rulerActive={tool === "ruler"}
               onToggleRuler={() => setTool(tool === "ruler" ? "select" : "ruler")}
             />

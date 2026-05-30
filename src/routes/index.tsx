@@ -1457,7 +1457,8 @@ function Index() {
         !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if (isEditable) return;
       if (textObject) return; // editing a text overlay
-      if (workspace === "grading" && e.key.toLowerCase() !== "r") return; // only ruler allowed in grading
+      // Tools are available in grading too; only restrict region-drawing
+      // keys, which aren't in this map.
       const map: Record<string, Tool> = {
         b: "brush",
         e: "eraser",

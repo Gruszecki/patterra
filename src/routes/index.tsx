@@ -712,21 +712,21 @@ function Index() {
     (id: string) => {
       // Restore the canonical user-entered dimensions first — a prior manual
       // canvas resize may have drifted widthCm/heightCm away from the base.
-      let restoredSize: GradingSize | null = null;
+      const current = gradingSizes.find((s) => s.id === id);
+      if (!current) return;
+      const restoredSize: GradingSize = {
+        ...current,
+        widthCm: current.baseWidthCm,
+        heightCm: current.baseHeightCm,
+      };
       setGradingSizes((prev) =>
-        prev.map((s) => {
-          if (s.id !== id) return s;
-          const next: GradingSize = { ...s, widthCm: s.baseWidthCm, heightCm: s.baseHeightCm };
-          restoredSize = next;
-          return next;
-        }),
+        prev.map((s) => (s.id === id ? restoredSize : s)),
       );
-      const sourceSize: GradingSize | null = restoredSize;
       const sc: SizeChart | null = (() => {
-        if (!sourceSize || !gradingBaseState) return null;
+        if (!gradingBaseState) return null;
         const { cols: dstCols, rows: dstRows } = targetCounts(
-          sourceSize.widthCm,
-          sourceSize.heightCm,
+          restoredSize.widthCm,
+          restoredSize.heightCm,
           gradingBaseConfig,
         );
         const srcRows = gradingBaseState.colors.length;

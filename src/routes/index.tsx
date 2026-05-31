@@ -589,6 +589,14 @@ function Index() {
       const cur = prev[id];
       if (!cur) return prev;
       if (cur.state === gradingHistory.state) return prev;
+      // Transitional render: the active size just switched (or was just
+      // regenerated) and `gradingHistory.state` in this effect's closure is
+      // still the previous chart from before `applySizeChartToCanvas` flushed.
+      // Skip until the grid dims match the cache; mirror will run again once
+      // the reset has actually landed on screen.
+      const gridRows = gradingHistory.state.colors.length;
+      const gridCols = gradingHistory.state.colors[0]?.length ?? 0;
+      if (gridRows !== cur.rows || gridCols !== cur.cols) return prev;
       // Compute dirty by content (deep equality) against the generated baseline.
       const changedVsBaseline = !sameGridContent(gradingHistory.state, cur.sourceState);
       const becameDirty = cur.dirty || changedVsBaseline;
@@ -602,6 +610,7 @@ function Index() {
       };
     });
   }, [gradingHistory.state, workspace, activeGradingSizeId]);
+
 
   // React to source changes (Original chart, base canvas dims/gauge,
   // regions): mark edited caches as out-of-sync; evict non-edited so they

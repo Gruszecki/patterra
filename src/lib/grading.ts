@@ -181,6 +181,11 @@ export interface GradingSize {
   label: string;
   widthCm: number;
   heightCm: number;
+  // Target dimensions snapshot — the user-entered values that define the
+  // canonical chart for this size. `widthCm`/`heightCm` may drift away from
+  // these when the user manually resizes the canvas; revert restores them.
+  baseWidthCm: number;
+  baseHeightCm: number;
 }
 
 let sizeCounter = 0;
@@ -207,11 +212,17 @@ function round1(n: number): number {
 }
 
 export function defaultGradingSizes(baseWidthCm: number, baseHeightCm: number): GradingSize[] {
-  return DEFAULT_SIZE_SCALES.map(({ label, scale }) => ({
-    id: createSizeId(),
-    label,
-    widthCm: Math.max(0.1, round1(baseWidthCm * scale)),
-    heightCm: Math.max(0.1, round1(baseHeightCm * scale)),
-  }));
+  return DEFAULT_SIZE_SCALES.map(({ label, scale }) => {
+    const w = Math.max(0.1, round1(baseWidthCm * scale));
+    const h = Math.max(0.1, round1(baseHeightCm * scale));
+    return {
+      id: createSizeId(),
+      label,
+      widthCm: w,
+      heightCm: h,
+      baseWidthCm: w,
+      baseHeightCm: h,
+    };
+  });
 }
 

@@ -640,7 +640,37 @@ function Index() {
         },
       };
     });
-  }, [gradingHistory.state, workspace, activeGradingSizeId, gradingConfig.rows, gradingConfig.cols]);
+    // When the user manually resizes the canvas for an active size, reflect
+    // the new physical dimensions (cm) in the target-sizes menu.
+    {
+      const gridRows = gradingHistory.state.colors.length;
+      const gridCols = gradingHistory.state.colors[0]?.length ?? 0;
+      if (
+        gridRows === gradingConfig.rows &&
+        gridCols === gradingConfig.cols &&
+        gradingBaseConfig.stitchGauge > 0 &&
+        gradingBaseConfig.rowGauge > 0
+      ) {
+        const newWidthCm =
+          Math.round(((gridCols / gradingBaseConfig.stitchGauge) * 10) * 100) / 100;
+        const newHeightCm =
+          Math.round(((gridRows / gradingBaseConfig.rowGauge) * 10) * 100) / 100;
+        setGradingSizes((prev) =>
+          prev.map((s) => {
+            if (s.id !== id) return s;
+            const { cols: derivedCols, rows: derivedRows } = targetCounts(
+              s.widthCm,
+              s.heightCm,
+              gradingBaseConfig,
+            );
+            if (derivedCols === gridCols && derivedRows === gridRows) return s;
+            return { ...s, widthCm: newWidthCm, heightCm: newHeightCm };
+          }),
+        );
+      }
+    }
+
+  }, [gradingHistory.state, workspace, activeGradingSizeId, gradingConfig.rows, gradingConfig.cols, gradingBaseConfig]);
 
 
 

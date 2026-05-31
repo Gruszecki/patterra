@@ -582,6 +582,13 @@ function Index() {
   // don't falsely mark the size as edited.
   useEffect(() => {
     if (workspace !== "grading") return;
+    const pending = pendingGradingCanvasApplyRef.current;
+    if (pending) {
+      if (gradingHistory.state === pending.state) {
+        pendingGradingCanvasApplyRef.current = null;
+      }
+      return;
+    }
     if (!activeGradingSizeId || activeGradingSizeId === ORIGINAL_SIZE_ID) return;
     const id = activeGradingSizeId;
     setSizeCharts((prev) => {

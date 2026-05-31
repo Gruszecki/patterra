@@ -592,7 +592,11 @@ function Index() {
     if (workspace !== "grading") return;
     const pending = pendingGradingCanvasApplyRef.current;
     if (pending) {
-      if (gradingHistory.state === pending.state) {
+      if (
+        gradingHistory.state === pending.state &&
+        gradingConfig.rows === pending.rows &&
+        gradingConfig.cols === pending.cols
+      ) {
         pendingGradingCanvasApplyRef.current = null;
       }
       return;

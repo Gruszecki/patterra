@@ -366,6 +366,7 @@ function Index() {
     outOfSync: boolean;
   };
   const [sizeCharts, setSizeCharts] = useState<Record<string, SizeChart>>({});
+  const pendingGradingCanvasApplyRef = useRef<{ rows: number; cols: number; state: GridState } | null>(null);
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const [regionVisibility, setRegionVisibility] = useState<Record<GradingRegionType, boolean>>({
     anchor: true,
@@ -493,13 +494,23 @@ function Index() {
     [gradingBaseState, gradingBaseConfig, gradingSizes, gradingRegions],
   );
 
-  // Apply a freshly built/cached SizeChart to the live canvas (history + config).
-  const applySizeChartToCanvas = useCallback(
-    (sc: SizeChart) => {
-      gradingHistory.reset(sc.state);
-      setGradingConfig((cfg) => ({ ...cfg, rows: sc.rows, cols: sc.cols }));
+  const applyGradingStateToCanvas = useCallback(
+    (nextState: GridState, rows: number, cols: number) => {
+      pendingGradingCanvasApplyRef.current = { rows, cols, state: nextState };
+      if (gradingHistory.state !== nextState) {
+        gradingHistory.reset(nextState);
+      }
+      setGradingConfig((cfg) =>
+        cfg.rows === rows && cfg.cols === cols ? cfg : { ...cfg, rows, cols },
+      );
     },
     [gradingHistory],
+  );
+
+  // Apply a freshly built/cached SizeChart to the live canvas (history + config).
+  const applySizeChartToCanvas = useCallback(
+    (sc: SizeChart) => applyGradingStateToCanvas(sc.state, sc.rows, sc.cols),
+    [applyGradingStateToCanvas],
   );
 
   const handleUpdateGradingSize = useCallback(
@@ -550,24 +561,12 @@ function Index() {
     if (!activeGradingSizeId) return;
     if (activeGradingSizeId === ORIGINAL_SIZE_ID) {
       if (!gradingBaseState) return;
-      gradingHistory.reset(gradingBaseState);
-      setGradingConfig((cfg) => ({
-        ...cfg,
-        rows: gradingBaseConfig.rows,
-        cols: gradingBaseConfig.cols,
-      }));
+      applyGradingStateToCanvas(gradingBaseState, gradingBaseConfig.rows, gradingBaseConfig.cols);
       return;
     }
     const cached = sizeCharts[activeGradingSizeId];
     if (cached) {
-      if (gradingHistory.state !== cached.state) {
-        gradingHistory.reset(cached.state);
-      }
-      setGradingConfig((cfg) =>
-        cfg.rows === cached.rows && cfg.cols === cached.cols
-          ? cfg
-          : { ...cfg, rows: cached.rows, cols: cached.cols },
-      );
+      applySizeChartToCanvas(cached);
       return;
     }
     const sc = buildSizeChart(activeGradingSizeId);

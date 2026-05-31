@@ -388,13 +388,31 @@ export function GradingSidebar({
                       <Check className="absolute left-1.5 top-1.5 h-3 w-3 text-primary" />
                     )}
                     {dirty && (
-                      <span
-                        title={dotTitle}
-                        aria-label={dotTitle}
-                        className={`absolute ${isActive ? "left-5" : "left-1.5"} top-1.5 h-1.5 w-1.5 rounded-full ${
-                          outOfSync ? "bg-amber-500" : "bg-primary"
-                        }`}
-                      />
+                      <div
+                        className={`absolute ${isActive ? "left-5" : "left-1.5"} top-1.5 flex items-center gap-1`}
+                      >
+                        <span
+                          title={dotTitle}
+                          aria-label={dotTitle}
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            outOfSync ? "bg-amber-500" : "bg-primary"
+                          }`}
+                        />
+                        {onRevertSize && (
+                          <button
+                            type="button"
+                            aria-label="Revert to generated"
+                            title="Revert to generated"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRevertSize(sz.id);
+                            }}
+                            className="rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
+                          >
+                            <RotateCcw className="h-2.5 w-2.5" />
+                          </button>
+                        )}
+                      </div>
                     )}
                     <button
                       type="button"
@@ -428,21 +446,8 @@ export function GradingSidebar({
                         style={{ width: pw, height: ph }}
                         aria-hidden="true"
                       />
-                      {dirty && onRevertSize && (
-                        <button
-                          type="button"
-                          aria-label="Revert to generated"
-                          title="Revert to generated"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRevertSize(sz.id);
-                          }}
-                          className="absolute inset-0 flex items-center justify-center gap-1 rounded bg-background/85 text-[10px] font-medium text-foreground opacity-0 transition-opacity hover:bg-background group-hover:opacity-100"
-                        >
-                          <RotateCcw className="h-3 w-3" /> Revert
-                        </button>
-                      )}
                     </div>
+
 
                     <div className="flex w-full flex-col gap-0.5">
                       <div

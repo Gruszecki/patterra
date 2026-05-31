@@ -710,7 +710,47 @@ function Index() {
 
   const handleRevertGradingSize = useCallback(
     (id: string) => {
-      const sc = buildSizeChart(id);
+      // Restore the canonical user-entered dimensions first — a prior manual
+      // canvas resize may have drifted widthCm/heightCm away from the base.
+      let restoredSize: GradingSize | null = null;
+      setGradingSizes((prev) =>
+        prev.map((s) => {
+          if (s.id !== id) return s;
+          const next = { ...s, widthCm: s.baseWidthCm, heightCm: s.baseHeightCm };
+          restoredSize = next;
+          return next;
+        }),
+      );
+      // Build the chart from the restored size (buildSizeChart's closure
+      // still sees the pre-restore gradingSizes, so derive locally).
+      const sourceSize = restoredSize;
+      const sc: SizeChart | null = (() => {
+        if (!sourceSize || !gradingBaseState) return null;
+        const { cols: dstCols, rows: dstRows } = targetCounts(
+          sourceSize.widthCm,
+          sourceSize.heightCm,
+          gradingBaseConfig,
+        );
+        const srcRows = gradingBaseState.colors.length;
+        const srcCols = gradingBaseState.colors[0]?.length ?? 0;
+        if (srcRows === 0 || srcCols === 0) return null;
+        const next = resampleGrid({
+          state: gradingBaseState,
+          srcRows,
+          srcCols,
+          dstRows,
+          dstCols,
+          anchors: gradingRegions,
+        });
+        return {
+          state: next,
+          sourceState: next,
+          cols: dstCols,
+          rows: dstRows,
+          dirty: false,
+          outOfSync: false,
+        };
+      })();
       setSizeCharts((prev) => {
         const next = { ...prev };
         if (sc) next[id] = sc;
@@ -721,7 +761,13 @@ function Index() {
         applySizeChartToCanvas(sc);
       }
     },
-    [activeGradingSizeId, buildSizeChart, applySizeChartToCanvas],
+    [
+      activeGradingSizeId,
+      applySizeChartToCanvas,
+      gradingBaseState,
+      gradingBaseConfig,
+      gradingRegions,
+    ],
   );
 
 

@@ -198,6 +198,27 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
   };
 }
 
+function sameLayer(a: CellLayer, b: CellLayer): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let r = 0; r < a.length; r++) {
+    const ra = a[r];
+    const rb = b[r];
+    if (ra === rb) continue;
+    if (!ra || !rb || ra.length !== rb.length) return false;
+    for (let c = 0; c < ra.length; c++) {
+      if (ra[c] !== rb[c]) return false;
+    }
+  }
+  return true;
+}
+
+function sameGridContent(a: GridState, b: GridState): boolean {
+  if (a === b) return true;
+  return sameLayer(a.colors, b.colors) && sameLayer(a.symbols, b.symbols);
+}
+
+
 function Index() {
   const { t } = useI18n();
   const isMobile = useIsMobile();

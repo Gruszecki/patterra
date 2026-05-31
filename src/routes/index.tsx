@@ -366,6 +366,7 @@ function Index() {
     outOfSync: boolean;
   };
   const [sizeCharts, setSizeCharts] = useState<Record<string, SizeChart>>({});
+  const pendingGradingCanvasApplyRef = useRef<{ rows: number; cols: number; state: GridState } | null>(null);
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const [regionVisibility, setRegionVisibility] = useState<Record<GradingRegionType, boolean>>({
     anchor: true,
@@ -493,13 +494,31 @@ function Index() {
     [gradingBaseState, gradingBaseConfig, gradingSizes, gradingRegions],
   );
 
+  const applyGradingStateToCanvas = useCallback(
+    (nextState: GridState, rows: number, cols: number) => {
+      if (
+        gradingHistory.state === nextState &&
+        gradingConfig.rows === rows &&
+        gradingConfig.cols === cols
+      ) {
+        pendingGradingCanvasApplyRef.current = null;
+        return;
+      }
+      pendingGradingCanvasApplyRef.current = { rows, cols, state: nextState };
+      if (gradingHistory.state !== nextState) {
+        gradingHistory.reset(nextState);
+      }
+      setGradingConfig((cfg) =>
+        cfg.rows === rows && cfg.cols === cols ? cfg : { ...cfg, rows, cols },
+      );
+    },
+    [gradingConfig.cols, gradingConfig.rows, gradingHistory],
+  );
+
   // Apply a freshly built/cached SizeChart to the live canvas (history + config).
   const applySizeChartToCanvas = useCallback(
-    (sc: SizeChart) => {
-      gradingHistory.reset(sc.state);
-      setGradingConfig((cfg) => ({ ...cfg, rows: sc.rows, cols: sc.cols }));
-    },
-    [gradingHistory],
+    (sc: SizeChart) => applyGradingStateToCanvas(sc.state, sc.rows, sc.cols),
+    [applyGradingStateToCanvas],
   );
 
   const handleUpdateGradingSize = useCallback(
@@ -550,24 +569,12 @@ function Index() {
     if (!activeGradingSizeId) return;
     if (activeGradingSizeId === ORIGINAL_SIZE_ID) {
       if (!gradingBaseState) return;
-      gradingHistory.reset(gradingBaseState);
-      setGradingConfig((cfg) => ({
-        ...cfg,
-        rows: gradingBaseConfig.rows,
-        cols: gradingBaseConfig.cols,
-      }));
+      applyGradingStateToCanvas(gradingBaseState, gradingBaseConfig.rows, gradingBaseConfig.cols);
       return;
     }
     const cached = sizeCharts[activeGradingSizeId];
     if (cached) {
-      if (gradingHistory.state !== cached.state) {
-        gradingHistory.reset(cached.state);
-      }
-      setGradingConfig((cfg) =>
-        cfg.rows === cached.rows && cfg.cols === cached.cols
-          ? cfg
-          : { ...cfg, rows: cached.rows, cols: cached.cols },
-      );
+      applySizeChartToCanvas(cached);
       return;
     }
     const sc = buildSizeChart(activeGradingSizeId);
@@ -583,6 +590,17 @@ function Index() {
   // don't falsely mark the size as edited.
   useEffect(() => {
     if (workspace !== "grading") return;
+    const pending = pendingGradingCanvasApplyRef.current;
+    if (pending) {
+      if (
+        gradingHistory.state === pending.state &&
+        gradingConfig.rows === pending.rows &&
+        gradingConfig.cols === pending.cols
+      ) {
+        pendingGradingCanvasApplyRef.current = null;
+      }
+      return;
+    }
     if (!activeGradingSizeId || activeGradingSizeId === ORIGINAL_SIZE_ID) return;
     const id = activeGradingSizeId;
     setSizeCharts((prev) => {
@@ -884,6 +902,7 @@ function Index() {
 
   // Resize grid on config changes as an undoable history step.
   useEffect(() => {
+    if (workspace === "grading" && pendingGradingCanvasApplyRef.current) return;
     if (grid.length === config.rows && grid[0]?.length === config.cols) return;
     history.commit((prev) => makeState(config.rows, config.cols, prev));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -892,6 +911,7 @@ function Index() {
   // Sync config dimensions back from state when undo/redo restores a
   // differently-sized grid, so resize is fully revertible.
   useEffect(() => {
+    if (workspace === "grading" && pendingGradingCanvasApplyRef.current) return;
     const sr = grid.length;
     const sc = grid[0]?.length ?? 0;
     if (sr === 0 || sc === 0) return;

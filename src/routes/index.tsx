@@ -716,14 +716,12 @@ function Index() {
       setGradingSizes((prev) =>
         prev.map((s) => {
           if (s.id !== id) return s;
-          const next = { ...s, widthCm: s.baseWidthCm, heightCm: s.baseHeightCm };
+          const next: GradingSize = { ...s, widthCm: s.baseWidthCm, heightCm: s.baseHeightCm };
           restoredSize = next;
           return next;
         }),
       );
-      // Build the chart from the restored size (buildSizeChart's closure
-      // still sees the pre-restore gradingSizes, so derive locally).
-      const sourceSize = restoredSize;
+      const sourceSize: GradingSize | null = restoredSize;
       const sc: SizeChart | null = (() => {
         if (!sourceSize || !gradingBaseState) return null;
         const { cols: dstCols, rows: dstRows } = targetCounts(

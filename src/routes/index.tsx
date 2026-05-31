@@ -765,6 +765,7 @@ function Index() {
       gradingBaseState,
       gradingBaseConfig,
       gradingRegions,
+      gradingSizes,
     ],
   );
 

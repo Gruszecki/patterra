@@ -455,7 +455,7 @@ function Index() {
     const id = createSizeId();
     setGradingSizes((prev) => [
       ...prev,
-      { id, label: `Size ${prev.length + 1}`, widthCm: 16, heightCm: 18 },
+      { id, label: `Size ${prev.length + 1}`, widthCm: 16, heightCm: 18, baseWidthCm: 16, baseHeightCm: 18 },
     ]);
     setActiveGradingSizeId(id);
   }, []);
@@ -524,12 +524,14 @@ function Index() {
   const handleUpdateGradingSize = useCallback(
     (id: string, patch: Partial<Omit<GradingSize, "id">>) => {
       const dimChanged = patch.widthCm !== undefined || patch.heightCm !== undefined;
-      setGradingSizes((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+      // Explicit user edits to the cm input also update the canonical
+      // base target, so a subsequent revert returns here (not to a value
+      // mutated by manual canvas resize).
+      const fullPatch: Partial<Omit<GradingSize, "id">> = { ...patch };
+      if (patch.widthCm !== undefined) fullPatch.baseWidthCm = patch.widthCm;
+      if (patch.heightCm !== undefined) fullPatch.baseHeightCm = patch.heightCm;
+      setGradingSizes((prev) => prev.map((s) => (s.id === id ? { ...s, ...fullPatch } : s)));
       if (dimChanged) {
-        // Per-size geometry change: mark edited as out-of-sync (keep edits),
-        // evict non-edited so it regenerates. If this is the active size and
-        // not edited, regenerate immediately so the canvas doesn't get stuck
-        // showing old dimensions.
         setSizeCharts((prev) => {
           const cur = prev[id];
           if (!cur) return prev;
@@ -708,7 +710,45 @@ function Index() {
 
   const handleRevertGradingSize = useCallback(
     (id: string) => {
-      const sc = buildSizeChart(id);
+      // Restore the canonical user-entered dimensions first — a prior manual
+      // canvas resize may have drifted widthCm/heightCm away from the base.
+      const current = gradingSizes.find((s) => s.id === id);
+      if (!current) return;
+      const restoredSize: GradingSize = {
+        ...current,
+        widthCm: current.baseWidthCm,
+        heightCm: current.baseHeightCm,
+      };
+      setGradingSizes((prev) =>
+        prev.map((s) => (s.id === id ? restoredSize : s)),
+      );
+      const sc: SizeChart | null = (() => {
+        if (!gradingBaseState) return null;
+        const { cols: dstCols, rows: dstRows } = targetCounts(
+          restoredSize.widthCm,
+          restoredSize.heightCm,
+          gradingBaseConfig,
+        );
+        const srcRows = gradingBaseState.colors.length;
+        const srcCols = gradingBaseState.colors[0]?.length ?? 0;
+        if (srcRows === 0 || srcCols === 0) return null;
+        const next = resampleGrid({
+          state: gradingBaseState,
+          srcRows,
+          srcCols,
+          dstRows,
+          dstCols,
+          anchors: gradingRegions,
+        });
+        return {
+          state: next,
+          sourceState: next,
+          cols: dstCols,
+          rows: dstRows,
+          dirty: false,
+          outOfSync: false,
+        };
+      })();
       setSizeCharts((prev) => {
         const next = { ...prev };
         if (sc) next[id] = sc;
@@ -719,7 +759,14 @@ function Index() {
         applySizeChartToCanvas(sc);
       }
     },
-    [activeGradingSizeId, buildSizeChart, applySizeChartToCanvas],
+    [
+      activeGradingSizeId,
+      applySizeChartToCanvas,
+      gradingBaseState,
+      gradingBaseConfig,
+      gradingRegions,
+      gradingSizes,
+    ],
   );
 
 

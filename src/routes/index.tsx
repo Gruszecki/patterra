@@ -524,12 +524,14 @@ function Index() {
   const handleUpdateGradingSize = useCallback(
     (id: string, patch: Partial<Omit<GradingSize, "id">>) => {
       const dimChanged = patch.widthCm !== undefined || patch.heightCm !== undefined;
-      setGradingSizes((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+      // Explicit user edits to the cm input also update the canonical
+      // base target, so a subsequent revert returns here (not to a value
+      // mutated by manual canvas resize).
+      const fullPatch: Partial<Omit<GradingSize, "id">> = { ...patch };
+      if (patch.widthCm !== undefined) fullPatch.baseWidthCm = patch.widthCm;
+      if (patch.heightCm !== undefined) fullPatch.baseHeightCm = patch.heightCm;
+      setGradingSizes((prev) => prev.map((s) => (s.id === id ? { ...s, ...fullPatch } : s)));
       if (dimChanged) {
-        // Per-size geometry change: mark edited as out-of-sync (keep edits),
-        // evict non-edited so it regenerates. If this is the active size and
-        // not edited, regenerate immediately so the canvas doesn't get stuck
-        // showing old dimensions.
         setSizeCharts((prev) => {
           const cur = prev[id];
           if (!cur) return prev;

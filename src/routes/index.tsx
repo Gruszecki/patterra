@@ -496,6 +496,14 @@ function Index() {
 
   const applyGradingStateToCanvas = useCallback(
     (nextState: GridState, rows: number, cols: number) => {
+      if (
+        gradingHistory.state === nextState &&
+        gradingConfig.rows === rows &&
+        gradingConfig.cols === cols
+      ) {
+        pendingGradingCanvasApplyRef.current = null;
+        return;
+      }
       pendingGradingCanvasApplyRef.current = { rows, cols, state: nextState };
       if (gradingHistory.state !== nextState) {
         gradingHistory.reset(nextState);
@@ -504,7 +512,7 @@ function Index() {
         cfg.rows === rows && cfg.cols === cols ? cfg : { ...cfg, rows, cols },
       );
     },
-    [gradingHistory],
+    [gradingConfig.cols, gradingConfig.rows, gradingHistory],
   );
 
   // Apply a freshly built/cached SizeChart to the live canvas (history + config).

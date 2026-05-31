@@ -455,7 +455,7 @@ function Index() {
     const id = createSizeId();
     setGradingSizes((prev) => [
       ...prev,
-      { id, label: `Size ${prev.length + 1}`, widthCm: 16, heightCm: 18 },
+      { id, label: `Size ${prev.length + 1}`, widthCm: 16, heightCm: 18, baseWidthCm: 16, baseHeightCm: 18 },
     ]);
     setActiveGradingSizeId(id);
   }, []);

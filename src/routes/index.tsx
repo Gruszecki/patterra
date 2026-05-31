@@ -670,7 +670,7 @@ function Index() {
       }
     }
 
-  }, [gradingHistory.state, workspace, activeGradingSizeId, gradingConfig.rows, gradingConfig.cols]);
+  }, [gradingHistory.state, workspace, activeGradingSizeId, gradingConfig.rows, gradingConfig.cols, gradingBaseConfig]);
 
 
 

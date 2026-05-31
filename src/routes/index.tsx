@@ -589,27 +589,41 @@ function Index() {
       const cur = prev[id];
       if (!cur) return prev;
       if (cur.state === gradingHistory.state) return prev;
-      // Transitional render: the active size just switched (or was just
-      // regenerated) and `gradingHistory.state` in this effect's closure is
-      // still the previous chart from before `applySizeChartToCanvas` flushed.
-      // Skip until the grid dims match the cache; mirror will run again once
-      // the reset has actually landed on screen.
       const gridRows = gradingHistory.state.colors.length;
       const gridCols = gradingHistory.state.colors[0]?.length ?? 0;
-      if (gridRows !== cur.rows || gridCols !== cur.cols) return prev;
+      // Transitional render during a size switch: the new size's cache is
+      // already in place but `gradingHistory.reset(cached.state)` has not
+      // landed yet, so state still has the previous size's dimensions.
+      // Detect this by comparing to the live gradingConfig — once the reset
+      // (and its accompanying setGradingConfig) has applied, dims agree.
+      if (gridRows !== gradingConfig.rows || gridCols !== gradingConfig.cols) {
+        return prev;
+      }
+      const dimsChanged = gridRows !== cur.rows || gridCols !== cur.cols;
       // Compute dirty by content (deep equality) against the generated baseline.
-      const changedVsBaseline = !sameGridContent(gradingHistory.state, cur.sourceState);
+      const changedVsBaseline =
+        dimsChanged || !sameGridContent(gradingHistory.state, cur.sourceState);
       const becameDirty = cur.dirty || changedVsBaseline;
-      // If content is identical to what's cached, don't churn the cache.
-      if (sameGridContent(cur.state, gradingHistory.state) && becameDirty === cur.dirty) {
+      if (
+        !dimsChanged &&
+        sameGridContent(cur.state, gradingHistory.state) &&
+        becameDirty === cur.dirty
+      ) {
         return prev;
       }
       return {
         ...prev,
-        [id]: { ...cur, state: gradingHistory.state, dirty: becameDirty },
+        [id]: {
+          ...cur,
+          state: gradingHistory.state,
+          rows: gridRows,
+          cols: gridCols,
+          dirty: becameDirty,
+        },
       };
     });
-  }, [gradingHistory.state, workspace, activeGradingSizeId]);
+  }, [gradingHistory.state, workspace, activeGradingSizeId, gradingConfig.rows, gradingConfig.cols]);
+
 
 
   // React to source changes (Original chart, base canvas dims/gauge,

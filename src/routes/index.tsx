@@ -890,6 +890,7 @@ function Index() {
 
   // Resize grid on config changes as an undoable history step.
   useEffect(() => {
+    if (workspace === "grading" && pendingGradingCanvasApplyRef.current) return;
     if (grid.length === config.rows && grid[0]?.length === config.cols) return;
     history.commit((prev) => makeState(config.rows, config.cols, prev));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -898,6 +899,7 @@ function Index() {
   // Sync config dimensions back from state when undo/redo restores a
   // differently-sized grid, so resize is fully revertible.
   useEffect(() => {
+    if (workspace === "grading" && pendingGradingCanvasApplyRef.current) return;
     const sr = grid.length;
     const sc = grid[0]?.length ?? 0;
     if (sr === 0 || sc === 0) return;

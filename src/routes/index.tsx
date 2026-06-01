@@ -1805,45 +1805,26 @@ function Index() {
       <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
         <div className="hidden md:contents">
           {workspace === "grading" ? (
-            <GradingSidebar
-              rows={config.rows}
-              cols={config.cols}
-              hasSelection={selection != null}
-              regions={gradingRegions}
-              onActivateRegionTool={handleActivateRegionTool}
-              activeRegionTool={
-                tool === "region-anchor"
-                  ? "anchor"
-                  : tool === "region-repeat"
-                  ? "repeat"
-                  : tool === "region-growth"
-                  ? "growth"
-                  : null
-              }
-              onRemoveRegion={handleRemoveRegion}
-              regionVisibility={regionVisibility}
-              onToggleRegionVisibility={handleToggleRegionVisibility}
-              onSelectRegion={handleSelectRegion}
-              activeRegionId={activeRegionId}
-              onExitGrading={() => handleWorkspaceChange("main")}
-              baseConfig={gradingBaseConfig}
-              onUpdateBaseGauge={handleUpdateBaseGauge}
-              sizes={gradingSizes}
-              activeSizeId={activeGradingSizeId}
-              previewCounts={gradingPreviewCounts}
-              onSelectSize={handleSelectGradingSize}
-              onAddSize={handleAddGradingSize}
-              onUpdateSize={handleUpdateGradingSize}
-              onRemoveSize={handleRemoveGradingSize}
-              sizeChartStatus={Object.fromEntries(
-                Object.entries(sizeCharts).map(([id, c]) => [
-                  id,
-                  { dirty: c.dirty, outOfSync: c.outOfSync },
-                ]),
-              )}
-              onRevertSize={handleRevertGradingSize}
-              rulerActive={tool === "ruler"}
-              onToggleRuler={() => setTool(tool === "ruler" ? "select" : "ruler")}
+            <ToolsSidebar
+              variant="grading"
+              config={config}
+              onConfigChange={setConfig}
+              selectedColor={selectedColor}
+              onSelectColor={setSelectedColor}
+              selectedSymbol={selectedSymbol}
+              onSelectSymbol={setSelectedSymbol}
+              activeSymbols={activeSymbols}
+              onAddSymbol={handleAddSymbol}
+              onRemoveSymbol={handleRemoveSymbol}
+              mode={mode}
+              onModeChange={setMode}
+              tool={tool}
+              onSelectTool={setTool}
+              paletteApi={wrappedPaletteApi}
+              segmentMode={segmentMode}
+              onSegmentModeChange={setSegmentMode}
+              segmentSide={segmentSide}
+              onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
             />
           ) : (
             <ToolsSidebar

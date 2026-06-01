@@ -601,3 +601,44 @@ function CmInput({
     />
   );
 }
+
+function RegenerateButton({
+  sizeLabel,
+  onConfirm,
+}: {
+  sizeLabel: string;
+  onConfirm: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Regenerate from Original"
+        title="Regenerate from Original (discards manual edits)"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+        className="rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
+      >
+        <RefreshCw className="h-2.5 w-2.5" />
+      </button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Regenerate “{sizeLabel}” from Original?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will rebuild the chart for this size from the Original chart and
+              your current regions. Any manual edits made to this size will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={onConfirm}>Regenerate</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

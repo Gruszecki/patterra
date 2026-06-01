@@ -88,6 +88,12 @@ interface Props {
   onSegmentModeChange: (mode: SegmentCountMode) => void;
   segmentSide: SegmentSide;
   onSegmentSwitchSide: () => void;
+  /**
+   * "chart" (default) shows the full toolset. "grading" shows a reduced
+   * toolset for editing per-size generated charts (brush/eraser/ruler +
+   * palette only; no canvas config, no background color, no segments).
+   */
+  variant?: "chart" | "grading";
 }
 
 export function ToolsSidebar({
@@ -109,6 +115,7 @@ export function ToolsSidebar({
   onSegmentModeChange,
   segmentSide,
   onSegmentSwitchSide,
+  variant = "chart",
 }: Props) {
   const { t } = useI18n();
   const toolLabel: Record<Tool, string> = {

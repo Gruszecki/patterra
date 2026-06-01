@@ -64,6 +64,11 @@ const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }>; 
   { id: "ruler", icon: Ruler, shortcut: "R" },
 ];
 
+// Reduced toolset shown when editing a generated grading size. Region tools
+// and structural tools (fill/select/text/guidelines, canvas config, segment
+// counts, background color) stay out so per-size edits remain pixel-only.
+const GRADING_TOOL_IDS = new Set<Tool>(["brush", "eraser", "ruler"]);
+
 interface Props {
   config: CanvasConfig;
   onConfigChange: (next: CanvasConfig) => void;

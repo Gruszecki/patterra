@@ -251,12 +251,14 @@ export function ToolsSidebar({
         )}
       </section>
 
-      <SegmentCountsPanel
-        mode={segmentMode}
-        onModeChange={onSegmentModeChange}
-        side={segmentSide}
-        onSwitchSide={onSegmentSwitchSide}
-      />
+      {!isGrading && (
+        <SegmentCountsPanel
+          mode={segmentMode}
+          onModeChange={onSegmentModeChange}
+          side={segmentSide}
+          onSwitchSide={onSegmentSwitchSide}
+        />
+      )}
     </aside>
   );
 }

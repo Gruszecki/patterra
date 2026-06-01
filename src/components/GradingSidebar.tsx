@@ -411,18 +411,10 @@ export function GradingSidebar({
                           }`}
                         />
                         {onRevertSize && (
-                          <button
-                            type="button"
-                            aria-label="Revert to generated"
-                            title="Revert to generated"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onRevertSize(sz.id);
-                            }}
-                            className="rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
-                          >
-                            <RotateCcw className="h-2.5 w-2.5" />
-                          </button>
+                          <RegenerateButton
+                            sizeLabel={sz.label}
+                            onConfirm={() => onRevertSize(sz.id)}
+                          />
                         )}
                       </div>
                     )}

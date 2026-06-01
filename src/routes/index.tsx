@@ -1917,6 +1917,50 @@ function Index() {
             />
           )}
         </div>
+        {workspace === "grading" && (
+          <div className="hidden md:contents">
+            <GradingSidebar
+              rows={config.rows}
+              cols={config.cols}
+              hasSelection={selection != null}
+              regions={gradingRegions}
+              onActivateRegionTool={handleActivateRegionTool}
+              activeRegionTool={
+                tool === "region-anchor"
+                  ? "anchor"
+                  : tool === "region-repeat"
+                  ? "repeat"
+                  : tool === "region-growth"
+                  ? "growth"
+                  : null
+              }
+              onRemoveRegion={handleRemoveRegion}
+              regionVisibility={regionVisibility}
+              onToggleRegionVisibility={handleToggleRegionVisibility}
+              onSelectRegion={handleSelectRegion}
+              activeRegionId={activeRegionId}
+              onExitGrading={() => handleWorkspaceChange("main")}
+              baseConfig={gradingBaseConfig}
+              onUpdateBaseGauge={handleUpdateBaseGauge}
+              sizes={gradingSizes}
+              activeSizeId={activeGradingSizeId}
+              previewCounts={gradingPreviewCounts}
+              onSelectSize={handleSelectGradingSize}
+              onAddSize={handleAddGradingSize}
+              onUpdateSize={handleUpdateGradingSize}
+              onRemoveSize={handleRemoveGradingSize}
+              sizeChartStatus={Object.fromEntries(
+                Object.entries(sizeCharts).map(([id, c]) => [
+                  id,
+                  { dirty: c.dirty, outOfSync: c.outOfSync },
+                ]),
+              )}
+              onRevertSize={handleRevertGradingSize}
+              rulerActive={tool === "ruler"}
+              onToggleRuler={() => setTool(tool === "ruler" ? "select" : "ruler")}
+            />
+          </div>
+        )}
         <div className="contents md:hidden">
           <MobileBottomTools
             config={config}

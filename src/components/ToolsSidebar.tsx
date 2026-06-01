@@ -131,19 +131,25 @@ export function ToolsSidebar({
     "region-repeat": "Repeat",
     "region-growth": "Growth",
   };
+  const isGrading = variant === "grading";
+  const visibleTools = isGrading
+    ? TOOL_DEFS.filter((d) => GRADING_TOOL_IDS.has(d.id))
+    : TOOL_DEFS;
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
       <div>
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           {t.tools.title}
         </h2>
-        <p className="mt-1 text-xs text-muted-foreground/80">{t.tools.subtitle}</p>
+        <p className="mt-1 text-xs text-muted-foreground/80">
+          {isGrading ? "Edit this size by hand. Brush, eraser, ruler, and palette only." : t.tools.subtitle}
+        </p>
       </div>
 
       
 
       <div className="grid grid-cols-3 gap-2">
-        {TOOL_DEFS.map(({ id, icon: Icon, shortcut }) => {
+        {visibleTools.map(({ id, icon: Icon, shortcut }) => {
           const active = tool === id;
           const label = toolLabel[id];
           // Text tool only paints colors, hide it in symbol mode for clarity.
@@ -181,12 +187,14 @@ export function ToolsSidebar({
         })}
       </div>
 
-      <CanvasConfigPanel config={config} onChange={onConfigChange} />
+      {!isGrading && <CanvasConfigPanel config={config} onChange={onConfigChange} />}
 
-      <BackgroundColorButton
-        color={config.backgroundColor}
-        onChange={(c) => onConfigChange({ ...config, backgroundColor: c })}
-      />
+      {!isGrading && (
+        <BackgroundColorButton
+          color={config.backgroundColor}
+          onChange={(c) => onConfigChange({ ...config, backgroundColor: c })}
+        />
+      )}
 
       <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)] backdrop-blur-sm">
         <div

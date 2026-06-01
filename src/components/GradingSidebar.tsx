@@ -57,7 +57,9 @@ interface Props {
   onRevertSize?: (id: string) => void;
 }
 
-const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat", "growth"];
+// Growth is intentionally hidden from the UI for now. Existing growth
+// regions in saved files still render, but cannot be created.
+const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat"];
 
 
 export function GradingSidebar({

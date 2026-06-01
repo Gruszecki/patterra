@@ -1633,6 +1633,11 @@ function Index() {
       const next = map[e.key.toLowerCase()];
       if (!next) return;
       if (mode === "symbol" && next === "text") return;
+      // In grading, only brush/eraser/ruler are exposed — ignore the rest
+      // so hidden tools can't be activated via shortcut.
+      if (workspace === "grading" && next !== "brush" && next !== "eraser" && next !== "ruler") {
+        return;
+      }
       e.preventDefault();
       setTool(next);
     };

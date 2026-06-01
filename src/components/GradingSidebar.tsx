@@ -1,5 +1,15 @@
 import { useState, useEffect, type ReactNode } from "react";
-import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown, Ruler, Eye, EyeOff, RotateCcw } from "lucide-react";
+import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown, Ruler, Eye, EyeOff, RefreshCw } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   REGION_TYPE_STYLE,
   describeAlignment,
@@ -47,7 +57,9 @@ interface Props {
   onRevertSize?: (id: string) => void;
 }
 
-const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat", "growth"];
+// Growth is intentionally hidden from the UI for now. Existing growth
+// regions in saved files still render, but cannot be created.
+const REGION_TYPES: GradingRegionType[] = ["anchor", "repeat"];
 
 
 export function GradingSidebar({
@@ -94,7 +106,7 @@ export function GradingSidebar({
   const canAssign = isOriginalActive;
 
   return (
-    <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto border-r border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
+    <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto border-l border-border/60 bg-sidebar/80 p-5 backdrop-blur-sm">
       <div className="flex items-center gap-2">
         <Shirt className="h-4 w-4 text-primary" />
         <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -399,18 +411,10 @@ export function GradingSidebar({
                           }`}
                         />
                         {onRevertSize && (
-                          <button
-                            type="button"
-                            aria-label="Revert to generated"
-                            title="Revert to generated"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onRevertSize(sz.id);
-                            }}
-                            className="rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
-                          >
-                            <RotateCcw className="h-2.5 w-2.5" />
-                          </button>
+                          <RegenerateButton
+                            sizeLabel={sz.label}
+                            onConfirm={() => onRevertSize(sz.id)}
+                          />
                         )}
                       </div>
                     )}
@@ -595,5 +599,46 @@ function CmInput({
       }}
       className={`rounded bg-transparent outline-none focus:bg-background/60 ${className}`}
     />
+  );
+}
+
+function RegenerateButton({
+  sizeLabel,
+  onConfirm,
+}: {
+  sizeLabel: string;
+  onConfirm: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Regenerate from Original"
+        title="Regenerate from Original (discards manual edits)"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+        className="rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
+      >
+        <RefreshCw className="h-2.5 w-2.5" />
+      </button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Regenerate “{sizeLabel}” from Original?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will rebuild the chart for this size from the Original chart and
+              your current regions. Any manual edits made to this size will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={onConfirm}>Regenerate</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

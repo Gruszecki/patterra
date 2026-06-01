@@ -412,9 +412,10 @@ function Index() {
       mainHistory.setWithoutHistory((prev) => ({ ...prev, selection: null }));
     }
     setActiveGradingSizeId(ORIGINAL_SIZE_ID);
-    // Stash the chart tool so it's restored on exit. We no longer force
-    // "select" here — the user has full tools available on every size.
+    // Stash the chart tool so it's restored on exit. Default into brush
+    // so the grading toolset has a sensible starting tool (brush/eraser/ruler).
     savedChartToolRef.current = tool;
+    setTool((cur) => (cur === "brush" || cur === "eraser" || cur === "ruler" ? cur : "brush"));
     setWorkspace("grading");
   }, [mainConfig, mainHistory, gradingHistory, tool]);
 
@@ -1632,6 +1633,11 @@ function Index() {
       const next = map[e.key.toLowerCase()];
       if (!next) return;
       if (mode === "symbol" && next === "text") return;
+      // In grading, only brush/eraser/ruler are exposed — ignore the rest
+      // so hidden tools can't be activated via shortcut.
+      if (workspace === "grading" && next !== "brush" && next !== "eraser" && next !== "ruler") {
+        return;
+      }
       e.preventDefault();
       setTool(next);
     };
@@ -1799,45 +1805,26 @@ function Index() {
       <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
         <div className="hidden md:contents">
           {workspace === "grading" ? (
-            <GradingSidebar
-              rows={config.rows}
-              cols={config.cols}
-              hasSelection={selection != null}
-              regions={gradingRegions}
-              onActivateRegionTool={handleActivateRegionTool}
-              activeRegionTool={
-                tool === "region-anchor"
-                  ? "anchor"
-                  : tool === "region-repeat"
-                  ? "repeat"
-                  : tool === "region-growth"
-                  ? "growth"
-                  : null
-              }
-              onRemoveRegion={handleRemoveRegion}
-              regionVisibility={regionVisibility}
-              onToggleRegionVisibility={handleToggleRegionVisibility}
-              onSelectRegion={handleSelectRegion}
-              activeRegionId={activeRegionId}
-              onExitGrading={() => handleWorkspaceChange("main")}
-              baseConfig={gradingBaseConfig}
-              onUpdateBaseGauge={handleUpdateBaseGauge}
-              sizes={gradingSizes}
-              activeSizeId={activeGradingSizeId}
-              previewCounts={gradingPreviewCounts}
-              onSelectSize={handleSelectGradingSize}
-              onAddSize={handleAddGradingSize}
-              onUpdateSize={handleUpdateGradingSize}
-              onRemoveSize={handleRemoveGradingSize}
-              sizeChartStatus={Object.fromEntries(
-                Object.entries(sizeCharts).map(([id, c]) => [
-                  id,
-                  { dirty: c.dirty, outOfSync: c.outOfSync },
-                ]),
-              )}
-              onRevertSize={handleRevertGradingSize}
-              rulerActive={tool === "ruler"}
-              onToggleRuler={() => setTool(tool === "ruler" ? "select" : "ruler")}
+            <ToolsSidebar
+              variant="grading"
+              config={config}
+              onConfigChange={setConfig}
+              selectedColor={selectedColor}
+              onSelectColor={setSelectedColor}
+              selectedSymbol={selectedSymbol}
+              onSelectSymbol={setSelectedSymbol}
+              activeSymbols={activeSymbols}
+              onAddSymbol={handleAddSymbol}
+              onRemoveSymbol={handleRemoveSymbol}
+              mode={mode}
+              onModeChange={setMode}
+              tool={tool}
+              onSelectTool={setTool}
+              paletteApi={wrappedPaletteApi}
+              segmentMode={segmentMode}
+              onSegmentModeChange={setSegmentMode}
+              segmentSide={segmentSide}
+              onSegmentSwitchSide={() => setSegmentSide((s) => (s === "right" ? "left" : "right"))}
             />
           ) : (
             <ToolsSidebar
@@ -1869,7 +1856,7 @@ function Index() {
             grid={grid}
             symbols={symbols}
             tool={tool}
-            gradingMode={workspace === "grading"}
+            gradingMode={workspace === "grading" && isOriginalActive}
             mode={mode}
             selectedColor={selectedColor}
             onCellInteract={handleCellInteract}
@@ -1930,6 +1917,50 @@ function Index() {
             />
           )}
         </div>
+        {workspace === "grading" && (
+          <div className="hidden md:contents">
+            <GradingSidebar
+              rows={config.rows}
+              cols={config.cols}
+              hasSelection={selection != null}
+              regions={gradingRegions}
+              onActivateRegionTool={handleActivateRegionTool}
+              activeRegionTool={
+                tool === "region-anchor"
+                  ? "anchor"
+                  : tool === "region-repeat"
+                  ? "repeat"
+                  : tool === "region-growth"
+                  ? "growth"
+                  : null
+              }
+              onRemoveRegion={handleRemoveRegion}
+              regionVisibility={regionVisibility}
+              onToggleRegionVisibility={handleToggleRegionVisibility}
+              onSelectRegion={handleSelectRegion}
+              activeRegionId={activeRegionId}
+              onExitGrading={() => handleWorkspaceChange("main")}
+              baseConfig={gradingBaseConfig}
+              onUpdateBaseGauge={handleUpdateBaseGauge}
+              sizes={gradingSizes}
+              activeSizeId={activeGradingSizeId}
+              previewCounts={gradingPreviewCounts}
+              onSelectSize={handleSelectGradingSize}
+              onAddSize={handleAddGradingSize}
+              onUpdateSize={handleUpdateGradingSize}
+              onRemoveSize={handleRemoveGradingSize}
+              sizeChartStatus={Object.fromEntries(
+                Object.entries(sizeCharts).map(([id, c]) => [
+                  id,
+                  { dirty: c.dirty, outOfSync: c.outOfSync },
+                ]),
+              )}
+              onRevertSize={handleRevertGradingSize}
+              rulerActive={tool === "ruler"}
+              onToggleRuler={() => setTool(tool === "ruler" ? "select" : "ruler")}
+            />
+          </div>
+        )}
         <div className="contents md:hidden">
           <MobileBottomTools
             config={config}

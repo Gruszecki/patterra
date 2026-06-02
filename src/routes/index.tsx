@@ -818,13 +818,16 @@ function Index() {
 
   const handleActivateRegionTool = useCallback(
     (type: GradingRegionType) => {
+      // Regions belong to the Original chart only — block activation when a
+      // generated size is selected.
+      if (activeGradingSizeId !== ORIGINAL_SIZE_ID) return;
       const next = regionToolForType(type);
       setTool((cur) => (cur === next ? "select" : next));
       // Clicking a region tool always means "draw a new region" — clear any
       // focused region so the floating menu doesn't get in the way.
       setActiveRegionId(null);
     },
-    [],
+    [activeGradingSizeId],
   );
 
   const handleRemoveRegion = useCallback((id: string) => {

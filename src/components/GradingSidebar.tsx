@@ -35,7 +35,7 @@ interface Props {
   onRemoveRegion: (id: string) => void;
   onSelectRegion?: (id: string) => void;
   activeRegionId?: string | null;
-  onExitGrading: () => void;
+  onExitGrading?: () => void;
 
   // Sizes
   baseConfig: CanvasConfig;

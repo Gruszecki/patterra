@@ -1952,7 +1952,6 @@ function Index() {
               onToggleRegionVisibility={handleToggleRegionVisibility}
               onSelectRegion={handleSelectRegion}
               activeRegionId={activeRegionId}
-              onExitGrading={() => handleWorkspaceChange("main")}
               baseConfig={gradingBaseConfig}
               onUpdateBaseGauge={handleUpdateBaseGauge}
               sizes={gradingSizes}
@@ -1969,8 +1968,6 @@ function Index() {
                 ]),
               )}
               onRevertSize={handleRevertGradingSize}
-              rulerActive={tool === "ruler"}
-              onToggleRuler={() => setTool(tool === "ruler" ? "select" : "ruler")}
             />
           </div>
         )}

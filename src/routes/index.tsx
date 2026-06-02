@@ -561,15 +561,15 @@ function Index() {
 
   const handleSelectGradingSize = useCallback((id: string) => {
     setActiveGradingSizeId(id);
-    // Region tools only apply to the Original chart. Switching to a generated
-    // size must deactivate any in-progress region drawing tool.
+    // Region tools and the select tool only apply to the Original chart.
+    // Switching to a generated size must drop any tool not allowed in the
+    // reduced grading toolset (brush / eraser / ruler).
     if (id !== ORIGINAL_SIZE_ID) {
       setTool((cur) =>
-        cur === "region-anchor" || cur === "region-repeat" || cur === "region-growth"
-          ? "select"
-          : cur,
+        cur === "brush" || cur === "eraser" || cur === "ruler" ? cur : "brush",
       );
       setActiveRegionId(null);
+      setSelection(null);
     }
   }, []);
 

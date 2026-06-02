@@ -561,6 +561,16 @@ function Index() {
 
   const handleSelectGradingSize = useCallback((id: string) => {
     setActiveGradingSizeId(id);
+    // Region tools only apply to the Original chart. Switching to a generated
+    // size must deactivate any in-progress region drawing tool.
+    if (id !== ORIGINAL_SIZE_ID) {
+      setTool((cur) =>
+        cur === "region-anchor" || cur === "region-repeat" || cur === "region-growth"
+          ? "select"
+          : cur,
+      );
+      setActiveRegionId(null);
+    }
   }, []);
 
   // Apply the active grading size to the canvas: restore the cached chart
@@ -808,13 +818,16 @@ function Index() {
 
   const handleActivateRegionTool = useCallback(
     (type: GradingRegionType) => {
+      // Regions belong to the Original chart only — block activation when a
+      // generated size is selected.
+      if (activeGradingSizeId !== ORIGINAL_SIZE_ID) return;
       const next = regionToolForType(type);
       setTool((cur) => (cur === next ? "select" : next));
       // Clicking a region tool always means "draw a new region" — clear any
       // focused region so the floating menu doesn't get in the way.
       setActiveRegionId(null);
     },
-    [],
+    [activeGradingSizeId],
   );
 
   const handleRemoveRegion = useCallback((id: string) => {

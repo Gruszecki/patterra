@@ -47,8 +47,6 @@ interface Props {
   onAddSize: () => void;
   onUpdateSize: (id: string, patch: Partial<Omit<GradingSize, "id">>) => void;
   onRemoveSize: (id: string) => void;
-  rulerActive?: boolean;
-  onToggleRuler?: () => void;
   regionVisibility?: Record<GradingRegionType, boolean>;
   onToggleRegionVisibility?: (type: GradingRegionType) => void;
   /** Per-size edit status. Keyed by size id; missing entries = pristine. */

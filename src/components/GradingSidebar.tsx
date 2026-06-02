@@ -70,7 +70,7 @@ export function GradingSidebar({
   onRemoveRegion,
   onSelectRegion,
   activeRegionId,
-  onExitGrading,
+  onExitGrading: _onExitGrading,
   baseConfig,
   onUpdateBaseGauge,
   sizes,

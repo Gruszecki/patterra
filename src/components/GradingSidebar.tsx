@@ -80,8 +80,6 @@ export function GradingSidebar({
   onAddSize,
   onUpdateSize,
   onRemoveSize,
-  rulerActive = false,
-  onToggleRuler,
   regionVisibility,
   onToggleRegionVisibility,
   sizeChartStatus,

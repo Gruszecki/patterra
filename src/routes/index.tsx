@@ -386,11 +386,31 @@ function Index() {
     setGradingBaseConfig((prev) => {
       // If the main chart dimensions changed since last grading session,
       // regions are no longer valid against the new canvas — reset them.
-      // Sizes are preserved; the source-change effect will flag any edited
-      // sizes as out-of-sync so the user can decide whether to revert.
+      // Also rescale every target size proportionally to the new base
+      // (the Original) so the sizing ladder stays consistent with the
+      // chart instead of drifting from it. Cached per-size charts are
+      // dropped because their dimensions belong to the old base.
       if (prev.rows !== mainConfig.rows || prev.cols !== mainConfig.cols) {
         setGradingRegions([]);
         setActiveRegionId(null);
+
+        const prevW = (prev.cols * 10) / prev.stitchGauge;
+        const prevH = (prev.rows * 10) / prev.rowGauge;
+        const nextW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
+        const nextH = (mainConfig.rows * 10) / mainConfig.rowGauge;
+        const sx = prevW > 0 ? nextW / prevW : 1;
+        const sy = prevH > 0 ? nextH / prevH : 1;
+        if (sx !== 1 || sy !== 1) {
+          const round1 = (n: number) => Math.round(n * 10) / 10;
+          setGradingSizes((sizes) =>
+            sizes.map((s) => {
+              const w = Math.max(0.1, round1(s.widthCm * sx));
+              const h = Math.max(0.1, round1(s.heightCm * sy));
+              return { ...s, widthCm: w, heightCm: h, baseWidthCm: w, baseHeightCm: h };
+            }),
+          );
+          setSizeCharts({});
+        }
       }
       return mainConfig;
     });

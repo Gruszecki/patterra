@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
-import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown, Ruler, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown, Eye, EyeOff, RefreshCw } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +35,7 @@ interface Props {
   onRemoveRegion: (id: string) => void;
   onSelectRegion?: (id: string) => void;
   activeRegionId?: string | null;
-  onExitGrading: () => void;
+  onExitGrading?: () => void;
 
   // Sizes
   baseConfig: CanvasConfig;
@@ -47,8 +47,6 @@ interface Props {
   onAddSize: () => void;
   onUpdateSize: (id: string, patch: Partial<Omit<GradingSize, "id">>) => void;
   onRemoveSize: (id: string) => void;
-  rulerActive?: boolean;
-  onToggleRuler?: () => void;
   regionVisibility?: Record<GradingRegionType, boolean>;
   onToggleRegionVisibility?: (type: GradingRegionType) => void;
   /** Per-size edit status. Keyed by size id; missing entries = pristine. */
@@ -72,7 +70,7 @@ export function GradingSidebar({
   onRemoveRegion,
   onSelectRegion,
   activeRegionId,
-  onExitGrading,
+  onExitGrading: _onExitGrading,
   baseConfig,
   onUpdateBaseGauge,
   sizes,
@@ -82,8 +80,6 @@ export function GradingSidebar({
   onAddSize,
   onUpdateSize,
   onRemoveSize,
-  rulerActive = false,
-  onToggleRuler,
   regionVisibility,
   onToggleRegionVisibility,
   sizeChartStatus,
@@ -165,26 +161,7 @@ export function GradingSidebar({
         </div>
       </Section>
 
-      <Section title={t.grading.measure} defaultOpen>
-        <button
-          type="button"
-          onClick={onToggleRuler}
-          aria-pressed={rulerActive}
-          className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
-            rulerActive
-              ? "border-primary/70 bg-primary/10 text-foreground ring-1 ring-primary/40"
-              : "border-border/60 bg-card/60 text-card-foreground hover:bg-card"
-          }`}
-        >
-          <Ruler className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="flex-1">
-            <span className="block">{t.grading.ruler}</span>
-            <span className="block text-[10px] font-normal text-muted-foreground">
-              {t.grading.rulerHint}
-            </span>
-          </span>
-        </button>
-      </Section>
+
 
       <Section title={t.grading.assignRegion} defaultOpen>
         <p className="text-[11px] text-muted-foreground/80">
@@ -507,15 +484,6 @@ export function GradingSidebar({
           </p>
         </div>
       </section>
-
-
-      <button
-        type="button"
-        onClick={onExitGrading}
-        className="mt-auto rounded-lg border border-border/60 bg-card/60 px-3 py-2 text-xs font-medium text-card-foreground transition-colors hover:bg-card"
-      >
-        {t.grading.exitGrading}
-      </button>
     </aside>
   );
 }

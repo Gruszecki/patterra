@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
-import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown, Ruler, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { Shirt, Info, Trash2, Plus, Check, X, ChevronDown, Eye, EyeOff, RefreshCw } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,

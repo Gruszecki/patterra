@@ -1,6 +1,6 @@
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
-import { createCheckoutSession } from "@/server/subscription.functions";
+import { createCheckoutSession } from "@/lib/subscription.functions";
 
 interface Props {
   priceId: string;

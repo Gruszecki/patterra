@@ -484,15 +484,6 @@ export function GradingSidebar({
           </p>
         </div>
       </section>
-
-
-      <button
-        type="button"
-        onClick={onExitGrading}
-        className="mt-auto rounded-lg border border-border/60 bg-card/60 px-3 py-2 text-xs font-medium text-card-foreground transition-colors hover:bg-card"
-      >
-        {t.grading.exitGrading}
-      </button>
     </aside>
   );
 }

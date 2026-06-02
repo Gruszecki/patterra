@@ -561,6 +561,16 @@ function Index() {
 
   const handleSelectGradingSize = useCallback((id: string) => {
     setActiveGradingSizeId(id);
+    // Region tools only apply to the Original chart. Switching to a generated
+    // size must deactivate any in-progress region drawing tool.
+    if (id !== ORIGINAL_SIZE_ID) {
+      setTool((cur) =>
+        cur === "region-anchor" || cur === "region-repeat" || cur === "region-growth"
+          ? "select"
+          : cur,
+      );
+      setActiveRegionId(null);
+    }
   }, []);
 
   // Apply the active grading size to the canvas: restore the cached chart

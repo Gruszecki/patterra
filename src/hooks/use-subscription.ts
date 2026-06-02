@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { getStripeEnvironment } from "@/lib/stripe";
-import { getMySubscription } from "@/server/subscription.functions";
+import { getMySubscription } from "@/lib/subscription.functions";
 
 export interface SubscriptionInfo {
   isPremium: boolean;

@@ -1728,7 +1728,7 @@ function Index() {
           }}
           onManageSubscription={async () => {
             try {
-              const { createPortalSession } = await import("@/server/subscription.functions");
+              const { createPortalSession } = await import("@/lib/subscription.functions");
               const { getStripeEnvironment } = await import("@/lib/stripe");
               const url = await createPortalSession({
                 data: {
@@ -1743,7 +1743,7 @@ function Index() {
           }}
           onDeleteAccount={async () => {
             try {
-              const { deleteMyAccount } = await import("@/server/account.functions");
+              const { deleteMyAccount } = await import("@/lib/account.functions");
               await deleteMyAccount();
               const { supabase } = await import("@/integrations/supabase/client");
               await supabase.auth.signOut();
@@ -1781,7 +1781,7 @@ function Index() {
           }}
           onManageSubscription={async () => {
             try {
-              const { createPortalSession } = await import("@/server/subscription.functions");
+              const { createPortalSession } = await import("@/lib/subscription.functions");
               const { getStripeEnvironment } = await import("@/lib/stripe");
               const url = await createPortalSession({
                 data: {
@@ -1796,7 +1796,7 @@ function Index() {
           }}
           onDeleteAccount={async () => {
             try {
-              const { deleteMyAccount } = await import("@/server/account.functions");
+              const { deleteMyAccount } = await import("@/lib/account.functions");
               await deleteMyAccount();
               const { supabase } = await import("@/integrations/supabase/client");
               await supabase.auth.signOut();

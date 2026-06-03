@@ -213,8 +213,10 @@ function round1(n: number): number {
 
 export function defaultGradingSizes(baseWidthCm: number, baseHeightCm: number): GradingSize[] {
   return DEFAULT_SIZE_SCALES.map(({ label, scale }) => {
-    const w = Math.max(0.1, round1(baseWidthCm * scale));
-    const h = Math.max(0.1, round1(baseHeightCm * scale));
+    // M (scale=1) must exactly match the original pattern; only round the
+    // scaled sizes so they don't carry awkward floating-point precision.
+    const w = scale === 1 ? baseWidthCm : Math.max(0.1, round1(baseWidthCm * scale));
+    const h = scale === 1 ? baseHeightCm : Math.max(0.1, round1(baseHeightCm * scale));
     return {
       id: createSizeId(),
       label,

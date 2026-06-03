@@ -228,3 +228,20 @@ export function defaultGradingSizes(baseWidthCm: number, baseHeightCm: number): 
   });
 }
 
+export function defaultGradingSizeDimensions(
+  baseWidthCm: number,
+  baseHeightCm: number,
+  label: string,
+): { widthCm: number; heightCm: number } | null {
+  const preset = DEFAULT_SIZE_SCALES.find(
+    (s) => s.label.toLowerCase() === label.trim().toLowerCase(),
+  );
+  if (!preset) return null;
+  return {
+    widthCm:
+      preset.scale === 1 ? baseWidthCm : Math.max(0.1, round1(baseWidthCm * preset.scale)),
+    heightCm:
+      preset.scale === 1 ? baseHeightCm : Math.max(0.1, round1(baseHeightCm * preset.scale)),
+  };
+}
+

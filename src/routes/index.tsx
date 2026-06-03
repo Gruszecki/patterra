@@ -15,6 +15,7 @@ import {
   createRegionId,
   createSizeId,
   defaultAnchorAlignment,
+  defaultGradingSizeDimensions,
   defaultGradingSizes,
   defaultRepeatConfig,
   ORIGINAL_SIZE_ID,
@@ -380,40 +381,38 @@ function Index() {
   // restored on exit. In Grading, the chart-side tool is disabled and the
   // canvas only responds to the dedicated region tools.
   const savedChartToolRef = useRef<Tool>("brush");
+  const lastPresetSizeSyncKeyRef = useRef<string | null>(null);
 
   const enterGrading = useCallback(() => {
+    const prevW = (gradingBaseConfig.cols * 10) / gradingBaseConfig.stitchGauge;
+    const prevH = (gradingBaseConfig.rows * 10) / gradingBaseConfig.rowGauge;
+    const nextW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
+    const nextH = (mainConfig.rows * 10) / mainConfig.rowGauge;
+    const sx = prevW > 0 ? nextW / prevW : 1;
+    const sy = prevH > 0 ? nextH / prevH : 1;
+    const sourceChanged =
+      gradingBaseConfig.rows !== mainConfig.rows ||
+      gradingBaseConfig.cols !== mainConfig.cols ||
+      Math.abs(sx - 1) > 1e-6 ||
+      Math.abs(sy - 1) > 1e-6;
     setGradingConfig(mainConfig);
-    setGradingBaseConfig((prev) => {
-      // If the main chart dimensions changed since last grading session,
-      // regions are no longer valid against the new canvas — reset them.
-      // Also rescale every target size proportionally to the new base
-      // (the Original) so the sizing ladder stays consistent with the
-      // chart instead of drifting from it. Cached per-size charts are
-      // dropped because their dimensions belong to the old base.
-      const prevW = (prev.cols * 10) / prev.stitchGauge;
-      const prevH = (prev.rows * 10) / prev.rowGauge;
-      const nextW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
-      const nextH = (mainConfig.rows * 10) / mainConfig.rowGauge;
-      const dimsChanged = prev.rows !== mainConfig.rows || prev.cols !== mainConfig.cols;
-      if (dimsChanged) {
-        setGradingRegions([]);
-        setActiveRegionId(null);
-      }
-      const sx = prevW > 0 ? nextW / prevW : 1;
-      const sy = prevH > 0 ? nextH / prevH : 1;
-      if (Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6) {
-        const round1 = (n: number) => Math.round(n * 10) / 10;
-        setGradingSizes((sizes) =>
-          sizes.map((s) => {
-            const w = Math.max(0.1, round1(s.widthCm * sx));
-            const h = Math.max(0.1, round1(s.heightCm * sy));
-            return { ...s, widthCm: w, heightCm: h, baseWidthCm: w, baseHeightCm: h };
-          }),
-        );
-        setSizeCharts({});
-      }
-      return mainConfig;
-    });
+    if (gradingBaseConfig.rows !== mainConfig.rows || gradingBaseConfig.cols !== mainConfig.cols) {
+      setGradingRegions([]);
+      setActiveRegionId(null);
+    }
+    if (sourceChanged) {
+      const round1 = (n: number) => Math.round(n * 10) / 10;
+      setGradingSizes((sizes) =>
+        sizes.map((s) => {
+          const preset = defaultGradingSizeDimensions(nextW, nextH, s.label);
+          const w = preset?.widthCm ?? Math.max(0.1, round1(s.widthCm * sx));
+          const h = preset?.heightCm ?? Math.max(0.1, round1(s.heightCm * sy));
+          return { ...s, widthCm: w, heightCm: h, baseWidthCm: w, baseHeightCm: h };
+        }),
+      );
+      setSizeCharts({});
+    }
+    setGradingBaseConfig(mainConfig);
     const clearedMainState = { ...mainHistory.state, selection: null };
     gradingHistory.reset(clearedMainState);
     // Only swap the base ref when content actually changes — otherwise
@@ -437,7 +436,32 @@ function Index() {
     savedChartToolRef.current = tool;
     setTool((cur) => (cur === "brush" || cur === "eraser" || cur === "ruler" ? cur : "brush"));
     setWorkspace("grading");
-  }, [mainConfig, mainHistory, gradingHistory, tool]);
+  }, [gradingBaseConfig, mainConfig, mainHistory, gradingHistory, tool]);
+
+  useEffect(() => {
+    if (workspace !== "grading") {
+      lastPresetSizeSyncKeyRef.current = null;
+      return;
+    }
+    const baseW = (gradingBaseConfig.cols * 10) / gradingBaseConfig.stitchGauge;
+    const baseH = (gradingBaseConfig.rows * 10) / gradingBaseConfig.rowGauge;
+    const syncKey = `${gradingBaseConfig.cols}:${gradingBaseConfig.rows}:${gradingBaseConfig.stitchGauge}:${gradingBaseConfig.rowGauge}`;
+    if (lastPresetSizeSyncKeyRef.current === syncKey) return;
+    const hasMismatch = gradingSizes.some((s) => {
+      const preset = defaultGradingSizeDimensions(baseW, baseH, s.label);
+      return !!preset && (Math.abs(s.widthCm - preset.widthCm) > 1e-6 || Math.abs(s.heightCm - preset.heightCm) > 1e-6);
+    });
+    lastPresetSizeSyncKeyRef.current = syncKey;
+    if (!hasMismatch) return;
+    setGradingSizes((sizes) =>
+      sizes.map((s) => {
+        const preset = defaultGradingSizeDimensions(baseW, baseH, s.label);
+        if (!preset) return s;
+        return { ...s, widthCm: preset.widthCm, heightCm: preset.heightCm, baseWidthCm: preset.widthCm, baseHeightCm: preset.heightCm };
+      }),
+    );
+    setSizeCharts({});
+  }, [workspace, gradingBaseConfig, gradingSizes]);
 
 
   const activeGradingSize =

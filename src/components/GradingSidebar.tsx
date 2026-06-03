@@ -536,11 +536,12 @@ function CmInput({
   onCommit: (v: number) => void;
   className?: string;
 }) {
-  const [draft, setDraft] = useState<string>(String(value));
+  const formatCm = (n: number) => n.toFixed(1);
+  const [draft, setDraft] = useState<string>(formatCm(value));
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    if (!focused) setDraft(String(value));
+    if (!focused) setDraft(formatCm(value));
   }, [value, focused]);
 
   return (
@@ -562,7 +563,7 @@ function CmInput({
         } else {
           const clamped = Math.max(0.1, n);
           onCommit(clamped);
-          setDraft(String(clamped));
+          setDraft(formatCm(clamped));
         }
       }}
       className={`rounded bg-transparent outline-none focus:bg-background/60 ${className}`}

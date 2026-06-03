@@ -390,27 +390,27 @@ function Index() {
       // (the Original) so the sizing ladder stays consistent with the
       // chart instead of drifting from it. Cached per-size charts are
       // dropped because their dimensions belong to the old base.
-      if (prev.rows !== mainConfig.rows || prev.cols !== mainConfig.cols) {
+      const prevW = (prev.cols * 10) / prev.stitchGauge;
+      const prevH = (prev.rows * 10) / prev.rowGauge;
+      const nextW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
+      const nextH = (mainConfig.rows * 10) / mainConfig.rowGauge;
+      const dimsChanged = prev.rows !== mainConfig.rows || prev.cols !== mainConfig.cols;
+      if (dimsChanged) {
         setGradingRegions([]);
         setActiveRegionId(null);
-
-        const prevW = (prev.cols * 10) / prev.stitchGauge;
-        const prevH = (prev.rows * 10) / prev.rowGauge;
-        const nextW = (mainConfig.cols * 10) / mainConfig.stitchGauge;
-        const nextH = (mainConfig.rows * 10) / mainConfig.rowGauge;
-        const sx = prevW > 0 ? nextW / prevW : 1;
-        const sy = prevH > 0 ? nextH / prevH : 1;
-        if (sx !== 1 || sy !== 1) {
-          const round1 = (n: number) => Math.round(n * 10) / 10;
-          setGradingSizes((sizes) =>
-            sizes.map((s) => {
-              const w = Math.max(0.1, round1(s.widthCm * sx));
-              const h = Math.max(0.1, round1(s.heightCm * sy));
-              return { ...s, widthCm: w, heightCm: h, baseWidthCm: w, baseHeightCm: h };
-            }),
-          );
-          setSizeCharts({});
-        }
+      }
+      const sx = prevW > 0 ? nextW / prevW : 1;
+      const sy = prevH > 0 ? nextH / prevH : 1;
+      if (Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6) {
+        const round1 = (n: number) => Math.round(n * 10) / 10;
+        setGradingSizes((sizes) =>
+          sizes.map((s) => {
+            const w = Math.max(0.1, round1(s.widthCm * sx));
+            const h = Math.max(0.1, round1(s.heightCm * sy));
+            return { ...s, widthCm: w, heightCm: h, baseWidthCm: w, baseHeightCm: h };
+          }),
+        );
+        setSizeCharts({});
       }
       return mainConfig;
     });

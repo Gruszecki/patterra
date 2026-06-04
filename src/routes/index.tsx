@@ -936,11 +936,16 @@ function Index() {
   // colors actually used in the chart. Editing the palette is disabled here.
   // Only compute when actually in the grading workspace to avoid scanning
   // the entire grid on every brush stroke in the chart workspace.
-  const gradingUsedPalette = useMemo(() => {
-    if (workspace !== "grading") return null;
+  const [gradingUsedPalette, setGradingUsedPalette] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (workspace !== "grading") {
+      setGradingUsedPalette(null);
+      return;
+    }
     const src = activeGradingSizeId === ORIGINAL_SIZE_ID
       ? gradingHistory.state.colors
       : gradingBaseState?.colors ?? mainHistory.state.colors;
+    const handle = window.setTimeout(() => {
     const seen = new Set<string>();
     const used: string[] = [];
     for (const row of src) {
@@ -953,7 +958,9 @@ function Index() {
         used.push(hex);
       }
     }
-    return used;
+      setGradingUsedPalette(used);
+    }, 80);
+    return () => window.clearTimeout(handle);
   }, [workspace, activeGradingSizeId, gradingHistory.state.colors, gradingBaseState, mainHistory.state.colors]);
   const gradingPaletteApi = useMemo(
     () => ({

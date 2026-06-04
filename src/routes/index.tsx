@@ -367,6 +367,10 @@ function Index() {
     outOfSync: boolean;
   };
   const [sizeCharts, setSizeCharts] = useState<Record<string, SizeChart>>({});
+  const sizeChartsRef = useRef<Record<string, SizeChart>>({});
+  useEffect(() => {
+    sizeChartsRef.current = sizeCharts;
+  }, [sizeCharts]);
   const pendingGradingCanvasApplyRef = useRef<{ rows: number; cols: number; state: GridState } | null>(null);
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const [regionVisibility, setRegionVisibility] = useState<Record<GradingRegionType, boolean>>({

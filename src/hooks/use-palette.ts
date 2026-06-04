@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { YARN_PALETTE } from "@/lib/palette";
 
 const STORAGE_KEY = "stitchly:palette:v1";
@@ -99,10 +99,7 @@ export function usePalette() {
     return true;
   }, []);
 
-  return useMemo(
-    () => ({ palette, addColor, removeColor, updateColor, resetPalette, replacePalette, normalizeHex }),
-    [palette, addColor, removeColor, updateColor, resetPalette, replacePalette],
-  );
+  return { palette, addColor, removeColor, updateColor, resetPalette, replacePalette, normalizeHex };
 }
 
 export { normalizeHex };

@@ -952,7 +952,10 @@ function Index() {
   const wrappedPaletteApi = { ...paletteApi, updateColor: updatePaletteColor };
   // In the Sizing (grading) workspace, restrict the palette to only the
   // colors actually used in the chart. Editing the palette is disabled here.
+  // Only compute when actually in the grading workspace to avoid scanning
+  // the entire grid on every brush stroke in the chart workspace.
   const gradingUsedPalette = useMemo(() => {
+    if (workspace !== "grading") return null;
     const src = gradingBaseState?.colors ?? mainHistory.state.colors;
     const seen = new Set<string>();
     const used: string[] = [];
@@ -967,11 +970,11 @@ function Index() {
       }
     }
     return used;
-  }, [gradingBaseState, mainHistory.state.colors]);
+  }, [workspace, gradingBaseState, mainHistory.state.colors]);
   const gradingPaletteApi = useMemo(
     () => ({
       ...paletteApi,
-      palette: gradingUsedPalette.length > 0 ? gradingUsedPalette : paletteApi.palette,
+      palette: gradingUsedPalette && gradingUsedPalette.length > 0 ? gradingUsedPalette : paletteApi.palette,
       addColor: () => false,
       removeColor: () => {},
       updateColor: () => {},

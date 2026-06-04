@@ -679,17 +679,7 @@ function Index() {
         return prev;
       }
       const dimsChanged = gridRows !== cur.rows || gridCols !== cur.cols;
-      // Compute dirty by content (deep equality) against the generated baseline.
-      const changedVsBaseline =
-        dimsChanged || !sameGridContent(gradingHistory.state, cur.sourceState);
-      const becameDirty = cur.dirty || changedVsBaseline;
-      if (
-        !dimsChanged &&
-        sameGridContent(cur.state, gradingHistory.state) &&
-        becameDirty === cur.dirty
-      ) {
-        return prev;
-      }
+      const becameDirty = cur.dirty || dimsChanged || gradingHistory.state !== cur.sourceState;
       return {
         ...prev,
         [id]: {

@@ -199,27 +199,6 @@ function makeState(rows: number, cols: number, prev?: GridState): GridState {
   };
 }
 
-function sameLayer(a: CellLayer, b: CellLayer): boolean {
-  if (a === b) return true;
-  if (a.length !== b.length) return false;
-  for (let r = 0; r < a.length; r++) {
-    const ra = a[r];
-    const rb = b[r];
-    if (ra === rb) continue;
-    if (!ra || !rb || ra.length !== rb.length) return false;
-    for (let c = 0; c < ra.length; c++) {
-      if (ra[c] !== rb[c]) return false;
-    }
-  }
-  return true;
-}
-
-function sameGridContent(a: GridState, b: GridState): boolean {
-  if (a === b) return true;
-  return sameLayer(a.colors, b.colors) && sameLayer(a.symbols, b.symbols);
-}
-
-
 function Index() {
   const { t } = useI18n();
   const isMobile = useIsMobile();
@@ -471,6 +450,16 @@ function Index() {
     activeGradingSizeId && activeGradingSizeId !== ORIGINAL_SIZE_ID
       ? sizeCharts[activeGradingSizeId]
       : null;
+  const sizeChartStatus = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(sizeCharts).map(([id, c]) => [
+          id,
+          { dirty: c.dirty, outOfSync: c.outOfSync },
+        ]),
+      ),
+    [sizeCharts],
+  );
   const gradingPreviewCounts = isOriginalActive
     ? { cols: gradingBaseConfig.cols, rows: gradingBaseConfig.rows }
     : activeSizeCache
@@ -675,17 +664,7 @@ function Index() {
         return prev;
       }
       const dimsChanged = gridRows !== cur.rows || gridCols !== cur.cols;
-      // Compute dirty by content (deep equality) against the generated baseline.
-      const changedVsBaseline =
-        dimsChanged || !sameGridContent(gradingHistory.state, cur.sourceState);
-      const becameDirty = cur.dirty || changedVsBaseline;
-      if (
-        !dimsChanged &&
-        sameGridContent(cur.state, gradingHistory.state) &&
-        becameDirty === cur.dirty
-      ) {
-        return prev;
-      }
+      const becameDirty = cur.dirty || dimsChanged || gradingHistory.state !== cur.sourceState;
       return {
         ...prev,
         [id]: {
@@ -949,14 +928,24 @@ function Index() {
     },
     [paletteApi, history],
   );
-  const wrappedPaletteApi = { ...paletteApi, updateColor: updatePaletteColor };
+  const wrappedPaletteApi = useMemo(
+    () => ({ ...paletteApi, updateColor: updatePaletteColor }),
+    [paletteApi, updatePaletteColor],
+  );
   // In the Sizing (grading) workspace, restrict the palette to only the
   // colors actually used in the chart. Editing the palette is disabled here.
   // Only compute when actually in the grading workspace to avoid scanning
   // the entire grid on every brush stroke in the chart workspace.
-  const gradingUsedPalette = useMemo(() => {
-    if (workspace !== "grading") return null;
-    const src = gradingBaseState?.colors ?? mainHistory.state.colors;
+  const [gradingUsedPalette, setGradingUsedPalette] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (workspace !== "grading") {
+      setGradingUsedPalette(null);
+      return;
+    }
+    const src = activeGradingSizeId === ORIGINAL_SIZE_ID
+      ? gradingHistory.state.colors
+      : gradingBaseState?.colors ?? mainHistory.state.colors;
+    const handle = window.setTimeout(() => {
     const seen = new Set<string>();
     const used: string[] = [];
     for (const row of src) {
@@ -969,8 +958,10 @@ function Index() {
         used.push(hex);
       }
     }
-    return used;
-  }, [workspace, gradingBaseState, mainHistory.state.colors]);
+      setGradingUsedPalette(used);
+    }, 80);
+    return () => window.clearTimeout(handle);
+  }, [workspace, activeGradingSizeId, gradingHistory.state.colors, gradingBaseState, mainHistory.state.colors]);
   const gradingPaletteApi = useMemo(
     () => ({
       ...paletteApi,
@@ -2037,12 +2028,7 @@ function Index() {
               onAddSize={handleAddGradingSize}
               onUpdateSize={handleUpdateGradingSize}
               onRemoveSize={handleRemoveGradingSize}
-              sizeChartStatus={Object.fromEntries(
-                Object.entries(sizeCharts).map(([id, c]) => [
-                  id,
-                  { dirty: c.dirty, outOfSync: c.outOfSync },
-                ]),
-              )}
+              sizeChartStatus={sizeChartStatus}
               onRevertSize={handleRevertGradingSize}
             />
           </div>

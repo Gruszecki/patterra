@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 const MAX_HISTORY = 50;
 
@@ -19,7 +19,8 @@ export function useHistory<T>(initial: T) {
   // Snapshot of the last "clean" state (after load / save / reset).
   // `dirty` is derived by comparing `present` to this baseline so that
   // undoing back to the baseline state clears the dirty flag.
-  const [baseline, setBaseline] = useState<T>(initial);
+  const baselineRef = useRef<T>(initial);
+  const [dirty, setDirty] = useState(false);
   const [, force] = useState(0);
   const tick = () => force((n) => n + 1);
 
@@ -30,6 +31,7 @@ export function useHistory<T>(initial: T) {
       if (Object.is(value, prev)) return prev;
       pastRef.current = [...pastRef.current, prev].slice(-MAX_HISTORY);
       futureRef.current = [];
+      setDirty(!jsonEq(value, baselineRef.current));
       tick();
       return value;
     });
@@ -39,6 +41,8 @@ export function useHistory<T>(initial: T) {
   const setWithoutHistory = useCallback((next: T | ((prev: T) => T)) => {
     setPresent((prev) => {
       const value = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+      if (Object.is(value, prev)) return prev;
+      setDirty(true);
       return value;
     });
   }, []);
@@ -60,6 +64,7 @@ export function useHistory<T>(initial: T) {
       const previous = past[past.length - 1];
       pastRef.current = past.slice(0, -1);
       futureRef.current = [...futureRef.current, prev];
+      setDirty(!jsonEq(previous, baselineRef.current));
       tick();
       return previous;
     });
@@ -72,6 +77,7 @@ export function useHistory<T>(initial: T) {
       const next = future[future.length - 1];
       futureRef.current = future.slice(0, -1);
       pastRef.current = [...pastRef.current, prev].slice(-MAX_HISTORY);
+      setDirty(!jsonEq(next, baselineRef.current));
       tick();
       return next;
     });
@@ -81,7 +87,8 @@ export function useHistory<T>(initial: T) {
   const reset = useCallback((value: T) => {
     pastRef.current = [];
     futureRef.current = [];
-    setBaseline(value);
+    baselineRef.current = value;
+    setDirty(false);
     setPresent(value);
     tick();
   }, []);
@@ -89,12 +96,11 @@ export function useHistory<T>(initial: T) {
   // Mark current state as the clean baseline (e.g. after saving).
   const markClean = useCallback(() => {
     setPresent((prev) => {
-      setBaseline(prev);
+      baselineRef.current = prev;
+      setDirty(false);
       return prev;
     });
   }, []);
-
-  const dirty = useMemo(() => !jsonEq(present, baseline), [present, baseline]);
 
   return {
     state: present,

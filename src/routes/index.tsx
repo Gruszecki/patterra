@@ -1906,7 +1906,7 @@ function Index() {
               onModeChange={setMode}
               tool={tool}
               onSelectTool={setTool}
-              paletteApi={wrappedPaletteApi}
+              paletteApi={gradingPaletteApi}
               segmentMode={segmentMode}
               onSegmentModeChange={setSegmentMode}
               segmentSide={segmentSide}

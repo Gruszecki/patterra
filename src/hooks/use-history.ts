@@ -19,7 +19,6 @@ export function useHistory<T>(initial: T) {
   // Snapshot of the last "clean" state (after load / save / reset).
   // `dirty` is derived by comparing `present` to this baseline so that
   // undoing back to the baseline state clears the dirty flag.
-  const [baseline, setBaseline] = useState<T>(initial);
   const baselineRef = useRef<T>(initial);
   const [dirty, setDirty] = useState(false);
   const [, force] = useState(0);
@@ -89,7 +88,6 @@ export function useHistory<T>(initial: T) {
     pastRef.current = [];
     futureRef.current = [];
     baselineRef.current = value;
-    setBaseline(value);
     setDirty(false);
     setPresent(value);
     tick();
@@ -99,7 +97,6 @@ export function useHistory<T>(initial: T) {
   const markClean = useCallback(() => {
     setPresent((prev) => {
       baselineRef.current = prev;
-      setBaseline(prev);
       setDirty(false);
       return prev;
     });

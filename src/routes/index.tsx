@@ -932,7 +932,9 @@ function Index() {
   // the entire grid on every brush stroke in the chart workspace.
   const gradingUsedPalette = useMemo(() => {
     if (workspace !== "grading") return null;
-    const src = gradingBaseState?.colors ?? mainHistory.state.colors;
+    const src = activeGradingSizeId === ORIGINAL_SIZE_ID
+      ? gradingHistory.state.colors
+      : gradingBaseState?.colors ?? mainHistory.state.colors;
     const seen = new Set<string>();
     const used: string[] = [];
     for (const row of src) {
@@ -946,7 +948,7 @@ function Index() {
       }
     }
     return used;
-  }, [workspace, gradingBaseState, mainHistory.state.colors]);
+  }, [workspace, activeGradingSizeId, gradingHistory.state.colors, gradingBaseState, mainHistory.state.colors]);
   const gradingPaletteApi = useMemo(
     () => ({
       ...paletteApi,

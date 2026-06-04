@@ -431,10 +431,10 @@ function Index() {
       mainHistory.setWithoutHistory((prev) => ({ ...prev, selection: null }));
     }
     setActiveGradingSizeId(ORIGINAL_SIZE_ID);
-    // Stash the chart tool so it's restored on exit. Default into brush
-    // so the grading toolset has a sensible starting tool (brush/eraser/ruler).
+    // Stash the chart tool so it's restored on exit. Default into ruler
+    // so the grading toolset starts on the measuring tool.
     savedChartToolRef.current = tool;
-    setTool((cur) => (cur === "brush" || cur === "eraser" || cur === "ruler" ? cur : "brush"));
+    setTool("ruler");
     setWorkspace("grading");
   }, [gradingBaseConfig, mainConfig, mainHistory, gradingHistory, tool]);
 

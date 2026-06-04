@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { TopBar } from "@/components/TopBar";
@@ -431,10 +431,10 @@ function Index() {
       mainHistory.setWithoutHistory((prev) => ({ ...prev, selection: null }));
     }
     setActiveGradingSizeId(ORIGINAL_SIZE_ID);
-    // Stash the chart tool so it's restored on exit. Default into brush
-    // so the grading toolset has a sensible starting tool (brush/eraser/ruler).
+    // Stash the chart tool so it's restored on exit. Default into ruler
+    // so the grading toolset starts on the measuring tool.
     savedChartToolRef.current = tool;
-    setTool((cur) => (cur === "brush" || cur === "eraser" || cur === "ruler" ? cur : "brush"));
+    setTool("ruler");
     setWorkspace("grading");
   }, [gradingBaseConfig, mainConfig, mainHistory, gradingHistory, tool]);
 
@@ -950,6 +950,35 @@ function Index() {
     [paletteApi, history],
   );
   const wrappedPaletteApi = { ...paletteApi, updateColor: updatePaletteColor };
+  // In the Sizing (grading) workspace, restrict the palette to only the
+  // colors actually used in the chart. Editing the palette is disabled here.
+  const gradingUsedPalette = useMemo(() => {
+    const src = gradingBaseState?.colors ?? mainHistory.state.colors;
+    const seen = new Set<string>();
+    const used: string[] = [];
+    for (const row of src) {
+      if (!row) continue;
+      for (const cell of row) {
+        if (!cell) continue;
+        const hex = cell.toLowerCase();
+        if (seen.has(hex)) continue;
+        seen.add(hex);
+        used.push(hex);
+      }
+    }
+    return used;
+  }, [gradingBaseState, mainHistory.state.colors]);
+  const gradingPaletteApi = useMemo(
+    () => ({
+      ...paletteApi,
+      palette: gradingUsedPalette.length > 0 ? gradingUsedPalette : paletteApi.palette,
+      addColor: () => false,
+      removeColor: () => {},
+      updateColor: () => {},
+      resetPalette: () => {},
+    }),
+    [paletteApi, gradingUsedPalette],
+  );
   const grid = state.colors;
   const symbols = state.symbols;
   const guidelines = state.guidelines;
@@ -1877,7 +1906,7 @@ function Index() {
               onModeChange={setMode}
               tool={tool}
               onSelectTool={setTool}
-              paletteApi={wrappedPaletteApi}
+              paletteApi={gradingPaletteApi}
               segmentMode={segmentMode}
               onSegmentModeChange={setSegmentMode}
               segmentSide={segmentSide}

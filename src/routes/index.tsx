@@ -950,6 +950,35 @@ function Index() {
     [paletteApi, history],
   );
   const wrappedPaletteApi = { ...paletteApi, updateColor: updatePaletteColor };
+  // In the Sizing (grading) workspace, restrict the palette to only the
+  // colors actually used in the chart. Editing the palette is disabled here.
+  const gradingUsedPalette = useMemo(() => {
+    const src = gradingBaseState?.colors ?? mainHistory.state.colors;
+    const seen = new Set<string>();
+    const used: string[] = [];
+    for (const row of src) {
+      if (!row) continue;
+      for (const cell of row) {
+        if (!cell) continue;
+        const hex = cell.toLowerCase();
+        if (seen.has(hex)) continue;
+        seen.add(hex);
+        used.push(hex);
+      }
+    }
+    return used;
+  }, [gradingBaseState, mainHistory.state.colors]);
+  const gradingPaletteApi = useMemo(
+    () => ({
+      ...paletteApi,
+      palette: gradingUsedPalette.length > 0 ? gradingUsedPalette : paletteApi.palette,
+      addColor: () => false,
+      removeColor: () => {},
+      updateColor: () => {},
+      resetPalette: () => {},
+    }),
+    [paletteApi, gradingUsedPalette],
+  );
   const grid = state.colors;
   const symbols = state.symbols;
   const guidelines = state.guidelines;

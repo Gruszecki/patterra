@@ -2021,12 +2021,7 @@ function Index() {
               onAddSize={handleAddGradingSize}
               onUpdateSize={handleUpdateGradingSize}
               onRemoveSize={handleRemoveGradingSize}
-              sizeChartStatus={Object.fromEntries(
-                Object.entries(sizeCharts).map(([id, c]) => [
-                  id,
-                  { dirty: c.dirty, outOfSync: c.outOfSync },
-                ]),
-              )}
+              sizeChartStatus={sizeChartStatus}
               onRevertSize={handleRevertGradingSize}
             />
           </div>

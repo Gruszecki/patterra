@@ -922,7 +922,10 @@ function Index() {
     },
     [paletteApi, history],
   );
-  const wrappedPaletteApi = { ...paletteApi, updateColor: updatePaletteColor };
+  const wrappedPaletteApi = useMemo(
+    () => ({ ...paletteApi, updateColor: updatePaletteColor }),
+    [paletteApi, updatePaletteColor],
+  );
   // In the Sizing (grading) workspace, restrict the palette to only the
   // colors actually used in the chart. Editing the palette is disabled here.
   // Only compute when actually in the grading workspace to avoid scanning

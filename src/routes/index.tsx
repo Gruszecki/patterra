@@ -346,10 +346,6 @@ function Index() {
     outOfSync: boolean;
   };
   const [sizeCharts, setSizeCharts] = useState<Record<string, SizeChart>>({});
-  const sizeChartsRef = useRef<Record<string, SizeChart>>({});
-  useEffect(() => {
-    sizeChartsRef.current = sizeCharts;
-  }, [sizeCharts]);
   const pendingGradingCanvasApplyRef = useRef<{ rows: number; cols: number; state: GridState } | null>(null);
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const [regionVisibility, setRegionVisibility] = useState<Record<GradingRegionType, boolean>>({
@@ -454,6 +450,16 @@ function Index() {
     activeGradingSizeId && activeGradingSizeId !== ORIGINAL_SIZE_ID
       ? sizeCharts[activeGradingSizeId]
       : null;
+  const sizeChartStatus = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(sizeCharts).map(([id, c]) => [
+          id,
+          { dirty: c.dirty, outOfSync: c.outOfSync },
+        ]),
+      ),
+    [sizeCharts],
+  );
   const gradingPreviewCounts = isOriginalActive
     ? { cols: gradingBaseConfig.cols, rows: gradingBaseConfig.rows }
     : activeSizeCache

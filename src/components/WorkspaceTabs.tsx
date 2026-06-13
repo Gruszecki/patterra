@@ -45,6 +45,9 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
       >
         <Shirt className="h-3.5 w-3.5" />
         {t.workspace.grading}
+        <span className="ml-1 rounded-sm bg-primary/15 px-1 py-0.5 text-[9px] font-bold leading-none tracking-wider text-primary">
+          BETA
+        </span>
       </button>
       <button
         type="button"

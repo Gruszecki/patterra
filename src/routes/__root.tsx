@@ -66,7 +66,7 @@ export const Route = createRootRoute({
           "@type": "Organization",
           name: "Patterra",
           url: "https://patterra.app",
-          logo: "https-//patterra.app/favicon.ico".replace("https-//", "https://"),
+          logo: "https://patterra.app/favicon.ico",
         }),
       },
     ],

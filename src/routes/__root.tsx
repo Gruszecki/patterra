@@ -52,13 +52,21 @@ export const Route = createRootRoute({
     ],
     scripts: [
       {
+        async: true,
+        src: "https://www.googletagmanager.com/gtag/js?id=AW-18237287127",
+      },
+      {
+        children:
+          "window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'AW-18237287127');",
+      },
+      {
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "Patterra",
           url: "https://patterra.app",
-          logo: "https://patterra.app/favicon.ico",
+          logo: "https-//patterra.app/favicon.ico".replace("https-//", "https://"),
         }),
       },
     ],

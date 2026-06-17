@@ -1,44 +1,77 @@
-## Goal
 
-Let users hand-tune each generated size in the grading workspace without losing the auto-resampled starting point. Keep the tool surface minimal and the data model simple.
+# SEO growth plan for Patterra
 
-## Scope
+Your instinct is right — content is the single biggest unlock here. Right now Semrush sees only **1 keyword** ranking for patterra.app (position #60 for "knitting chart maker from picture"). You have one page (`/`) doing all the work. The fix is two-pronged: **(1) landing pages targeting buyer-intent keywords**, **(2) blog articles capturing how-to traffic that funnels into the app**.
 
-### 1. Per-size editing
+## What the data says
 
-- When a target size is selected in the grading workspace, the left sidebar shows a reduced toolset: **Brush, Eraser, Ruler, Palette (color + symbol modes)**.
-- Hide: Fill, Select, Text, Guideline-solid, Guideline-dashed, CanvasConfigPanel (rows/cols/gauge), BackgroundColorButton, SegmentCountsPanel.
-- Region tools stay in the grading right sidebar only — regions belong to the base chart, not per-size.
-- Painting writes into the selected size's own color/symbol grids (already stored per size via `gradingHistory.state`).
+Semrush volumes (US market) for terms relevant to you:
 
-### 2. Out-of-sync + regenerate flow
+| Keyword | Volume/mo | Difficulty | Type |
+|---|---|---|---|
+| stitch fiddle | 27,100 | — | Competitor brand |
+| cross stitch pattern maker | 8,100 | low | Landing page |
+| crochet pattern maker | 2,400 | low | Landing page |
+| crochet pattern generator | 1,600 | low | Landing page |
+| **knitting chart maker** | **1,000** | **15 (easy)** | Landing page — you're already #60 |
+| knitting pattern maker | 1,000 | low | Landing page |
+| **how to count rows in knitting** | **1,000** | **0 (very easy)** | Blog article |
+| knitting graph paper | 390 | 2 (very easy) | Free tool page |
+| knitting pattern app | 90 | 23 (easy) | Landing page |
+| knitting stitch counter app | 90 | 30 | Landing page |
+| best knitting apps | 40 | 20 (easy) | Comparison article |
 
-- Each size already tracks an `outOfSync` flag and shows a dot indicator (existing).
-- Promote the existing revert button into a **Regenerate** action on sizes that have been manually edited OR whose base inputs changed.
-- Clicking Regenerate shows a confirm dialog ("This will discard manual edits to size X") then re-runs `buildSizeChart` and resets `outOfSync`.
-- Track a new `hasManualEdits: boolean` per size, set true on first paint stroke in that size, cleared on regenerate.
+The big realization: **"stitch fiddle" gets 27k searches/month**. People are searching for your closest competitor by name. A well-written "Patterra vs Stitch Fiddle" comparison page captures some of that intent.
 
-### 3. Remove Growth from UI (keep data)
+## Strategy
 
-- Filter `"growth"` out of region-type pickers and the region creation menu.
-- Existing growth regions in saved data continue to load and render (read-only); no migration.
-- Drop "Growth" from `REGION_TYPE_LABEL` consumers in the UI surface, keep the type in `src/lib/grading.ts`.
+### Phase 1 — Landing pages (highest ROI, do first)
+
+Create dedicated routes, each with its own `head()` (title, description, og:title, og:description, canonical, JSON-LD `SoftwareApplication`). Each page is the homepage rewritten around one keyword, with that keyword in H1, intro, and a CTA into the app.
+
+1. `/knitting-chart-maker` — target "knitting chart maker" (1k/mo, KDI 15). You already rank #60; a dedicated page should jump you significantly.
+2. `/crochet-pattern-maker` — target "crochet pattern maker" (2.4k/mo) + "crochet pattern generator" (1.6k/mo) + "crochet graph maker" (1k/mo). Huge untapped audience if Patterra supports crochet symbols.
+3. `/knitting-pattern-app` — target "knitting pattern app" + "knitting pattern maker" (~1k/mo combined).
+4. `/vs/stitch-fiddle` — comparison page. Honest table (Patterra strengths: grading, modern UI, offline, etc.). Captures "stitch fiddle alternative" intent.
+
+### Phase 2 — Blog articles (how-to content)
+
+Create a `/blog` index route + per-post routes (`/blog/$slug`). Each article has its own metadata + `Article` JSON-LD, ends with a CTA: "Try Patterra free."
+
+Priority articles:
+1. **"How to count rows in knitting"** — 1k/mo, difficulty 0. Easiest win on the list.
+2. **"How to make a knitting chart from a picture"** — matches what you already half-rank for.
+3. **"Best knitting apps in 2026"** — list-style, include Patterra at #1 honestly. 40/mo direct + ranks for many variants.
+4. **"Knitting graph paper — free printable + online tool"** — 390/mo, KDI 2. Could ship as a real free tool (printable PDF generator) that doubles as a lead magnet.
+5. **"How to resize a knitting pattern"** — perfectly aligned with Patterra's grading/Sizing feature; converts directly.
+
+### Phase 3 — Technical & ongoing
+
+- Add all new routes to `src/routes/sitemap[.]xml.ts`.
+- Internal linking: every blog post links to relevant landing page; landing pages link to each other.
+- Localize the top 2–3 pages into PL/DE/ES (you already have i18n) — multiplies traffic across markets.
+- Re-scan and track in Search Console after ~4 weeks.
+
+## What I'd build first (one turn of work)
+
+To get momentum without a huge batch, I'd ship in the first pass:
+- `/knitting-chart-maker` landing page
+- `/blog` index + first article: **"How to count rows in knitting"**
+- Updated sitemap
+
+Then iterate weekly with one new article + one landing page.
 
 ## Technical notes
 
-**Files touched:**
-- `src/components/ToolsSidebar.tsx` — accept a `workspace` or `toolset` prop; render the reduced palette when in grading. Or introduce a sibling `GradingToolsSidebar.tsx` that reuses subcomponents (YarnPalette, SymbolPalette, tool buttons).
-- `src/routes/index.tsx` — pass workspace mode into the left sidebar; gate tool selection so hidden tools can't be activated via keyboard shortcut while in grading.
-- `src/lib/grading.ts` — add `hasManualEdits?: boolean` to `GradingSize`.
-- `src/components/GradingSidebar.tsx` — relabel/repurpose the existing revert affordance: rename to "Regenerate", swap icon (RefreshCw), add confirm dialog (AlertDialog) when `hasManualEdits` is true.
-- Region creation menu (likely in `GradingSidebar.tsx` and/or `RegionFloatingMenu.tsx`) — remove the Growth option from the picker.
+- File-based routing under `src/routes/`: `knitting-chart-maker.tsx`, `blog.tsx` (layout with `<Outlet />`), `blog.index.tsx`, `blog.$slug.tsx`.
+- Each route's `head()` returns `meta` (title, description, og:*, twitter:*), `links` (canonical to `https://patterra.app/...`), and `scripts` (JSON-LD).
+- Blog posts can be MDX or plain TSX components keyed by slug — start with TSX (no new deps) and migrate to MDX only if you write 10+.
+- Sitemap server route already exists at `src/routes/sitemap[.]xml.ts` — add each new path to its `entries` array.
+- Add `BreadcrumbList` JSON-LD on `/blog/$slug` for richer SERP display.
 
-**Dirty/flicker safeguards:** the existing `pendingGradingCanvasApplyRef` machinery in `src/routes/index.tsx` already isolates programmatic state pushes from manual edits. Manual paints in a size already flow through the mirror effect that flips `outOfSync`; we add the `hasManualEdits` flip in the same place.
+## Questions before I start
 
-**Keyboard shortcuts:** in grading workspace, intercept B/E/R/(palette) only; ignore F/L/D/T/S so they don't silently switch to a hidden tool.
-
-## Out of scope (for this iteration)
-
-- Overlay/diff-based edit preservation across regenerate.
-- Per-size guidelines or text overlays.
-- Restoring Growth.
+1. **Scope of first pass** — want me to ship just the 3 things above (1 landing page + blog index + 1 article), or go bigger from the start?
+2. **Crochet** — does Patterra realistically support crochet patterns? If yes, `/crochet-pattern-maker` is arguably a bigger prize than the knitting page (2.4k/mo vs 1k/mo). If no, skip it.
+3. **Tone for the Stitch Fiddle comparison** — comfortable doing a direct named comparison page, or prefer a softer "alternatives to chart makers" angle?
+4. **Localization** — build new pages in EN only and translate later, or wire i18n in from day one?

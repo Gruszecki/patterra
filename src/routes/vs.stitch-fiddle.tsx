@@ -28,7 +28,7 @@ const ROWS: { feature: string; patterra: string; sf: string }[] = [
   { feature: "Pattern grading across sizes", patterra: "Yes (Sizing workspace)", sf: "Limited" },
   { feature: "PDF export with legend", patterra: "Yes, print-ready", sf: "Yes" },
   { feature: "Import Stitch Fiddle patterns", patterra: "Yes", sf: "—" },
-  { feature: "Works offline in browser", patterra: "Yes", sf: "Limited" },
+  { feature: "Cloud sync across devices", patterra: "Yes", sf: "Limited" },
   { feature: "Free to start", patterra: "Yes", sf: "Yes" },
 ];
 

@@ -17,8 +17,10 @@ export const Route = createFileRoute("/sitemap.xml")({
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/knitting-chart-maker", changefreq: "monthly", priority: "0.9" },
+          { path: "/vs/stitch-fiddle", changefreq: "monthly", priority: "0.8" },
           { path: "/blog", changefreq: "weekly", priority: "0.7" },
           { path: "/blog/how-to-count-rows-in-knitting", changefreq: "monthly", priority: "0.6" },
+          { path: "/blog/best-knitting-apps-2026", changefreq: "monthly", priority: "0.6" },
           { path: "/billing/return", changefreq: "yearly", priority: "0.1" },
         ];
 

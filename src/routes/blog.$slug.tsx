@@ -2,9 +2,11 @@ import type * as React from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPost, type BlogPost } from "@/lib/blog-posts";
 import { HowToCountRowsInKnitting } from "@/content/blog/how-to-count-rows-in-knitting";
+import { BestKnittingApps2026 } from "@/content/blog/best-knitting-apps-2026";
 
 const POST_COMPONENTS: Record<string, () => React.ReactElement> = {
   "how-to-count-rows-in-knitting": HowToCountRowsInKnitting,
+  "best-knitting-apps-2026": BestKnittingApps2026,
 };
 
 export const Route = createFileRoute("/blog/$slug")({

@@ -1,8 +1,9 @@
+import type * as React from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPost, type BlogPost } from "@/lib/blog-posts";
 import { HowToCountRowsInKnitting } from "@/content/blog/how-to-count-rows-in-knitting";
 
-const POST_COMPONENTS: Record<string, () => JSX.Element> = {
+const POST_COMPONENTS: Record<string, () => React.ReactElement> = {
   "how-to-count-rows-in-knitting": HowToCountRowsInKnitting,
 };
 

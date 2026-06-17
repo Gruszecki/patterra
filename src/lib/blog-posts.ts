@@ -8,6 +8,14 @@ export interface BlogPost {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "best-knitting-apps-2026",
+    title: "Best Knitting Apps in 2026 (Designers, Trackers & Stash)",
+    description:
+      "The best knitting apps in 2026 for designing charts, tracking rows, and managing your yarn stash — with honest tradeoffs for each.",
+    date: "2026-06-17",
+    readingMinutes: 5,
+  },
+  {
     slug: "how-to-count-rows-in-knitting",
     title: "How to Count Rows in Knitting (5 Easy Methods)",
     description:

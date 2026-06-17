@@ -14,6 +14,7 @@ import { Route as KnittingChartMakerRouteImport } from './routes/knitting-chart-
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as VsStitchFiddleRouteImport } from './routes/vs.stitch-fiddle'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as BillingReturnRouteImport } from './routes/billing.return'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -45,6 +46,11 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => BlogRoute,
+} as any)
+const VsStitchFiddleRoute = VsStitchFiddleRouteImport.update({
+  id: '/vs/stitch-fiddle',
+  path: '/vs/stitch-fiddle',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/$slug',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/billing/return': typeof BillingReturnRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/vs/stitch-fiddle': typeof VsStitchFiddleRoute
   '/blog/': typeof BlogIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/billing/return': typeof BillingReturnRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/vs/stitch-fiddle': typeof VsStitchFiddleRoute
   '/blog': typeof BlogIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/billing/return': typeof BillingReturnRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/vs/stitch-fiddle': typeof VsStitchFiddleRoute
   '/blog/': typeof BlogIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/billing/return'
     | '/blog/$slug'
+    | '/vs/stitch-fiddle'
     | '/blog/'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/billing/return'
     | '/blog/$slug'
+    | '/vs/stitch-fiddle'
     | '/blog'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/billing/return'
     | '/blog/$slug'
+    | '/vs/stitch-fiddle'
     | '/blog/'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   KnittingChartMakerRoute: typeof KnittingChartMakerRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BillingReturnRoute: typeof BillingReturnRoute
+  VsStitchFiddleRoute: typeof VsStitchFiddleRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof BlogRoute
+    }
+    '/vs/stitch-fiddle': {
+      id: '/vs/stitch-fiddle'
+      path: '/vs/stitch-fiddle'
+      fullPath: '/vs/stitch-fiddle'
+      preLoaderRoute: typeof VsStitchFiddleRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/blog/$slug': {
       id: '/blog/$slug'
@@ -271,6 +291,7 @@ const rootRouteChildren: RootRouteChildren = {
   KnittingChartMakerRoute: KnittingChartMakerRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BillingReturnRoute: BillingReturnRoute,
+  VsStitchFiddleRoute: VsStitchFiddleRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

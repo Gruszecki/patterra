@@ -9,7 +9,7 @@ import patterraLogo from "@/assets/patterra-logo.png";
 
 const TITLE = "Unsubscribe — Patterra";
 const DESCRIPTION = "Unsubscribe from Patterra emails.";
-const URL = "https://patterra.app/email/unsubscribe";
+const CANONICAL_URL = "https://patterra.app/email/unsubscribe";
 
 export const Route = createFileRoute("/email/unsubscribe")({
   head: () => ({

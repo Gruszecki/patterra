@@ -22,6 +22,7 @@ import {
   CreditCard,
   Trash2,
   Check,
+  Mail,
 } from "lucide-react";
 import patterraLogo from "@/assets/patterra-logo.png";
 import { Button } from "@/components/ui/button";

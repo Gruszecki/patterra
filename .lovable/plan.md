@@ -1,26 +1,47 @@
-## Instagram Ad — Patterra
+## Goal
+Add a branded email contact flow to Patterra: users can send a message from the site, you receive it at a Patterra-branded address, and you reply from your normal email app. No real-time chat; email gives you time to craft a proper response and already pushes to your phone.
 
-A single 1080×1080 PNG saved to `/mnt/documents/patterra-instagram-ad.png`, ready to download and post. No code changes.
+## Why email first
+- Your domain `notify.patterra.app` is verified and Lovable email infrastructure is healthy.
+- Users write in their own time; you reply in yours.
+- Your phone's mail app already gives you new-message notifications.
+- Replies come from `support@patterra.app` (or similar), not your personal address.
 
-### Concept
-Editorial, magazine-style testimonial post in the spirit of a quiet design publication. The kind of ad that looks like a New Yorker quarter-page — restrained, confident, never shouty.
+## What we'll build
+1. **Scaffold transactional/app emails**
+   - Run `email_domain--scaffold_transactional_email` to create the send route, preview route, unsubscribe route, and sample template structure.
+   - This is a prerequisite; we cannot send app emails without it.
 
-### Composition
-- Cream / off-white background (#F4EFE6) with subtle paper grain
-- Left two-thirds: a large serif pull-quote from a fictional indie designer
-  > "I graded one chart across six sizes in an afternoon. Patterra is the first chart tool that feels like it was made this decade."
-  > — Maren Holst, indie knitwear designer
-- Right third: a small, elegant rendering of a colorwork chart sample (muted ochre / oxblood / slate palette) sitting on the grid, with thin "Sizing: XS → XXL" annotation
-- Tiny wordmark **PATTERRA** in spaced caps along the bottom, with one-line tag: *Knitting chart maker. In your browser.*
-- URL: patterra.app — small, lower right
+2. **Contact page at `/contact`**
+   - Separate TanStack route with its own SEO title/meta.
+   - Form fields: name, email, subject, message.
+   - Client-side validation (required, email format, max lengths).
+   - Success state after sending.
 
-### Type
-- Headline / quote: a refined serif (Playfair-style display)
-- Labels and wordmark: thin, wide-spaced sans (Inter Tight / similar)
-- Hierarchy: quote dominates, everything else whispers
+3. **Email template `contact-form-submission.tsx`**
+   - Sent to you (the admin) with the user's details and message.
+   - Branded with Patterra colors, reply-to set to the user's email.
+   - Optional: a simple confirmation template sent to the user so they know the message was received.
 
-### Generation
-One pass with `imagegen--generate_image` at `premium` quality (text legibility matters), 1024×1024, then saved as the deliverable. I'll inspect the output and regenerate once if the typography breaks.
+4. **Send route wiring**
+   - POST from the contact form to the scaffolded `/lovable/email/transactional/send`.
+   - Use an idempotency key to prevent duplicate sends on double-submit.
+   - Rate-limit lightly per email address (e.g. one message per 60 seconds) to avoid abuse.
 
-### Deliverable
-`<presentation-artifact path="patterra-instagram-ad.png" mime_type="image/png">` so you can preview and download directly.
+5. **Navigation / discovery**
+   - Add a "Contact / Support" link in the footer or main menu.
+   - Make it reachable from the homepage and the auth/account areas.
+
+## Out of scope (can be added later)
+- A full in-app support inbox.
+- Telegram/WhatsApp/Instagram integrations.
+- Admin dashboard for message history.
+
+## User action needed
+- Decide the admin receiving address (e.g. `wojciech@patterra.app`, `support@patterra.app`, or your existing Gmail).
+- Confirm the public "from" name (e.g. "Patterra Support").
+
+## Technical notes
+- No new database tables needed; history lives in your email.
+- We will validate inputs with Zod both client-side and server-side.
+- The send route will use the existing verified Lovable email domain, so no extra DNS work is required.

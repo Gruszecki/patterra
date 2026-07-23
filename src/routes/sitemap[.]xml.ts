@@ -21,6 +21,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/blog", changefreq: "weekly", priority: "0.7" },
           { path: "/blog/how-to-count-rows-in-knitting", changefreq: "monthly", priority: "0.6" },
           { path: "/blog/best-knitting-apps-2026", changefreq: "monthly", priority: "0.6" },
+          { path: "/contact", changefreq: "monthly", priority: "0.5" },
+          { path: "/email/unsubscribe", changefreq: "yearly", priority: "0.1" },
           { path: "/billing/return", changefreq: "yearly", priority: "0.1" },
         ];
 

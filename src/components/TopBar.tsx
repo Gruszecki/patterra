@@ -1,5 +1,6 @@
-import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2 } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail } from "lucide-react";
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -262,6 +263,13 @@ export function TopBar({
                 <Moon className="mr-2 h-4 w-4" />
               )}
               {theme === "dark" ? t.topbar.toggleThemeLight : t.topbar.toggleThemeDark}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild className={hl}>
+              <Link to="/contact" className="cursor-pointer">
+                <Mail className="mr-2 h-4 w-4" />
+                {t.contact.navLabel}
+              </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

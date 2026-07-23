@@ -332,6 +332,41 @@ export type Dict = {
     upgradeReadOnly: string;
     upgradeSaveLimit: string;
   };
+  contact: {
+    title: string;
+    metaDescription: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    emailLabel: string;
+    subjectLabel: string;
+    subjectPlaceholder: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    send: string;
+    sending: string;
+    successTitle: string;
+    successBody: string;
+    requiredError: string;
+    invalidEmail: string;
+    rateLimitError: string;
+    sendError: string;
+    navLabel: string;
+  };
+  unsubscribe: {
+    title: string;
+    metaDescription: string;
+    checking: string;
+    invalidToken: string;
+    alreadyUnsubscribed: string;
+    confirmTitle: string;
+    confirmBody: string;
+    confirmButton: string;
+    cancelButton: string;
+    successTitle: string;
+    successBody: string;
+    errorTitle: string;
+    errorBody: string;
+  };
 };
 
 const en: Dict = {
@@ -659,6 +694,41 @@ const en: Dict = {
     upgradeReadOnly: "This pattern is read-only on the Free plan. Upgrade to Premium to edit it.",
     upgradeSaveLimit: "Free plan allows 3 saved patterns. Upgrade to Premium for unlimited saves.",
   },
+  contact: {
+    title: "Contact us",
+    metaDescription: "Get in touch with Patterra. Questions, feedback, or support — we're here to help.",
+    nameLabel: "Name",
+    namePlaceholder: "Your name",
+    emailLabel: "Email",
+    subjectLabel: "Subject",
+    subjectPlaceholder: "How can we help?",
+    messageLabel: "Message",
+    messagePlaceholder: "Tell us what's on your mind…",
+    send: "Send message",
+    sending: "Sending…",
+    successTitle: "Message sent",
+    successBody: "Thanks for reaching out. We'll get back to you as soon as we can.",
+    requiredError: "This field is required",
+    invalidEmail: "Please enter a valid email address",
+    rateLimitError: "Please wait a minute before sending another message",
+    sendError: "Something went wrong. Please try again later.",
+    navLabel: "Contact",
+  },
+  unsubscribe: {
+    title: "Unsubscribe",
+    metaDescription: "Unsubscribe from Patterra emails.",
+    checking: "Checking your subscription…",
+    invalidToken: "This unsubscribe link is invalid or has expired.",
+    alreadyUnsubscribed: "You're already unsubscribed.",
+    confirmTitle: "Unsubscribe from Patterra emails",
+    confirmBody: "You won't receive any more app or notification emails from us.",
+    confirmButton: "Unsubscribe",
+    cancelButton: "Cancel",
+    successTitle: "You're unsubscribed",
+    successBody: "You will no longer receive emails from Patterra. You can resubscribe anytime by contacting us.",
+    errorTitle: "Something went wrong",
+    errorBody: "We couldn't process your request. Please try again or contact support.",
+  },
 };
 
 const es: Dict = {
@@ -985,6 +1055,41 @@ const es: Dict = {
     freePlanSavedBanner: "Plan gratuito: 3 patrones guardados. Pasa a Premium para guardados ilimitados.",
     upgradeReadOnly: "Este patrón es de solo lectura en el plan gratuito. Pasa a Premium para editarlo.",
     upgradeSaveLimit: "El plan gratuito permite 3 patrones guardados. Pasa a Premium para guardados ilimitados.",
+  },
+  contact: {
+    title: "Contacto",
+    metaDescription: "Ponte en contacto con Patterra. Dudas, sugerencias o soporte — estamos aquí para ayudarte.",
+    nameLabel: "Nombre",
+    namePlaceholder: "Tu nombre",
+    emailLabel: "Correo electrónico",
+    subjectLabel: "Asunto",
+    subjectPlaceholder: "¿En qué podemos ayudarte?",
+    messageLabel: "Mensaje",
+    messagePlaceholder: "Cuéntanos qué necesitas…",
+    send: "Enviar mensaje",
+    sending: "Enviando…",
+    successTitle: "Mensaje enviado",
+    successBody: "Gracias por escribirnos. Te responderemos lo antes posible.",
+    requiredError: "Este campo es obligatorio",
+    invalidEmail: "Introduce una dirección de correo válida",
+    rateLimitError: "Espera un minuto antes de enviar otro mensaje",
+    sendError: "Algo salió mal. Inténtalo de nuevo más tarde.",
+    navLabel: "Contacto",
+  },
+  unsubscribe: {
+    title: "Darse de baja",
+    metaDescription: "Cancela tu suscripción a los correos de Patterra.",
+    checking: "Comprobando tu suscripción…",
+    invalidToken: "Este enlace de baja no es válido o ha caducado.",
+    alreadyUnsubscribed: "Ya estás dado de baja.",
+    confirmTitle: "Darse de baja de los correos de Patterra",
+    confirmBody: "No recibirás más correos de aplicación ni notificaciones nuestras.",
+    confirmButton: "Darse de baja",
+    cancelButton: "Cancelar",
+    successTitle: "Estás dado de baja",
+    successBody: "Ya no recibirás correos de Patterra. Puedes volver a suscribirte en cualquier momento contactándonos.",
+    errorTitle: "Algo salió mal",
+    errorBody: "No pudimos procesar tu solicitud. Inténtalo de nuevo o contacta con soporte.",
   },
 };
 
@@ -1314,6 +1419,41 @@ const de: Dict = {
     upgradeReadOnly: "Dieses Muster ist im kostenlosen Plan nur lesbar. Upgrade auf Premium, um es zu bearbeiten.",
     upgradeSaveLimit: "Der kostenlose Plan erlaubt 3 gespeicherte Muster. Upgrade auf Premium für unbegrenzte Speicherplätze.",
   },
+  contact: {
+    title: "Kontakt",
+    metaDescription: "Nimm Kontakt mit Patterra auf. Fragen, Feedback oder Support — wir helfen dir gerne.",
+    nameLabel: "Name",
+    namePlaceholder: "Dein Name",
+    emailLabel: "E-Mail",
+    subjectLabel: "Betreff",
+    subjectPlaceholder: "Wobei können wir helfen?",
+    messageLabel: "Nachricht",
+    messagePlaceholder: "Erzähl uns, was dir auf dem Herzen liegt…",
+    send: "Nachricht senden",
+    sending: "Wird gesendet…",
+    successTitle: "Nachricht gesendet",
+    successBody: "Danke für deine Nachricht. Wir melden uns so schnell wie möglich bei dir.",
+    requiredError: "Dieses Feld ist erforderlich",
+    invalidEmail: "Bitte gib eine gültige E-Mail-Adresse ein",
+    rateLimitError: "Bitte warte eine Minute, bevor du eine weitere Nachricht sendest",
+    sendError: "Etwas ist schiefgelaufen. Bitte versuche es später noch einmal.",
+    navLabel: "Kontakt",
+  },
+  unsubscribe: {
+    title: "Abmelden",
+    metaDescription: "Melde dich von Patterra-E-Mails ab.",
+    checking: "Abonnement wird geprüft…",
+    invalidToken: "Dieser Abmeldelink ist ungültig oder abgelaufen.",
+    alreadyUnsubscribed: "Du bist bereits abgemeldet.",
+    confirmTitle: "Von Patterra-E-Mails abmelden",
+    confirmBody: "Du erhältst keine App- oder Benachrichtigungs-E-Mails mehr von uns.",
+    confirmButton: "Abmelden",
+    cancelButton: "Abbrechen",
+    successTitle: "Du bist abgemeldet",
+    successBody: "Du wirst keine E-Mails mehr von Patterra erhalten. Du kannst dich jederzeit wieder anmelden, indem du uns kontaktierst.",
+    errorTitle: "Etwas ist schiefgelaufen",
+    errorBody: "Wir konnten deine Anfrage nicht bearbeiten. Bitte versuche es erneut oder kontaktiere den Support.",
+  },
 };
 
 const pl: Dict = {
@@ -1640,6 +1780,41 @@ const pl: Dict = {
     freePlanSavedBanner: "Plan darmowy: 3 zapisane wzory. Przejdź na Premium, aby zapisywać bez limitu.",
     upgradeReadOnly: "Ten wzór jest tylko do odczytu w planie darmowym. Przejdź na Premium, aby go edytować.",
     upgradeSaveLimit: "Plan darmowy pozwala zapisać 3 wzory. Przejdź na Premium, aby zapisywać bez limitu.",
+  },
+  contact: {
+    title: "Kontakt",
+    metaDescription: "Skontaktuj się z Patterra. Pytania, opinie lub wsparcie — jesteśmy do usług.",
+    nameLabel: "Imię",
+    namePlaceholder: "Twoje imię",
+    emailLabel: "E-mail",
+    subjectLabel: "Temat",
+    subjectPlaceholder: "W czym możemy pomóc?",
+    messageLabel: "Wiadomość",
+    messagePlaceholder: "Napisz, co Cię interesuje…",
+    send: "Wyślij wiadomość",
+    sending: "Wysyłanie…",
+    successTitle: "Wiadomość wysłana",
+    successBody: "Dziękujemy za kontakt. Odpowiemy najszybciej jak to możliwe.",
+    requiredError: "To pole jest wymagane",
+    invalidEmail: "Podaj prawidłowy adres e-mail",
+    rateLimitError: "Poczekaj minutę przed wysłaniem kolejnej wiadomości",
+    sendError: "Coś poszło nie tak. Spróbuj ponownie później.",
+    navLabel: "Kontakt",
+  },
+  unsubscribe: {
+    title: "Wypisz się",
+    metaDescription: "Wypisz się z wiadomości e-mail od Patterra.",
+    checking: "Sprawdzanie subskrypcji…",
+    invalidToken: "Ten link do wypisania się jest nieprawidłowy lub wygasł.",
+    alreadyUnsubscribed: "Jesteś już wypisany.",
+    confirmTitle: "Wypisz się z wiadomości e-mail Patterra",
+    confirmBody: "Nie będziesz już otrzymywać od nas wiadomości aplikacyjnych ani powiadomień.",
+    confirmButton: "Wypisz się",
+    cancelButton: "Anuluj",
+    successTitle: "Jesteś wypisany",
+    successBody: "Nie będziesz już otrzymywać wiadomości e-mail od Patterra. Możesz ponownie zapisać się do subskrypcji, kontaktując się z nami.",
+    errorTitle: "Coś poszło nie tak",
+    errorBody: "Nie mogliśmy przetworzyć Twojego żądania. Spróbuj ponownie lub skontaktuj się z pomocą techniczną.",
   },
 };
 

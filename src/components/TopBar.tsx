@@ -263,6 +263,13 @@ export function TopBar({
               )}
               {theme === "dark" ? t.topbar.toggleThemeLight : t.topbar.toggleThemeDark}
             </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild className={hl}>
+              <Link to="/contact" className="cursor-pointer">
+                <Mail className="mr-2 h-4 w-4" />
+                {t.contact.navLabel}
+              </Link>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 

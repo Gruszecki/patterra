@@ -253,6 +253,14 @@ export function MobileTopBar(props: Props) {
                   label={theme === "dark" ? t.topbar.toggleThemeLight : t.topbar.toggleThemeDark}
                   onClick={toggle}
                 />
+                <Link
+                  to="/contact"
+                  onClick={close}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-muted"
+                >
+                  <Mail className="h-4 w-4 text-muted-foreground" />
+                  <span className="flex-1">{t.contact.navLabel}</span>
+                </Link>
               </MenuSection>
 
               <MenuSection label={t.auth.account}>

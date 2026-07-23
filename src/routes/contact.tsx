@@ -9,7 +9,7 @@ import patterraLogo from "@/assets/patterra-logo.png";
 
 const TITLE = "Contact us — Patterra";
 const DESCRIPTION = "Get in touch with Patterra. Questions, feedback, or support — we're here to help.";
-const URL = "https://patterra.app/contact";
+const CANONICAL_URL = "https://patterra.app/contact";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -18,12 +18,12 @@ export const Route = createFileRoute("/contact")({
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
-      { property: "og:url", content: URL },
+      { property: "og:url", content: CANONICAL_URL },
       { property: "og:type", content: "website" },
       { name: "twitter:title", content: TITLE },
       { name: "twitter:description", content: DESCRIPTION },
     ],
-    links: [{ rel: "canonical", href: URL }],
+    links: [{ rel: "canonical", href: CANONICAL_URL }],
   }),
   component: ContactPage,
 });

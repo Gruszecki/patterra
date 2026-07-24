@@ -351,6 +351,10 @@ export type Dict = {
     rateLimitError: string;
     sendError: string;
     navLabel: string;
+    bannerTitle: string;
+    bannerBody: string;
+    bannerCta: string;
+    bannerDismiss: string;
   };
   unsubscribe: {
     title: string;

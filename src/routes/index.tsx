@@ -2177,6 +2177,7 @@ function Index() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <FeedbackBanner />
     </div>
   );
 }

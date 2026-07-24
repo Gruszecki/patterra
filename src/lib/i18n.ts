@@ -722,6 +722,7 @@ const en: Dict = {
     bannerBody: "Patterra is new, and your feedback directly shapes it. If something doesn't work or you have an idea, I'd love to hear from you.",
     bannerCta: "Contact",
     bannerDismiss: "Dismiss feedback banner",
+    fabLabel: "Open contact form",
   },
   unsubscribe: {
     title: "Unsubscribe",
@@ -1088,6 +1089,7 @@ const es: Dict = {
     bannerBody: "Patterra es nuevo, y tus comentarios lo moldean directamente. Si algo no funciona o tienes una idea, me encantaría saberlo.",
     bannerCta: "Contactar",
     bannerDismiss: "Cerrar aviso de comentarios",
+    fabLabel: "Abrir formulario de contacto",
   },
   unsubscribe: {
     title: "Darse de baja",
@@ -1455,6 +1457,7 @@ const de: Dict = {
     bannerBody: "Patterra ist neu, und dein Feedback prägt es direkt. Wenn etwas nicht funktioniert oder du eine Idee hast, freue ich mich über deine Nachricht.",
     bannerCta: "Kontakt",
     bannerDismiss: "Feedback-Banner schließen",
+    fabLabel: "Kontaktformular öffnen",
   },
   unsubscribe: {
     title: "Abmelden",
@@ -1821,6 +1824,7 @@ const pl: Dict = {
     bannerBody: "Patterra jest nowa, a Twoja opinia bezpośrednio ją tworzy. Jeśli coś nie działa lub masz pomysł, chętnie się o tym dowiem.",
     bannerCta: "Kontakt",
     bannerDismiss: "Zamknij baner opinii",
+    fabLabel: "Otwórz formularz kontaktowy",
   },
   unsubscribe: {
     title: "Wypisz się",

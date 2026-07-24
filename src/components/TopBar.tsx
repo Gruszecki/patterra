@@ -75,6 +75,7 @@ export function TopBar({
   onDeleteAccount,
 }: Props) {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();

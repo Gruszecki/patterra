@@ -342,6 +342,7 @@ export function MobileTopBar(props: Props) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <ContactDialog open={contactOpen} onOpenChange={setContactOpen} />
     </header>
   );
 }

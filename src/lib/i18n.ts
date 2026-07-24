@@ -355,6 +355,7 @@ export type Dict = {
     bannerBody: string;
     bannerCta: string;
     bannerDismiss: string;
+    fabLabel: string;
   };
   unsubscribe: {
     title: string;

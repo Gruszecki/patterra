@@ -370,6 +370,7 @@ export function TopBar({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <ContactDialog open={contactOpen} onOpenChange={setContactOpen} />
     </header>
   );
 }

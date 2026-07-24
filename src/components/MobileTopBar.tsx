@@ -54,6 +54,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useI18n } from "@/hooks/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { LANGUAGES, type Language } from "@/lib/i18n";
+import { ContactDialog } from "@/components/ContactDialog";
 
 interface Props {
   onUndo: () => void;

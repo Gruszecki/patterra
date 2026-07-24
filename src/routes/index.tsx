@@ -9,6 +9,7 @@ import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/Advan
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
 import { GradingSidebar } from "@/components/GradingSidebar";
+import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -2176,6 +2177,7 @@ function Index() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <FeedbackBanner />
     </div>
   );
 }

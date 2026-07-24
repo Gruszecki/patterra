@@ -267,13 +267,11 @@ export function TopBar({
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              asChild
-              className={`font-medium text-primary focus:bg-primary/10 focus:text-primary data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary`}
+              onClick={() => setContactOpen(true)}
+              className={`font-medium text-primary focus:bg-primary/10 focus:text-primary data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary cursor-pointer`}
             >
-              <Link to="/contact" className="cursor-pointer">
-                <Mail className="mr-2 h-4 w-4" />
-                {t.contact.navLabel}
-              </Link>
+              <Mail className="mr-2 h-4 w-4" />
+              {t.contact.navLabel}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

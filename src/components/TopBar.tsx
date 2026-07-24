@@ -1,6 +1,6 @@
 import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail } from "lucide-react";
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { ContactDialog } from "@/components/ContactDialog";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -75,6 +75,7 @@ export function TopBar({
   onDeleteAccount,
 }: Props) {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
@@ -266,13 +267,11 @@ export function TopBar({
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              asChild
-              className={`font-medium text-primary focus:bg-primary/10 focus:text-primary data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary`}
+              onClick={() => setContactOpen(true)}
+              className={`font-medium text-primary focus:bg-primary/10 focus:text-primary data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary cursor-pointer`}
             >
-              <Link to="/contact" className="cursor-pointer">
-                <Mail className="mr-2 h-4 w-4" />
-                {t.contact.navLabel}
-              </Link>
+              <Mail className="mr-2 h-4 w-4" />
+              {t.contact.navLabel}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -371,6 +370,7 @@ export function TopBar({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <ContactDialog open={contactOpen} onOpenChange={setContactOpen} />
     </header>
   );
 }

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   Menu,
   Save,
@@ -54,6 +53,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useI18n } from "@/hooks/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { LANGUAGES, type Language } from "@/lib/i18n";
+import { ContactDialog } from "@/components/ContactDialog";
 
 interface Props {
   onUndo: () => void;
@@ -107,6 +107,7 @@ export function MobileTopBar(props: Props) {
   const { theme, toggle } = useTheme();
   const { user, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -254,14 +255,16 @@ export function MobileTopBar(props: Props) {
                   label={theme === "dark" ? t.topbar.toggleThemeLight : t.topbar.toggleThemeDark}
                   onClick={toggle}
                 />
-                <Link
-                  to="/contact"
-                  onClick={close}
+                <button
+                  onClick={() => {
+                    close();
+                    setContactOpen(true);
+                  }}
                   className="flex w-full items-center gap-3 rounded-lg bg-primary/10 px-3 py-2.5 text-left text-sm font-medium text-primary transition-colors hover:bg-primary/20"
                 >
                   <Mail className="h-4 w-4" />
                   <span className="flex-1">{t.contact.navLabel}</span>
-                </Link>
+                </button>
               </MenuSection>
 
               <MenuSection label={t.auth.account}>
@@ -339,6 +342,7 @@ export function MobileTopBar(props: Props) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <ContactDialog open={contactOpen} onOpenChange={setContactOpen} />
     </header>
   );
 }

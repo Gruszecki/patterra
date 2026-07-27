@@ -1,47 +1,62 @@
-## Goal
-Add a branded email contact flow to Patterra: users can send a message from the site, you receive it at a Patterra-branded address, and you reply from your normal email app. No real-time chat; email gives you time to craft a proper response and already pushes to your phone.
+# Admin Dashboard Plan
 
-## Why email first
-- Your domain `notify.patterra.app` is verified and Lovable email infrastructure is healthy.
-- Users write in their own time; you reply in yours.
-- Your phone's mail app already gives you new-message notifications.
-- Replies come from `support@patterra.app` (or similar), not your personal address.
+Build an admin-only area at `/admin` for you (wojtek.gruszecki@gmail.com) to browse every user's saved charts and users list.
 
-## What we'll build
-1. **Scaffold transactional/app emails**
-   - Run `email_domain--scaffold_transactional_email` to create the send route, preview route, unsubscribe route, and sample template structure.
-   - This is a prerequisite; we cannot send app emails without it.
+## 1. Admin role (server-verified, not email-in-code)
 
-2. **Contact page at `/contact`**
-   - Separate TanStack route with its own SEO title/meta.
-   - Form fields: name, email, subject, message.
-   - Client-side validation (required, email format, max lengths).
-   - Success state after sending.
+Create the standard `user_roles` setup so admin checks are enforced by the database, not by a client-side email string.
 
-3. **Email template `contact-form-submission.tsx`**
-   - Sent to you (the admin) with the user's details and message.
-   - Branded with Patterra colors, reply-to set to the user's email.
-   - Optional: a simple confirmation template sent to the user so they know the message was received.
+- Enum `app_role` = `admin | user`
+- Table `public.user_roles(user_id, role)` with RLS
+- `public.has_role(_user_id, _role)` security-definer function
+- Seed a row: `INSERT INTO user_roles(user_id, 'admin')` for the auth user whose email = wojtek.gruszecki@gmail.com
 
-4. **Send route wiring**
-   - POST from the contact form to the scaffolded `/lovable/email/transactional/send`.
-   - Use an idempotency key to prevent duplicate sends on double-submit.
-   - Rate-limit lightly per email address (e.g. one message per 60 seconds) to avoid abuse.
+## 2. Data access
 
-5. **Navigation / discovery**
-   - Add a "Contact / Support" link in the footer or main menu.
-   - Make it reachable from the homepage and the auth/account areas.
+RLS on `patterns` currently restricts to owner only. Rather than widening it, add admin-only server functions using `supabaseAdmin` after verifying the caller is admin via `has_role`:
 
-## Out of scope (can be added later)
-- A full in-app support inbox.
-- Telegram/WhatsApp/Instagram integrations.
-- Admin dashboard for message history.
+- `listAllPatternsAdmin()` — id, name, user_id, user email (join auth.users), created_at, updated_at, config, grid, symbols, tier
+- `listAllUsersAdmin()` — id, email, created_at, last_sign_in_at, pattern count, subscription tier/status
+- `getUserDetailAdmin(userId)` — user meta + their patterns
 
-## User action needed
-- Decide the admin receiving address (e.g. `wojciech@patterra.app`, `support@patterra.app`, or your existing Gmail).
-- Confirm the public "from" name (e.g. "Patterra Support").
+All live in `src/lib/admin.functions.ts` with `.middleware([requireSupabaseAuth])`, then re-check `has_role(context.userId, 'admin')` inside the handler; throw 403 otherwise. Admin client loaded via `await import('@/integrations/supabase/client.server')` inside handler.
+
+## 3. UI
+
+### Entry point
+`useIsAdmin()` hook wraps `has_role` check. In `TopBar` account dropdown, when admin → show extra "Admin panel" item linking to `/admin`.
+
+### Route: `/admin` (under `_authenticated/`)
+Layout with two tabs: **Charts** and **Users**.
+
+**Charts tab**
+- Responsive grid gallery of thumbnails rendered via existing `renderPatternThumbnail()`
+- Each tile shows: thumbnail, name, owner email, updated date, size (rows×cols)
+- Click thumbnail → lightbox modal shows large preview (bigger render, e.g. 800px max) with metadata. Does NOT open the editor.
+- Filters: search by name/email, sort by newest/oldest/name
+
+**Users tab**
+- Table: email, signup date, last sign-in, plan (free/premium), # of patterns, actions
+- Click a row → user detail dialog/drawer:
+  - Profile info (email, id, created, last sign-in, subscription tier/status/period end)
+  - Their charts as a smaller gallery (reusing the same thumbnail + lightbox)
+
+### Extra useful info I'd add
+- Dashboard header with counts: total users, total patterns, premium users, patterns created last 7 days
+- Sort/filter controls on both tabs
+- Copy-email button on user rows
+
+## 4. Security
+
+- Every admin server fn verifies role server-side (`has_role`) — never trust client
+- `/admin` route also client-gates on `useIsAdmin` (UX only); real gate is the server fn 403
+- No admin-only info leaks to non-admin users (hook returns false, sidebar item hidden)
 
 ## Technical notes
-- No new database tables needed; history lives in your email.
-- We will validate inputs with Zod both client-side and server-side.
-- The send route will use the existing verified Lovable email domain, so no extra DNS work is required.
+
+- New file: `src/lib/admin.functions.ts` (server fns)
+- New route: `src/routes/_authenticated/admin.tsx`
+- New components: `src/components/admin/ChartsGallery.tsx`, `UsersTable.tsx`, `UserDetailDialog.tsx`, `ChartLightbox.tsx`
+- New hook: `src/hooks/use-is-admin.ts`
+- Migration: `app_role` enum, `user_roles` table + policies + grants, `has_role` fn, insert admin row for your user
+- Uses TanStack Query for data fetching, existing shadcn `Dialog`, `Tabs`, `Table` components

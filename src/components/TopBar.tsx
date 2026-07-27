@@ -1,4 +1,6 @@
-import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail, Shield } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { useState } from "react";
 import { ContactDialog } from "@/components/ContactDialog";
 import { Button } from "@/components/ui/button";
@@ -80,6 +82,7 @@ export function TopBar({
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
   const { user, signOut } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const hl = "hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]";
   const hlContent = "[&_[role=menuitem]]:focus:bg-[#f4e4d7] [&_[role=menuitem]]:focus:text-[#3E3A36] [&_[role=menuitem][data-highlighted]]:bg-[#f4e4d7] [&_[role=menuitem][data-highlighted]]:text-[#3E3A36]";
   return (
@@ -310,6 +313,14 @@ export function TopBar({
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
+              {isAdmin ? (
+                <DropdownMenuItem asChild className={hl}>
+                  <Link to="/admin">
+                    <Shield className="mr-2 h-4 w-4" />
+                    Admin panel
+                  </Link>
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem onClick={() => signOut()} className={hl}>
                 <LogOut className="mr-2 h-4 w-4" />
                 {t.auth.signOut}

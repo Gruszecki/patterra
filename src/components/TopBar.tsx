@@ -313,6 +313,14 @@ export function TopBar({
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
+              {isAdmin ? (
+                <DropdownMenuItem asChild className={hl}>
+                  <Link to="/admin">
+                    <Shield className="mr-2 h-4 w-4" />
+                    Admin panel
+                  </Link>
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem onClick={() => signOut()} className={hl}>
                 <LogOut className="mr-2 h-4 w-4" />
                 {t.auth.signOut}

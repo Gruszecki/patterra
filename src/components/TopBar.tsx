@@ -82,6 +82,7 @@ export function TopBar({
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
   const { user, signOut } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const hl = "hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]";
   const hlContent = "[&_[role=menuitem]]:focus:bg-[#f4e4d7] [&_[role=menuitem]]:focus:text-[#3E3A36] [&_[role=menuitem][data-highlighted]]:bg-[#f4e4d7] [&_[role=menuitem][data-highlighted]]:text-[#3E3A36]";
   return (

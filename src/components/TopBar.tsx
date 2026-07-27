@@ -1,4 +1,6 @@
-import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail, Shield } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { useState } from "react";
 import { ContactDialog } from "@/components/ContactDialog";
 import { Button } from "@/components/ui/button";

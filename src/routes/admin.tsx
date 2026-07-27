@@ -1,0 +1,384 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Copy, Search, Sparkles, User as UserIcon, X } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useIsAdmin } from "@/hooks/use-is-admin";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  listAllPatternsAdmin,
+  listAllUsersAdmin,
+  getUserPatternsAdmin,
+  type AdminPattern,
+  type AdminUser,
+} from "@/lib/admin.functions";
+import { renderPatternThumbnail } from "@/lib/pattern-thumbnail";
+
+export const Route = createFileRoute("/admin")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Admin — Patterra" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  component: AdminPage,
+});
+
+function formatDate(d: string | null | undefined) {
+  if (!d) return "—";
+  return new Date(d).toLocaleString();
+}
+
+function AdminPage() {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const { isAdmin, checked } = useIsAdmin();
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      navigate({ to: "/" });
+      return;
+    }
+    if (checked && !isAdmin) {
+      navigate({ to: "/" });
+    }
+  }, [user, loading, checked, isAdmin, navigate]);
+
+  if (loading || !checked) {
+    return <div className="flex min-h-screen items-center justify-center text-muted-foreground">Loading…</div>;
+  }
+  if (!isAdmin) return null;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={() => navigate({ to: "/" })} aria-label="Back">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <h1 className="font-display text-xl font-semibold">Admin</h1>
+        </div>
+        <span className="text-xs text-muted-foreground">{user?.email}</span>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        <Tabs defaultValue="charts">
+          <TabsList>
+            <TabsTrigger value="charts">Charts</TabsTrigger>
+            <TabsTrigger value="users">Users</TabsTrigger>
+          </TabsList>
+          <TabsContent value="charts" className="mt-6">
+            <ChartsTab />
+          </TabsContent>
+          <TabsContent value="users" className="mt-6">
+            <UsersTab />
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+}
+
+function StatCard({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="rounded-xl border border-border/60 bg-card/60 p-4 shadow-[var(--shadow-soft)]">
+      <div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="mt-1 font-display text-2xl font-semibold">{value}</div>
+    </div>
+  );
+}
+
+function ChartThumb({ pattern, onClick }: { pattern: AdminPattern; onClick: () => void }) {
+  const [url, setUrl] = useState<string>("");
+  useEffect(() => {
+    try {
+      setUrl(renderPatternThumbnail(pattern as never, 240));
+    } catch {
+      setUrl("");
+    }
+  }, [pattern]);
+  return (
+    <button
+      onClick={onClick}
+      className="group flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card/60 text-left shadow-[var(--shadow-soft)] transition hover:shadow-md"
+    >
+      <div className="flex aspect-square items-center justify-center bg-muted/30 p-2">
+        {url ? (
+          <img src={url} alt={pattern.name} className="max-h-full max-w-full object-contain" />
+        ) : (
+          <div className="text-xs text-muted-foreground">no preview</div>
+        )}
+      </div>
+      <div className="border-t border-border/60 p-3">
+        <div className="truncate text-sm font-medium">{pattern.name}</div>
+        <div className="mt-0.5 truncate text-xs text-muted-foreground">{pattern.user_email ?? pattern.user_id}</div>
+        <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
+          <span>{pattern.rows}×{pattern.cols}</span>
+          <span>{new Date(pattern.updated_at).toLocaleDateString()}</span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function ChartLightbox({ pattern, onClose }: { pattern: AdminPattern | null; onClose: () => void }) {
+  const url = useMemo(() => (pattern ? renderPatternThumbnail(pattern as never, 900) : ""), [pattern]);
+  return (
+    <Dialog open={!!pattern} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle className="truncate pr-8">{pattern?.name}</DialogTitle>
+        </DialogHeader>
+        {pattern ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-center rounded-lg bg-muted/30 p-4">
+              {url ? (
+                <img src={url} alt={pattern.name} className="max-h-[70vh] max-w-full object-contain" />
+              ) : (
+                <div className="text-sm text-muted-foreground">Preview unavailable</div>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-4">
+              <div><span className="font-medium text-foreground">Owner:</span> {pattern.user_email ?? pattern.user_id}</div>
+              <div><span className="font-medium text-foreground">Size:</span> {pattern.rows}×{pattern.cols}</div>
+              <div><span className="font-medium text-foreground">Created:</span> {formatDate(pattern.created_at)}</div>
+              <div><span className="font-medium text-foreground">Updated:</span> {formatDate(pattern.updated_at)}</div>
+            </div>
+          </div>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ChartsTab() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["admin", "patterns"],
+    queryFn: () => listAllPatternsAdmin(),
+  });
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState<"updated" | "created" | "name">("updated");
+  const [selected, setSelected] = useState<AdminPattern | null>(null);
+
+  const filtered = useMemo(() => {
+    if (!data) return [];
+    const needle = q.trim().toLowerCase();
+    let out = needle
+      ? data.filter(
+          (p) =>
+            p.name.toLowerCase().includes(needle) ||
+            (p.user_email ?? "").toLowerCase().includes(needle),
+        )
+      : data;
+    out = [...out].sort((a, b) => {
+      if (sort === "name") return a.name.localeCompare(b.name);
+      const key = sort === "created" ? "created_at" : "updated_at";
+      return new Date(b[key]).getTime() - new Date(a[key]).getTime();
+    });
+    return out;
+  }, [data, q, sort]);
+
+  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const recentCount = data?.filter((p) => new Date(p.created_at).getTime() > sevenDaysAgo).length ?? 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard label="Total charts" value={data?.length ?? 0} />
+        <StatCard label="Created (7d)" value={recentCount} />
+        <StatCard label="Unique owners" value={new Set(data?.map((p) => p.user_id)).size || 0} />
+        <StatCard label="Showing" value={filtered.length} />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by chart or email…" className="pl-9" />
+        </div>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as typeof sort)}
+          className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+        >
+          <option value="updated">Newest updated</option>
+          <option value="created">Newest created</option>
+          <option value="name">Name (A–Z)</option>
+        </select>
+      </div>
+
+      {isLoading ? (
+        <div className="py-10 text-center text-muted-foreground">Loading charts…</div>
+      ) : error ? (
+        <div className="py-10 text-center text-destructive">Failed to load charts</div>
+      ) : filtered.length === 0 ? (
+        <div className="py-10 text-center text-muted-foreground">No charts.</div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {filtered.map((p) => (
+            <ChartThumb key={p.id} pattern={p} onClick={() => setSelected(p)} />
+          ))}
+        </div>
+      )}
+
+      <ChartLightbox pattern={selected} onClose={() => setSelected(null)} />
+    </div>
+  );
+}
+
+function UsersTab() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["admin", "users"],
+    queryFn: () => listAllUsersAdmin(),
+  });
+  const [q, setQ] = useState("");
+  const [selected, setSelected] = useState<AdminUser | null>(null);
+
+  const filtered = useMemo(() => {
+    if (!data) return [];
+    const needle = q.trim().toLowerCase();
+    const out = needle
+      ? data.filter((u) => (u.email ?? "").toLowerCase().includes(needle) || u.id.includes(needle))
+      : data;
+    return [...out].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  }, [data, q]);
+
+  const premiumCount = data?.filter((u) => u.tier === "premium").length ?? 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard label="Total users" value={data?.length ?? 0} />
+        <StatCard label="Premium" value={premiumCount} />
+        <StatCard label="With charts" value={data?.filter((u) => u.pattern_count > 0).length ?? 0} />
+        <StatCard label="Showing" value={filtered.length} />
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search users by email…" className="pl-9" />
+      </div>
+
+      {isLoading ? (
+        <div className="py-10 text-center text-muted-foreground">Loading users…</div>
+      ) : error ? (
+        <div className="py-10 text-center text-destructive">Failed to load users</div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-border/60 bg-card/60 shadow-[var(--shadow-soft)]">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Email</TableHead>
+                <TableHead>Plan</TableHead>
+                <TableHead className="text-right">Charts</TableHead>
+                <TableHead>Joined</TableHead>
+                <TableHead>Last sign-in</TableHead>
+                <TableHead className="w-10" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((u) => (
+                <TableRow
+                  key={u.id}
+                  className="cursor-pointer"
+                  onClick={() => setSelected(u)}
+                >
+                  <TableCell className="font-medium">{u.email ?? "—"}</TableCell>
+                  <TableCell>
+                    {u.tier === "premium" ? (
+                      <Badge className="gap-1"><Sparkles className="h-3 w-3" />Premium</Badge>
+                    ) : (
+                      <Badge variant="secondary">Free</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">{u.pattern_count}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{formatDate(u.created_at)}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{formatDate(u.last_sign_in_at)}</TableCell>
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (u.email) {
+                          navigator.clipboard.writeText(u.email);
+                          toast.success("Email copied");
+                        }
+                      }}
+                      aria-label="Copy email"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      <UserDetailDialog user={selected} onClose={() => setSelected(null)} />
+    </div>
+  );
+}
+
+function UserDetailDialog({ user, onClose }: { user: AdminUser | null; onClose: () => void }) {
+  const { data: patterns } = useQuery({
+    queryKey: ["admin", "user-patterns", user?.id],
+    queryFn: () => getUserPatternsAdmin({ data: { userId: user!.id } }),
+    enabled: !!user,
+  });
+  const [selected, setSelected] = useState<AdminPattern | null>(null);
+
+  return (
+    <Dialog open={!!user} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <UserIcon className="h-4 w-4" />
+            {user?.email ?? user?.id}
+          </DialogTitle>
+        </DialogHeader>
+        {user ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+              <div><div className="text-xs text-muted-foreground">Plan</div><div>{user.tier} ({user.status})</div></div>
+              <div><div className="text-xs text-muted-foreground">Joined</div><div>{formatDate(user.created_at)}</div></div>
+              <div><div className="text-xs text-muted-foreground">Last sign-in</div><div>{formatDate(user.last_sign_in_at)}</div></div>
+              <div><div className="text-xs text-muted-foreground">Charts</div><div>{user.pattern_count}</div></div>
+              <div><div className="text-xs text-muted-foreground">Renews</div><div>{formatDate(user.current_period_end)}</div></div>
+              <div className="truncate"><div className="text-xs text-muted-foreground">User ID</div><div className="truncate font-mono text-xs">{user.id}</div></div>
+            </div>
+            <div>
+              <div className="mb-2 text-sm font-medium">Charts</div>
+              {patterns && patterns.length > 0 ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                  {patterns.map((p) => (
+                    <ChartThumb key={p.id} pattern={p} onClick={() => setSelected(p)} />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-sm text-muted-foreground">No charts.</div>
+              )}
+            </div>
+          </div>
+        ) : null}
+        <ChartLightbox pattern={selected} onClose={() => setSelected(null)} />
+      </DialogContent>
+    </Dialog>
+  );
+}

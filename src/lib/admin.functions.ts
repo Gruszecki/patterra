@@ -27,7 +27,7 @@ export const checkIsAdmin = createServerFn({ method: "GET" })
   });
 
 // Use JSON-serializable shapes so TanStack Start accepts these across the RPC boundary.
-type JsonValue = string | number | boolean | null | { [k: string]: JsonValue } | JsonValue[];
+
 
 export interface AdminPattern {
   id: string;
@@ -36,9 +36,9 @@ export interface AdminPattern {
   user_email: string | null;
   created_at: string;
   updated_at: string;
-  config: JsonValue;
-  grid: JsonValue;
-  symbols: JsonValue;
+  config: any;
+  grid: any;
+  symbols: any;
   rows: number;
   cols: number;
 }

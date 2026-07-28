@@ -109,6 +109,7 @@ export function MobileTopBar(props: Props) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
   const { user, signOut } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);

@@ -22,7 +22,10 @@ import {
   Trash2,
   Check,
   Mail,
+  Shield,
 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import patterraLogo from "@/assets/patterra-logo.png";
 import { Button } from "@/components/ui/button";
 import {
@@ -106,6 +109,7 @@ export function MobileTopBar(props: Props) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
   const { user, signOut } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -289,6 +293,16 @@ export function MobileTopBar(props: Props) {
                         onClick={run(() => onUpgrade?.())}
                       />
                     )}
+                    {isAdmin ? (
+                      <Link
+                        to="/admin"
+                        onClick={close}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-foreground hover:bg-muted"
+                      >
+                        <Shield className="h-4 w-4 text-muted-foreground" />
+                        <span className="flex-1">Admin panel</span>
+                      </Link>
+                    ) : null}
                     <MenuItem icon={LogOut} label={t.auth.signOut} onClick={run(() => signOut())} />
                     {onDeleteAccount ? (
                       <MenuItem

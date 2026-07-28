@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Copy, Search, Sparkles, User as UserIcon, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,8 +35,18 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: AdminPage,
+  component: AdminRoute,
 });
+
+const adminQueryClient = new QueryClient();
+
+function AdminRoute() {
+  return (
+    <QueryClientProvider client={adminQueryClient}>
+      <AdminPage />
+    </QueryClientProvider>
+  );
+}
 
 function formatDate(d: string | null | undefined) {
   if (!d) return "—";

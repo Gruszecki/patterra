@@ -293,6 +293,23 @@ export function MobileTopBar(props: Props) {
                         onClick={run(() => onUpgrade?.())}
                       />
                     )}
+                    {isAdmin ? (
+                      <button
+                        type="button"
+                        onClick={close}
+                        asChild={false as never}
+                        className="contents"
+                      >
+                        <Link
+                          to="/admin"
+                          onClick={close}
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-foreground hover:bg-muted"
+                        >
+                          <Shield className="h-4 w-4 text-muted-foreground" />
+                          <span className="flex-1">Admin panel</span>
+                        </Link>
+                      </button>
+                    ) : null}
                     <MenuItem icon={LogOut} label={t.auth.signOut} onClick={run(() => signOut())} />
                     {onDeleteAccount ? (
                       <MenuItem

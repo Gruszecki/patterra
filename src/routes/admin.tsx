@@ -35,8 +35,18 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: AdminPage,
+  component: AdminRoute,
 });
+
+const adminQueryClient = new QueryClient();
+
+function AdminRoute() {
+  return (
+    <QueryClientProvider client={adminQueryClient}>
+      <AdminPage />
+    </QueryClientProvider>
+  );
+}
 
 function formatDate(d: string | null | undefined) {
   if (!d) return "—";

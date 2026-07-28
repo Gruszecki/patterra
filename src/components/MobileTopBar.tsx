@@ -22,7 +22,10 @@ import {
   Trash2,
   Check,
   Mail,
+  Shield,
 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import patterraLogo from "@/assets/patterra-logo.png";
 import { Button } from "@/components/ui/button";
 import {

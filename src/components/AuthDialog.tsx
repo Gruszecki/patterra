@@ -23,7 +23,8 @@ interface Props {
 }
 
 export function AuthDialog({ open, onOpenChange }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const doc = LEGAL[lang] ?? LEGAL.en;
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");

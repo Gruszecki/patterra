@@ -33,7 +33,7 @@ const en: LegalDoc = {
   backLabel: "Back to Patterra",
   consentPrefix: "By continuing, you agree to the Patterra",
   consentLinkLabel: "Terms of Service & Privacy Notice",
-  consentSuffix: ", including that your saved charts are stored on our servers and may be viewed by the operator to run and support the service.",
+  consentSuffix: ".",
   sections: [
     {
       heading: "1. Who runs Patterra",
@@ -137,7 +137,7 @@ const pl: LegalDoc = {
   backLabel: "Powrót do Patterry",
   consentPrefix: "Kontynuując, akceptujesz",
   consentLinkLabel: "Regulamin i informację o prywatności",
-  consentSuffix: " — w tym to, że zapisane projekty przechowywane są na naszych serwerach i mogą być przeglądane przez operatora w celu prowadzenia i wsparcia serwisu.",
+  consentSuffix: ".",
   sections: [
     {
       heading: "1. Kto prowadzi Patterrę",
@@ -241,7 +241,7 @@ const de: LegalDoc = {
   backLabel: "Zurück zu Patterra",
   consentPrefix: "Mit dem Fortfahren akzeptierst du die",
   consentLinkLabel: "Nutzungsbedingungen & den Datenschutzhinweis",
-  consentSuffix: " — einschließlich, dass gespeicherte Charts auf unseren Servern liegen und vom Betreiber zum Betrieb und Support des Dienstes eingesehen werden können.",
+  consentSuffix: ".",
   sections: [
     {
       heading: "1. Wer Patterra betreibt",
@@ -345,7 +345,7 @@ const es: LegalDoc = {
   backLabel: "Volver a Patterra",
   consentPrefix: "Al continuar, aceptas los",
   consentLinkLabel: "Términos del servicio y el aviso de privacidad",
-  consentSuffix: ", incluido que tus patrones guardados se almacenan en nuestros servidores y el operador puede verlos para operar y dar soporte al servicio.",
+  consentSuffix: ".",
   sections: [
     {
       heading: "1. Quién gestiona Patterra",

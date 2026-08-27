@@ -23,7 +23,9 @@ import {
   Check,
   Mail,
   Shield,
+  ScrollText,
 } from "lucide-react";
+import { LEGAL } from "@/lib/legal";
 import { Link } from "@tanstack/react-router";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import patterraLogo from "@/assets/patterra-logo.png";

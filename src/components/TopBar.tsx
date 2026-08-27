@@ -276,6 +276,12 @@ export function TopBar({
               <Mail className="mr-2 h-4 w-4" />
               {t.contact.navLabel}
             </DropdownMenuItem>
+            <DropdownMenuItem asChild className={hl}>
+              <Link to="/terms">
+                <ScrollText className="mr-2 h-4 w-4" />
+                {(LEGAL[lang] ?? LEGAL.en).navLabel}
+              </Link>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 

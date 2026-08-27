@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as KnittingChartMakerRouteImport } from './routes/knitting-chart-maker'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -29,6 +30,11 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/knitting-chart-maker': typeof KnittingChartMakerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/api/contact': typeof ApiContactRoute
   '/billing/return': typeof BillingReturnRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/knitting-chart-maker': typeof KnittingChartMakerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/api/contact': typeof ApiContactRoute
   '/billing/return': typeof BillingReturnRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/knitting-chart-maker': typeof KnittingChartMakerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/api/contact': typeof ApiContactRoute
   '/billing/return': typeof BillingReturnRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/knitting-chart-maker'
     | '/sitemap.xml'
+    | '/terms'
     | '/api/contact'
     | '/billing/return'
     | '/blog/$slug'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/knitting-chart-maker'
     | '/sitemap.xml'
+    | '/terms'
     | '/api/contact'
     | '/billing/return'
     | '/blog/$slug'
@@ -242,6 +253,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/knitting-chart-maker'
     | '/sitemap.xml'
+    | '/terms'
     | '/api/contact'
     | '/billing/return'
     | '/blog/$slug'
@@ -264,6 +276,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   KnittingChartMakerRoute: typeof KnittingChartMakerRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
   ApiContactRoute: typeof ApiContactRoute
   BillingReturnRoute: typeof BillingReturnRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
@@ -279,6 +292,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -434,6 +454,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   KnittingChartMakerRoute: KnittingChartMakerRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
   ApiContactRoute: ApiContactRoute,
   BillingReturnRoute: BillingReturnRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,

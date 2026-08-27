@@ -150,6 +150,17 @@ export function AuthDialog({ open, onOpenChange }: Props) {
               </svg>
               Continue with Google
             </Button>
+            <p className="px-1 text-center text-[11px] leading-relaxed text-muted-foreground">
+              {doc.consentPrefix}{" "}
+              <RouterLink
+                to="/terms"
+                onClick={() => onOpenChange(false)}
+                className="font-medium text-primary underline-offset-2 hover:underline"
+              >
+                {doc.consentLinkLabel}
+              </RouterLink>
+              {doc.consentSuffix}
+            </p>
           </div>
         ) : (
           <div className="space-y-4">

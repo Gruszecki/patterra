@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Mail, Loader2 } from "lucide-react";
+import { Link as RouterLink } from "@tanstack/react-router";
+import { LEGAL } from "@/lib/legal";
 import {
   Dialog,
   DialogContent,

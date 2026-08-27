@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Mail, Loader2 } from "lucide-react";
+import { Link as RouterLink } from "@tanstack/react-router";
+import { LEGAL } from "@/lib/legal";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +23,8 @@ interface Props {
 }
 
 export function AuthDialog({ open, onOpenChange }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const doc = LEGAL[lang] ?? LEGAL.en;
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
@@ -150,6 +153,17 @@ export function AuthDialog({ open, onOpenChange }: Props) {
               </svg>
               Continue with Google
             </Button>
+            <p className="px-1 text-center text-[11px] leading-relaxed text-muted-foreground">
+              {doc.consentPrefix}{" "}
+              <RouterLink
+                to="/terms"
+                onClick={() => onOpenChange(false)}
+                className="font-medium text-primary underline-offset-2 hover:underline"
+              >
+                {doc.consentLinkLabel}
+              </RouterLink>
+              {doc.consentSuffix}
+            </p>
           </div>
         ) : (
           <div className="space-y-4">

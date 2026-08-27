@@ -23,7 +23,9 @@ import {
   Check,
   Mail,
   Shield,
+  ScrollText,
 } from "lucide-react";
+import { LEGAL } from "@/lib/legal";
 import { Link } from "@tanstack/react-router";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import patterraLogo from "@/assets/patterra-logo.png";
@@ -269,6 +271,14 @@ export function MobileTopBar(props: Props) {
                   <Mail className="h-4 w-4" />
                   <span className="flex-1">{t.contact.navLabel}</span>
                 </button>
+                <Link
+                  to="/terms"
+                  onClick={close}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-foreground hover:bg-muted"
+                >
+                  <ScrollText className="h-4 w-4 text-muted-foreground" />
+                  <span className="flex-1">{(LEGAL[lang] ?? LEGAL.en).navLabel}</span>
+                </Link>
               </MenuSection>
 
               <MenuSection label={t.auth.account}>

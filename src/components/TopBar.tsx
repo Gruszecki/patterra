@@ -1,6 +1,8 @@
 import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail, Shield } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useIsAdmin } from "@/hooks/use-is-admin";
+import { LEGAL } from "@/lib/legal";
+import { ScrollText } from "lucide-react";
 import { useState } from "react";
 import { ContactDialog } from "@/components/ContactDialog";
 import { Button } from "@/components/ui/button";
@@ -275,6 +277,12 @@ export function TopBar({
             >
               <Mail className="mr-2 h-4 w-4" />
               {t.contact.navLabel}
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild className={hl}>
+              <Link to="/terms">
+                <ScrollText className="mr-2 h-4 w-4" />
+                {(LEGAL[lang] ?? LEGAL.en).navLabel}
+              </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

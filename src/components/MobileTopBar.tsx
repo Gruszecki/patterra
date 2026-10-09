@@ -59,6 +59,7 @@ import { useI18n } from "@/hooks/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { LANGUAGES, type Language } from "@/lib/i18n";
 import { ContactDialog } from "@/components/ContactDialog";
+import { QuickTour } from "@/components/QuickTour";
 
 interface Props {
   onUndo: () => void;
@@ -124,7 +125,7 @@ export function MobileTopBar(props: Props) {
   };
 
   return (
-    <header className="flex h-14 items-center justify-between border-b border-border/60 bg-card/70 px-3 backdrop-blur-md">
+    <header className="flex min-h-14 flex-wrap items-center justify-between gap-y-2 border-b border-border/60 bg-card/70 px-3 py-2 backdrop-blur-md">
       <div className="flex min-w-0 items-center gap-2">
         <img src={patterraLogo} alt={t.app.title} className="h-8 w-8 object-contain" />
         <div className="min-w-0 leading-tight">
@@ -336,6 +337,9 @@ export function MobileTopBar(props: Props) {
         </Sheet>
       </div>
 
+      <div className="flex basis-full justify-end border-t border-border/60 pt-2">
+        <QuickTour />
+      </div>
       <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

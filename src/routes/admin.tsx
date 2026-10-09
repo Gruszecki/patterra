@@ -32,6 +32,11 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Admin — Patterra" },
+      { name: "description", content: "Manage Patterra users and review saved knitting charts." },
+      { property: "og:title", content: "Admin — Patterra" },
+      { property: "og:description", content: "Manage Patterra users and review saved knitting charts." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

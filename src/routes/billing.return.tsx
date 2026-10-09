@@ -5,6 +5,17 @@ import { Button } from "@/components/ui/button";
 import { useSubscription } from "@/hooks/use-subscription";
 
 export const Route = createFileRoute("/billing/return")({
+  head: () => ({
+    meta: [
+      { title: "Subscription confirmation — Patterra" },
+      { name: "description", content: "Check your Patterra Premium subscription activation and return to your knitting chart." },
+      { property: "og:title", content: "Subscription confirmation — Patterra" },
+      { property: "og:description", content: "Check your Patterra Premium subscription activation and return to your knitting chart." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   validateSearch: (search: Record<string, unknown>): { session_id?: string } => ({
     session_id: typeof search.session_id === "string" ? search.session_id : undefined,
   }),

@@ -1,5 +1,7 @@
 import { PenTool, Shirt, Settings2 } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
+import { QuickTour } from "@/components/QuickTour";
+import { Button } from "@/components/ui/button";
 
 export type WorkspaceTab = "main" | "grading";
 
@@ -14,10 +16,9 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
   const { t } = useI18n();
   return (
     <div
-      role="tablist"
-      aria-label={t.workspace.aria}
-      className="flex items-center gap-1 border-b border-border/60 bg-sidebar/40 px-4 py-1.5 backdrop-blur-sm"
+      className="flex flex-wrap items-center gap-1 border-b border-border/60 bg-sidebar/40 px-2 py-1.5 backdrop-blur-sm sm:px-4"
     >
+      <div role="tablist" aria-label={t.workspace.aria} className="flex items-center gap-1">
       <button
         role="tab"
         type="button"
@@ -32,7 +33,11 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
         <PenTool className="h-3.5 w-3.5" />
         {t.workspace.chart}
       </button>
-      <button
+      </div>
+      <QuickTour />
+      <Button
+        variant="ghost"
+        size="sm"
         role="tab"
         type="button"
         aria-selected={workspace === "grading"}
@@ -53,7 +58,7 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
         type="button"
         aria-pressed={advancedOpen}
         onClick={onToggleAdvanced}
-        className={`ml-auto flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+        className={`ml-auto flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors sm:px-3 ${
           advancedOpen
             ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
             : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
@@ -61,7 +66,7 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
       >
         <Settings2 className="h-3.5 w-3.5" />
         {t.workspace.advanced}
-      </button>
+      </Button>
     </div>
   );
 }

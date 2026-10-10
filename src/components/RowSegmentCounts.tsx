@@ -16,6 +16,7 @@ interface Props {
   mode: SegmentCountMode;
   side: SegmentSide;
   renderSide: SegmentSide;
+  backgroundColor?: string | null;
 }
 
 // Renders count labels in a dedicated side column. Using normal grid flow
@@ -30,12 +31,13 @@ export function RowSegmentCounts({
   mode,
   side,
   renderSide,
+  backgroundColor,
 }: Props) {
   const { t } = useI18n();
   const perRow = useMemo(() => {
     if (mode === "off") return [];
-    return Array.from({ length: rows }, (_, r) => rowSegments(grid[r]));
-  }, [grid, rows, mode]);
+    return Array.from({ length: rows }, (_, r) => rowSegments(grid[r], backgroundColor));
+  }, [grid, rows, mode, backgroundColor]);
 
   if (mode === "off" || cellH < 8) return null;
 

@@ -10,8 +10,15 @@ export interface RowSegment {
   length: number;
 }
 
-export function rowSegments(row: (string | null)[] | undefined): RowSegment[] {
+// `background` (canvas background color) is treated the same as empty cells,
+// so pasted background-colored cells don't split segments from empty ones.
+export function rowSegments(
+  row: (string | null)[] | undefined,
+  background?: string | null,
+): RowSegment[] {
   if (!row || row.length === 0) return [];
+  const bg = (background || "#ffffff").toLowerCase();
+  row = row.map((v) => (v == null || v.toLowerCase() === bg ? null : v));
   const out: RowSegment[] = [];
   let start = 0;
   let current = row[0] ?? null;

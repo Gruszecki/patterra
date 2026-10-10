@@ -1255,6 +1255,7 @@ export function PatternCanvas({
             <div className="flex shrink-0 items-start gap-0">
               <div style={{ visibility: "hidden", height: 0, overflow: "hidden" }} aria-hidden>
                 <RowSegmentCounts
+ backgroundColor={config.backgroundColor}
                   grid={grid}
                   rows={rows}
                   cols={cols}
@@ -1271,6 +1272,7 @@ export function PatternCanvas({
             </div>
             <div className="flex shrink-0 items-start gap-0">
               <RowSegmentCounts
+ backgroundColor={config.backgroundColor}
                 grid={grid}
                 rows={rows}
                 cols={cols}
@@ -2487,6 +2489,7 @@ export function PatternCanvas({
           </ContextMenu>
               <RowRuler rows={rows} cellH={cellH} />
               <RowSegmentCounts
+ backgroundColor={config.backgroundColor}
                 grid={grid}
                 rows={rows}
                 cols={cols}
@@ -2501,6 +2504,7 @@ export function PatternCanvas({
             <div className="flex shrink-0 items-start gap-0">
               <div style={{ visibility: "hidden", height: 0, overflow: "hidden" }} aria-hidden>
                 <RowSegmentCounts
+ backgroundColor={config.backgroundColor}
                   grid={grid}
                   rows={rows}
                   cols={cols}

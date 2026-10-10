@@ -1,11 +1,18 @@
 import type { Language } from "@/lib/i18n";
+import brushRecording from "@/assets/quick-tour/Brush.mp4.asset.json";
+import eraserRecording from "@/assets/quick-tour/Eraser.mp4.asset.json";
+import fillRecording from "@/assets/quick-tour/Fill.mp4.asset.json";
+import repeatRecording from "@/assets/quick-tour/Repeat.mp4.asset.json";
 
 export const TOUR_TOOLS = ["brush", "eraser", "fill", "select"] as const;
 export type TourTool = (typeof TOUR_TOOLS)[number];
 
-// Add a bundled MP4 URL here when each recording is supplied. Until then,
-// the matching animated chart preview is shown without requesting missing files.
-export const TOUR_RECORDINGS: Partial<Record<TourTool, string>> = {};
+export const TOUR_RECORDINGS: Partial<Record<TourTool, string>> = {
+  brush: brushRecording.url,
+  eraser: eraserRecording.url,
+  fill: fillRecording.url,
+  select: repeatRecording.url,
+};
 
 interface TourCopy {
   title: string;

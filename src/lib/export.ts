@@ -344,7 +344,7 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
     for (let r = 0; r < rows; r++) {
       const side = sideForRow(segmentMode, segmentSide, r, rows);
       if (!side) continue;
-      const segs = rowSegments(grid[r]);
+      const segs = rowSegments(grid[r], config.backgroundColor);
       // Knitting reads right-to-left on RS rows; we keep visual left→right
       // ordering for clarity — this matches what users see on screen.
       const yMid = chartY + r * cellH + cellH / 2;
@@ -717,7 +717,7 @@ function renderTilePage(
       // Only count stitches that appear in THIS tile so each page's counts
       // match what's visually shown on the page.
       const rowSlice = grid[r]?.slice(tile.c0, tile.c1);
-      const segs = rowSegments(rowSlice);
+      const segs = rowSegments(rowSlice, config.backgroundColor);
       const yMid = chartY + (r - tile.r0) * cellH + cellH / 2;
       if (side === "right") {
         let x = chartX + chartW + 6;
@@ -1165,7 +1165,7 @@ function renderStitchCountsPage(
       y = margin;
     }
     const rowNum = totalRows - r;
-    const segs = rowSegments(grid[r]);
+    const segs = rowSegments(grid[r], config.backgroundColor);
 
     pdf.setFont(PDF_FONT_NAME, "bold");
     pdf.setFontSize(10);
@@ -1270,7 +1270,7 @@ function measureMaxSegmentWidthInRange(
     const row = grid[r];
     if (!row) continue;
     const slice = row.slice(c0, c1);
-    const segs = rowSegments(slice);
+    const segs = rowSegments(slice, config.backgroundColor);
     if (!segs.length) continue;
     let w = 8;
     for (const s of segs) {

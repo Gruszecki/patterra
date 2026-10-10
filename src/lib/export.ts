@@ -1270,7 +1270,7 @@ function measureMaxSegmentWidthInRange(
     const row = grid[r];
     if (!row) continue;
     const slice = row.slice(c0, c1);
-    const segs = rowSegments(slice, config.backgroundColor);
+    const segs = rowSegments(slice);
     if (!segs.length) continue;
     let w = 8;
     for (const s of segs) {

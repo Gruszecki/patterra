@@ -51,6 +51,16 @@ export function QuickTour() {
   const tool = TOUR_TOOLS[step] ?? "brush";
   const details = copy.tools[tool];
   const recording = TOUR_RECORDINGS[tool];
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Start the recording playing as soon as the tour opens or the tab changes.
+  useEffect(() => {
+    if (!open || !recording) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => videoRef.current?.play().catch(() => {}), 150);
+    return () => window.clearTimeout(timer);
+  }, [open, tool, recording]);
+
   return (
     <>
       <Button size="sm" onClick={() => { setStep(0); setOpen(true); }} className="h-8 shrink-0 gap-1.5 px-2 sm:px-3">
@@ -73,7 +83,7 @@ export function QuickTour() {
             })}
           </div>
           <div id="tour-panel" role="tabpanel" aria-labelledby={`tour-tab-${tool}`} className="space-y-4">
-            {recording ? <video key={tool} src={recording} muted loop playsInline controls className="aspect-video w-full rounded-lg border border-border bg-muted object-contain" aria-label={details.title} /> : <ChartPreview key={tool} tool={tool} label={copy.preview} pauseLabel={copy.pause} playLabel={copy.play} />}
+            {recording ? <video key={tool} ref={videoRef} src={recording} muted loop playsInline controls className="aspect-video w-full rounded-lg border border-border bg-muted object-contain" aria-label={details.title} /> : <ChartPreview key={tool} tool={tool} label={copy.preview} pauseLabel={copy.pause} playLabel={copy.play} />}
             <div className="min-h-36 space-y-3">
               <h3 className="font-display text-lg font-semibold">{details.description}</h3>
               <ol className="space-y-2 text-sm text-muted-foreground">

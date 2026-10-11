@@ -22,6 +22,7 @@ import {
   listAllPatternsAdmin,
   listAllUsersAdmin,
   getUserPatternsAdmin,
+  getUsageStatsAdmin,
   type AdminPattern,
   type AdminUser,
 } from "@/lib/admin.functions";
@@ -96,12 +97,16 @@ function AdminPage() {
           <TabsList>
             <TabsTrigger value="charts">Charts</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
+            <TabsTrigger value="usage">Usage</TabsTrigger>
           </TabsList>
           <TabsContent value="charts" className="mt-6">
             <ChartsTab />
           </TabsContent>
           <TabsContent value="users" className="mt-6">
             <UsersTab />
+          </TabsContent>
+          <TabsContent value="usage" className="mt-6">
+            <UsageTab />
           </TabsContent>
         </Tabs>
       </main>

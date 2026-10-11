@@ -1503,7 +1503,6 @@ function Index() {
         symbols,
       });
       track("pattern_save");
-      });
       setCurrentId(saved.id);
       setCurrentName(saved.name);
       history.markClean();

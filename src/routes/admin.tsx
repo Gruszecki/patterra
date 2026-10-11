@@ -123,6 +123,137 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
   );
 }
 
+const EVENT_LABELS: Record<string, string> = {
+  tool_select: "Tool selected",
+  canvas_resize: "Canvas resized",
+  export: "Export opened",
+  pattern_save: "Pattern saved",
+  quick_tour_open: "Quick Tour opened",
+  quick_tour_complete: "Quick Tour completed",
+  grading_open: "Sizing (Beta) opened",
+  stitch_fiddle_import: "Stitch Fiddle import",
+  contact_open: "Contact opened",
+  auth_signin: "Sign-in",
+  auth_signup: "Sign-up",
+};
+
+function BarRow({ label, value, max }: { label: string; value: number; max: number }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="w-40 shrink-0 truncate text-sm text-muted-foreground">{label}</span>
+      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted/60">
+        <div
+          className="h-full rounded-full bg-primary"
+          style={{ width: `${max > 0 ? Math.max(2, (value / max) * 100) : 0}%` }}
+        />
+      </div>
+      <span className="w-12 shrink-0 text-right text-sm font-medium tabular-nums">{value}</span>
+    </div>
+  );
+}
+
+function UsageTab() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["admin", "usage"],
+    queryFn: () => getUsageStatsAdmin(),
+  });
+
+  const toolRows = useMemo(
+    () =>
+      Object.entries(data?.toolCounts30d ?? {}).sort((a, b) => b[1] - a[1]),
+    [data],
+  );
+  const featureRows = useMemo(
+    () =>
+      Object.entries(data?.counts30d ?? {})
+        .filter(([event]) => event !== "tool_select")
+        .sort((a, b) => b[1] - a[1]),
+    [data],
+  );
+  const dailyRows = useMemo(
+    () => Object.entries(data?.daily ?? {}).sort((a, b) => a[0].localeCompare(b[0])),
+    [data],
+  );
+
+  if (isLoading) {
+    return <div className="py-12 text-center text-muted-foreground">Loading usage stats…</div>;
+  }
+  if (error) {
+    return <div className="py-12 text-center text-destructive">{(error as Error).message}</div>;
+  }
+
+  const maxTool = toolRows[0]?.[1] ?? 0;
+  const maxFeature = featureRows[0]?.[1] ?? 0;
+  const maxDaily = Math.max(0, ...dailyRows.map(([, v]) => v));
+
+  return (
+    <div className="space-y-8">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <StatCard label="Events (30d)" value={data?.totalEvents ?? 0} />
+        <StatCard label="Exports (30d)" value={data?.counts30d.export ?? 0} />
+        <StatCard label="Saves (30d)" value={data?.counts30d.pattern_save ?? 0} />
+        <StatCard label="Sign-ins (30d)" value={data?.counts30d.auth_signin ?? 0} />
+      </div>
+
+      <section className="rounded-xl border border-border/60 bg-card/60 p-5 shadow-[var(--shadow-soft)]">
+        <h2 className="font-display text-lg font-semibold">Most-used tools (30 days)</h2>
+        <p className="mb-4 mt-1 text-xs text-muted-foreground">
+          Counts every time a tool becomes active.
+        </p>
+        <div className="space-y-2.5">
+          {toolRows.length === 0 && (
+            <p className="text-sm text-muted-foreground">No data yet.</p>
+          )}
+          {toolRows.map(([tool, count]) => (
+            <BarRow key={tool} label={tool} value={count} max={maxTool} />
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-border/60 bg-card/60 p-5 shadow-[var(--shadow-soft)]">
+        <h2 className="font-display text-lg font-semibold">Feature adoption (30 days)</h2>
+        <p className="mb-4 mt-1 text-xs text-muted-foreground">
+          7-day counts in parentheses where they differ.
+        </p>
+        <div className="space-y-2.5">
+          {featureRows.length === 0 && (
+            <p className="text-sm text-muted-foreground">No data yet.</p>
+          )}
+          {featureRows.map(([event, count]) => {
+            const count7 = data?.counts7d[event] ?? 0;
+            return (
+              <BarRow
+                key={event}
+                label={`${EVENT_LABELS[event] ?? event}${count7 !== count ? ` (${count7} / 7d)` : ""}`}
+                value={count}
+                max={maxFeature}
+              />
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-border/60 bg-card/60 p-5 shadow-[var(--shadow-soft)]">
+        <h2 className="font-display text-lg font-semibold">Daily activity (30 days)</h2>
+        <p className="mb-4 mt-1 text-xs text-muted-foreground">All tracked events per day.</p>
+        <div className="flex h-32 items-end gap-1">
+          {dailyRows.length === 0 && (
+            <p className="text-sm text-muted-foreground">No data yet.</p>
+          )}
+          {dailyRows.map(([day, count]) => (
+            <div
+              key={day}
+              title={`${day}: ${count} events`}
+              className="flex-1 rounded-t bg-primary/80"
+              style={{ height: `${maxDaily > 0 ? Math.max(3, (count / maxDaily) * 100) : 0}%` }}
+            />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function ChartThumb({ pattern, onClick }: { pattern: AdminPattern; onClick: () => void }) {
   const [url, setUrl] = useState<string>("");
   useEffect(() => {

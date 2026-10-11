@@ -58,20 +58,8 @@ async function flush() {
 }
 
 function flushOnUnload() {
-  if (queue.length === 0) return;
-  const batch = queue.splice(0, MAX_BATCH);
-  // Fire-and-forget via keepalive fetch to the server function endpoint.
-  // trackUsageEvents is a POST createServerFn; we replicate its wire format.
-  try {
-    fetch("/_serverFn/src_lib_analytics-functions_ts--trackUsageEvents", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: { events: batch } }),
-      keepalive: true,
-    }).catch(() => {});
-  } catch {
-    // ignore
-  }
+  // Best-effort flush on page leave; failures are silently dropped.
+  void flush();
 }
 
 let unloadListenerAttached = false;

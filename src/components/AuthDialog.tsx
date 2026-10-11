@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useI18n } from "@/hooks/use-i18n";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 
 interface Props {
   open: boolean;
@@ -74,6 +75,7 @@ export function AuthDialog({ open, onOpenChange }: Props) {
       return;
     }
     toast.success(t.auth.signedIn);
+    track("auth_signin", "email");
     onOpenChange(false);
     reset();
   };
@@ -140,6 +142,7 @@ export function AuthDialog({ open, onOpenChange }: Props) {
                   return;
                 }
                 if (result.redirected) return;
+                track("auth_signin", "google");
                 onOpenChange(false);
                 reset();
               }}

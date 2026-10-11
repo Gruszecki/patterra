@@ -1709,6 +1709,15 @@ function Index() {
     return () => window.removeEventListener("keydown", onKey);
   }, [textObject, mode, workspace]);
 
+  // Anonymous usage analytics: which tool is active, and when export opens.
+  useEffect(() => {
+    track("tool_select", tool);
+  }, [tool]);
+
+  useEffect(() => {
+    if (exportOpen) track("export");
+  }, [exportOpen]);
+
   // Ctrl/Cmd+S triggers a quick save (updates the current pattern in place,
   // or opens the Save dialog if there's no current pattern yet).
   useEffect(() => {

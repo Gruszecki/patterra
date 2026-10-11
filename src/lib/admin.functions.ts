@@ -164,6 +164,55 @@ export const listAllUsersAdmin = createServerFn({ method: "GET" })
     });
   });
 
+export interface UsageStats {
+  /** event -> count, last 7 days */
+  counts7d: Record<string, number>;
+  /** event -> count, last 30 days */
+  counts30d: Record<string, number>;
+  /** tool_select detail (tool id) -> count, last 30 days */
+  toolCounts30d: Record<string, number>;
+  /** ISO date (YYYY-MM-DD) -> total events, last 30 days */
+  daily: Record<string, number>;
+  totalEvents: number;
+}
+
+export const getUsageStatsAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<UsageStats> => {
+    await assertAdmin(context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await supabaseAdmin
+      .from("usage_events")
+      .select("event, detail, created_at")
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(10000);
+    if (error) throw new Error(error.message);
+
+    const now = Date.now();
+    const weekMs = 7 * 24 * 60 * 60 * 1000;
+    const stats: UsageStats = {
+      counts7d: {},
+      counts30d: {},
+      toolCounts30d: {},
+      daily: {},
+      totalEvents: data?.length ?? 0,
+    };
+    for (const row of data ?? []) {
+      stats.counts30d[row.event] = (stats.counts30d[row.event] ?? 0) + 1;
+      const day = row.created_at.slice(0, 10);
+      stats.daily[day] = (stats.daily[day] ?? 0) + 1;
+      if (row.event === "tool_select" && row.detail) {
+        stats.toolCounts30d[row.detail] = (stats.toolCounts30d[row.detail] ?? 0) + 1;
+      }
+      if (now - new Date(row.created_at).getTime() <= weekMs) {
+        stats.counts7d[row.event] = (stats.counts7d[row.event] ?? 0) + 1;
+      }
+    }
+    return stats;
+  });
+
 export const getUserPatternsAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { userId: string }) => data)

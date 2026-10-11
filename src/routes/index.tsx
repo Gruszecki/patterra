@@ -29,6 +29,7 @@ import {
 import { resampleGrid, targetCounts } from "@/lib/grading-resize";
 import { PatternsDialog } from "@/components/PatternsDialog";
 import { ImportStitchFiddleDialog } from "@/components/ImportStitchFiddleDialog";
+import { track } from "@/lib/analytics";
 import { AuthDialog } from "@/components/AuthDialog";
 import { ExportDialog } from "@/components/ExportDialog";
 import {
@@ -828,8 +829,10 @@ function Index() {
 
   const handleWorkspaceChange = useCallback(
     (next: WorkspaceTab) => {
-      if (next === "grading") enterGrading();
-      else {
+      if (next === "grading") {
+        track("grading_open");
+        enterGrading();
+      } else {
         // Restore the chart tool the user had selected before entering grading.
         setTool(savedChartToolRef.current);
         setWorkspace("main");
@@ -1499,6 +1502,7 @@ function Index() {
         grid,
         symbols,
       });
+      track("pattern_save");
       setCurrentId(saved.id);
       setCurrentName(saved.name);
       history.markClean();
@@ -1641,6 +1645,7 @@ function Index() {
       setSelectedGuidelineId(null);
       setCurrentId(null);
       setCurrentName(nameFromFile(fileName));
+      track("stitch_fiddle_import", "replace");
       toast.success(t.import.importedReplaced);
     },
     [history, paletteApi, t],
@@ -1662,6 +1667,7 @@ function Index() {
         grid: r.grid,
         symbols,
       });
+      track("stitch_fiddle_import", "new");
       toast.success(t.import.importedAsNew(saved.name));
     },
     [config, t],
@@ -1702,6 +1708,15 @@ function Index() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [textObject, mode, workspace]);
+
+  // Anonymous usage analytics: which tool is active, and when export opens.
+  useEffect(() => {
+    track("tool_select", tool);
+  }, [tool]);
+
+  useEffect(() => {
+    if (exportOpen) track("export");
+  }, [exportOpen]);
 
   // Ctrl/Cmd+S triggers a quick save (updates the current pattern in place,
   // or opens the Save dialog if there's no current pattern yet).

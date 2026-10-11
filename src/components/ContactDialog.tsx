@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mail, Loader2, Send } from "lucide-react";
 import {
   Dialog,
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/hooks/use-i18n";
+import { track } from "@/lib/analytics";
 
 interface Props {
   open: boolean;
@@ -26,6 +27,10 @@ export function ContactDialog({ open, onOpenChange }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    if (open) track("contact_open");
+  }, [open]);
 
   const validate = () => {
     const next: Record<string, string> = {};

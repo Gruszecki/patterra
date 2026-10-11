@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useI18n } from "@/hooks/use-i18n";
 import { QUICK_TOUR, TOUR_TOOLS, TOUR_RECORDINGS, type TourTool } from "@/lib/quick-tour";
+import { track } from "@/lib/analytics";
 
 const ICONS = { brush: Brush, eraser: Eraser, fill: PaintBucket, select: Scan };
 
@@ -63,7 +64,7 @@ export function QuickTour() {
 
   return (
     <>
-      <Button size="sm" onClick={() => { setStep(0); setOpen(true); }} className="h-8 shrink-0 gap-1.5 px-2 sm:px-3">
+      <Button size="sm" onClick={() => { setStep(0); setOpen(true); track("quick_tour_open"); }} className="h-8 shrink-0 gap-1.5 px-2 sm:px-3">
         <CircleHelp className="h-3.5 w-3.5" />{copy.title}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -94,7 +95,7 @@ export function QuickTour() {
           <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
             <Button variant="ghost" size="sm" disabled={step === 0} onClick={() => setStep((value) => value - 1)}><ArrowLeft />{copy.back}</Button>
             <span className="text-xs tabular-nums text-muted-foreground">{step + 1} / 4</span>
-            <Button size="sm" onClick={() => step === 3 ? setOpen(false) : setStep((value) => value + 1)}>{step === 3 ? copy.done : copy.next}<ArrowRight /></Button>
+            <Button size="sm" onClick={() => { if (step === 3) { setOpen(false); track("quick_tour_complete"); } else setStep((value) => value + 1); }}>{step === 3 ? copy.done : copy.next}<ArrowRight /></Button>
           </div>
         </DialogContent>
       </Dialog>

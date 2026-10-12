@@ -64,7 +64,7 @@ export function QuickTour() {
 
   return (
     <>
-      <Button size="sm" onClick={() => { setStep(0); setOpen(true); track("quick_tour_open"); }} className="h-8 shrink-0 gap-1.5 px-2 sm:px-3">
+      <Button variant="outline" size="sm" onClick={() => { setStep(0); setOpen(true); track("quick_tour_open"); }} className="h-9 shrink-0 gap-1.5 rounded-full border-border/60 bg-card/60 px-3 shadow-[var(--shadow-soft)] hover:bg-card">
         <CircleHelp className="h-3.5 w-3.5" />{copy.title}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>

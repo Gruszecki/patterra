@@ -1,2 +1,2 @@
 # Architecture rules
-- Keep Quick Tour content and recording URLs in a dedicated browser-safe module, with its dialog owned by the workspace navigation; this keeps localization and future media replacement isolated from chart editing state.
+- Keep Quick Tour content and recording URLs in a dedicated browser-safe module, with its dialog owned by the top bar; this keeps localization and future media replacement isolated from chart editing state.

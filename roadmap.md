@@ -4,6 +4,6 @@
 - [x] Verify opening, navigation, playback, and closing.
 
 # Balanced toolbar
-- [ ] Group Library and Paste under Pattern, retaining the visible Save button.
-- [ ] Move Quick Tour from workspace tabs to the desktop top bar; retain mobile access.
-- [ ] Verify the toolbar menus and Quick Tour.
+- [x] Group Library and Paste under Pattern, retaining the visible Save button.
+- [x] Move Quick Tour from workspace tabs to the desktop top bar; retain mobile access.
+- [x] Verify the toolbar menus and Quick Tour.

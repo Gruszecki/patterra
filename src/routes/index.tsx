@@ -1718,6 +1718,27 @@ function Index() {
     if (exportOpen) track("export");
   }, [exportOpen]);
 
+  // Track canvas dimension changes (debounced so dragging a size stepper
+  // counts as one event).
+  const resizeTrackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTrackedSizeRef = useRef<string | null>(null);
+  useEffect(() => {
+    const key = `${config.rows}x${config.cols}`;
+    if (lastTrackedSizeRef.current === null) {
+      lastTrackedSizeRef.current = key;
+      return;
+    }
+    if (lastTrackedSizeRef.current === key) return;
+    if (resizeTrackTimerRef.current) clearTimeout(resizeTrackTimerRef.current);
+    resizeTrackTimerRef.current = setTimeout(() => {
+      lastTrackedSizeRef.current = key;
+      track("canvas_resize", key);
+    }, 1500);
+    return () => {
+      if (resizeTrackTimerRef.current) clearTimeout(resizeTrackTimerRef.current);
+    };
+  }, [config.rows, config.cols]);
+
   // Ctrl/Cmd+S triggers a quick save (updates the current pattern in place,
   // or opens the Save dialog if there's no current pattern yet).
   useEffect(() => {

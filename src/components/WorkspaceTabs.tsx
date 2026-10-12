@@ -1,6 +1,5 @@
 import { PenTool, Shirt, Settings2 } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
-import { QuickTour } from "@/components/QuickTour";
 import { Button } from "@/components/ui/button";
 
 export type WorkspaceTab = "main" | "grading";
@@ -53,7 +52,6 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
         </span>
       </Button>
       </div>
-      <QuickTour />
       <Button
         variant="ghost"
         size="sm"

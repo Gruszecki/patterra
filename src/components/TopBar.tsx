@@ -5,6 +5,7 @@ import { LEGAL } from "@/lib/legal";
 import { ScrollText } from "lucide-react";
 import { useState } from "react";
 import { ContactDialog } from "@/components/ContactDialog";
+import { QuickTour } from "@/components/QuickTour";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -85,11 +86,11 @@ export function TopBar({
   const { t, lang, setLang } = useI18n();
   const { user, signOut } = useAuth();
   const { isAdmin } = useIsAdmin();
-  const hl = "hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]";
-  const hlContent = "[&_[role=menuitem]]:focus:bg-[#f4e4d7] [&_[role=menuitem]]:focus:text-[#3E3A36] [&_[role=menuitem][data-highlighted]]:bg-[#f4e4d7] [&_[role=menuitem][data-highlighted]]:text-[#3E3A36]";
+  const hl = "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground";
+  const hlContent = "[&_[role=menuitem]]:focus:bg-accent [&_[role=menuitem]]:focus:text-accent-foreground [&_[role=menuitem][data-highlighted]]:bg-[#f4e4d7] [&_[role=menuitem][data-highlighted]]:text-[#3E3A36]";
   return (
-    <header className="flex h-16 items-center justify-between border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
-      <div className="flex items-center gap-3">
+    <header className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 border-b border-border/60 bg-card/70 px-6 backdrop-blur-md">
+      <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center">
           <img
             src={patterraLogo}
@@ -97,9 +98,9 @@ export function TopBar({
             className="h-full w-full object-contain"
           />
         </div>
-        <div className="leading-tight">
+        <div className="min-w-0 leading-tight">
           <h1 className="font-display text-xl font-semibold text-foreground">{t.app.title}</h1>
-          <p suppressHydrationWarning className="text-xs text-muted-foreground">
+          <p suppressHydrationWarning className="max-w-64 truncate text-xs text-muted-foreground">
             {currentName ? currentName : t.app.tagline}
           </p>
         </div>
@@ -128,24 +129,6 @@ export function TopBar({
         >
           <Redo2 className="h-4 w-4" />
         </Button>
-        {/* Subtle paste icon — discoverable but visually quiet. Toggles paste-mode. */}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onTogglePaste}
-          disabled={!canPaste && !pasteActive}
-          aria-pressed={pasteActive}
-          aria-label={pasteActive ? t.topbar.cancelPaste : t.tools.paste}
-          title={pasteActive ? t.topbar.cancelPaste : t.tools.paste}
-          className={`rounded-full disabled:opacity-40 ${
-            pasteActive
-              ? "text-primary hover:bg-primary/10"
-              : "text-muted-foreground hover:bg-card"
-          }`}
-        >
-          {pasteActive ? <X className="h-4 w-4" /> : <Clipboard className="h-4 w-4" />}
-        </Button>
-
         {/* Pattern menu — File-style menu grouping pattern-level actions. */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -159,46 +142,41 @@ export function TopBar({
               <ChevronDown className="ml-1.5 h-4 w-4 opacity-70" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56 [&>[role=menuitem]]:focus:bg-[#f4e4d7] [&>[role=menuitem]]:focus:text-[#3E3A36] [&>[role=menuitem][data-highlighted]]:bg-[#f4e4d7] [&>[role=menuitem][data-highlighted]]:text-[#3E3A36]">
-            <DropdownMenuItem onClick={onNewPattern} className="hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
+          <DropdownMenuContent align="end" className="w-56 [&>[role=menuitem]]:focus:bg-accent [&>[role=menuitem]]:focus:text-accent-foreground [&>[role=menuitem][data-highlighted]]:bg-[#f4e4d7] [&>[role=menuitem][data-highlighted]]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onNewPattern} className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground">
               <FilePlus className="mr-2 h-4 w-4" />
               {t.topbar.newPattern}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onSave} className="hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onSave} className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground">
               <Save className="mr-2 h-4 w-4" />
               <span>{t.topbar.savePattern}</span>
               <span className="ml-auto text-xs opacity-70">Ctrl+S</span>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onSaveAs} className="hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onSaveAs} className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground">
               <Save className="mr-2 h-4 w-4" />
               {t.topbar.saveAs}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onOpenLoad} className="hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onOpenLoad} className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground">
               <FolderOpen className="mr-2 h-4 w-4" />
               {t.topbar.openLibrary}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onImport} className="hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onTogglePaste} disabled={!canPaste && !pasteActive} className={hl}>
+              {pasteActive ? <X className="mr-2 h-4 w-4" /> : <Clipboard className="mr-2 h-4 w-4" />}
+              {pasteActive ? t.topbar.cancelPaste : t.tools.paste}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={onImport} className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground">
               <Upload className="mr-2 h-4 w-4" />
               {t.import.button}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onExport} className="hover:bg-[#f4e4d7] hover:text-[#3E3A36] focus:bg-[#f4e4d7] focus:text-[#3E3A36] data-[highlighted]:bg-[#f4e4d7] data-[highlighted]:text-[#3E3A36]">
+            <DropdownMenuItem onClick={onExport} className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground">
               <Download className="mr-2 h-4 w-4" />
               {t.export.button}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button
-          variant="outline"
-          onClick={onOpenLoad}
-          aria-label={t.topbar.library}
-          title={t.topbar.library}
-          className="rounded-full border-border/60 bg-card/60 px-4 shadow-[var(--shadow-soft)] hover:bg-card"
-        >
-          <FolderOpen className="mr-1.5 h-4 w-4" />
-          {t.topbar.library}
-        </Button>
         <div className="relative ml-1">
           <Button
             onClick={onSave}
@@ -218,7 +196,10 @@ export function TopBar({
           </div>
         </div>
 
-        {/* Settings menu — language and theme only. Import/Export moved to the Pattern menu. */}
+        <div aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border/60" />
+        <QuickTour />
+
+        {/* Settings and account remain separate from pattern actions. */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button

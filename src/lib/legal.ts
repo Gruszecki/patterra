@@ -66,6 +66,7 @@ const en: LegalDoc = {
       paragraphs: [
         "This is important, so we state it plainly: when you save a chart, its grid, colours, symbols, name, canvas settings and related account metadata are stored on servers operated for Patterra by our hosting and database providers.",
         "The operator can technically access, view and open your saved charts. We do so only where it is needed to: run and maintain the service; help you when you ask for support; investigate abuse, fraud or a security incident; debug faults; and understand how features are used so we can improve them.",
+        "We also collect anonymous usage statistics (for example which tools and features are used and how often). These statistics are not linked to your account or identity and are used only to improve the app.",
         "We never sell your charts, never publish them, and never share them publicly or with third parties for their own purposes without your consent. Our technical providers (hosting, database, email, payments) process data only on our instructions.",
         "If you do not want your work stored this way, do not save it to your Patterra account — you can export charts and keep them locally instead.",
       ],
@@ -170,6 +171,7 @@ const pl: LegalDoc = {
       paragraphs: [
         "To ważne, więc piszemy wprost: gdy zapisujesz schemat, jego siatka, kolory, symbole, nazwa, ustawienia płótna oraz powiązane dane konta przechowywane są na serwerach obsługujących Patterrę (hosting i baza danych).",
         "Operator ma techniczną możliwość dostępu do Twoich zapisanych schematów, ich podglądu i otwierania. Korzystamy z niej wyłącznie wtedy, gdy jest to potrzebne, aby: prowadzić i utrzymywać serwis; pomóc Ci, gdy zgłaszasz problem; wyjaśnić nadużycie, oszustwo lub incydent bezpieczeństwa; naprawić błędy; oraz zrozumieć sposób korzystania z funkcji, by je ulepszać.",
+        "Zbieramy również anonimowe statystyki użycia (np. które narzędzia i funkcje są używane i jak często). Statystyki te nie są powiązane z Twoim kontem ani tożsamością i służą wyłącznie ulepszaniu aplikacji.",
         "Nigdy nie sprzedajemy Twoich schematów, nie publikujemy ich ani nie udostępniamy publicznie lub osobom trzecim do ich własnych celów bez Twojej zgody. Nasi dostawcy techniczni (hosting, baza danych, e-mail, płatności) przetwarzają dane wyłącznie na nasze polecenie.",
         "Jeśli nie chcesz, aby Twoja praca była tak przechowywana — nie zapisuj jej na koncie Patterra; możesz eksportować schematy i trzymać je lokalnie.",
       ],
@@ -274,6 +276,7 @@ const de: LegalDoc = {
       paragraphs: [
         "Das ist wichtig, deshalb ganz deutlich: Wenn du einen Chart speicherst, werden Raster, Farben, Symbole, Name, Canvas-Einstellungen und zugehörige Kontodaten auf Servern gespeichert, die für Patterra von Hosting- und Datenbankanbietern betrieben werden.",
         "Der Betreiber kann technisch auf deine gespeicherten Charts zugreifen, sie ansehen und öffnen. Wir tun dies nur, wenn es nötig ist, um: den Dienst zu betreiben und zu warten; dir bei Supportanfragen zu helfen; Missbrauch, Betrug oder Sicherheitsvorfälle zu untersuchen; Fehler zu beheben; und die Nutzung von Funktionen zu verstehen, um sie zu verbessern.",
+        "Wir erheben außerdem anonyme Nutzungsstatistiken (z. B. welche Werkzeuge und Funktionen wie oft genutzt werden). Diese Statistiken sind nicht mit deinem Konto oder deiner Identität verknüpft und dienen ausschließlich der Verbesserung der App.",
         "Wir verkaufen deine Charts nie, veröffentlichen sie nicht und geben sie ohne deine Zustimmung nicht öffentlich oder an Dritte für deren eigene Zwecke weiter. Unsere technischen Dienstleister (Hosting, Datenbank, E-Mail, Zahlungen) verarbeiten Daten ausschließlich weisungsgebunden.",
         "Wenn du das nicht möchtest, speichere deine Arbeit nicht im Patterra-Konto — du kannst Charts exportieren und lokal aufbewahren.",
       ],
@@ -378,6 +381,7 @@ const es: LegalDoc = {
       paragraphs: [
         "Esto es importante, así que lo decimos con claridad: al guardar un patrón, su cuadrícula, colores, símbolos, nombre, ajustes de lienzo y los metadatos de cuenta asociados se almacenan en servidores operados para Patterra por nuestros proveedores de alojamiento y base de datos.",
         "El operador puede acceder técnicamente a tus patrones guardados, verlos y abrirlos. Solo lo hacemos cuando es necesario para: operar y mantener el servicio; ayudarte cuando pides soporte; investigar abusos, fraude o incidentes de seguridad; corregir errores; y entender el uso de las funciones para mejorarlas.",
+        "También recopilamos estadísticas de uso anónimas (por ejemplo, qué herramientas y funciones se usan y con qué frecuencia). Estas estadísticas no están vinculadas a tu cuenta ni a tu identidad y solo se usan para mejorar la aplicación.",
         "Nunca vendemos tus patrones, no los publicamos ni los compartimos públicamente o con terceros para sus propios fines sin tu consentimiento. Nuestros proveedores técnicos (alojamiento, base de datos, correo, pagos) tratan los datos solo siguiendo nuestras instrucciones.",
         "Si prefieres que tu trabajo no se almacene así, no lo guardes en tu cuenta de Patterra: puedes exportar los patrones y conservarlos localmente.",
       ],

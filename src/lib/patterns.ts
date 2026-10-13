@@ -1,4 +1,5 @@
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
+import type { Guideline } from "@/lib/guidelines";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface SavedPattern {
@@ -9,6 +10,7 @@ export interface SavedPattern {
   config: CanvasConfig;
   grid: (string | null)[][];
   symbols?: (string | null)[][];
+  guidelines?: Guideline[];
   isEditable?: boolean;
 }
 
@@ -21,6 +23,7 @@ interface PatternRow {
   config: CanvasConfig;
   grid: (string | null)[][];
   symbols: (string | null)[][] | null;
+  guidelines?: Guideline[] | null;
   is_editable?: boolean | null;
   created_at: string;
   updated_at: string;
@@ -33,6 +36,7 @@ function rowToPattern(r: PatternRow): SavedPattern {
     config: r.config,
     grid: r.grid,
     symbols: r.symbols ?? undefined,
+    guidelines: Array.isArray(r.guidelines) ? r.guidelines : [],
     isEditable: r.is_editable ?? true,
     createdAt: new Date(r.created_at).getTime(),
     updatedAt: new Date(r.updated_at).getTime(),
@@ -54,6 +58,7 @@ export async function savePattern(input: {
   config: CanvasConfig;
   grid: (string | null)[][];
   symbols?: (string | null)[][];
+  guidelines?: Guideline[];
 }): Promise<SavedPattern> {
   const { data: userData } = await supabase.auth.getUser();
   const user = userData.user;
@@ -77,6 +82,7 @@ export async function savePattern(input: {
         config: input.config as never,
         grid: input.grid as never,
         symbols: (input.symbols ?? null) as never,
+        ...(input.guidelines ? { guidelines: input.guidelines as never } : {}),
       })
       .eq("id", input.id)
       .select()
@@ -93,6 +99,7 @@ export async function savePattern(input: {
       config: input.config as never,
       grid: input.grid as never,
       symbols: (input.symbols ?? null) as never,
+        ...(input.guidelines ? { guidelines: input.guidelines as never } : {}),
     })
     .select()
     .single();

@@ -106,6 +106,7 @@ export type Database = {
           config: Json
           created_at: string
           grid: Json
+          guidelines: Json
           id: string
           is_editable: boolean
           name: string
@@ -117,6 +118,7 @@ export type Database = {
           config: Json
           created_at?: string
           grid: Json
+          guidelines?: Json
           id?: string
           is_editable?: boolean
           name: string
@@ -128,6 +130,7 @@ export type Database = {
           config?: Json
           created_at?: string
           grid?: Json
+          guidelines?: Json
           id?: string
           is_editable?: boolean
           name?: string

@@ -59,7 +59,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       automatic_tax: { enabled: false },
       allow_promotion_codes: false,
       payment_method_collection: "always",
-      tax_id_collection: { enabled: true, required: "if_supported" },
+      tax_id_collection: { enabled: true, required: "never" },
       ...(email && { customer_email: email }),
       metadata: { userId },
       subscription_data: { metadata: { userId } },

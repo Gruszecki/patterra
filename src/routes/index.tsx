@@ -1512,7 +1512,7 @@ function Index() {
     } catch (e) {
       toast.error((e as Error).message);
     }
-  }, [user, currentId, currentName, config, grid, symbols, history, t, checkSaveAllowed]);
+  }, [user, currentId, currentName, config, grid, symbols, guidelines, history, t, checkSaveAllowed]);
 
 
   // True when the canvas has any user content. Used to decide whether starting

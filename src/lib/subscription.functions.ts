@@ -47,11 +47,13 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
 
     const email = (claims as { email?: string } | undefined)?.email;
 
+    const cancelUrl = new URL(data.returnUrl).origin + "/";
+
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
       mode: "subscription",
-      ui_mode: "embedded_page",
-      return_url: data.returnUrl,
+      success_url: data.returnUrl,
+      cancel_url: cancelUrl,
       billing_address_collection: "auto",
       phone_number_collection: { enabled: false },
       automatic_tax: { enabled: false },
@@ -63,7 +65,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       subscription_data: { metadata: { userId } },
     });
 
-    return session.client_secret;
+    return session.url;
   });
 
 export const createPortalSession = createServerFn({ method: "POST" })

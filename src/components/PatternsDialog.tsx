@@ -28,6 +28,7 @@ import {
   type SavedPattern,
 } from "@/lib/patterns";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
+import type { Guideline } from "@/lib/guidelines";
 import { useI18n } from "@/hooks/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
@@ -39,6 +40,7 @@ interface Props {
   currentConfig: CanvasConfig;
   currentGrid: (string | null)[][];
   currentSymbols: (string | null)[][];
+  currentGuidelines?: Guideline[];
   currentId: string | null;
   currentName: string;
   onSaved: (pattern: SavedPattern) => void;
@@ -65,6 +67,7 @@ export function PatternsDialog({
   currentConfig,
   currentGrid,
   currentSymbols,
+  currentGuidelines,
   currentId,
   currentName,
   onSaved,
@@ -149,6 +152,7 @@ export function PatternsDialog({
         config: currentConfig,
         grid: currentGrid,
         symbols: currentSymbols,
+        guidelines: currentGuidelines,
       });
       onSaved(saved);
       onOpenChange(false);
@@ -175,6 +179,7 @@ export function PatternsDialog({
         config: currentConfig,
         grid: currentGrid,
         symbols: currentSymbols,
+        guidelines: currentGuidelines,
       });
       onSaved(saved);
       onOpenChange(false);

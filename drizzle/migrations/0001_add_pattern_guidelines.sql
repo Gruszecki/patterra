@@ -1,0 +1,1 @@
+ALTER TABLE public.patterns ADD COLUMN IF NOT EXISTS guidelines jsonb NOT NULL DEFAULT '[]'::jsonb;

@@ -1501,6 +1501,7 @@ function Index() {
         config,
         grid,
         symbols,
+        guidelines,
       });
       track("pattern_save");
       setCurrentId(saved.id);
@@ -1598,7 +1599,7 @@ function Index() {
         const replaced = paletteApi.replacePalette(used);
         if (replaced) setSelectedColor(used[0]);
       }
-      history.reset({ colors, symbols: sym, guidelines: [], selection: null });
+      history.reset({ colors, symbols: sym, guidelines: Array.isArray(p.guidelines) ? p.guidelines : [], selection: null });
       setSelectedGuidelineId(null);
       setCurrentId(p.id);
       setCurrentName(p.name);
@@ -2118,6 +2119,7 @@ function Index() {
         currentConfig={config}
         currentGrid={grid}
         currentSymbols={symbols}
+        currentGuidelines={guidelines}
         currentId={currentId}
         currentName={currentName ?? ""}
         onSaved={handleSaved}

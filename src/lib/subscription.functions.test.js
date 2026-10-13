@@ -1,13 +1,13 @@
 import { describe, expect, mock, test } from "bun:test";
 
-const createSession = mock(async (_params: Record<string, unknown>) => ({ url: "https://checkout.stripe.com/test" }));
+const createSession = mock(async (_params) => ({ url: "https://checkout.stripe.com/test" }));
 
 mock.module("@tanstack/react-start", () => ({
   createServerFn: () => {
     const builder = {
       middleware: () => builder,
       inputValidator: () => builder,
-      handler: (handler: unknown) => handler,
+      handler: (handler) => handler,
     };
     return builder;
   },
@@ -23,7 +23,7 @@ mock.module("@/lib/stripe.server", () => ({
 describe("business-only tax details", () => {
   test("enables business tax collection without forcing private buyers to provide a tax ID", async () => {
     const module = await import("./subscription.functions");
-    const handler = module.createCheckoutSession as unknown as (input: unknown) => Promise<unknown>;
+    const handler = module.createCheckoutSession;
     await handler({
       data: { priceId: "premium_monthly_usd", returnUrl: "https://patterra.app/billing/return", environment: "sandbox" },
       context: { userId: "test-user", claims: { email: "buyer@example.com" } },

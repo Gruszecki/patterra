@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
 import { getStripeEnvironment } from "@/lib/stripe";
+import { createCheckoutSession } from "@/lib/subscription.functions";
 import { useI18n } from "@/hooks/use-i18n";
 
 interface Props {
@@ -83,6 +84,7 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
   const [currency, setCurrency] = useState<Currency>(() => detectDefaultCurrency());
   const [interval, setInterval] = useState<Interval>("yearly");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   const isSandbox = getStripeEnvironment() === "sandbox";
 
@@ -180,7 +182,29 @@ export function UpgradeDialog({ open, onOpenChange, reason }: Props) {
               </button>
             </div>
 
-            <Button className="w-full rounded-full" size="lg" onClick={() => setCheckoutOpen(true)}>
+            <Button
+              className="w-full rounded-full"
+              size="lg"
+              disabled={redirecting}
+              onClick={async () => {
+                setRedirecting(true);
+                try {
+                  const url = await createCheckoutSession({
+                    data: {
+                      priceId,
+                      returnUrl: `${window.location.origin}/billing/return?session_id={CHECKOUT_SESSION_ID}`,
+                      environment: getStripeEnvironment(),
+                    },
+                  });
+                  if (!url) throw new Error("No checkout URL");
+                  window.location.href = url;
+                } catch (e) {
+                  console.error(e);
+                  alert(e instanceof Error ? e.message : "Checkout failed");
+                  setRedirecting(false);
+                }
+              }}
+            >
               {t.upgrade.continueToPayment}
             </Button>
 

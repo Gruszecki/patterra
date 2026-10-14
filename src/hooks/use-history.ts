@@ -106,6 +106,8 @@ export function useHistory<T>(initial: T) {
     reset,
     markClean,
     dirty,
+    getPastLength: () => pastRef.current.length,
+    getFutureLength: () => futureRef.current.length,
     canUndo: pastRef.current.length > 0,
     canRedo: futureRef.current.length > 0,
   };

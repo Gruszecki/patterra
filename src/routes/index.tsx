@@ -953,7 +953,70 @@ function Index() {
     },
     [paletteApi, history],
   );
-  const wrappedPaletteApi = { ...paletteApi, updateColor: updatePaletteColor };
+  // Undo/redo for palette + background colour changes. These live outside
+  // the grid history, so each snapshot records the grid history depth at the
+  // time it was taken; undo/redo pick whichever stack holds the latest step.
+  type AuxSnap = { palette: string[]; bg: string; colors: GridState["colors"]; ws: WorkspaceTab; at: number };
+  const auxPastRef = useRef<AuxSnap[]>([]);
+  const auxFutureRef = useRef<AuxSnap[]>([]);
+  const auxLastRef = useRef<{ kind: string; time: number }>({ kind: "", time: 0 });
+  const [auxTick, setAuxTick] = useState(0);
+  const auxSnapshot = useCallback(
+    (at: number): AuxSnap => ({
+      palette: [...paletteApi.palette],
+      bg: config.backgroundColor || "#ffffff",
+      colors: history.state.colors,
+      ws: workspace,
+      at,
+    }),
+    [paletteApi.palette, config.backgroundColor, history.state.colors, workspace],
+  );
+  const recordAux = useCallback(
+    (kind: string) => {
+      const now = Date.now();
+      const last = auxLastRef.current;
+      auxLastRef.current = { kind, time: now };
+      // Coalesce continuous colour-picker drags into one step.
+      if (last.kind === kind && now - last.time < 800 && auxPastRef.current.length) return;
+      auxPastRef.current = [...auxPastRef.current, auxSnapshot(history.getPastLength())].slice(-50);
+      auxFutureRef.current = [];
+      setAuxTick((n) => n + 1);
+    },
+    [auxSnapshot, history],
+  );
+  const applyAux = useCallback(
+    (snap: AuxSnap) => {
+      paletteApi.replacePalette(snap.palette);
+      const setCfg = snap.ws === "grading" ? setGradingConfig : setMainConfig;
+      setCfg((cfg) => ({ ...cfg, backgroundColor: snap.bg }));
+      history.setWithoutHistory((prev) => ({ ...prev, colors: snap.colors }));
+      auxLastRef.current = { kind: "", time: 0 };
+      setAuxTick((n) => n + 1);
+    },
+    [paletteApi, history],
+  );
+  const wrappedPaletteApi = {
+    ...paletteApi,
+    updateColor: (index: number, color: string) => {
+      recordAux(`pal-${index}`);
+      updatePaletteColor(index, color);
+    },
+    addColor: (color: string) => {
+      recordAux("add");
+      return paletteApi.addColor(color);
+    },
+    removeColor: (color: string) => {
+      recordAux("remove");
+      paletteApi.removeColor(color);
+    },
+  };
+  const handleConfigChange = useCallback(
+    (next: CanvasConfig) => {
+      if ((next.backgroundColor || "#ffffff") !== (config.backgroundColor || "#ffffff")) recordAux("bg");
+      setConfig(next);
+    },
+    [config.backgroundColor, recordAux, setConfig],
+  );
   const grid = state.colors;
   const symbols = state.symbols;
   const guidelines = state.guidelines;
@@ -1177,8 +1240,29 @@ function Index() {
     };
   }, []);
 
-  const undo = useCallback(() => history.undo(), [history]);
-  const redo = useCallback(() => history.redo(), [history]);
+  const undo = useCallback(() => {
+    const top = auxPastRef.current[auxPastRef.current.length - 1];
+    if (top && top.at >= history.getPastLength()) {
+      auxPastRef.current = auxPastRef.current.slice(0, -1);
+      auxFutureRef.current = [...auxFutureRef.current, auxSnapshot(history.getPastLength())];
+      applyAux(top);
+      return;
+    }
+    history.undo();
+  }, [history, auxSnapshot, applyAux]);
+  const redo = useCallback(() => {
+    const top = auxFutureRef.current[auxFutureRef.current.length - 1];
+    if (top && top.at === history.getPastLength()) {
+      auxFutureRef.current = auxFutureRef.current.slice(0, -1);
+      auxPastRef.current = [...auxPastRef.current, auxSnapshot(history.getPastLength())];
+      applyAux(top);
+      return;
+    }
+    history.redo();
+  }, [history, auxSnapshot, applyAux]);
+  void auxTick;
+  const canUndoAll = history.canUndo || auxPastRef.current.length > 0;
+  const canRedoAll = history.canRedo || auxFutureRef.current.length > 0;
 
   // Clear selection when switching away from the select tool.
   useEffect(() => {
@@ -1789,8 +1873,8 @@ function Index() {
         <MobileTopBar
           onUndo={undo}
           onRedo={redo}
-          canUndo={history.canUndo}
-          canRedo={history.canRedo}
+          canUndo={canUndoAll}
+          canRedo={canRedoAll}
           onSave={() => void quickSave()}
           onSaveAs={openSave}
           onOpenLoad={openLoad}
@@ -1842,8 +1926,8 @@ function Index() {
         <TopBar
           onUndo={undo}
           onRedo={redo}
-          canUndo={history.canUndo}
-          canRedo={history.canRedo}
+          canUndo={canUndoAll}
+          canRedo={canRedoAll}
           onSave={() => void quickSave()}
           onSaveAs={openSave}
           onOpenLoad={openLoad}
@@ -1903,7 +1987,7 @@ function Index() {
             <ToolsSidebar
               variant="grading"
               config={config}
-              onConfigChange={setConfig}
+              onConfigChange={handleConfigChange}
               selectedColor={selectedColor}
               onSelectColor={setSelectedColor}
               selectedSymbol={selectedSymbol}
@@ -1924,7 +2008,7 @@ function Index() {
           ) : (
             <ToolsSidebar
               config={config}
-              onConfigChange={setConfig}
+              onConfigChange={handleConfigChange}
               selectedColor={selectedColor}
               onSelectColor={setSelectedColor}
               selectedSymbol={selectedSymbol}
@@ -2056,7 +2140,7 @@ function Index() {
         <div className="contents md:hidden">
           <MobileBottomTools
             config={config}
-            onConfigChange={setConfig}
+            onConfigChange={handleConfigChange}
             selectedColor={selectedColor}
             onSelectColor={setSelectedColor}
             selectedSymbol={selectedSymbol}

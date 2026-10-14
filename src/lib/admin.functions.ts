@@ -171,6 +171,8 @@ export interface UsageStats {
   counts30d: Record<string, number>;
   /** tool_select detail (tool id) -> count, last 30 days */
   toolCounts30d: Record<string, number>;
+  /** action detail -> count, last 30 days */
+  actionCounts30d: Record<string, number>;
   /** ISO date (YYYY-MM-DD) -> total events, last 30 days */
   daily: Record<string, number>;
   totalEvents: number;
@@ -196,6 +198,7 @@ export const getUsageStatsAdmin = createServerFn({ method: "GET" })
       counts7d: {},
       counts30d: {},
       toolCounts30d: {},
+      actionCounts30d: {},
       daily: {},
       totalEvents: data?.length ?? 0,
     };
@@ -205,6 +208,9 @@ export const getUsageStatsAdmin = createServerFn({ method: "GET" })
       stats.daily[day] = (stats.daily[day] ?? 0) + 1;
       if (row.event === "tool_select" && row.detail) {
         stats.toolCounts30d[row.detail] = (stats.toolCounts30d[row.detail] ?? 0) + 1;
+      }
+      if (row.event === "action" && row.detail) {
+        stats.actionCounts30d[row.detail] = (stats.actionCounts30d[row.detail] ?? 0) + 1;
       }
       if (now - new Date(row.created_at).getTime() <= weekMs) {
         stats.counts7d[row.event] = (stats.counts7d[row.event] ?? 0) + 1;

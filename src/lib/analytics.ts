@@ -7,6 +7,8 @@ import { trackUsageEvents } from "./analytics.functions";
 export const USAGE_EVENTS = [
   // Tools
   "tool_select",
+  // In-tool actions (detail = action id, e.g. flip_h, guideline_solid)
+  "action",
   // Editor actions
   "canvas_resize",
   "export",
@@ -58,9 +60,17 @@ async function flush() {
 }
 
 function flushOnUnload() {
-  // Best-effort flush on page leave; failures are silently dropped.
+  // Best-effort flush on page leave / tab hide; failures are silently dropped.
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
   void flush();
 }
+
+// Per-key throttle so repeated actions (arrow-key moves, drags) cost one
+// event per window instead of one per keystroke.
+const lastAt = new Map<string, number>();
 
 let unloadListenerAttached = false;
 
@@ -68,8 +78,15 @@ let unloadListenerAttached = false;
  * Queue an anonymous usage event. Safe to call anywhere in the browser;
  * no-ops during SSR.
  */
-export function track(event: UsageEvent, detail?: string) {
+export function track(event: UsageEvent, detail?: string, throttleMs = 0) {
   if (typeof window === "undefined") return;
+  if (throttleMs > 0) {
+    const key = `${event}:${detail ?? ""}`;
+    const now = Date.now();
+    const prev = lastAt.get(key) ?? 0;
+    if (now - prev < throttleMs) return;
+    lastAt.set(key, now);
+  }
   queue.push({ event, detail: detail?.slice(0, 100) });
   if (queue.length >= MAX_BATCH) {
     void flush();
@@ -79,5 +96,8 @@ export function track(event: UsageEvent, detail?: string) {
   if (!unloadListenerAttached) {
     unloadListenerAttached = true;
     window.addEventListener("pagehide", flushOnUnload);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushOnUnload();
+    });
   }
 }

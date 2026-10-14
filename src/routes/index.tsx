@@ -1089,15 +1089,13 @@ function Index() {
 
   const handleGuidelinesChange = useCallback(
     (next: Guideline[]) => {
-      history.commit((prev) => {
-        if (next.length > prev.guidelines.length) {
-          const added = next[next.length - 1];
-          track("action", added?.style === "dashed" ? "guideline_dashed" : "guideline_solid");
-        }
-        return { ...prev, guidelines: next };
-      });
+      if (next.length > state.guidelines.length) {
+        const added = next[next.length - 1];
+        track("action", added?.style === "dashed" ? "guideline_dashed" : "guideline_solid");
+      }
+      history.commit((prev) => ({ ...prev, guidelines: next }));
     },
-    [history],
+    [history, state.guidelines],
   );
   const handleDeleteSelectedGuideline = useCallback(() => {
     if (!selectedGuidelineId) return;

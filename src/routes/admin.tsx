@@ -123,8 +123,20 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
   );
 }
 
+const DETAIL_LABELS: Record<string, string> = {
+  brush: "Brush", eraser: "Eraser", fill: "Fill", select: "Selection", text: "Text",
+  ruler: "Ruler", "guideline-solid": "Solid line tool", "guideline-dashed": "Dashed line tool",
+  "region-anchor": "Anchor region", "region-repeat": "Repeat region", "region-growth": "Growth region",
+  flip_h: "Flip horizontal", flip_v: "Flip vertical", rotate: "Rotate",
+  move_selection: "Move selection", resize_scale: "Resize selection (scale)",
+  resize_tile: "Resize selection (tile)", copy: "Copy", paste: "Paste",
+  delete_selection: "Delete selection", guideline_solid: "Solid line drawn",
+  guideline_dashed: "Dashed line drawn",
+};
+
 const EVENT_LABELS: Record<string, string> = {
   tool_select: "Tool selected",
+  action: "Tool actions",
   canvas_resize: "Canvas resized",
   export: "Export opened",
   pattern_save: "Pattern saved",
@@ -163,10 +175,14 @@ function UsageTab() {
       Object.entries(data?.toolCounts30d ?? {}).sort((a, b) => b[1] - a[1]),
     [data],
   );
+  const actionRows = useMemo(
+    () => Object.entries(data?.actionCounts30d ?? {}).sort((a, b) => b[1] - a[1]),
+    [data],
+  );
   const featureRows = useMemo(
     () =>
       Object.entries(data?.counts30d ?? {})
-        .filter(([event]) => event !== "tool_select")
+        .filter(([event]) => event !== "tool_select" && event !== "action")
         .sort((a, b) => b[1] - a[1]),
     [data],
   );
@@ -205,7 +221,22 @@ function UsageTab() {
             <p className="text-sm text-muted-foreground">No data yet.</p>
           )}
           {toolRows.map(([tool, count]) => (
-            <BarRow key={tool} label={tool} value={count} max={maxTool} />
+            <BarRow key={tool} label={DETAIL_LABELS[tool] ?? tool} value={count} max={maxTool} />
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-border/60 bg-card/60 p-5 shadow-[var(--shadow-soft)]">
+        <h2 className="font-display text-lg font-semibold">Tool actions (30 days)</h2>
+        <p className="mb-4 mt-1 text-xs text-muted-foreground">
+          Flips, moves, copy/paste and lines drawn. Repeated moves count once per few seconds.
+        </p>
+        <div className="space-y-2.5">
+          {actionRows.length === 0 && (
+            <p className="text-sm text-muted-foreground">No data yet.</p>
+          )}
+          {actionRows.map(([a, count]) => (
+            <BarRow key={a} label={DETAIL_LABELS[a] ?? a} value={count} max={actionRows[0][1]} />
           ))}
         </div>
       </section>

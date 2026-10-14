@@ -1089,9 +1089,13 @@ function Index() {
 
   const handleGuidelinesChange = useCallback(
     (next: Guideline[]) => {
+      if (next.length > state.guidelines.length) {
+        const added = next[next.length - 1];
+        track("action", added?.style === "dashed" ? "guideline_dashed" : "guideline_solid");
+      }
       history.commit((prev) => ({ ...prev, guidelines: next }));
     },
-    [history],
+    [history, state.guidelines],
   );
   const handleDeleteSelectedGuideline = useCallback(() => {
     if (!selectedGuidelineId) return;
@@ -1347,6 +1351,7 @@ function Index() {
       const bg = config.backgroundColor || "#ffffff";
       colorStamp = colorStamp.map((row) => row.map((v) => v ?? bg));
     }
+    track("action", "copy");
     setClipboard({
       colors: colorStamp,
       symbols: copySelection(symbols, selection),
@@ -1355,6 +1360,7 @@ function Index() {
 
   const handleDeleteSelection = useCallback(() => {
     if (!selection) return;
+    track("action", "delete_selection");
     history.commit((prev) => ({
       ...prev,
       colors: clearSelectionCells(prev.colors, selection),
@@ -1365,6 +1371,7 @@ function Index() {
   const handleTransformSelection = useCallback(
     (kind: "flipH" | "flipV" | "rotateCW") => {
       if (!selection) return;
+      track("action", kind === "flipH" ? "flip_h" : kind === "flipV" ? "flip_v" : "rotate");
       const c = transformSelection(state.colors, selection, kind, colorOpts);
       const s = transformSelection(state.symbols, selection, kind);
       history.commit((prev) => ({
@@ -1380,6 +1387,7 @@ function Index() {
   const handleMoveSelection = useCallback(
     (dRow: number, dCol: number) => {
       if (!selection) return;
+      track("action", "move_selection", 3000);
       const c = moveSelection(state.colors, selection, dRow, dCol, colorOpts);
       const s = moveSelection(state.symbols, selection, dRow, dCol);
       history.commit((prev) => ({
@@ -1395,6 +1403,7 @@ function Index() {
   const handleResizeSelection = useCallback(
     (newSel: Selection, mode: "scale" | "tile" = "scale") => {
       if (!selection) return;
+      track("action", mode === "tile" ? "resize_tile" : "resize_scale", 3000);
       const c = resizeSelection(state.colors, selection, newSel, mode, colorOpts);
       const s = resizeSelection(state.symbols, selection, newSel, mode);
       history.commit((prev) => ({
@@ -1429,6 +1438,7 @@ function Index() {
   const handlePasteCommit = useCallback(
     (row: number, col: number) => {
       if (!clipboard) return;
+      track("action", "paste");
       history.commit((prev) => ({
         ...prev,
         colors: pasteStamp(prev.colors, clipboard.colors, row, col),
@@ -1795,7 +1805,13 @@ function Index() {
   }, [textObject, mode, workspace]);
 
   // Anonymous usage analytics: which tool is active, and when export opens.
+  // Skip the initial default tool so page loads don't inflate counts.
+  const toolTrackedRef = useRef(false);
   useEffect(() => {
+    if (!toolTrackedRef.current) {
+      toolTrackedRef.current = true;
+      return;
+    }
     track("tool_select", tool);
   }, [tool]);
 

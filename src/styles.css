@@ -63,6 +63,8 @@
 }
 
 :root {
+  --yarn-shadow: oklch(0.08 0 0);
+  --yarn-highlight: oklch(1 0 0);
   --radius: 1rem;
 
   --background: oklch(0.975 0.012 75);

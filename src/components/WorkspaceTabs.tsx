@@ -1,4 +1,4 @@
-import { PenTool, Shirt, Settings2 } from "lucide-react";
+import { PenTool, Shirt, Settings2, Eye } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { Button } from "@/components/ui/button";
 
@@ -7,11 +7,13 @@ export type WorkspaceTab = "main" | "grading";
 interface Props {
   workspace: WorkspaceTab;
   onChange: (next: WorkspaceTab) => void;
+  previewOpen: boolean;
+  onPreview: () => void;
   advancedOpen: boolean;
   onToggleAdvanced: () => void;
 }
 
-export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvanced }: Props) {
+export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, advancedOpen, onToggleAdvanced }: Props) {
   const { t } = useI18n();
   return (
     <div
@@ -21,10 +23,10 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
       <button
         role="tab"
         type="button"
-        aria-selected={workspace === "main"}
+        aria-selected={!previewOpen && workspace === "main"}
         onClick={() => onChange("main")}
         className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-          workspace === "main"
+          !previewOpen && workspace === "main"
             ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
             : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
         }`}
@@ -37,10 +39,10 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
         size="sm"
         role="tab"
         type="button"
-        aria-selected={workspace === "grading"}
+        aria-selected={!previewOpen && workspace === "grading"}
         onClick={() => onChange("grading")}
         className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-          workspace === "grading"
+          !previewOpen && workspace === "grading"
             ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
             : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
         }`}
@@ -51,7 +53,13 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
           BETA
         </span>
       </Button>
+      <Button variant="ghost" size="sm" role="tab" aria-selected={previewOpen} onClick={onPreview}
+        className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${previewOpen ? "bg-card text-foreground shadow-[var(--shadow-soft)]" : "text-muted-foreground hover:bg-card/60 hover:text-foreground"}`}>
+        <Eye className="h-3.5 w-3.5" />
+        {t.workspace.preview}
+      </Button>
       </div>
+      {!previewOpen && (
       <Button
         variant="ghost"
         size="sm"
@@ -67,6 +75,7 @@ export function WorkspaceTabs({ workspace, onChange, advancedOpen, onToggleAdvan
         <Settings2 className="h-3.5 w-3.5" />
         {t.workspace.advanced}
       </Button>
+      )}
     </div>
   );
 }

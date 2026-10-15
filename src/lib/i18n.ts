@@ -247,6 +247,10 @@ export type Dict = {
     chart: string;
     grading: string;
     advanced: string;
+    preview: string;
+    zoomIn: string;
+    zoomOut: string;
+    fitPreview: string;
   };
   account: {
     freePlan: string;
@@ -609,6 +613,10 @@ const en: Dict = {
     chart: "Chart",
     grading: "Sizing",
     advanced: "Advanced",
+    preview: "Preview",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fitPreview: "Fit to view",
   },
   account: {
     freePlan: "Free plan",
@@ -976,6 +984,10 @@ const es: Dict = {
     chart: "Gráfico",
     grading: "Tallaje",
     advanced: "Avanzado",
+    preview: "Vista previa",
+    zoomIn: "Acercar",
+    zoomOut: "Alejar",
+    fitPreview: "Ajustar a la vista",
   },
   account: {
     freePlan: "Plan gratuito",
@@ -1344,6 +1356,10 @@ const de: Dict = {
     chart: "Chart",
     grading: "Größen",
     advanced: "Erweitert",
+    preview: "Vorschau",
+    zoomIn: "Vergrößern",
+    zoomOut: "Verkleinern",
+    fitPreview: "Ansicht anpassen",
   },
   account: {
     freePlan: "Kostenloses Konto",
@@ -1711,6 +1727,10 @@ const pl: Dict = {
     chart: "Wzór",
     grading: "Rozmiarowanie",
     advanced: "Zaawansowane",
+    preview: "Podgląd",
+    zoomIn: "Powiększ",
+    zoomOut: "Pomniejsz",
+    fitPreview: "Dopasuj do widoku",
   },
   account: {
     freePlan: "Plan darmowy",

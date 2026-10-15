@@ -7,6 +7,7 @@ import { MobileBottomTools } from "@/components/MobileBottomTools";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/AdvancedSettingsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
+import { KnittedPreview } from "@/components/KnittedPreview";
 import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
 import { GradingSidebar } from "@/components/GradingSidebar";
 import { FeedbackBanner } from "@/components/FeedbackBanner";
@@ -246,6 +247,7 @@ function Index() {
   // non-destructive workspace for sizing variations. Each workspace has its
   // own config + undo history; toggling between tabs swaps which one is active.
   const [workspace, setWorkspace] = useState<WorkspaceTab>("main");
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const [mainConfig, setMainConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
@@ -829,6 +831,8 @@ function Index() {
 
   const handleWorkspaceChange = useCallback(
     (next: WorkspaceTab) => {
+      setPreviewOpen(false);
+      if (next === workspace) return;
       if (next === "grading") {
         track("grading_open");
         enterGrading();
@@ -838,7 +842,7 @@ function Index() {
         setWorkspace("main");
       }
     },
-    [enterGrading],
+    [enterGrading, workspace],
   );
 
 
@@ -1461,6 +1465,7 @@ function Index() {
   // Keyboard shortcuts: undo/redo, Delete clears selection cells, Ctrl/Cmd+C copies.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (previewOpen) return;
       const mod = e.ctrlKey || e.metaKey;
       const target = e.target as HTMLElement | null;
       const isEditable =
@@ -1528,6 +1533,7 @@ function Index() {
     workspace,
     activeRegionId,
     handleDeleteActiveRegion,
+    previewOpen,
   ]);
 
   const stampSize = clipboard ? { rows: clipboard.colors.length, cols: clipboard.colors[0]?.length ?? 0 } : null;
@@ -1771,6 +1777,7 @@ function Index() {
   // Tool selection shortcuts (B/E/F/S/T). Disabled while typing or editing text.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (previewOpen) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const isEditable =
@@ -1802,7 +1809,7 @@ function Index() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [textObject, mode, workspace]);
+  }, [textObject, mode, workspace, previewOpen]);
 
   // Anonymous usage analytics: which tool is active, and when export opens.
   // Skip the initial default tool so page loads don't inflate counts.
@@ -1991,13 +1998,16 @@ function Index() {
         />
         <WorkspaceTabs
           workspace={workspace}
+          previewOpen={previewOpen}
+          onPreview={() => setPreviewOpen(true)}
           onChange={handleWorkspaceChange}
           advancedOpen={advancedOpen}
           onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
         />
       </div>
 
-      <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
+      {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} />}
+      <div className={`flex-1 flex-col overflow-hidden md:flex-row ${previewOpen ? "hidden" : "flex"}`} inert={previewOpen}>
         <div className="hidden md:contents">
           {workspace === "grading" ? (
             <ToolsSidebar
@@ -2193,7 +2203,7 @@ function Index() {
         )}
 
       </div>
-      {isMobile && (
+      {isMobile && !previewOpen && (
         <Sheet open={advancedOpen} onOpenChange={setAdvancedOpen}>
           <SheetContent side="bottom" className="h-[92vh] overflow-hidden p-0">
             <SheetTitle className="sr-only">Advanced</SheetTitle>

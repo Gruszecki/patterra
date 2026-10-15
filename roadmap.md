@@ -7,3 +7,7 @@
 - [x] Group Library and Paste under Pattern, retaining the visible Save button.
 - [x] Move Quick Tour from workspace tabs to the desktop top bar; retain mobile access.
 - [x] Verify the toolbar menus and Quick Tour.
+
+# Knitted preview
+- [x] Add localized Preview tab and isolated V-stitch canvas with zoom, pan, and fit.
+- [ ] Verify chart colors, gauge proportions, view switching, and narrow/wide layouts.

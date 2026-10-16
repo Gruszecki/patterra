@@ -34,6 +34,11 @@ export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, adv
         <PenTool className="h-3.5 w-3.5" />
         {t.workspace.chart}
       </button>
+      <Button variant="ghost" size="sm" role="tab" aria-selected={previewOpen} onClick={onPreview}
+        className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${previewOpen ? "bg-card text-foreground shadow-[var(--shadow-soft)]" : "text-muted-foreground hover:bg-card/60 hover:text-foreground"}`}>
+        <Eye className="h-3.5 w-3.5" />
+        {t.workspace.preview}
+      </Button>
       <Button
         variant="ghost"
         size="sm"
@@ -52,11 +57,6 @@ export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, adv
         <span className="ml-1 rounded-sm bg-primary/15 px-1 py-0.5 text-[9px] font-bold leading-none tracking-wider text-primary">
           BETA
         </span>
-      </Button>
-      <Button variant="ghost" size="sm" role="tab" aria-selected={previewOpen} onClick={onPreview}
-        className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${previewOpen ? "bg-card text-foreground shadow-[var(--shadow-soft)]" : "text-muted-foreground hover:bg-card/60 hover:text-foreground"}`}>
-        <Eye className="h-3.5 w-3.5" />
-        {t.workspace.preview}
       </Button>
       </div>
       {!previewOpen && (

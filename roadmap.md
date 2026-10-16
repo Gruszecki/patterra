@@ -10,4 +10,4 @@
 
 # Knitted preview
 - [x] Add localized Preview tab and isolated V-stitch canvas with zoom, pan, and fit.
-- [ ] Verify chart colors, gauge proportions, view switching, and narrow/wide layouts.
+- [x] Verify chart colors, gauge proportions, view switching, and narrow/wide layouts.

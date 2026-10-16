@@ -58,7 +58,7 @@ export function KnittedPreview({ config, grid }: { config: CanvasConfig; grid: (
           ctx.fillStyle = color;
           ctx.fillRect(x, y, cellW + 0.5, cellH + 0.5);
           ctx.fillStyle = shadow;
-          ctx.globalAlpha = 0.28;
+          ctx.globalAlpha = 0.12;
           ctx.fillRect(x, y, cellW + 0.5, cellH + 0.5);
           ctx.globalAlpha = 1;
         }

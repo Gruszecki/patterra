@@ -89,6 +89,8 @@ export const Route = createFileRoute("/")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
         { property: "og:image", content: image },
         { property: "og:image:alt", content: "Patterra knitting chart maker preview" },
         { name: "twitter:title", content: title },
@@ -1996,6 +1998,7 @@ function Index() {
             }
           }}
         />
+      </div>
         <WorkspaceTabs
           workspace={workspace}
           previewOpen={previewOpen}
@@ -2004,7 +2007,6 @@ function Index() {
           advancedOpen={advancedOpen}
           onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
         />
-      </div>
 
       {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} />}
       <div className={`flex-1 flex-col overflow-hidden md:flex-row ${previewOpen ? "hidden" : "flex"}`} inert={previewOpen}>

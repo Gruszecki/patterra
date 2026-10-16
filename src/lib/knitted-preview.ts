@@ -32,7 +32,9 @@ export function createKnitTile(color: string, lighting: YarnLighting): HTMLCanva
     path.bezierCurveTo(17, 46, 30, 86, 47, 129);
     ctx.strokeStyle = lighting.shadow;
     ctx.lineWidth = 33;
+    ctx.globalAlpha = 0.18;
     ctx.stroke(path);
+    ctx.globalAlpha = 1;
     ctx.strokeStyle = color;
     ctx.lineWidth = 29;
     ctx.stroke(path);

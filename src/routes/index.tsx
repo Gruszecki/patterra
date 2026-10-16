@@ -1996,6 +1996,7 @@ function Index() {
             }
           }}
         />
+      </div>
         <WorkspaceTabs
           workspace={workspace}
           previewOpen={previewOpen}
@@ -2004,7 +2005,6 @@ function Index() {
           advancedOpen={advancedOpen}
           onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
         />
-      </div>
 
       {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} />}
       <div className={`flex-1 flex-col overflow-hidden md:flex-row ${previewOpen ? "hidden" : "flex"}`} inert={previewOpen}>

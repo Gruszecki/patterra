@@ -2002,7 +2002,11 @@ function Index() {
         <WorkspaceTabs
           workspace={workspace}
           previewOpen={previewOpen}
-          onPreview={() => setPreviewOpen(true)}
+          onPreview={() => {
+            if (previewOpen) return;
+            track("preview_open");
+            setPreviewOpen(true);
+          }}
           onChange={handleWorkspaceChange}
           advancedOpen={advancedOpen}
           onToggleAdvanced={() => setAdvancedOpen((v) => !v)}

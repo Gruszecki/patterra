@@ -15,4 +15,8 @@ describe("single-chart knitted preview", () => {
   test("bounds rendering to visible stitches on a large chart", () => {
     expect(knitVisibleRange(-2400, 480, 24, 10000)).toEqual({ start: 99, end: 121 });
   });
+  test("stitch variation is stable and in range", () => {
+    expect(knitHash(5, 7)).toBe(knitHash(5, 7));
+    for (let i = 0; i < 200; i++) { const h = knitHash(i, i * 3); expect(h >= 0 && h < 1).toBe(true); }
+  });
 });

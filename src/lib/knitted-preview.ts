@@ -71,13 +71,13 @@ export function createKnitTile(color: string, lighting: YarnLighting, variant = 
       ctx.strokeStyle = lighting.highlight; ctx.globalAlpha = 0.32; ctx.lineWidth = 14;
       const shine = new Path2D(); shine.moveTo(26, 30); shine.bezierCurveTo(26, 92, 50, 168, 82, 246); ctx.stroke(shine);
       // Ply twist: diagonal grooves along the strand.
-      for (let t = 0.04; t < 0.98; t += 0.075) {
+      for (let t = 0.04; t < 0.98; t += 0.1) {
         const u = 1 - t;
         const x = u*u*u*38 + 3*u*u*t*34 + 3*u*t*t*60 + t*t*t*94;
         const y = u*u*u*26 + 3*u*u*t*92 + 3*u*t*t*172 + t*t*t*258;
-        ctx.globalAlpha = 0.3; ctx.strokeStyle = lighting.shadow; ctx.lineWidth = 3.2;
+        ctx.globalAlpha = 0.13; ctx.strokeStyle = lighting.shadow; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(x - 30, y - 4); ctx.quadraticCurveTo(x, y + 6, x + 30, y + 16); ctx.stroke();
-        ctx.globalAlpha = 0.22; ctx.strokeStyle = lighting.highlight; ctx.lineWidth = 2.4;
+        ctx.globalAlpha = 0.1; ctx.strokeStyle = lighting.highlight; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(x - 30, y - 10); ctx.quadraticCurveTo(x, y, x + 30, y + 10); ctx.stroke();
       }
       ctx.restore();

@@ -17,6 +17,7 @@ export const USAGE_EVENTS = [
   "quick_tour_open",
   "quick_tour_complete",
   "grading_open",
+  "preview_open",
   "stitch_fiddle_import",
   "contact_open",
   "auth_signin",

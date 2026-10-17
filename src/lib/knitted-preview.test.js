@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { knitCellColor, knitDimensions, knitVisibleRange } from "./knitted-preview";
+import { knitCellColor, knitDimensions, knitHash, knitVisibleRange } from "./knitted-preview";
 
 describe("single-chart knitted preview", () => {
   test("preserves chart dimensions and gauge proportions without repeats", () => {

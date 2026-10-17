@@ -14,56 +14,101 @@ export function knitVisibleRange(offset: number, viewport: number, cell: number,
   return { start: Math.max(0, Math.floor(-offset / cell) - 1), end: Math.min(count, Math.ceil((viewport - offset) / cell) + 1) };
 }
 
+/** Deterministic hash of a stitch position into [0, 1). */
+export function knitHash(row: number, col: number, salt = 0) {
+  let h = (Math.imul(row + 1, 374761393) ^ Math.imul(col + 1, 668265263) ^ Math.imul(salt + 1, 2246822519)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+export const KNIT_VARIANTS = 4;
+
 export interface YarnLighting { shadow: string; highlight: string }
 
-/** A fixed-resolution yarn loop, cached per color; no browser work at import time. */
-export function createKnitTile(color: string, lighting: YarnLighting): HTMLCanvasElement {
+function rng(seed: number) {
+  let s = seed >>> 0 || 1;
+  return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; };
+}
+
+const TW = 192, TH = 288;
+
+/** A yarn V-stitch tile, cached per color + variant; no browser work at import time. */
+export function createKnitTile(color: string, lighting: YarnLighting, variant = 0, detailed = true): HTMLCanvasElement {
   const tile = document.createElement("canvas");
-  tile.width = 96;
-  tile.height = 144;
+  tile.width = detailed ? TW : TW / 4;
+  tile.height = detailed ? TH : TH / 4;
   const ctx = tile.getContext("2d");
   if (!ctx) return tile;
+  if (!detailed) ctx.scale(0.25, 0.25);
   ctx.lineCap = "round";
+  const rand = rng(variant * 7919 + color.length * 31 + color.charCodeAt(1));
   const strand = (mirror: boolean) => {
     ctx.save();
-    if (mirror) { ctx.translate(96, 0); ctx.scale(-1, 1); }
+    if (mirror) { ctx.translate(TW, 0); ctx.scale(-1, 1); }
     const path = new Path2D();
-    path.moveTo(19, 13);
-    path.bezierCurveTo(17, 46, 30, 86, 47, 129);
+    path.moveTo(38, 26);
+    path.bezierCurveTo(34, 92, 60, 172, 94, 258);
+    // Drop shadow under the strand (tucks under row above).
     ctx.strokeStyle = lighting.shadow;
-    ctx.lineWidth = 33;
-    ctx.globalAlpha = 0.18;
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 68;
     ctx.stroke(path);
     ctx.globalAlpha = 1;
     ctx.strokeStyle = color;
-    ctx.lineWidth = 29;
+    ctx.lineWidth = 58;
     ctx.stroke(path);
-    // Cylindrical yarn shading, followed by fine, deliberately restrained ply.
-    ctx.globalAlpha = 0.23;
-    ctx.strokeStyle = lighting.shadow;
-    ctx.lineWidth = 9;
-    const shade = new Path2D();
-    shade.moveTo(26, 15); shade.bezierCurveTo(25, 47, 38, 88, 53, 125);
-    ctx.stroke(shade);
-    ctx.strokeStyle = lighting.highlight;
-    ctx.globalAlpha = 0.38;
-    ctx.lineWidth = 8;
-    const shine = new Path2D();
-    shine.moveTo(13, 15); shine.bezierCurveTo(13, 46, 25, 84, 41, 123);
-    ctx.stroke(shine);
-    for (let i = 0; i < 4; i++) {
-      const x = 11 + i * 5;
-      ctx.globalAlpha = i % 2 ? 0.13 : 0.19;
-      ctx.strokeStyle = i % 2 ? lighting.shadow : lighting.highlight;
-      ctx.lineWidth = 1.3;
+    if (detailed) {
+      // Clip to the strand body for plies and shading.
+      ctx.save();
+      const body = new Path2D();
+      body.moveTo(38, 26); body.bezierCurveTo(34, 92, 60, 172, 94, 258);
       ctx.beginPath();
-      ctx.moveTo(x, 17);
-      ctx.bezierCurveTo(x - 1, 48, x + 12, 88, x + 29, 123);
-      ctx.stroke();
+      // approximate clip with a wide stroke region by drawing to a mask via composite
+      ctx.globalCompositeOperation = "source-atop";
+      // core shading: dark outer edge, bright left
+      ctx.strokeStyle = lighting.shadow; ctx.globalAlpha = 0.28; ctx.lineWidth = 18;
+      const edge = new Path2D(); edge.moveTo(56, 28); edge.bezierCurveTo(54, 94, 80, 176, 110, 252); ctx.stroke(edge);
+      ctx.strokeStyle = lighting.highlight; ctx.globalAlpha = 0.32; ctx.lineWidth = 14;
+      const shine = new Path2D(); shine.moveTo(26, 30); shine.bezierCurveTo(26, 92, 50, 168, 82, 246); ctx.stroke(shine);
+      // Ply twist: diagonal grooves along the strand.
+      for (let t = 0.04; t < 0.98; t += 0.1) {
+        const u = 1 - t;
+        const x = u*u*u*38 + 3*u*u*t*34 + 3*u*t*t*60 + t*t*t*94;
+        const y = u*u*u*26 + 3*u*u*t*92 + 3*u*t*t*172 + t*t*t*258;
+        ctx.globalAlpha = 0.13; ctx.strokeStyle = lighting.shadow; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x - 30, y - 4); ctx.quadraticCurveTo(x, y + 6, x + 30, y + 16); ctx.stroke();
+        ctx.globalAlpha = 0.1; ctx.strokeStyle = lighting.highlight; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x - 30, y - 10); ctx.quadraticCurveTo(x, y, x + 30, y + 10); ctx.stroke();
+      }
+      ctx.restore();
+      // Fibre halo along edges.
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = color; ctx.lineWidth = 0.9;
+      for (let i = 0; i < 70; i++) {
+        const t = rand(); const u = 1 - t;
+        const x = u*u*u*38 + 3*u*u*t*34 + 3*u*t*t*60 + t*t*t*94;
+        const y = u*u*u*26 + 3*u*u*t*92 + 3*u*t*t*172 + t*t*t*258;
+        const side = rand() < 0.5 ? -1 : 1;
+        const sx = x + side * (27 + rand() * 4), sy = y + (rand() - 0.5) * 6;
+        ctx.globalAlpha = 0.35 + rand() * 0.35;
+        ctx.beginPath(); ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(sx + side * 5, sy + (rand() - 0.5) * 8, sx + side * (6 + rand() * 8), sy + (rand() - 0.5) * 12);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   };
   strand(false);
   strand(true);
+  // Occlusion where the row above overlaps the stitch top.
+  ctx.globalCompositeOperation = "source-atop";
+  const g = ctx.createLinearGradient(0, 0, 0, 70);
+  g.addColorStop(0, lighting.shadow);
+  g.addColorStop(1, "transparent");
+  ctx.globalAlpha = 0.35;
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, TW, 70);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
   return tile;
 }

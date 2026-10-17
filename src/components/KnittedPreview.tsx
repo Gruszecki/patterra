@@ -3,7 +3,7 @@ import { Maximize, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { useI18n } from "@/hooks/use-i18n";
-import { createKnitTile, knitCellColor, knitDimensions, knitVisibleRange } from "@/lib/knitted-preview";
+import { createKnitTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitVisibleRange } from "@/lib/knitted-preview";
 
 export function KnittedPreview({ config, grid }: { config: CanvasConfig; grid: (string | null)[][] }) {
   const { t } = useI18n();
@@ -50,6 +50,7 @@ export function KnittedPreview({ config, grid }: { config: CanvasConfig; grid: (
       ctx.beginPath();
       ctx.rect(left, top, dimensions.width * scale, dimensions.height * scale);
       ctx.clip();
+      const detailed = cellH >= 10;
       for (let r = rows.start; r < rows.end; r++) {
         for (let c = cols.start; c < cols.end; c++) {
           const color = knitCellColor(grid, r, c, config.backgroundColor);
@@ -58,7 +59,7 @@ export function KnittedPreview({ config, grid }: { config: CanvasConfig; grid: (
           ctx.fillStyle = color;
           ctx.fillRect(x, y, cellW + 0.5, cellH + 0.5);
           ctx.fillStyle = shadow;
-          ctx.globalAlpha = 0.12;
+          ctx.globalAlpha = 0.18;
           ctx.fillRect(x, y, cellW + 0.5, cellH + 0.5);
           ctx.globalAlpha = 1;
         }
@@ -66,13 +67,24 @@ export function KnittedPreview({ config, grid }: { config: CanvasConfig; grid: (
       for (let r = rows.start; r < rows.end; r++) {
         for (let c = cols.start; c < cols.end; c++) {
           const color = knitCellColor(grid, r, c, config.backgroundColor);
-          let tile = cacheRef.current.get(color);
+          const variant = Math.floor(knitHash(r, c) * KNIT_VARIANTS);
+          const key = `${color}|${variant}|${detailed ? 1 : 0}`;
+          let tile = cacheRef.current.get(key);
           if (!tile) {
-            tile = createKnitTile(color, { shadow, highlight });
-            if (cacheRef.current.size >= 128) cacheRef.current.clear();
-            cacheRef.current.set(color, tile);
+            tile = createKnitTile(color, { shadow, highlight }, variant, detailed);
+            if (cacheRef.current.size >= 256) cacheRef.current.clear();
+            cacheRef.current.set(key, tile);
           }
-          ctx.drawImage(tile, left + c * cellW, top + r * cellH - cellH * 0.1, cellW, cellH * 1.2);
+          const jitter = (knitHash(r, c, 1) - 0.5) * 0.06;
+          const s = 1 + (knitHash(r, c, 2) - 0.5) * 0.05;
+          const cx = left + (c + 0.5) * cellW;
+          const cy = top + (r + 0.5) * cellH;
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (detailed) ctx.rotate(jitter);
+          ctx.globalAlpha = 0.94 + knitHash(r, c, 3) * 0.06;
+          ctx.drawImage(tile, (-cellW / 2) * s, (-cellH * 0.6) * s, cellW * s, cellH * 1.2 * s);
+          ctx.restore();
         }
       }
       ctx.restore();

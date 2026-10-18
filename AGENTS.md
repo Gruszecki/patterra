@@ -1,3 +1,4 @@
 # Architecture rules
 - Keep Quick Tour content and recording URLs in a dedicated browser-safe module, with its dialog owned by the top bar; this keeps localization and future media replacement isolated from chart editing state.
 - Keep knitted Preview visibility separate from the editing workspace, reading only the main chart through a dedicated cached canvas renderer; this preserves sizing caches, editing history, and tool state.
+- Render yarn surface lighting and fibres in a browser-safe tile module, cached by stitch kind, colour, variation, and detail level; expensive surface calculations must never run per stitch on each frame.

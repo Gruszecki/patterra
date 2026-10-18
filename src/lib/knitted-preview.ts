@@ -23,6 +23,74 @@ export function knitHash(row: number, col: number, salt = 0) {
 
 export const KNIT_VARIANTS = 4;
 
+export type StitchKind = "knit" | "purl";
+
+/** Only the Purl (dot) symbol renders as a purl bump; everything else stays a V. */
+export function knitStitchKind(symbols: (string | null)[][] | undefined, row: number, col: number): StitchKind {
+  return symbols?.[row]?.[col] === "p-dot" ? "purl" : "knit";
+}
+
+const PW = 240, PH = 192;
+
+/** A purl bump tile: a horizontal arched bar of yarn. */
+export function createPurlTile(color: string, lighting: YarnLighting, variant = 0, detailed = true): HTMLCanvasElement {
+  const tile = document.createElement("canvas");
+  tile.width = detailed ? PW : PW / 4;
+  tile.height = detailed ? PH : PH / 4;
+  const ctx = tile.getContext("2d");
+  if (!ctx) return tile;
+  if (!detailed) ctx.scale(0.25, 0.25);
+  ctx.lineCap = "round";
+  const rand = rng(variant * 104729 + color.length * 17 + color.charCodeAt(1));
+  const lift = (variant - 1.5) * 4;
+  const P = [[22, 120 + lift], [70, 52], [170, 52], [218, 120 - lift]] as const;
+  const at = (t: number) => {
+    const u = 1 - t;
+    return [
+      u*u*u*P[0][0] + 3*u*u*t*P[1][0] + 3*u*t*t*P[2][0] + t*t*t*P[3][0],
+      u*u*u*P[0][1] + 3*u*u*t*P[1][1] + 3*u*t*t*P[2][1] + t*t*t*P[3][1],
+    ];
+  };
+  const curve = (dy: number) => {
+    const p = new Path2D();
+    p.moveTo(P[0][0], P[0][1] + dy);
+    p.bezierCurveTo(P[1][0], P[1][1] + dy, P[2][0], P[2][1] + dy, P[3][0], P[3][1] + dy);
+    return p;
+  };
+  ctx.strokeStyle = lighting.shadow; ctx.globalAlpha = 0.25; ctx.lineWidth = 78;
+  ctx.stroke(curve(8));
+  ctx.globalAlpha = 1; ctx.strokeStyle = color; ctx.lineWidth = 66;
+  ctx.stroke(curve(0));
+  ctx.globalCompositeOperation = "source-atop";
+  ctx.strokeStyle = lighting.shadow; ctx.globalAlpha = 0.3; ctx.lineWidth = 20;
+  ctx.stroke(curve(22));
+  ctx.strokeStyle = lighting.highlight; ctx.globalAlpha = 0.34; ctx.lineWidth = 14;
+  ctx.stroke(curve(-16));
+  if (detailed) {
+    for (let t = 0.06; t < 0.96; t += 0.085) {
+      const [x, y] = at(t);
+      ctx.globalAlpha = 0.14; ctx.strokeStyle = lighting.shadow; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x - 6, y - 32); ctx.quadraticCurveTo(x + 4, y, x + 12, y + 32); ctx.stroke();
+      ctx.globalAlpha = 0.1; ctx.strokeStyle = lighting.highlight; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x - 12, y - 32); ctx.quadraticCurveTo(x - 2, y, x + 6, y + 32); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.strokeStyle = color; ctx.lineWidth = 0.9;
+    for (let i = 0; i < 70; i++) {
+      const [x, y] = at(rand());
+      const side = rand() < 0.5 ? -1 : 1;
+      const sx = x + (rand() - 0.5) * 6, sy = y + side * (31 + rand() * 4);
+      ctx.globalAlpha = 0.35 + rand() * 0.35;
+      ctx.beginPath(); ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + (rand() - 0.5) * 8, sy + side * 5, sx + (rand() - 0.5) * 12, sy + side * (6 + rand() * 8));
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+  return tile;
+}
+
 export interface YarnLighting { shadow: string; highlight: string }
 
 function rng(seed: number) {

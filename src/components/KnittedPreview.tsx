@@ -3,9 +3,9 @@ import { Maximize, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { useI18n } from "@/hooks/use-i18n";
-import { createKnitTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitVisibleRange } from "@/lib/knitted-preview";
+import { createKnitTile, createPurlTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange } from "@/lib/knitted-preview";
 
-export function KnittedPreview({ config, grid }: { config: CanvasConfig; grid: (string | null)[][] }) {
+export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig; grid: (string | null)[][]; symbols?: (string | null)[][] }) {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -67,11 +67,14 @@ export function KnittedPreview({ config, grid }: { config: CanvasConfig; grid: (
       for (let r = rows.start; r < rows.end; r++) {
         for (let c = cols.start; c < cols.end; c++) {
           const color = knitCellColor(grid, r, c, config.backgroundColor);
+          const kind = knitStitchKind(symbols, r, c);
           const variant = Math.floor(knitHash(r, c) * KNIT_VARIANTS);
-          const key = `${color}|${variant}|${detailed ? 1 : 0}`;
+          const key = `${kind}|${color}|${variant}|${detailed ? 1 : 0}`;
           let tile = cacheRef.current.get(key);
           if (!tile) {
-            tile = createKnitTile(color, { shadow, highlight }, variant, detailed);
+            tile = kind === "purl"
+              ? createPurlTile(color, { shadow, highlight }, variant, detailed)
+              : createKnitTile(color, { shadow, highlight }, variant, detailed);
             if (cacheRef.current.size >= 256) cacheRef.current.clear();
             cacheRef.current.set(key, tile);
           }
@@ -83,14 +86,15 @@ export function KnittedPreview({ config, grid }: { config: CanvasConfig; grid: (
           ctx.translate(cx, cy);
           if (detailed) ctx.rotate(jitter);
           ctx.globalAlpha = 0.94 + knitHash(r, c, 3) * 0.06;
-          ctx.drawImage(tile, (-cellW / 2) * s, (-cellH * 0.6) * s, cellW * s, cellH * 1.2 * s);
+          if (kind === "purl") ctx.drawImage(tile, (-cellW * 0.62) * s, (-cellH / 2) * s, cellW * 1.24 * s, cellH * s);
+          else ctx.drawImage(tile, (-cellW / 2) * s, (-cellH * 0.6) * s, cellW * s, cellH * 1.2 * s);
           ctx.restore();
         }
       }
       ctx.restore();
     });
     return () => cancelAnimationFrame(frame);
-  }, [config, grid, viewport, view, scale, dimensions.cellWidth, dimensions.cellHeight, dimensions.width, dimensions.height]);
+  }, [config, grid, symbols, viewport, view, scale, dimensions.cellWidth, dimensions.cellHeight, dimensions.width, dimensions.height]);
 
   const zoomBy = (factor: number) => setView((prev) => ({ ...prev, zoom: Math.min(16, Math.max(0.25, prev.zoom * factor)) }));
   return (

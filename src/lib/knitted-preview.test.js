@@ -1,5 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { knitCellColor, knitDimensions, knitHash, knitVisibleRange } from "./knitted-preview";
+import { knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange } from "./knitted-preview";
+
+describe("purl stitches in preview", () => {
+  test("only the Purl (dot) symbol renders as purl", () => {
+    const s = [["p-dot", "yo", "p", null, "custom:·"]];
+    expect(knitStitchKind(s, 0, 0)).toBe("purl");
+    for (let c = 1; c < 5; c++) expect(knitStitchKind(s, 0, c)).toBe("knit");
+    expect(knitStitchKind(undefined, 0, 0)).toBe("knit");
+  });
+});
 
 describe("single-chart knitted preview", () => {
   test("preserves chart dimensions and gauge proportions without repeats", () => {

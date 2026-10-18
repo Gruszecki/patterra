@@ -2012,7 +2012,7 @@ function Index() {
           onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
         />
 
-      {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} />}
+      {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} symbols={mainHistory.state.symbols} />}
       <div className={`flex-1 flex-col overflow-hidden md:flex-row ${previewOpen ? "hidden" : "flex"}`} inert={previewOpen}>
         <div className="hidden md:contents">
           {workspace === "grading" ? (

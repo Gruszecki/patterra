@@ -85,7 +85,7 @@ export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig
           ctx.save();
           ctx.translate(cx, cy);
           if (detailed) ctx.rotate(jitter);
-          ctx.globalAlpha = 0.94 + knitHash(r, c, 3) * 0.06;
+           ctx.globalAlpha = 1;
           if (kind === "purl") ctx.drawImage(tile, (-cellW * 0.62) * s, (-cellH / 2) * s, cellW * 1.24 * s, cellH * s);
           else ctx.drawImage(tile, (-cellW / 2) * s, (-cellH * 0.6) * s, cellW * s, cellH * 1.2 * s);
           ctx.restore();

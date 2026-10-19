@@ -79,10 +79,11 @@ export function renderYarnTile(width: number, height: number, curves: YarnCurve[
     const helix = along[i]*0.19 + theta*3 + phase;
     const groove = Math.pow((1+Math.cos(helix))*0.5, 12);
     const fibrePhase = theta*88 + along[i]*0.73 + Math.sin(helix)*2.4;
-    const fibres = detailed ? Math.sin(fibrePhase)*0.036 + Math.sin(fibrePhase*2.17+along[i]*0.11)*0.021 : 0;
+    const grain = Math.sin(i*127.1+seed*311.7)*43758.5453;
+    const fibres = detailed ? Math.sin(fibrePhase)*0.055 + Math.sin(fibrePhase*2.17+along[i]*0.11)*0.035 + (grain-Math.floor(grain)-0.5)*0.085 : 0;
     const diffuse = z*0.9 + side*(normalX[i]*-0.36+normalY[i]*-0.48);
-    const shade = Math.max(0.05, Math.min(0.6, (1-diffuse)*0.45+groove*0.13-fibres));
-    const shine = Math.pow(Math.max(0,z*0.91+side*(normalX[i]*-0.2+normalY[i]*-0.28)),9)*0.12;
+    const shade = Math.max(0.03, Math.min(0.6, (1-diffuse)*0.45+groove*0.09-fibres));
+    const shine = Math.pow(Math.max(0,z*0.91+side*(normalX[i]*-0.2+normalY[i]*-0.28)),9)*0.065;
     const edge = Math.min(1, Math.max(0,(r+0.6-distance)/1.2));
     for (let k = 0; k < 3; k++) image.data[i*4+k] = base[k]*(1-shade-shine)+dark[k]*shade+light[k]*shine;
     image.data[i*4+3] = Math.round(edge*255);
@@ -97,7 +98,7 @@ export function renderYarnTile(width: number, height: number, curves: YarnCurve[
       const a = points[j], b = points[j+3], c = points[j+8];
       const side = rand()<0.5 ? -1 : 1;
       const offset = side*(r-1+rand()*3), lift = side*(2+rand()*5);
-      ctx.globalAlpha = 0.12+rand()*0.24;
+      ctx.globalAlpha = 0.2+rand()*0.3;
       ctx.beginPath(); ctx.moveTo(a.x+a.nx*offset,a.y+a.ny*offset);
       ctx.quadraticCurveTo(b.x+b.nx*(offset+lift),b.y+b.ny*(offset+lift),c.x+c.nx*offset,c.y+c.ny*offset);
       ctx.stroke();

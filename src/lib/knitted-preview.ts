@@ -36,19 +36,19 @@ export function knitStitchKind(symbols: (string | null)[][] | undefined, row: nu
 export function createKnitTile(color: string, lighting: YarnLighting, variant = 0, detailed = true): HTMLCanvasElement {
   const lean = (variant - 1.5) * 1.6;
   const curves: YarnCurve[] = [
-    [[39 + lean, -10], [25, 83], [60, 177], [100, 261]],
-    [[153 + lean, -10], [167, 83], [132, 177], [92, 261]],
+    [[46 + lean, -18], [47, 88], [66, 177], [100, 269]],
+    [[146 + lean, -18], [145, 88], [126, 177], [92, 269]],
   ];
-  return renderYarnTile(192, 288, curves, 25, color, lighting, variant * 7919, detailed);
+  return renderYarnTile(192, 288, curves, 38, color, lighting, variant * 7919, detailed);
 }
 
 /** Purl has a raised transverse loop with tucked legs, not a floating bar. */
 export function createPurlTile(color: string, lighting: YarnLighting, variant = 0, detailed = true): HTMLCanvasElement {
   const lift = (variant - 1.5) * 2;
   const curves: YarnCurve[] = [
-    [[65, 206], [53, 147], [53, 105], [39, 76]],
-    [[175, 206], [187, 147], [187, 105], [201, 76]],
-    [[12, 117 + lift], [60, 61 + lift], [180, 61 - lift], [228, 117 - lift]],
+    [[83, 225], [64, 154], [49, 97], [39, -16]],
+    [[157, 225], [176, 154], [191, 97], [201, -16]],
+    [[12, 102 + lift], [60, 62 + lift], [180, 62 - lift], [228, 102 - lift]],
   ];
-  return renderYarnTile(240, 192, curves, 24, color, lighting, variant * 104729, detailed);
+  return renderYarnTile(240, 192, curves, 36, color, lighting, variant * 104729, detailed);
 }

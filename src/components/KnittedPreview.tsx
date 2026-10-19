@@ -78,14 +78,21 @@ export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig
           const color = knitCellColor(grid, r, c, config.backgroundColor);
           const kind = knitStitchKind(symbols, r, c);
           const variant = Math.floor(knitHash(r, c) * KNIT_VARIANTS);
-          const key = `${kind}|${color}|${variant}|${detailed ? 1 : 0}`;
+          const photo = kind === "knit" && sheet;
+          const key = `${photo ? "photo" : kind}|${color}|${variant}|${detailed ? 1 : 0}`;
           let tile = cacheRef.current.get(key);
           if (!tile) {
-            tile = kind === "purl"
-              ? createPurlTile(color, { shadow, highlight }, variant, detailed)
-              : createKnitTile(color, { shadow, highlight }, variant, detailed);
+            tile = photo
+              ? createPhotoKnitTile(sheet, color, variant)
+              : kind === "purl"
+                ? createPurlTile(color, { shadow, highlight }, variant, detailed)
+                : createKnitTile(color, { shadow, highlight }, variant, detailed);
             if (cacheRef.current.size >= 256) cacheRef.current.clear();
             cacheRef.current.set(key, tile);
+          }
+          if (photo) {
+            ctx.drawImage(tile, left + c * cellW, top + r * cellH, cellW + 0.5, cellH + 0.5);
+            continue;
           }
           const jitter = (knitHash(r, c, 1) - 0.5) * 0.06;
           const s = 1 + (knitHash(r, c, 2) - 0.5) * 0.05;
@@ -103,7 +110,7 @@ export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig
       ctx.restore();
     });
     return () => cancelAnimationFrame(frame);
-  }, [config, grid, symbols, viewport, view, scale, dimensions.cellWidth, dimensions.cellHeight, dimensions.width, dimensions.height]);
+  }, [config, grid, symbols, sheet, viewport, view, scale, dimensions.cellWidth, dimensions.cellHeight, dimensions.width, dimensions.height]);
 
   const zoomBy = (factor: number) => setView((prev) => ({ ...prev, zoom: Math.min(16, Math.max(0.25, prev.zoom * factor)) }));
   return (

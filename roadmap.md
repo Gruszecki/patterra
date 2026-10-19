@@ -11,5 +11,3 @@
 # Knitted preview
 - [x] Add localized Preview tab and isolated V-stitch canvas with zoom, pan, and fit.
 - [x] Verify chart colors, gauge proportions, view switching, and narrow/wide layouts.
-- [x] Replace flat yarn strokes with fibre-level shaded, interlocking knit and purl tiles.
-- [x] Verify colourwork, purl, zoom, and large-chart performance across screen sizes.

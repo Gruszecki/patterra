@@ -23,6 +23,23 @@ export function knitHash(row: number, col: number, salt = 0) {
 
 export const KNIT_VARIANTS = 4;
 
+/** Photo sprite sheet: KNIT_VARIANTS greyscale stitch crops side by side. */
+export const PHOTO_TILE_W = 112, PHOTO_TILE_H = 72;
+
+/** Tint one photographic stitch crop with the chart colour (multiply keeps the colour, adds real yarn light/shadow). */
+export function createPhotoKnitTile(sheet: CanvasImageSource, color: string, variant: number): HTMLCanvasElement {
+  const tile = document.createElement("canvas");
+  tile.width = PHOTO_TILE_W; tile.height = PHOTO_TILE_H;
+  const ctx = tile.getContext("2d");
+  if (!ctx) return tile;
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, PHOTO_TILE_W, PHOTO_TILE_H);
+  ctx.globalCompositeOperation = "multiply";
+  ctx.drawImage(sheet, variant * PHOTO_TILE_W, 0, PHOTO_TILE_W, PHOTO_TILE_H, 0, 0, PHOTO_TILE_W, PHOTO_TILE_H);
+  ctx.globalCompositeOperation = "source-over";
+  return tile;
+}
+
 export type StitchKind = "knit" | "purl";
 
 /** Only the Purl (dot) symbol renders as a purl bump; everything else stays a V. */

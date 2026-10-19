@@ -3,7 +3,8 @@ import { Maximize, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { useI18n } from "@/hooks/use-i18n";
-import { createKnitTile, createPurlTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange } from "@/lib/knitted-preview";
+import { createKnitTile, createPhotoKnitTile, createPurlTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange } from "@/lib/knitted-preview";
+import stitchSheet from "@/assets/preview/knit-stitch-sheet.png.asset.json";
 
 export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig; grid: (string | null)[][]; symbols?: (string | null)[][] }) {
   const { t } = useI18n();
@@ -13,9 +14,17 @@ export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig
   const [view, setView] = useState({ zoom: 1, x: 0, y: 0 });
   const dragRef = useRef<{ id: number; x: number; y: number } | null>(null);
   const cacheRef = useRef(new Map<string, HTMLCanvasElement>());
+  const [sheet, setSheet] = useState<HTMLImageElement | null>(null);
   const dimensions = knitDimensions(config);
   const fit = Math.min((viewport.width - 64) / dimensions.width, (viewport.height - 64) / dimensions.height);
   const scale = Math.max(0.001, fit) * view.zoom;
+
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => setSheet(img);
+    img.src = stitchSheet.url;
+  }, []);
+
 
   useEffect(() => {
     const node = containerRef.current;

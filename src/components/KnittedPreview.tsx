@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { useI18n } from "@/hooks/use-i18n";
 import { createKnitTile, createPhotoKnitTile, createPurlTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange } from "@/lib/knitted-preview";
-import stitchSheet from "@/assets/preview/knit-stitch-sheet.png.asset.json";
+import stitchSheet from "@/assets/preview/knit-v-sheet.png.asset.json";
 
 export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig; grid: (string | null)[][]; symbols?: (string | null)[][] }) {
   const { t } = useI18n();
@@ -68,12 +68,13 @@ export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig
           ctx.fillStyle = color;
           ctx.fillRect(x, y, cellW + 0.5, cellH + 0.5);
           ctx.fillStyle = shadow;
-          ctx.globalAlpha = 0.18;
+          ctx.globalAlpha = sheet ? 0.42 : 0.18;
           ctx.fillRect(x, y, cellW + 0.5, cellH + 0.5);
           ctx.globalAlpha = 1;
         }
       }
-      for (let r = rows.start; r < rows.end; r++) {
+      // Bottom-to-top so each row's V tops tuck under the row above.
+      for (let r = rows.end - 1; r >= rows.start; r--) {
         for (let c = cols.start; c < cols.end; c++) {
           const color = knitCellColor(grid, r, c, config.backgroundColor);
           const kind = knitStitchKind(symbols, r, c);
@@ -91,7 +92,8 @@ export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig
             cacheRef.current.set(key, tile);
           }
           if (photo) {
-            ctx.drawImage(tile, left + c * cellW, top + r * cellH, cellW + 0.5, cellH + 0.5);
+            const w = cellW * 1.15, h = cellH * 1.5;
+            ctx.drawImage(tile, left + (c + 0.5) * cellW - w / 2, top + (r + 1) * cellH - h, w, h);
             continue;
           }
           const jitter = (knitHash(r, c, 1) - 0.5) * 0.06;

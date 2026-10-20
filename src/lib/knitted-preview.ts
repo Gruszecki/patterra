@@ -21,7 +21,7 @@ export function knitHash(row: number, col: number, salt = 0) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-export const KNIT_VARIANTS = 4;
+export const KNIT_VARIANTS = 5;
 
 /** Photo sprite sheet: KNIT_VARIANTS greyscale cut-out V stitches (transparent background) side by side. */
 export const PHOTO_TILE_W = 160, PHOTO_TILE_H = 200;

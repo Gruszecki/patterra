@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { useI18n } from "@/hooks/use-i18n";
 import { createKnitTile, createPhotoKnitTile, createPurlTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange } from "@/lib/knitted-preview";
-import stitchSheet from "@/assets/preview/knit-v5-sheet.png.asset.json";
+import stitchSheet from "@/assets/preview/knit-v-sheet.png.asset.json";
 
 export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig; grid: (string | null)[][]; symbols?: (string | null)[][] }) {
   const { t } = useI18n();

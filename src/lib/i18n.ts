@@ -27,6 +27,7 @@ export type Dict = {
     savePattern: string;
     saveAs: string;
     language: string;
+    units: string;
     settings: string;
     pattern: string;
     newPattern: string;
@@ -78,6 +79,7 @@ export type Dict = {
     stitchGauge: string;
     rowGauge: string;
     per10cm: string;
+    perInch: string;
     stitchShape: string;
     width: string;
     height: string;
@@ -299,6 +301,7 @@ export type Dict = {
     physicalWH: string;
     gauge: string;
     per10cm: string;
+    perInch: string;
     stitchesLabel: string;
     rowsLabel: string;
     measure: string;
@@ -392,6 +395,7 @@ const en: Dict = {
     savePattern: "Save pattern",
     saveAs: "Save as…",
     language: "Language",
+    units: "Units",
     settings: "Settings",
     pattern: "Pattern",
     newPattern: "New pattern",
@@ -443,6 +447,7 @@ const en: Dict = {
     stitchGauge: "Stitch gauge",
     rowGauge: "Row gauge",
     per10cm: "per 10cm",
+    perInch: "per inch",
     stitchShape: "Stitch shape",
     width: "Width",
     height: "Height",
@@ -670,6 +675,7 @@ const en: Dict = {
     physicalWH: "Physical (W × H)",
     gauge: "Gauge",
     per10cm: "per 10 cm",
+    perInch: "per inch",
     stitchesLabel: "Stitches",
     rowsLabel: "Rows",
     measure: "Measure",
@@ -763,6 +769,7 @@ const es: Dict = {
     savePattern: "Guardar patrón",
     saveAs: "Guardar como…",
     language: "Idioma",
+    units: "Unidades",
     settings: "Ajustes",
     pattern: "Patrón",
     newPattern: "Nuevo patrón",
@@ -814,6 +821,7 @@ const es: Dict = {
     stitchGauge: "Muestra de puntos",
     rowGauge: "Muestra de filas",
     per10cm: "por 10cm",
+    perInch: "por pulgada",
     stitchShape: "Forma del punto",
     width: "Ancho",
     height: "Alto",
@@ -1041,6 +1049,7 @@ const es: Dict = {
     physicalWH: "Físico (An × Al)",
     gauge: "Muestra",
     per10cm: "por 10 cm",
+    perInch: "por pulgada",
     stitchesLabel: "Puntos",
     rowsLabel: "Vueltas",
     measure: "Medir",
@@ -1134,6 +1143,7 @@ const de: Dict = {
     savePattern: "Muster speichern",
     saveAs: "Speichern unter…",
     language: "Sprache",
+    units: "Einheiten",
     settings: "Einstellungen",
     pattern: "Muster",
     newPattern: "Neues Muster",
@@ -1185,6 +1195,7 @@ const de: Dict = {
     stitchGauge: "Maschenprobe",
     rowGauge: "Reihenprobe",
     per10cm: "pro 10cm",
+    perInch: "pro Zoll",
     stitchShape: "Maschenform",
     width: "Breite",
     height: "Höhe",
@@ -1413,6 +1424,7 @@ const de: Dict = {
     physicalWH: "Maße (B × H)",
     gauge: "Maschenprobe",
     per10cm: "pro 10 cm",
+    perInch: "pro Zoll",
     stitchesLabel: "Maschen",
     rowsLabel: "Reihen",
     measure: "Messen",
@@ -1506,6 +1518,7 @@ const pl: Dict = {
     savePattern: "Zapisz wzór",
     saveAs: "Zapisz jako…",
     language: "Język",
+    units: "Jednostki",
     settings: "Ustawienia",
     pattern: "Wzór",
     newPattern: "Nowy wzór",
@@ -1557,6 +1570,7 @@ const pl: Dict = {
     stitchGauge: "Próbka oczek",
     rowGauge: "Próbka rzędów",
     per10cm: "na 10 cm",
+    perInch: "na cal",
     stitchShape: "Kształt oczka",
     width: "Szerokość",
     height: "Wysokość",
@@ -1784,6 +1798,7 @@ const pl: Dict = {
     physicalWH: "Wymiary (Szer × Wys)",
     gauge: "Próbka",
     per10cm: "na 10 cm",
+    perInch: "na cal",
     stitchesLabel: "Oczka",
     rowsLabel: "Rzędy",
     measure: "Pomiar",

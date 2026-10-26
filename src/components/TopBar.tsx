@@ -1,7 +1,8 @@
-import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail, Shield } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail, Shield, Ruler } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { LEGAL } from "@/lib/legal";
+import { useUnits } from "@/lib/units";
 import { ScrollText } from "lucide-react";
 import { useState } from "react";
 import { ContactDialog } from "@/components/ContactDialog";
@@ -84,6 +85,7 @@ export function TopBar({
   const [deleting, setDeleting] = useState(false);
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
+  const { units, setUnits } = useUnits();
   const { user, signOut } = useAuth();
   const { isAdmin } = useIsAdmin();
   const hl = "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground";
@@ -236,6 +238,31 @@ export function TopBar({
                     <span className="mr-2 text-xs font-semibold leading-none">{l.abbr}</span>
                     <span>{l.label}</span>
                     {lang === l.id ? (
+                      <Check className="ml-auto h-4 w-4 text-primary" />
+                    ) : null}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className={hl}>
+                <Ruler className="mr-2 h-4 w-4" />
+                {t.topbar.units}
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {units === "in" ? "in" : "cm"}
+                </span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className={hlContent}>
+                {(["cm", "in"] as const).map((u) => (
+                  <DropdownMenuItem
+                    key={u}
+                    onClick={() => setUnits(u)}
+                    className={hl}
+                  >
+                    <span className="mr-2 text-xs font-semibold leading-none">{u}</span>
+                    <span>{u === "in" ? "″" : "cm"}</span>
+                    {units === u ? (
                       <Check className="ml-auto h-4 w-4 text-primary" />
                     ) : null}
                   </DropdownMenuItem>

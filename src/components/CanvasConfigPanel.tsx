@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
+import { useUnits, formatLengthPair, formatGauge, formatLength, round2, gauge10cmToInch, gaugeInchTo10cm } from "@/lib/units";
 
 export interface CanvasConfig {
   rows: number;
@@ -20,11 +21,13 @@ function Field({
   hint,
   value,
   onChange,
+  min = 1,
 }: {
   label: string;
   hint?: string;
   value: number;
   onChange: (n: number) => void;
+  min?: number;
 }) {
   return (
     <label className="block">
@@ -34,9 +37,10 @@ function Field({
       </div>
       <input
         type="number"
-        min={1}
+        min={min}
+        step="any"
         value={Number.isFinite(value) ? value : ""}
-        onChange={(e) => onChange(Math.max(1, Number(e.target.value) || 1))}
+        onChange={(e) => onChange(Math.max(min, Number(e.target.value) || min))}
         className="mt-1.5 w-full rounded-xl border border-border bg-card/80 px-3 py-2 text-sm text-foreground shadow-[var(--shadow-soft)] outline-none transition-colors focus:border-primary/60 focus:ring-2 focus:ring-primary/20"
       />
     </label>
@@ -47,6 +51,7 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
   const [open, setOpen] = useState(false);
   const { t } = useI18n();
+  const { units, isIn } = useUnits();
 
   const { aspect, stitchW, stitchH } = useMemo(() => {
     const w = 10 / stitchGauge;
@@ -76,10 +81,10 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
               {cols}×{rows} {t.canvas.stitchesAbbr}
             </span>
             <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
-              {(cols * stitchW).toFixed(1)}×{(rows * stitchH).toFixed(1)} cm
+              {formatLengthPair(cols * stitchW, rows * stitchH, units)}
             </span>
             <span className="rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-              {stitchGauge}×{rowGauge} / 10 cm
+              {formatGauge(stitchGauge, rowGauge, units)}
             </span>
           </div>
         </div>
@@ -95,15 +100,21 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
         <Field label={t.canvas.columns} hint={t.canvas.count} value={cols} onChange={(n) => update({ cols: n })} />
         <Field
           label={t.canvas.stitchGauge}
-          hint={t.canvas.per10cm}
-          value={stitchGauge}
-          onChange={(n) => update({ stitchGauge: n })}
+          hint={isIn ? t.canvas.perInch : t.canvas.per10cm}
+          min={isIn ? 0.25 : 1}
+          value={isIn ? round2(gauge10cmToInch(stitchGauge)) : stitchGauge}
+          onChange={(n) =>
+            update({ stitchGauge: isIn ? Math.round(gaugeInchTo10cm(n) * 100) / 100 : n })
+          }
         />
         <Field
           label={t.canvas.rowGauge}
-          hint={t.canvas.per10cm}
-          value={rowGauge}
-          onChange={(n) => update({ rowGauge: n })}
+          hint={isIn ? t.canvas.perInch : t.canvas.per10cm}
+          min={isIn ? 0.25 : 1}
+          value={isIn ? round2(gauge10cmToInch(rowGauge)) : rowGauge}
+          onChange={(n) =>
+            update({ rowGauge: isIn ? Math.round(gaugeInchTo10cm(n) * 100) / 100 : n })
+          }
         />
       </div>
 
@@ -130,16 +141,16 @@ export function CanvasConfigPanel({ config, onChange }: Props) {
         <dl className="mt-4 grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
           <div className="rounded-lg bg-card/60 px-2.5 py-1.5">
             <dt className="uppercase tracking-wider">{t.canvas.width}</dt>
-            <dd className="font-mono text-foreground">{stitchW.toFixed(2)} cm</dd>
+            <dd className="font-mono text-foreground">{formatLength(stitchW, units)}</dd>
           </div>
           <div className="rounded-lg bg-card/60 px-2.5 py-1.5">
             <dt className="uppercase tracking-wider">{t.canvas.height}</dt>
-            <dd className="font-mono text-foreground">{stitchH.toFixed(2)} cm</dd>
+            <dd className="font-mono text-foreground">{formatLength(stitchH, units)}</dd>
           </div>
           <div className="col-span-2 rounded-lg bg-card/60 px-2.5 py-1.5">
             <dt className="uppercase tracking-wider">{t.canvas.fabricSize}</dt>
             <dd className="font-mono text-foreground">
-              {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
+              {formatLengthPair(cols * stitchW, rows * stitchH, units)}
             </dd>
           </div>
         </dl>

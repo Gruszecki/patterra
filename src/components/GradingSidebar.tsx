@@ -21,6 +21,7 @@ import {
 import { targetCounts } from "@/lib/grading-resize";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { useI18n } from "@/hooks/use-i18n";
+import { useUnits, formatLengthPair, formatLengthValue, round2, gauge10cmToInch, gaugeInchTo10cm, cmToIn, inToCm, type Units } from "@/lib/units";
 
 
 interface Props {
@@ -86,6 +87,7 @@ export function GradingSidebar({
   onRevertSize,
 }: Props) {
   const { t } = useI18n();
+  const { units, isIn } = useUnits();
   const REGION_LABEL: Record<GradingRegionType, string> = {
     anchor: t.grading.anchorLabel,
     repeat: t.grading.repeatLabel,
@@ -121,26 +123,32 @@ export function GradingSidebar({
           </dd>
           <dt className="text-muted-foreground">{t.grading.physicalWH}</dt>
           <dd className="text-right font-medium tabular-nums">
-            {baseWidthCm.toFixed(1)} × {baseHeightCm.toFixed(1)} cm
+            {formatLengthPair(baseWidthCm, baseHeightCm, units)}
           </dd>
         </dl>
 
         <div className="mt-3 border-t border-border/60 pt-3">
           <div className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             <span>{t.grading.gauge}</span>
-            <span>{t.grading.per10cm}</span>
+            <span>{isIn ? t.grading.perInch : t.grading.per10cm}</span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <label className="flex flex-col gap-1">
               <span className="text-[10px] text-muted-foreground">{t.grading.stitchesLabel}</span>
               <input
                 type="number"
-                min={1}
-                step={1}
-                value={baseConfig.stitchGauge}
-                onChange={(e) =>
-                  onUpdateBaseGauge({ stitchGauge: Math.max(1, Number(e.target.value) || 1) })
-                }
+                min={isIn ? 0.25 : 1}
+                step="any"
+                value={isIn ? round2(gauge10cmToInch(baseConfig.stitchGauge)) : baseConfig.stitchGauge}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  if (!Number.isFinite(n) || n <= 0) return;
+                  onUpdateBaseGauge({
+                    stitchGauge: isIn
+                      ? Math.round(gaugeInchTo10cm(n) * 100) / 100
+                      : Math.max(1, Math.round(n)),
+                  });
+                }}
                 className="w-full rounded border border-border/60 bg-background px-2 py-1 text-right text-xs tabular-nums"
               />
             </label>
@@ -148,12 +156,18 @@ export function GradingSidebar({
               <span className="text-[10px] text-muted-foreground">{t.grading.rowsLabel}</span>
               <input
                 type="number"
-                min={1}
-                step={1}
-                value={baseConfig.rowGauge}
-                onChange={(e) =>
-                  onUpdateBaseGauge({ rowGauge: Math.max(1, Number(e.target.value) || 1) })
-                }
+                min={isIn ? 0.25 : 1}
+                step="any"
+                value={isIn ? round2(gauge10cmToInch(baseConfig.rowGauge)) : baseConfig.rowGauge}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  if (!Number.isFinite(n) || n <= 0) return;
+                  onUpdateBaseGauge({
+                    rowGauge: isIn
+                      ? Math.round(gaugeInchTo10cm(n) * 100) / 100
+                      : Math.max(1, Math.round(n)),
+                  });
+                }}
                 className="w-full rounded border border-border/60 bg-background px-2 py-1 text-right text-xs tabular-nums"
               />
             </label>
@@ -274,7 +288,7 @@ export function GradingSidebar({
         )}
       </Section>
 
-      <Section title={t.grading.targetSizes} defaultOpen rightHint="cm">
+      <Section title={t.grading.targetSizes} defaultOpen rightHint={units === "in" ? "in" : "cm"}>
         <p className="text-[10px] text-muted-foreground">
           {t.grading.tapToApply}
         </p>
@@ -332,7 +346,7 @@ export function GradingSidebar({
                     </div>
                     <div className="flex w-full flex-col gap-0.5">
                       <div className="text-[10px] tabular-nums text-foreground">
-                        {baseWidthCm.toFixed(1)} × {baseHeightCm.toFixed(1)}
+                        {formatLengthValue(baseWidthCm, units)} × {formatLengthValue(baseHeightCm, units)}
                       </div>
                       <div className="text-[9px] tabular-nums text-muted-foreground">
                         {baseConfig.cols} × {baseConfig.rows} st

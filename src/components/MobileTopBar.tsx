@@ -24,8 +24,10 @@ import {
   Mail,
   Shield,
   ScrollText,
+  Ruler,
 } from "lucide-react";
 import { LEGAL } from "@/lib/legal";
+import { useUnits } from "@/lib/units";
 import { Link } from "@tanstack/react-router";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import patterraLogo from "@/assets/patterra-logo.png";
@@ -110,6 +112,7 @@ export function MobileTopBar(props: Props) {
     onOpenAdvanced,
   } = props;
   const { t, lang, setLang } = useI18n();
+  const { units, setUnits } = useUnits();
   const { theme, toggle } = useTheme();
   const { user, signOut } = useAuth();
   const { isAdmin } = useIsAdmin();
@@ -257,6 +260,16 @@ export function MobileTopBar(props: Props) {
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <button
+                  onClick={() => setUnits(units === "cm" ? "in" : "cm")}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-foreground hover:bg-muted"
+                >
+                  <Ruler className="h-4 w-4 text-muted-foreground" />
+                  <span className="flex-1">{t.topbar.units}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {units === "in" ? "in ″" : "cm"}
+                  </span>
+                </button>
                 <MenuItem
                   icon={theme === "dark" ? Sun : Moon}
                   label={theme === "dark" ? t.topbar.toggleThemeLight : t.topbar.toggleThemeDark}

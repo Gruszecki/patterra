@@ -94,9 +94,11 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   return (
     <I18nProvider>
-      <AuthProvider>
-        <Outlet />
-      </AuthProvider>
+      <UnitsProvider>
+        <AuthProvider>
+          <Outlet />
+        </AuthProvider>
+      </UnitsProvider>
     </I18nProvider>
   );
 }

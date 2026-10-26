@@ -45,6 +45,19 @@ export function formatLength(cm: number, units: Units): string {
   return `${cm.toFixed(1)} cm`;
 }
 
+/** Format a width × height pair with one shared unit suffix. */
+export function formatLengthPair(wCm: number, hCm: number, units: Units): string {
+  const w = units === "in" ? cmToIn(wCm) : wCm;
+  const h = units === "in" ? cmToIn(hCm) : hCm;
+  const d = units === "in" ? 1 : 1;
+  return `${w.toFixed(d)}×${h.toFixed(d)} ${units === "in" ? "″" : "cm"}`;
+}
+
+/** Format a single length number (no unit suffix) in the chosen units. */
+export function formatLengthValue(cm: number, units: Units, decimals = 1): string {
+  return (units === "in" ? cmToIn(cm) : cm).toFixed(decimals);
+}
+
 /** Format a gauge pair ("stitches × rows") with its unit hint. */
 export function formatGauge(
   stitchGauge: number,

@@ -4,7 +4,7 @@ import { Maximize, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { useI18n } from "@/hooks/use-i18n";
-import { createKnitEdgeMask, createKnitTile, createPhotoKnitTile, createPurlTile, drawKnitEdgeFuzz, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange, type KnitEdgeGeometry } from "@/lib/knitted-preview";
+import { createKnitEdgeMask, createKnitFuzzLayer, createKnitTile, createPhotoKnitTile, createPurlTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange, type KnitEdgeGeometry } from "@/lib/knitted-preview";
 import stitchSheet from "@/assets/preview/knit-v-sheet.png.asset.json";
 
 export function KnittedPreview({ config, grid, symbols, outside }: { config: CanvasConfig; grid: (string | null)[][]; symbols?: (string | null)[][]; outside?: boolean[][] | null }) {
@@ -120,7 +120,11 @@ export function KnittedPreview({ config, grid, symbols, outside }: { config: Can
       ctx.globalCompositeOperation = "destination-in";
       ctx.drawImage(createKnitEdgeMask(edge), 0, 0, viewport.width, viewport.height);
       ctx.restore();
-      if (detailed) drawKnitEdgeFuzz(ctx, edge);
+      if (detailed) {
+        ctx.save();
+        ctx.drawImage(createKnitFuzzLayer(edge), 0, 0, viewport.width, viewport.height);
+        ctx.restore();
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [config, grid, symbols, outside, sheet, viewport, view, scale, dimensions.cellWidth, dimensions.cellHeight, dimensions.width, dimensions.height]);

@@ -1,6 +1,7 @@
 import { PenTool, Shirt, Settings2, Eye } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
 
 export type WorkspaceTab = "main" | "grading";
 
@@ -11,9 +12,10 @@ interface Props {
   onPreview: () => void;
   advancedOpen: boolean;
   onToggleAdvanced: () => void;
+  pieceControls?: ReactNode;
 }
 
-export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, advancedOpen, onToggleAdvanced }: Props) {
+export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, advancedOpen, onToggleAdvanced, pieceControls }: Props) {
   const { t } = useI18n();
   return (
     <div
@@ -60,13 +62,15 @@ export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, adv
       </Button>
       </div>
       {!previewOpen && (
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
+      {pieceControls}
       <Button
         variant="ghost"
         size="sm"
         type="button"
         aria-pressed={advancedOpen}
         onClick={onToggleAdvanced}
-        className={`ml-auto flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors sm:px-3 ${
+        className={`flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors sm:px-3 ${
           advancedOpen
             ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
             : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
@@ -75,6 +79,7 @@ export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, adv
         <Settings2 className="h-3.5 w-3.5" />
         {t.workspace.advanced}
       </Button>
+      </div>
       )}
     </div>
   );

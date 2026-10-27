@@ -364,7 +364,7 @@ function Index() {
   );
   const templateMask = useMemo(() => {
     if (!template) return null;
-    const m = buildMask(getSize(template.size), template.active, template.stitchGauge, template.rowGauge);
+    const m = buildMask(getSize(template.size), template.active, template.stitchGauge, template.rowGauge, template.construction ?? "set-in");
     if (m.length !== mainConfig.rows || (m[0]?.length ?? 0) !== mainConfig.cols) return null;
     return m;
   }, [template, mainConfig.rows, mainConfig.cols]);
@@ -2131,6 +2131,7 @@ function Index() {
           onChange={handleWorkspaceChange}
           advancedOpen={advancedOpen}
           onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
+          pieceControls={workspace === "main" && liveTemplate ? <TemplateBar template={liveTemplate} onSelectPiece={handleSelectPiece} onChangeGauge={() => openTemplateDialog(true)} /> : undefined}
         />
 
       {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} symbols={mainHistory.state.symbols} outside={templateMask} />}
@@ -2182,10 +2183,7 @@ function Index() {
           )}
         </div>
         <div className="relative flex flex-1 overflow-hidden min-h-0">
-          {workspace === "main" && liveTemplate && (
-            <TemplateBar template={liveTemplate} onSelectPiece={handleSelectPiece} onChangeGauge={() => openTemplateDialog(true)} />
-          )}
-          {workspace === "main" && !liveTemplate && isCanvasEmpty() && (
+          {workspace === "main" && (
             <TemplateStartCard onOpen={() => openTemplateDialog(false)} />
           )}
           <PatternCanvas

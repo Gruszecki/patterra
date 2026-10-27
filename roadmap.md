@@ -13,7 +13,7 @@
 - [x] Verify chart colors, gauge proportions, view switching, and narrow/wide layouts.
 
 # Sweater template updates
-- [ ] Match the reference raglan shape while preserving existing templates.
-- [ ] Dock piece controls beside Advanced settings.
-- [ ] Show the template announcement to returning users who have not seen it.
-- [ ] Verify shapes, discovery and piece switching on narrow/wide screens.
+- [x] Match the reference raglan shape while preserving existing templates.
+- [x] Dock piece controls beside Advanced settings.
+- [x] Show the template announcement to returning users who have not seen it.
+- [x] Verify shapes, discovery and piece switching on narrow/wide screens.

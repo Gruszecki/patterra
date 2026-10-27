@@ -261,7 +261,6 @@ export function TopBar({
                     className={hl}
                   >
                     <span className="mr-2 text-xs font-semibold leading-none">{u}</span>
-                    <span>{u === "in" ? "″" : "cm"}</span>
                     {units === u ? (
                       <Check className="ml-auto h-4 w-4 text-primary" />
                     ) : null}

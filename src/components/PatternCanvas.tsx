@@ -89,6 +89,8 @@ interface Props {
    *  on the canvas. Only region tools and existing region overlay handles stay
    *  interactive. */
   gradingMode?: boolean;
+  /** Cells outside a garment template shape (true = locked). */
+  outsideMask?: boolean[][] | null;
   mode: LayerMode;
   selectedColor: string;
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;

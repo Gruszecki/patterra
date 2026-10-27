@@ -114,7 +114,7 @@ export function KnittedPreview({ config, grid, symbols, outside }: { config: Can
       ctx.restore();
     });
     return () => cancelAnimationFrame(frame);
-  }, [config, grid, symbols, sheet, viewport, view, scale, dimensions.cellWidth, dimensions.cellHeight, dimensions.width, dimensions.height]);
+  }, [config, grid, symbols, outside, sheet, viewport, view, scale, dimensions.cellWidth, dimensions.cellHeight, dimensions.width, dimensions.height]);
 
   const zoomBy = (factor: number) => setView((prev) => ({ ...prev, zoom: Math.min(16, Math.max(0.25, prev.zoom * factor)) }));
   return (

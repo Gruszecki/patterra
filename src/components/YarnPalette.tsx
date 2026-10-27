@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Plus, X, RotateCcw } from "lucide-react";
 import { PALETTE_MAX, PALETTE_MIN, normalizeHex } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
-import { NO_STITCH, isNoStitch } from "@/lib/palette";
+import { NO_STITCH, isNoStitch, NO_STITCH_FILL, NO_STITCH_HATCH } from "@/lib/palette";
 
 interface Props {
   palette: string[];
@@ -62,7 +62,7 @@ export function YarnPalette({
             title={t.palette.noStitch}
             aria-pressed={isNoStitch(selected)}
             className={`relative h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 shadow-[var(--shadow-soft)] transition-transform hover:scale-110 ${isNoStitch(selected) ? "border-foreground ring-2 ring-primary/40" : "border-card"}`}
-            style={{ background: `repeating-linear-gradient(135deg, ${NO_STITCH} 0 4px, rgba(80,70,60,0.45) 4px 5px)` }}
+            style={{ background: `repeating-linear-gradient(135deg, ${NO_STITCH_FILL} 0 5px, ${NO_STITCH_HATCH} 5px 7px)` }}
           />
         </div>
         {palette.map((c, i) => {

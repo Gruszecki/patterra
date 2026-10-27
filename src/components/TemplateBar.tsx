@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Shirt, X, SlidersHorizontal } from "lucide-react";
+import { X, SlidersHorizontal } from "lucide-react";
 import sweaterImg from "@/assets/sweater-template.jpg";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/use-i18n";

@@ -19,10 +19,6 @@ export function rowSegments(
 ): RowSegment[] {
   if (!row || row.length === 0) return [];
   const bg = (background || "#ffffff").toLowerCase();
-  // Strip "No stitch" cells at the edges; they are not knitted.
-  let a = 0, b = row.length;
-  while (a < b && isNoStitch(row[a])) a++;
-  while (b > a && isNoStitch(row[b - 1])) b--;
   row = row.map((v) => (v == null || v.toLowerCase() === bg ? null : v));
   const out: RowSegment[] = [];
   let start = 0;
@@ -36,7 +32,8 @@ export function rowSegments(
     }
   }
   out.push({ value: current, start, end: row.length - 1, length: row.length - start });
-  return out;
+  // "No stitch" cells are not knitted, so they never get a count.
+  return out.filter((s) => !isNoStitch(s.value));
 }
 
 // Display modes for row segment counts.

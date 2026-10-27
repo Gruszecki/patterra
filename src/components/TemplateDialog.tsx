@@ -69,7 +69,7 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
             width={1920}
             height={800}
             loading="lazy"
-            className="h-40 w-full rounded-lg border border-border/60 object-cover object-center"
+            className="aspect-[12/5] h-auto max-h-48 w-full rounded-lg border border-border/60 bg-[#f8f3ea] object-contain object-center"
           />
           <div>
             <Label className="mb-2 block">{s.size}</Label>

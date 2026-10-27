@@ -53,7 +53,7 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-h-[calc(100dvh-1.5rem)] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shirt className="h-5 w-5 text-primary" />

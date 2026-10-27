@@ -139,12 +139,27 @@ export interface GarmentTemplate {
 const emptyLayer = (rows: number, cols: number) =>
   Array.from({ length: rows }, () => Array.from({ length: cols }, () => null as string | null));
 
+export const RIB_LINE_COLOR = "#dc2626";
+
+/** Red solid line marking where the bottom ribbing (hem / cuff) ends on a piece. */
+export function ribGuidelines(size: SweaterSize, piece: PieceId, stitchGauge: number, rowGauge: number, construction: SweaterConstruction = "raglan"): Guideline[] {
+  const mask = buildMask(size, piece, stitchGauge, rowGauge, construction);
+  const rows = mask.length;
+  const ribRows = Math.min(rows, Math.max(1, Math.round((RIB / 10) * rowGauge)));
+  const y = rows - ribRows;
+  const row = mask[Math.min(rows - 1, y)] ?? [];
+  const first = row.indexOf(false);
+  const last = row.lastIndexOf(false);
+  if (first < 0) return [];
+  return [{ id: `rib-${piece}`, x0: first, y0: y, x1: last + 1, y1: y, color: RIB_LINE_COLOR, style: "solid" }];
+}
+
 export function createSweaterTemplate(sizeId: SweaterSizeId, stitchGauge: number, rowGauge: number): GarmentTemplate {
   const size = getSize(sizeId);
   const pieces = {} as Record<PieceId, TemplatePiece>;
   for (const id of PIECE_IDS) {
     const { rows, cols } = pieceCounts(size, id, stitchGauge, rowGauge);
-    pieces[id] = { rows, cols, colors: emptyLayer(rows, cols), symbols: emptyLayer(rows, cols), guidelines: [] };
+    pieces[id] = { rows, cols, colors: emptyLayer(rows, cols), symbols: emptyLayer(rows, cols), guidelines: ribGuidelines(size, id, stitchGauge, rowGauge) };
   }
   return { kind: "sweater", construction: "raglan", size: sizeId, stitchGauge, rowGauge, active: "front", pieces };
 }

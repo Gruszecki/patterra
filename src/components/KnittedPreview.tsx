@@ -56,10 +56,10 @@ export function KnittedPreview({ config, grid, symbols, outside }: { config: Can
       const top = (viewport.height - dimensions.height * scale) / 2 + view.y;
       const rows = knitVisibleRange(top, viewport.height, cellH, config.rows);
       const cols = knitVisibleRange(left, viewport.width, cellW, config.cols);
+      // No clip here: the silhouette mask further down is what bounds the
+      // fabric, so its rounded, scalloped outline is not cut back to a hard
+      // rectangle. The save/restore pair keeps compositing state tidy.
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(left, top, dimensions.width * scale, dimensions.height * scale);
-      ctx.clip();
       const detailed = cellH >= 10;
       for (let r = rows.start; r < rows.end; r++) {
         for (let c = cols.start; c < cols.end; c++) {

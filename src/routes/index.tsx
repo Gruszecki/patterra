@@ -357,6 +357,11 @@ function Index() {
   const [template, setTemplate] = useState<GarmentTemplate | null>(null);
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const [templateReplacing, setTemplateReplacing] = useState(false);
+  const templateInitial = useMemo(
+    () => (template ? { size: template.size, stitchGauge: template.stitchGauge, rowGauge: template.rowGauge } : { size: "M" as SweaterSizeId, stitchGauge: mainConfig.stitchGauge, rowGauge: mainConfig.rowGauge }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [template?.size, template?.stitchGauge, template?.rowGauge, mainConfig.stitchGauge, mainConfig.rowGauge],
+  );
   const templateMask = useMemo(() => {
     if (!template) return null;
     const m = buildMask(getSize(template.size), template.active, template.stitchGauge, template.rowGauge);
@@ -2458,7 +2463,7 @@ function Index() {
       <TemplateDialog
         open={templateDialogOpen}
         onOpenChange={setTemplateDialogOpen}
-        initial={templateReplacing || template ? (template ? { size: template.size, stitchGauge: template.stitchGauge, rowGauge: template.rowGauge } : undefined) : undefined}
+        initial={templateInitial}
         replacing={templateReplacing}
         onCreate={handleCreateTemplate}
       />

@@ -266,7 +266,9 @@ export function createKnitEdgeMask(g: KnitEdgeGeometry): HTMLCanvasElement {
 
   const cw = g.cellW * MASK_SCALE;
   const ch = g.cellH * MASK_SCALE;
-  const R = Math.min(cw, ch) * 0.5;
+  const R = Math.min(cw, ch) * 0.45;
+  const INSET = Math.min(cw, ch) * 0.1;   // the outline sits just inside the cell grid
+  const BUMP = Math.min(cw, ch) * 0.16;   // ...and each open stitch bulges a little past it
   const rows = knitVisibleRange(g.top, g.height, g.cellH, g.rows);
   const cols = knitVisibleRange(g.left, g.width, g.cellW, g.cols);
   ctx.fillStyle = "#fff";
@@ -277,17 +279,29 @@ export function createKnitEdgeMask(g: KnitEdgeGeometry): HTMLCanvasElement {
       const down = knitFabricAt(g, r + 1, c);
       const lft = knitFabricAt(g, r, c - 1);
       const rgt = knitFabricAt(g, r, c + 1);
-      roundedCell(ctx, (g.left + c * g.cellW) * MASK_SCALE, (g.top + r * g.cellH) * MASK_SCALE, cw, ch, [
+      const x = (g.left + c * g.cellW) * MASK_SCALE;
+      const y = (g.top + r * g.cellH) * MASK_SCALE;
+      const x0 = x + (lft ? 0 : INSET), y0 = y + (up ? 0 : INSET);
+      const x1 = x + cw - (rgt ? 0 : INSET), y1 = y + ch - (down ? 0 : INSET);
+      roundedCell(ctx, x0, y0, x1 - x0, y1 - y0, [
         !up && !lft ? R : 0,
         !up && !rgt ? R : 0,
         !down && !rgt ? R : 0,
         !down && !lft ? R : 0,
       ]);
       ctx.fill();
+      // Every exposed side finishes in a loop that bulges outwards, so the
+      // outline is a chain of stitches instead of a straight cut.
+      ctx.beginPath();
+      if (!lft) ctx.ellipse(x0, y + ch / 2, BUMP, ch * 0.3, 0, 0, Math.PI * 2);
+      if (!rgt) ctx.ellipse(x1, y + ch / 2, BUMP, ch * 0.3, 0, 0, Math.PI * 2);
+      if (!up) ctx.ellipse(x + cw / 2, y0, cw * 0.3, BUMP, 0, 0, Math.PI * 2);
+      if (!down) ctx.ellipse(x + cw / 2, y1, cw * 0.3, BUMP, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
-  const blur = Math.min(5, Math.max(0.6, Math.min(cw, ch) * 0.35));
+  const blur = Math.min(4, Math.max(0.5, Math.min(cw, ch) * 0.22));
   if (typeof octx.filter === "string") {
     octx.filter = `blur(${blur.toFixed(2)}px)`;
     octx.drawImage(src, 0, 0);
@@ -324,7 +338,7 @@ export function drawKnitEdgeFuzz(ctx: CanvasRenderingContext2D, g: KnitEdgeGeome
         for (let i = 0; i < 2; i++) {
           const k = s * 2 + i;
           const t = 0.2 + 0.6 * knitHash(r, c, 100 + k);
-          const len = (0.18 + 0.6 * knitHash(r, c, 120 + k)) * (s < 2 ? g.cellW : g.cellH);
+          const len = (0.1 + 0.45 * knitHash(r, c, 120 + k)) * (s < 2 ? g.cellW : g.cellH);
           const bend = (knitHash(r, c, 140 + k) - 0.5) * len;
           let sx = 0, sy = 0, ex = 0, ey = 0, qx = 0, qy = 0;
           if (s === 0) {
@@ -336,7 +350,7 @@ export function drawKnitEdgeFuzz(ctx: CanvasRenderingContext2D, g: KnitEdgeGeome
           } else {
             sx = x + t * g.cellW; sy = y + g.cellH * 0.85; ex = sx + bend; ey = y + g.cellH + len; qx = sx + bend * 0.3; qy = y + g.cellH + len * 0.5;
           }
-          ctx.globalAlpha = 0.12 + 0.24 * knitHash(r, c, 160 + k);
+          ctx.globalAlpha = 0.2 + 0.3 * knitHash(r, c, 160 + k);
           ctx.beginPath();
           ctx.moveTo(sx, sy);
           ctx.quadraticCurveTo(qx, qy, ex, ey);

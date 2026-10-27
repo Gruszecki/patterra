@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Shirt } from "lucide-react";
+import sweaterImg from "@/assets/sweater-template.jpg";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,6 +63,13 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
         </DialogHeader>
 
         <div className="space-y-5">
+          <img
+            src={sweaterImg}
+            alt={s.title}
+            width={1024}
+            height={1024}
+            className="h-44 w-full rounded-lg border border-border/60 object-cover object-center"
+          />
           <div>
             <Label className="mb-2 block">{s.size}</Label>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">

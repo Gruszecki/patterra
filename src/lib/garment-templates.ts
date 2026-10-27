@@ -3,6 +3,7 @@
 // garment shape (locked, never painted). Row 0 is the top of the chart.
 
 import type { Guideline } from "@/lib/guidelines";
+import { NO_STITCH, isNoStitch } from "@/lib/palette";
 
 export type SweaterSizeId = "XS" | "S" | "M" | "L" | "XL" | "XXL";
 export type PieceId = "front" | "back" | "sleeve";
@@ -134,6 +135,8 @@ export interface GarmentTemplate {
   rowGauge: number;
   active: PieceId;
   pieces: Record<PieceId, TemplatePiece>;
+  /** True once the shape is stored as editable No Stitch cells instead of a locked mask. */
+  editableShape?: boolean;
 }
 
 const emptyLayer = (rows: number, cols: number) =>
@@ -159,9 +162,11 @@ export function createSweaterTemplate(sizeId: SweaterSizeId, stitchGauge: number
   const pieces = {} as Record<PieceId, TemplatePiece>;
   for (const id of PIECE_IDS) {
     const { rows, cols } = pieceCounts(size, id, stitchGauge, rowGauge);
-    pieces[id] = { rows, cols, colors: emptyLayer(rows, cols), symbols: emptyLayer(rows, cols), guidelines: ribGuidelines(size, id, stitchGauge, rowGauge) };
+    const mask = buildMask(size, id, stitchGauge, rowGauge, "raglan");
+    const colors = mask.length === rows ? mask.map((r) => r.map((out) => (out ? NO_STITCH : null))) : emptyLayer(rows, cols);
+    pieces[id] = { rows, cols, colors, symbols: emptyLayer(rows, cols), guidelines: ribGuidelines(size, id, stitchGauge, rowGauge) };
   }
-  return { kind: "sweater", construction: "raglan", size: sizeId, stitchGauge, rowGauge, active: "front", pieces };
+  return { kind: "sweater", construction: "raglan", size: sizeId, stitchGauge, rowGauge, active: "front", pieces, editableShape: true };
 }
 
 export function isGarmentTemplate(v: unknown): v is GarmentTemplate {
@@ -188,5 +193,25 @@ export function clipLayer(layer: (string | null)[][], mask: boolean[][] | null):
 }
 
 export function templateHasPaint(t: GarmentTemplate): boolean {
-  return PIECE_IDS.some((p) => t.pieces[p].colors.some((row) => row.some((v) => v !== null)) || t.pieces[p].symbols.some((row) => row.some((v) => v !== null)));
+  return PIECE_IDS.some((p) => t.pieces[p].colors.some((row) => row.some((v) => v !== null && !isNoStitch(v))) || t.pieces[p].symbols.some((row) => row.some((v) => v !== null)));
+}
+
+/** Paint a locked mask into a layer as No Stitch cells (legacy templates → editable shape). */
+export function bakeShape(layer: (string | null)[][], mask: boolean[][] | null): (string | null)[][] {
+  if (!mask) return layer;
+  return layer.map((row, r) => row.map((v, c) => (mask[r]?.[c] ? NO_STITCH : v)));
+}
+
+/** Convert a legacy masked template so every piece stores its shape as No Stitch paint. */
+export function makeTemplateEditable(t: GarmentTemplate): GarmentTemplate {
+  if (t.editableShape) return t;
+  const size = getSize(t.size);
+  const pieces = { ...t.pieces };
+  for (const id of PIECE_IDS) {
+    const p = pieces[id];
+    const mask = buildMask(size, id, t.stitchGauge, t.rowGauge, t.construction ?? "set-in");
+    if (mask.length !== p.rows || (mask[0]?.length ?? 0) !== p.cols) continue;
+    pieces[id] = { ...p, colors: bakeShape(p.colors, mask), symbols: clipLayer(p.symbols, mask) };
+  }
+  return { ...t, pieces, editableShape: true };
 }

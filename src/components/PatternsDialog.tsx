@@ -339,7 +339,7 @@ export function PatternsDialog({
                             <button
                               type="button"
                               onClick={openPattern}
-                              className="flex flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                              className="flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                             >
                               {tileBody}
                             </button>

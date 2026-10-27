@@ -285,11 +285,12 @@ export function PatternsDialog({
                     {patterns.map((p) => {
                       const isCurrent = p.id === currentId;
                       const thumb = thumbnails[p.id];
-                      return (
-                        <li
-                          key={p.id}
-                          className="group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-background/60 transition-colors hover:border-primary/40"
-                        >
+                      const openPattern = () => {
+                        onLoad(p);
+                        onOpenChange(false);
+                      };
+                      const tileBody = (
+                        <>
                           <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-muted/40">
                             {thumb ? (
                               <img
@@ -316,40 +317,53 @@ export function PatternsDialog({
                               </span>
                             )}
                           </div>
-                          <div className="flex flex-1 flex-col gap-2 p-2.5">
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-medium text-foreground">
-                                {p.name}
-                              </p>
-                              <p className="truncate text-[11px] text-muted-foreground">
-                                {p.config.rows}×{p.config.cols} · {p.config.stitchGauge}/
-                                {p.config.rowGauge} · {formatDate(p.updatedAt)}
-                              </p>
-                            </div>
-                            <div className="mt-auto flex items-center gap-1">
-                              {!isSave && (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-8 flex-1 rounded-full text-xs"
-                                  onClick={() => {
-                                    onLoad(p);
-                                    onOpenChange(false);
-                                  }}
-                                >
-                                  {t.patterns.load}
-                                </Button>
-                              )}
+                          <div className="min-w-0 p-2.5 pb-0">
+                            <p className="truncate text-sm font-medium text-foreground">
+                              {p.name}
+                            </p>
+                            <p className="truncate text-[11px] text-muted-foreground">
+                              {p.config.rows}×{p.config.cols} · {p.config.stitchGauge}/
+                              {p.config.rowGauge} · {formatDate(p.updatedAt)}
+                            </p>
+                          </div>
+                        </>
+                      );
+                      return (
+                        <li
+                          key={p.id}
+                          className="group relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-background/60 transition-colors hover:border-primary/40"
+                        >
+                          {isSave ? (
+                            <div className="flex flex-1 flex-col">{tileBody}</div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={openPattern}
+                              className="flex flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                            >
+                              {tileBody}
+                            </button>
+                          )}
+                          <div className="mt-auto flex items-center gap-1 px-2.5 pb-2.5 pt-2">
+                            {!isSave && (
                               <Button
-                                size="icon"
-                                variant="ghost"
-                                aria-label={t.patterns.delete(p.name)}
-                                className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:text-destructive"
-                                onClick={() => setPendingDelete(p)}
+                                size="sm"
+                                variant="outline"
+                                className="h-8 flex-1 rounded-full text-xs"
+                                onClick={openPattern}
                               >
-                                <Trash2 className="h-4 w-4" />
+                                {t.patterns.load}
                               </Button>
-                            </div>
+                            )}
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              aria-label={t.patterns.delete(p.name)}
+                              className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:text-destructive"
+                              onClick={() => setPendingDelete(p)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
                           </div>
                         </li>
                       );

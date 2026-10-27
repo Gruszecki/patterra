@@ -1728,6 +1728,11 @@ function Index() {
     [mainHistory],
   );
 
+  const showTemplatesTab = () => {
+    if (workspace !== "main") handleWorkspaceChange("main");
+    setPreviewOpen(false);
+    setTemplatesOpen(true);
+  };
   const openTemplateDialog = useCallback(
     (rebuild: boolean, kind?: TemplateKind) => {
       track("template_open", rebuild ? "rebuild" : "new");
@@ -2029,7 +2034,7 @@ function Index() {
           onSaveAs={openSave}
           onOpenLoad={openLoad}
           onNewPattern={handleNewPattern}
-          onNewFromTemplate={() => openTemplateDialog(false)}
+          onNewFromTemplate={showTemplatesTab}
           onSignIn={() => setAuthOpen(true)}
           onExport={() => setExportOpen(true)}
           onImport={() => setImportOpen(true)}
@@ -2083,7 +2088,7 @@ function Index() {
           onSaveAs={openSave}
           onOpenLoad={openLoad}
           onNewPattern={handleNewPattern}
-          onNewFromTemplate={() => openTemplateDialog(false)}
+          onNewFromTemplate={showTemplatesTab}
           onSignIn={() => setAuthOpen(true)}
           onExport={() => setExportOpen(true)}
           onImport={() => setImportOpen(true)}
@@ -2130,11 +2135,7 @@ function Index() {
           workspace={workspace}
           previewOpen={previewOpen && !templatesOpen}
           templatesOpen={templatesOpen}
-          onTemplates={() => {
-            if (workspace !== "main") handleWorkspaceChange("main");
-            setPreviewOpen(false);
-            setTemplatesOpen(true);
-          }}
+          onTemplates={showTemplatesTab}
           onPreview={() => {
             setTemplatesOpen(false);
             if (previewOpen) return;
@@ -2198,7 +2199,7 @@ function Index() {
         </div>
         <div className="relative flex flex-1 overflow-hidden min-h-0">
           {workspace === "main" && (
-            <TemplateStartCard onOpen={() => openTemplateDialog(false)} />
+            <TemplateStartCard onOpen={showTemplatesTab} />
           )}
           <PatternCanvas
             config={config}

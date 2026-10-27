@@ -11,6 +11,7 @@ import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, FILLED_SYMBOLS, drawSpanningSymb
 import { rowSegments } from "@/lib/segments";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { sideForRow } from "@/lib/segments";
+import { isNoStitch, drawNoStitchCell } from "@/lib/palette";
 import { getStoredUnits, formatLengthPair } from "@/lib/units";
 
 export interface ExportOptions {
@@ -174,6 +175,10 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
       for (let c = 0; c < cols; c++) {
         const v = row[c];
         if (!v) continue;
+        if (isNoStitch(v)) {
+          drawNoStitchCell(ctx, chartX + c * cellW, chartY + r * cellH, cellW, cellH);
+          continue;
+        }
         ctx.fillStyle = v;
         ctx.fillRect(chartX + c * cellW, chartY + r * cellH, cellW, cellH);
       }
@@ -525,6 +530,10 @@ function renderTilePage(
       for (let c = tile.c0; c < tile.c1; c++) {
         const v = row[c];
         if (!v) continue;
+        if (isNoStitch(v)) {
+          drawNoStitchCell(ctx, chartX + (c - tile.c0) * cellW, chartY + (r - tile.r0) * cellH, cellW, cellH);
+          continue;
+        }
         ctx.fillStyle = v;
         ctx.fillRect(
           chartX + (c - tile.c0) * cellW,

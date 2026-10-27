@@ -1,4 +1,4 @@
-import { PenTool, Shirt, Settings2, Eye } from "lucide-react";
+import { PenTool, Shirt, Settings2, Eye, LayoutTemplate } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { Button } from "@/components/ui/button";
 import type { ReactNode } from "react";
@@ -13,9 +13,11 @@ interface Props {
   advancedOpen: boolean;
   onToggleAdvanced: () => void;
   pieceControls?: ReactNode;
+  templatesOpen?: boolean;
+  onTemplates?: () => void;
 }
 
-export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, advancedOpen, onToggleAdvanced, pieceControls }: Props) {
+export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, advancedOpen, onToggleAdvanced, pieceControls, templatesOpen, onTemplates }: Props) {
   const { t } = useI18n();
   return (
     <div
@@ -77,7 +79,7 @@ export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, adv
         </span>
       </Button>
       </div>
-      {!previewOpen && (
+      {!previewOpen && !templatesOpen && (
       <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
       {pieceControls}
       <Button

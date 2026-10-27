@@ -18,7 +18,7 @@ export function TemplateBar({
   const { lang } = useI18n();
   const s = templateStrings(lang);
   const { units } = useUnits();
-  const cm = pieceSizeCm(getSize(template.size), template.active);
+  const cm = pieceSizeCm(getSize(template.size), template.active, template.construction ?? "set-in");
   const piece = template.pieces[template.active];
   return (
     <div className="flex min-w-0 items-center gap-1 border-r border-border/60 pr-1 text-xs">

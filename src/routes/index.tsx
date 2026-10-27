@@ -8,6 +8,7 @@ import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/AdvancedSettingsSidebar";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { KnittedPreview } from "@/components/KnittedPreview";
+import { TemplatesGallery } from "@/components/TemplatesGallery";
 import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
 import { GradingSidebar } from "@/components/GradingSidebar";
 import { FeedbackBanner } from "@/components/FeedbackBanner";
@@ -265,6 +266,7 @@ function Index() {
   // own config + undo history; toggling between tabs swaps which one is active.
   const [workspace, setWorkspace] = useState<WorkspaceTab>("main");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const [mainConfig, setMainConfig] = useState<CanvasConfig>(DEFAULT_CONFIG);
@@ -1739,6 +1741,7 @@ function Index() {
       const tpl = createSweaterTemplate(size, stitchGauge, rowGauge);
       setWorkspace("main");
       setPreviewOpen(false);
+      setTemplatesOpen(false);
       loadTemplatePiece(tpl, "front");
       const s = templateStrings(lang);
       if (!rebuilding || !currentName) {
@@ -2122,20 +2125,28 @@ function Index() {
       </div>
         <WorkspaceTabs
           workspace={workspace}
-          previewOpen={previewOpen}
+          previewOpen={previewOpen && !templatesOpen}
+          templatesOpen={templatesOpen}
+          onTemplates={() => {
+            if (workspace !== "main") handleWorkspaceChange("main");
+            setPreviewOpen(false);
+            setTemplatesOpen(true);
+          }}
           onPreview={() => {
+            setTemplatesOpen(false);
             if (previewOpen) return;
             track("preview_open");
             setPreviewOpen(true);
           }}
-          onChange={handleWorkspaceChange}
+          onChange={(next) => { setTemplatesOpen(false); handleWorkspaceChange(next); }}
           advancedOpen={advancedOpen}
           onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
           pieceControls={workspace === "main" && liveTemplate ? <TemplateBar template={liveTemplate} onSelectPiece={handleSelectPiece} onChangeGauge={() => openTemplateDialog(true)} /> : undefined}
         />
 
-      {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} symbols={mainHistory.state.symbols} />}
-      <div className={`flex-1 flex-col overflow-hidden md:flex-row ${previewOpen ? "hidden" : "flex"}`} inert={previewOpen}>
+      {templatesOpen && <TemplatesGallery onPickSweater={() => openTemplateDialog(false)} />}
+      {previewOpen && !templatesOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} symbols={mainHistory.state.symbols} />}
+      <div className={`flex-1 flex-col overflow-hidden md:flex-row ${previewOpen || templatesOpen ? "hidden" : "flex"}`} inert={previewOpen || templatesOpen}>
         <div className="hidden md:contents">
           {workspace === "grading" ? (
             <ToolsSidebar

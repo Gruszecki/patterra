@@ -248,6 +248,9 @@ export type Dict = {
   workspace: {
     aria: string;
     chart: string;
+    templates: string;
+    sweater: string;
+    templatesHint: string;
     grading: string;
     advanced: string;
     preview: string;
@@ -618,6 +621,9 @@ const en: Dict = {
   workspace: {
     aria: "Workspace",
     chart: "Chart",
+    templates: "Templates",
+    sweater: "Sweater",
+    templatesHint: "Pick a template to start with a ready-made shape.",
     grading: "Sizing",
     advanced: "Advanced",
     preview: "Preview",
@@ -993,6 +999,9 @@ const es: Dict = {
   workspace: {
     aria: "Espacio de trabajo",
     chart: "Gráfico",
+    templates: "Plantillas",
+    sweater: "Jersey",
+    templatesHint: "Elige una plantilla para empezar con una forma lista.",
     grading: "Tallaje",
     advanced: "Avanzado",
     preview: "Vista previa",
@@ -1369,6 +1378,9 @@ const de: Dict = {
   workspace: {
     aria: "Arbeitsbereich",
     chart: "Chart",
+    templates: "Vorlagen",
+    sweater: "Pullover",
+    templatesHint: "Wähle eine Vorlage, um mit einer fertigen Form zu starten.",
     grading: "Größen",
     advanced: "Erweitert",
     preview: "Vorschau",
@@ -1744,6 +1756,9 @@ const pl: Dict = {
   workspace: {
     aria: "Obszar roboczy",
     chart: "Wzór",
+    templates: "Szablony",
+    sweater: "Sweter",
+    templatesHint: "Wybierz szablon, aby zacząć od gotowego kształtu.",
     grading: "Rozmiarowanie",
     advanced: "Zaawansowane",
     preview: "Podgląd",

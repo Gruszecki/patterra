@@ -1,4 +1,4 @@
-import { PenTool, Shirt, Settings2, Eye } from "lucide-react";
+import { PenTool, Shirt, Settings2, Eye, LayoutTemplate } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { Button } from "@/components/ui/button";
 import type { ReactNode } from "react";
@@ -13,22 +13,40 @@ interface Props {
   advancedOpen: boolean;
   onToggleAdvanced: () => void;
   pieceControls?: ReactNode;
+  templatesOpen?: boolean;
+  onTemplates?: () => void;
 }
 
-export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, advancedOpen, onToggleAdvanced, pieceControls }: Props) {
+export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, advancedOpen, onToggleAdvanced, pieceControls, templatesOpen, onTemplates }: Props) {
   const { t } = useI18n();
   return (
     <div
       className="flex flex-wrap items-center gap-1 border-b border-border/60 bg-sidebar/40 px-2 py-1.5 backdrop-blur-sm sm:px-4"
     >
       <div role="tablist" aria-label={t.workspace.aria} className="flex items-center gap-1">
+      {onTemplates && (
+        <button
+          role="tab"
+          type="button"
+          aria-selected={!!templatesOpen}
+          onClick={onTemplates}
+          className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            templatesOpen
+              ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
+              : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
+          }`}
+        >
+          <LayoutTemplate className="h-3.5 w-3.5" />
+          {t.workspace.templates}
+        </button>
+      )}
       <button
         role="tab"
         type="button"
-        aria-selected={!previewOpen && workspace === "main"}
+        aria-selected={!templatesOpen && !previewOpen && workspace === "main"}
         onClick={() => onChange("main")}
         className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-          !previewOpen && workspace === "main"
+          !templatesOpen && !previewOpen && workspace === "main"
             ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
             : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
         }`}
@@ -61,7 +79,7 @@ export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, adv
         </span>
       </Button>
       </div>
-      {!previewOpen && (
+      {!previewOpen && !templatesOpen && (
       <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
       {pieceControls}
       <Button

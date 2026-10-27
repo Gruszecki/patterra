@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Shirt, X, SlidersHorizontal } from "lucide-react";
+import { X, SlidersHorizontal } from "lucide-react";
+import sweaterImg from "@/assets/sweater-template.jpg";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/use-i18n";
 import { formatGauge, formatLengthPair, useUnits } from "@/lib/units";
@@ -76,7 +77,7 @@ export function TemplateStartCard({ onOpen }: { onOpen: () => void }) {
         <X className="h-4 w-4" />
       </Button>
       <div className="flex gap-3 pr-6">
-        <Shirt className="mt-0.5 h-6 w-6 shrink-0 text-primary" aria-hidden />
+        <img src={sweaterImg} alt="" aria-hidden loading="lazy" width={1024} height={1024} className="mt-0.5 h-12 w-12 shrink-0 rounded-xl border border-border/60 object-cover" />
         <div>
           <p className="font-medium text-foreground">{s.startTitle}</p>
           <p className="mt-1 text-sm text-muted-foreground">{s.startBody}</p>

@@ -362,3 +362,36 @@ export function drawKnitEdgeFuzz(ctx: CanvasRenderingContext2D, g: KnitEdgeGeome
   ctx.globalAlpha = 1;
   ctx.restore();
 }
+
+function scaledGeometry(g: KnitEdgeGeometry, k: number): KnitEdgeGeometry {
+  return { ...g, cellW: g.cellW * k, cellH: g.cellH * k, left: g.left * k, top: g.top * k, width: g.width * k, height: g.height * k };
+}
+
+/**
+ * The loose fibres on their own layer, blurred, so they read as a soft halo
+ * rather than individual hairs. Draw it over the fabric once the silhouette
+ * mask has been applied.
+ */
+export function createKnitFuzzLayer(g: KnitEdgeGeometry): HTMLCanvasElement {
+  const w = Math.max(1, Math.ceil(g.width * MASK_SCALE));
+  const h = Math.max(1, Math.ceil(g.height * MASK_SCALE));
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const octx = out.getContext("2d");
+  if (!octx) return out;
+  const src = document.createElement("canvas");
+  src.width = w;
+  src.height = h;
+  const ctx = src.getContext("2d");
+  if (!ctx) return out;
+  drawKnitEdgeFuzz(ctx, scaledGeometry(g, MASK_SCALE));
+  const blur = Math.min(4, Math.max(0.5, Math.min(g.cellW, g.cellH) * MASK_SCALE * 0.22));
+  if (typeof octx.filter === "string") {
+    octx.filter = `blur(${blur.toFixed(2)}px)`;
+    octx.drawImage(src, 0, 0);
+  } else {
+    octx.drawImage(src, 0, 0);
+  }
+  return out;
+}

@@ -22,3 +22,8 @@
 - [x] Round off outer corners, pull the outline inside the cell grid and end each open stitch in a loop.
 - [x] Fade the silhouette and add a blurred fibre halo instead of a hard cut.
 - [x] Verify plain charts, sweater templates and phone screens.
+
+# Softer no stitch look
+- [x] Replace the heavy grey block with a light warm fill and a faint diagonal weave.
+- [x] Carry the same look to the palette swatch, exports and Library thumbnails without changing the stored value.
+- [x] Verify a template chart and the palette in the preview.

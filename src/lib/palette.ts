@@ -14,3 +14,10 @@ export const YARN_PALETTE: string[] = [
   "#3E3A36", // charcoal
   "#FAF7F2", // off-white
 ];
+
+// Reserved "No stitch" value: a cell where no loop exists (shaping, custom
+// garment outlines). Stored as a literal hex so unaware code still renders
+// something sensible; aware renderers draw it as a hatched cell and skip it.
+export const NO_STITCH = "#c9c2b8";
+export const isNoStitch = (v: string | null | undefined): boolean =>
+  !!v && v.toLowerCase() === NO_STITCH;

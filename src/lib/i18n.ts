@@ -107,6 +107,7 @@ export type Dict = {
     pickColor: string;
     pickNewColor: string;
     selectYarn: (c: string) => string;
+    noStitch: string;
     editColor: (c: string) => string;
     removeColor: (c: string) => string;
   };
@@ -475,6 +476,7 @@ const en: Dict = {
     pickColor: "Pick color",
     pickNewColor: "Pick new color",
     selectYarn: (c) => `Select yarn color ${c}`,
+    noStitch: "No stitch",
     editColor: (c) => `Edit color ${c}`,
     removeColor: (c) => `Remove color ${c}`,
   },
@@ -849,6 +851,7 @@ const es: Dict = {
     pickColor: "Elegir color",
     pickNewColor: "Elegir nuevo color",
     selectYarn: (c) => `Seleccionar color de hilo ${c}`,
+    noStitch: "Sin punto",
     editColor: (c) => `Editar color ${c}`,
     removeColor: (c) => `Quitar color ${c}`,
   },
@@ -1223,6 +1226,7 @@ const de: Dict = {
     pickColor: "Farbe wählen",
     pickNewColor: "Neue Farbe wählen",
     selectYarn: (c) => `Garnfarbe ${c} auswählen`,
+    noStitch: "Keine Masche",
     editColor: (c) => `Farbe ${c} bearbeiten`,
     removeColor: (c) => `Farbe ${c} entfernen`,
   },
@@ -1598,6 +1602,7 @@ const pl: Dict = {
     pickColor: "Wybierz kolor",
     pickNewColor: "Wybierz nowy kolor",
     selectYarn: (c) => `Wybierz kolor włóczki ${c}`,
+    noStitch: "Brak oczka",
     editColor: (c) => `Edytuj kolor ${c}`,
     removeColor: (c) => `Usuń kolor ${c}`,
   },

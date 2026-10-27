@@ -1,3 +1,4 @@
+import { isNoStitch } from "./palette";
 // Detect contiguous color segments in a single row.
 // A "segment" is a run of adjacent cells sharing the same value (including
 // `null`, which represents the canvas background). The result preserves the
@@ -31,7 +32,8 @@ export function rowSegments(
     }
   }
   out.push({ value: current, start, end: row.length - 1, length: row.length - start });
-  return out;
+  // "No stitch" cells are not knitted, so they never get a count.
+  return out.filter((s) => !isNoStitch(s.value));
 }
 
 // Display modes for row segment counts.

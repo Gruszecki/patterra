@@ -1,3 +1,4 @@
+import { NO_STITCH, isNoStitch } from "@/lib/palette";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Anchor,
@@ -579,6 +580,7 @@ export function PatternCanvas({
       for (let c = 0; c < cols; c++) {
         const v = row[c];
         if (!v) continue;
+        if (isNoStitch(v)) { drawNoStitch(ctx, c * cellW, r * cellH, cellW, cellH); continue; }
         ctx.fillStyle = v;
         ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
       }
@@ -665,8 +667,11 @@ export function PatternCanvas({
       for (let c = 0; c < cols; c++) {
         if (row[c] === pRow[c]) continue;
         const v = row[c];
-        ctx.fillStyle = v ?? emptyFill;
-        ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+        if (isNoStitch(v)) drawNoStitch(ctx, c * cellW, r * cellH, cellW, cellH);
+        else {
+          ctx.fillStyle = v ?? emptyFill;
+          ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+        }
         changed++;
       }
     }
@@ -2714,4 +2719,17 @@ function SelectionHints({
       ))}
     </div>
   );
+}
+
+function drawNoStitch(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  ctx.fillStyle = NO_STITCH;
+  ctx.fillRect(x, y, w, h);
+  if (w >= 5) {
+    ctx.strokeStyle = "rgba(80,70,60,0.55)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y + h);
+    ctx.lineTo(x + w, y);
+    ctx.stroke();
+  }
 }

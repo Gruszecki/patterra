@@ -1,3 +1,4 @@
+import { isNoStitch } from "@/lib/palette";
 import { useEffect, useRef, useState } from "react";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,7 +63,7 @@ export function KnittedPreview({ config, grid, symbols, outside }: { config: Can
       const detailed = cellH >= 10;
       for (let r = rows.start; r < rows.end; r++) {
         for (let c = cols.start; c < cols.end; c++) {
-          if (outside?.[r]?.[c]) continue;
+          if (outside?.[r]?.[c] || isNoStitch(grid[r]?.[c])) continue;
           const color = knitCellColor(grid, r, c, config.backgroundColor);
           const x = left + c * cellW;
           const y = top + r * cellH;
@@ -77,7 +78,7 @@ export function KnittedPreview({ config, grid, symbols, outside }: { config: Can
       // Bottom-to-top so each row's V tops tuck under the row above.
       for (let r = rows.end - 1; r >= rows.start; r--) {
         for (let c = cols.start; c < cols.end; c++) {
-          if (outside?.[r]?.[c]) continue;
+          if (outside?.[r]?.[c] || isNoStitch(grid[r]?.[c])) continue;
           const color = knitCellColor(grid, r, c, config.backgroundColor);
           const kind = knitStitchKind(symbols, r, c);
           const variant = Math.floor(knitHash(r, c) * KNIT_VARIANTS);

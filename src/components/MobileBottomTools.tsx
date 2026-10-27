@@ -19,6 +19,7 @@ import {
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
+import { NO_STITCH, isNoStitch } from "@/lib/palette";
 import { SymbolPalette } from "./SymbolPalette";
 import { SegmentCountsPanel } from "./SegmentCountsPanel";
 import { PALETTE_MAX } from "@/hooks/use-palette";
@@ -214,6 +215,16 @@ export function MobileBottomTools(props: Props) {
         </div>
 
         <div className="flex flex-1 items-center gap-1.5 overflow-x-auto cozy-scrollbar px-1 py-1.5">
+          {mode === "color" && (
+          <button
+            type="button"
+            onClick={() => onSelectColor(NO_STITCH)}
+            aria-label={t.palette.noStitch}
+            title={t.palette.noStitch}
+            aria-pressed={isNoStitch(selectedColor)}
+            className={`relative h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 shadow-[var(--shadow-soft)] transition-transform hover:scale-110 ${isNoStitch(selectedColor) ? "border-foreground ring-2 ring-primary/40" : "border-card"}`}
+            style={{ background: `repeating-linear-gradient(135deg, ${NO_STITCH} 0 4px, rgba(80,70,60,0.45) 4px 5px)` }}
+          />)}
           {mode === "color"
             ? paletteApi.palette.map((c) => {
                 const isSel = c.toLowerCase() === selectedColor.toLowerCase();

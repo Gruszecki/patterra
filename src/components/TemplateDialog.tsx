@@ -66,9 +66,10 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
           <img
             src={sweaterImg}
             alt={s.title}
-            width={1024}
-            height={1024}
-            className="h-44 w-full rounded-lg border border-border/60 object-cover object-center"
+            width={1920}
+            height={800}
+            loading="lazy"
+            className="h-40 w-full rounded-lg border border-border/60 object-cover object-center"
           />
           <div>
             <Label className="mb-2 block">{s.size}</Label>

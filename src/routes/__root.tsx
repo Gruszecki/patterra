@@ -2,6 +2,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 
 import appCss from "../styles.css?url";
 import { I18nProvider } from "@/hooks/use-i18n";
+import { UnitsProvider } from "@/lib/units";
 import { AuthProvider } from "@/hooks/use-auth";
 
 function NotFoundComponent() {

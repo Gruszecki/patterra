@@ -1,29 +1,30 @@
 import { useEffect, useState } from "react";
 import { Shirt } from "lucide-react";
-import sweaterImg from "@/assets/sweater-template.jpg";
+import { TEMPLATE_IMAGES } from "@/lib/template-images";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/hooks/use-i18n";
 import { formatLength, formatLengthPair, gauge10cmToInch, gaugeInchTo10cm, round2, useUnits } from "@/lib/units";
-import { PIECE_IDS, SWEATER_SIZES, getSize, pieceCounts, pieceSizeCm, type SweaterSizeId } from "@/lib/garment-templates";
+import { kindMeasures, kindPieces, kindSizes, templatePieceCm, templatePieceCounts, type TemplateKind } from "@/lib/garment-templates";
 import { templateStrings } from "@/lib/garment-templates-i18n";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initial?: { size: SweaterSizeId; stitchGauge: number; rowGauge: number };
+  kind: TemplateKind;
+  initial?: { size: string; stitchGauge: number; rowGauge: number };
   /** Shown when creating would replace existing painted pieces. */
   replacing?: boolean;
-  onCreate: (size: SweaterSizeId, stitchGauge: number, rowGauge: number) => void;
+  onCreate: (kind: TemplateKind, size: string, stitchGauge: number, rowGauge: number) => void;
 }
 
-export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreate }: Props) {
+export function TemplateDialog({ open, onOpenChange, kind, initial, replacing, onCreate }: Props) {
   const { lang } = useI18n();
   const s = templateStrings(lang);
   const { units, isIn } = useUnits();
-  const [size, setSize] = useState<SweaterSizeId>("M");
+  const [size, setSize] = useState<string>("M");
   const [sg, setSg] = useState(22);
   const [rg, setRg] = useState(30);
   const [sgText, setSgText] = useState("22");
@@ -33,12 +34,13 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
     if (!open) return;
     const st = initial?.stitchGauge ?? 22;
     const rw = initial?.rowGauge ?? 30;
-    setSize(initial?.size ?? "M");
+    const sizes = kindSizes(kind);
+    setSize(initial?.size && sizes.includes(initial.size) ? initial.size : sizes.includes("M") ? "M" : sizes[0]);
     setSg(st);
     setRg(rw);
     setSgText(String(round2(isIn ? gauge10cmToInch(st) : st)));
     setRgText(String(round2(isIn ? gauge10cmToInch(rw) : rw)));
-  }, [open, initial, isIn]);
+  }, [open, initial, isIn, kind]);
 
   const commitGauge = (text: string, set: (n: number) => void) => {
     const n = parseFloat(text.replace(",", "."));
@@ -48,7 +50,7 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
     set(per10);
   };
 
-  const sz = getSize(size);
+  const k = s.kinds[kind];
   const gaugeUnit = isIn ? "/ in" : "/ 10 cm";
 
   return (
@@ -57,15 +59,15 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shirt className="h-5 w-5 text-primary" />
-            {s.title}
+            {k.title}
           </DialogTitle>
-          <DialogDescription>{s.description}</DialogDescription>
+          <DialogDescription>{k.description}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
           <img
             src={sweaterImg}
-            alt={s.title}
+            alt={k.title}
             width={1920}
             height={800}
             loading="lazy"
@@ -74,22 +76,22 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
           <div>
             <Label className="mb-2 block">{s.size}</Label>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {SWEATER_SIZES.map((x) => (
+              {kindSizes(kind).map((x) => (
                 <Button
-                  key={x.id}
+                  key={x}
                   type="button"
-                  variant={x.id === size ? "default" : "outline"}
-                  onClick={() => setSize(x.id)}
-                  aria-pressed={x.id === size}
+                  variant={x === size ? "default" : "outline"}
+                  onClick={() => setSize(x)}
+                  aria-pressed={x === size}
                 >
-                  {x.id}
+                  {x}
                 </Button>
               ))}
             </div>
             <dl className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-3 text-sm">
-              <div><dt className="text-muted-foreground">{s.chest}</dt><dd className="font-medium">{formatLength(sz.chest, units)}</dd></div>
-              <div><dt className="text-muted-foreground">{s.length}</dt><dd className="font-medium">{formatLength(sz.length, units)}</dd></div>
-              <div><dt className="text-muted-foreground">{s.sleeve}</dt><dd className="font-medium">{formatLength(sz.sleeve, units)}</dd></div>
+              {kindMeasures(kind, size).map((m) => (
+                <div key={m.key}><dt className="text-muted-foreground">{s.measures[m.key]}</dt><dd className="font-medium">{formatLength(m.cm, units)}</dd></div>
+              ))}
             </dl>
           </div>
 
@@ -111,12 +113,12 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
           <div>
             <Label className="mb-2 block">{s.summary}</Label>
             <ul className="space-y-1 text-sm">
-              {PIECE_IDS.map((p) => {
-                const c = pieceCounts(sz, p, sg, rg);
-                const cm = pieceSizeCm(sz, p);
+              {kindPieces(kind).map((p) => {
+                const c = templatePieceCounts(kind, size, p, sg, rg);
+                const cm = templatePieceCm(kind, size, p);
                 return (
                   <li key={p} className="flex justify-between gap-2">
-                    <span className="font-medium">{s.pieces[p]}</span>
+                    <span className="font-medium">{s.pieces[p] ?? p}</span>
                     <span className="text-muted-foreground">
                       {c.cols} × {c.rows} = {formatLengthPair(cm.width, cm.height, units)}
                     </span>
@@ -131,7 +133,7 @@ export function TemplateDialog({ open, onOpenChange, initial, replacing, onCreat
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>{s.cancel}</Button>
-          <Button onClick={() => onCreate(size, round2(sg), round2(rg))}>{replacing ? s.rebuild : s.create}</Button>
+          <Button onClick={() => onCreate(kind, size, round2(sg), round2(rg))}>{replacing ? s.rebuild : k.create}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

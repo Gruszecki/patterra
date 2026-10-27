@@ -19,12 +19,13 @@ import {
   clipLayer,
   bakeShape,
   makeTemplateEditable,
-  createSweaterTemplate,
+  createTemplate,
+  kindPieces,
+  type TemplateKind,
   getSize,
   templateHasPaint,
   type GarmentTemplate,
   type PieceId,
-  type SweaterSizeId,
 } from "@/lib/garment-templates";
 import { templateStrings } from "@/lib/garment-templates-i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -361,14 +362,15 @@ function Index() {
   const [template, setTemplate] = useState<GarmentTemplate | null>(null);
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const [templateReplacing, setTemplateReplacing] = useState(false);
+  const [templateKind, setTemplateKind] = useState<TemplateKind>("sweater");
   const templateInitial = useMemo(
-    () => (template ? { size: template.size, stitchGauge: template.stitchGauge, rowGauge: template.rowGauge } : { size: "M" as SweaterSizeId, stitchGauge: mainConfig.stitchGauge, rowGauge: mainConfig.rowGauge }),
+    () => (template ? { size: template.size, stitchGauge: template.stitchGauge, rowGauge: template.rowGauge } : { size: "M", stitchGauge: mainConfig.stitchGauge, rowGauge: mainConfig.rowGauge }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [template?.size, template?.stitchGauge, template?.rowGauge, mainConfig.stitchGauge, mainConfig.rowGauge],
   );
   // Legacy-only locked mask. New templates store the shape as editable No Stitch cells.
   const legacyMask = useMemo(() => {
-    if (!template || template.editableShape) return null;
+    if (!template || template.editableShape || template.kind !== "sweater") return null;
     const m = buildMask(getSize(template.size), template.active, template.stitchGauge, template.rowGauge, template.construction ?? "set-in");
     if (m.length !== mainConfig.rows || (m[0]?.length ?? 0) !== mainConfig.cols) return null;
     return m;
@@ -1727,8 +1729,9 @@ function Index() {
   );
 
   const openTemplateDialog = useCallback(
-    (rebuild: boolean) => {
+    (rebuild: boolean, kind?: TemplateKind) => {
       track("template_open", rebuild ? "rebuild" : "new");
+      setTemplateKind(rebuild && liveTemplate ? liveTemplate.kind : kind ?? "sweater");
       setTemplateReplacing(rebuild ? !!liveTemplate && templateHasPaint(liveTemplate) : !isCanvasEmpty() && history.dirty);
       setTemplateDialogOpen(true);
     },
@@ -1736,21 +1739,21 @@ function Index() {
   );
 
   const handleCreateTemplate = useCallback(
-    (size: SweaterSizeId, stitchGauge: number, rowGauge: number) => {
-      const rebuilding = !!template;
-      const tpl = createSweaterTemplate(size, stitchGauge, rowGauge);
+    (kind: TemplateKind, size: string, stitchGauge: number, rowGauge: number) => {
+      const rebuilding = !!template && template.kind === kind;
+      const tpl = createTemplate(kind, size, stitchGauge, rowGauge);
       setWorkspace("main");
       setPreviewOpen(false);
       setTemplatesOpen(false);
-      loadTemplatePiece(tpl, "front");
+      loadTemplatePiece(tpl, kindPieces(kind)[0]);
       const s = templateStrings(lang);
       if (!rebuilding || !currentName) {
         setCurrentId(null);
-        setCurrentName(`${s.sweater} ${size}`);
+        setCurrentName(`${s.kinds[kind].name} ${size}`);
       }
       setTemplateDialogOpen(false);
-      track("template_create", size);
-      toast.success(s.created(size));
+      track("template_create", kind === "sweater" ? size : `${kind} ${size}`);
+      toast.success(s.created(s.kinds[kind].name, size));
     },
     [template, loadTemplatePiece, lang, currentName],
   );
@@ -2144,7 +2147,7 @@ function Index() {
           pieceControls={workspace === "main" && liveTemplate ? <TemplateBar template={liveTemplate} onSelectPiece={handleSelectPiece} onChangeGauge={() => openTemplateDialog(true)} /> : undefined}
         />
 
-      {templatesOpen && <TemplatesGallery onPickSweater={() => openTemplateDialog(false)} />}
+      {templatesOpen && <TemplatesGallery onPick={(k) => openTemplateDialog(false, k)} />}
       {previewOpen && !templatesOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} symbols={mainHistory.state.symbols} />}
       <div className={`flex-1 flex-col overflow-hidden md:flex-row ${previewOpen || templatesOpen ? "hidden" : "flex"}`} inert={previewOpen || templatesOpen}>
         <div className="hidden md:contents">
@@ -2471,6 +2474,7 @@ function Index() {
       <TemplateDialog
         open={templateDialogOpen}
         onOpenChange={setTemplateDialogOpen}
+        kind={templateKind}
         initial={templateInitial}
         replacing={templateReplacing}
         onCreate={handleCreateTemplate}

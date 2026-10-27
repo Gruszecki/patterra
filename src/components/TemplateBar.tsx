@@ -4,7 +4,7 @@ import sweaterImg from "@/assets/sweater-template.jpg";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/use-i18n";
 import { formatGauge, formatLengthPair, useUnits } from "@/lib/units";
-import { PIECE_IDS, getSize, pieceSizeCm, type GarmentTemplate, type PieceId } from "@/lib/garment-templates";
+import { kindPieces, templatePieceCm, type GarmentTemplate, type PieceId } from "@/lib/garment-templates";
 import { templateStrings } from "@/lib/garment-templates-i18n";
 
 export function TemplateBar({
@@ -19,13 +19,13 @@ export function TemplateBar({
   const { lang } = useI18n();
   const s = templateStrings(lang);
   const { units } = useUnits();
-  const cm = pieceSizeCm(getSize(template.size), template.active, template.construction ?? "set-in");
+  const cm = templatePieceCm(template.kind, template.size, template.active, template.construction ?? "set-in");
   const piece = template.pieces[template.active];
   return (
     <div className="flex min-w-0 items-center gap-1 border-r border-border/60 pr-1 text-xs">
       <span className="sr-only">{s.piece}</span>
       <div role="tablist" aria-label={s.piece} className="flex gap-1">
-        {PIECE_IDS.map((p) => (
+        {kindPieces(template.kind).map((p) => (
           <Button
             key={p}
             role="tab"
@@ -35,7 +35,7 @@ export function TemplateBar({
             className="h-7 rounded-md px-2 text-xs"
             onClick={() => onSelectPiece(p)}
           >
-            {s.pieces[p]}
+            {s.pieces[p] ?? p}
           </Button>
         ))}
       </div>

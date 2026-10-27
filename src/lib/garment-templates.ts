@@ -243,7 +243,7 @@ const sizeIdx = (size: string) => { const i = ACC_SIZES.indexOf(size); return i 
 const by = <T,>(size: string, vals: [T, T, T]): T => vals[sizeIdx(size)];
 
 /** Half-width of a rounded dome top: full at t=0, 0 at t=1. */
-const dome = (half: number, t: number) => half * Math.sqrt(Math.max(0, 1 - t * t));
+const dome = (half: number, t: number) => { const u = Math.min(0.92, t); return half * Math.sqrt(1 - u * u); };
 
 const KINDS: Record<Exclude<TemplateKind, "sweater">, KindDef> = {
   // Slipover / vest: front + back, deep armholes, V-neck front.

@@ -1,3 +1,4 @@
+import { isNoStitch } from "@/lib/palette";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 
 export function knitDimensions(config: Pick<CanvasConfig, "rows" | "cols" | "stitchGauge" | "rowGauge">) {
@@ -199,4 +200,151 @@ export function createKnitTile(color: string, lighting: YarnLighting, variant = 
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
   return tile;
+}
+
+// ---------------------------------------------------------------------------
+// Soft fabric edges: the outline of a knitted piece is rounded and fuzzy,
+// never a hard staircase of cells.
+
+/** A cell that actually holds a loop: inside the chart, not template-masked, not "No stitch". */
+export function knitFabricAt(f: { rows: number; cols: number; grid: (string | null)[][]; outside?: boolean[][] | null }, r: number, c: number): boolean {
+  if (r < 0 || c < 0 || r >= f.rows || c >= f.cols) return false;
+  return !f.outside?.[r]?.[c] && !isNoStitch(f.grid[r]?.[c]);
+}
+
+export interface KnitEdgeGeometry {
+  rows: number;
+  cols: number;
+  grid: (string | null)[][];
+  outside?: boolean[][] | null;
+  background: string;
+  /** Cell size and fabric origin, in css px on screen. */
+  cellW: number;
+  cellH: number;
+  left: number;
+  top: number;
+  /** Viewport size, in css px. */
+  width: number;
+  height: number;
+}
+
+const MASK_SCALE = 0.5;
+
+function roundedCell(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: [number, number, number, number]) {
+  const [tl, tr, br, bl] = r;
+  ctx.beginPath();
+  ctx.moveTo(x + tl, y);
+  ctx.lineTo(x + w - tr, y);
+  if (tr > 0) ctx.arcTo(x + w, y, x + w, y + tr, tr);
+  ctx.lineTo(x + w, y + h - br);
+  if (br > 0) ctx.arcTo(x + w, y + h, x + w - br, y + h, br);
+  ctx.lineTo(x + bl, y + h);
+  if (bl > 0) ctx.arcTo(x, y + h, x, y + h - bl, bl);
+  ctx.lineTo(x, y + tl);
+  if (tl > 0) ctx.arcTo(x, y, x + tl, y, tl);
+  ctx.closePath();
+}
+
+/**
+ * Silhouette mask: every looped cell is filled, outer corners are rounded off
+ * and the shape is blurred, so the fabric fades out instead of ending on a hard
+ * grid line. Draw it over the finished fabric with "destination-in".
+ */
+export function createKnitEdgeMask(g: KnitEdgeGeometry): HTMLCanvasElement {
+  const w = Math.max(1, Math.ceil(g.width * MASK_SCALE));
+  const h = Math.max(1, Math.ceil(g.height * MASK_SCALE));
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const octx = out.getContext("2d");
+  if (!octx) return out;
+  const src = document.createElement("canvas");
+  src.width = w;
+  src.height = h;
+  const ctx = src.getContext("2d");
+  if (!ctx) return out;
+
+  const cw = g.cellW * MASK_SCALE;
+  const ch = g.cellH * MASK_SCALE;
+  const R = Math.min(cw, ch) * 0.5;
+  const rows = knitVisibleRange(g.top, g.height, g.cellH, g.rows);
+  const cols = knitVisibleRange(g.left, g.width, g.cellW, g.cols);
+  ctx.fillStyle = "#fff";
+  for (let r = rows.start; r < rows.end; r++) {
+    for (let c = cols.start; c < cols.end; c++) {
+      if (!knitFabricAt(g, r, c)) continue;
+      const up = knitFabricAt(g, r - 1, c);
+      const down = knitFabricAt(g, r + 1, c);
+      const lft = knitFabricAt(g, r, c - 1);
+      const rgt = knitFabricAt(g, r, c + 1);
+      roundedCell(ctx, (g.left + c * g.cellW) * MASK_SCALE, (g.top + r * g.cellH) * MASK_SCALE, cw, ch, [
+        !up && !lft ? R : 0,
+        !up && !rgt ? R : 0,
+        !down && !rgt ? R : 0,
+        !down && !lft ? R : 0,
+      ]);
+      ctx.fill();
+    }
+  }
+
+  const blur = Math.min(5, Math.max(0.6, Math.min(cw, ch) * 0.35));
+  if (typeof octx.filter === "string") {
+    octx.filter = `blur(${blur.toFixed(2)}px)`;
+    octx.drawImage(src, 0, 0);
+  } else {
+    // Browsers without canvas filters: a cheap 5-tap average.
+    octx.globalAlpha = 0.5;
+    octx.drawImage(src, 0, 0);
+    octx.drawImage(src, blur, 0);
+    octx.drawImage(src, -blur, 0);
+    octx.drawImage(src, 0, blur);
+    octx.drawImage(src, 0, -blur);
+    octx.globalAlpha = 1;
+  }
+  return out;
+}
+
+/** Loose fibres poking past the silhouette, so the edge reads as yarn and not a cut-out. */
+export function drawKnitEdgeFuzz(ctx: CanvasRenderingContext2D, g: KnitEdgeGeometry): void {
+  const rows = knitVisibleRange(g.top, g.height, g.cellH, g.rows);
+  const cols = knitVisibleRange(g.left, g.width, g.cellW, g.cols);
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineWidth = Math.max(0.35, Math.min(g.cellW, g.cellH) * 0.07);
+  for (let r = rows.start; r < rows.end; r++) {
+    for (let c = cols.start; c < cols.end; c++) {
+      if (!knitFabricAt(g, r, c)) continue;
+      const open = [!knitFabricAt(g, r, c - 1), !knitFabricAt(g, r, c + 1), !knitFabricAt(g, r - 1, c), !knitFabricAt(g, r + 1, c)];
+      if (!open.some(Boolean)) continue;
+      ctx.strokeStyle = knitCellColor(g.grid, r, c, g.background);
+      const x = g.left + c * g.cellW;
+      const y = g.top + r * g.cellH;
+      for (let s = 0; s < 4; s++) {
+        if (!open[s]) continue;
+        for (let i = 0; i < 2; i++) {
+          const k = s * 2 + i;
+          const t = 0.2 + 0.6 * knitHash(r, c, 100 + k);
+          const len = (0.18 + 0.6 * knitHash(r, c, 120 + k)) * (s < 2 ? g.cellW : g.cellH);
+          const bend = (knitHash(r, c, 140 + k) - 0.5) * len;
+          let sx = 0, sy = 0, ex = 0, ey = 0, qx = 0, qy = 0;
+          if (s === 0) {
+            sx = x + g.cellW * 0.15; sy = y + t * g.cellH; ex = x - len; ey = sy + bend; qx = x - len * 0.5; qy = sy + bend * 0.3;
+          } else if (s === 1) {
+            sx = x + g.cellW * 0.85; sy = y + t * g.cellH; ex = x + g.cellW + len; ey = sy + bend; qx = x + g.cellW + len * 0.5; qy = sy + bend * 0.3;
+          } else if (s === 2) {
+            sx = x + t * g.cellW; sy = y + g.cellH * 0.15; ex = sx + bend; ey = y - len; qx = sx + bend * 0.3; qy = y - len * 0.5;
+          } else {
+            sx = x + t * g.cellW; sy = y + g.cellH * 0.85; ex = sx + bend; ey = y + g.cellH + len; qx = sx + bend * 0.3; qy = y + g.cellH + len * 0.5;
+          }
+          ctx.globalAlpha = 0.12 + 0.24 * knitHash(r, c, 160 + k);
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(qx, qy, ex, ey);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
 }

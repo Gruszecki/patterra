@@ -72,6 +72,7 @@ interface Props {
   onSaveAs: () => void;
   onOpenLoad: () => void;
   onNewPattern: () => void;
+  onNewFromTemplate?: () => void;
   onSignIn: () => void;
   onExport: () => void;
   onImport: () => void;
@@ -97,6 +98,7 @@ export function MobileTopBar(props: Props) {
     onSaveAs,
     onOpenLoad,
     onNewPattern,
+    onNewFromTemplate,
     onSignIn,
     onExport,
     onImport,
@@ -210,6 +212,7 @@ export function MobileTopBar(props: Props) {
             <div className="flex flex-col p-2">
               <MenuSection label={t.topbar.pattern}>
                 <MenuItem icon={FilePlus} label={t.topbar.newPattern} onClick={run(onNewPattern)} />
+                {onNewFromTemplate && <MenuItem icon={Shirt} label={templateStrings(lang).menu} onClick={run(onNewFromTemplate)} />}
                 <MenuItem icon={Save} label={t.topbar.savePattern} onClick={run(onSave)} />
                 <MenuItem icon={Save} label={t.topbar.saveAs} onClick={run(onSaveAs)} />
                 <MenuItem icon={FolderOpen} label={t.topbar.openLibrary} onClick={run(onOpenLoad)} />

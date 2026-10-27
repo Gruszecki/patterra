@@ -1,5 +1,6 @@
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { Guideline } from "@/lib/guidelines";
+import { isGarmentTemplate, type GarmentTemplate } from "@/lib/garment-templates";
 
 const DRAFT_KEY = "stitchly:draft:v1";
 
@@ -10,6 +11,7 @@ export interface CanvasDraft {
   guidelines: Guideline[];
   currentId: string | null;
   currentName: string | null;
+  template?: GarmentTemplate | null;
   savedAt: number;
 }
 
@@ -35,6 +37,7 @@ export function loadDraft(): CanvasDraft | null {
       guidelines: Array.isArray(data.guidelines) ? data.guidelines : [],
       currentId: typeof data.currentId === "string" ? data.currentId : null,
       currentName: typeof data.currentName === "string" ? data.currentName : null,
+      template: isGarmentTemplate(data.template) ? data.template : null,
       savedAt: typeof data.savedAt === "number" ? data.savedAt : 0,
     };
   } catch {

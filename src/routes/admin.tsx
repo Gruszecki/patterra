@@ -144,6 +144,8 @@ const EVENT_LABELS: Record<string, string> = {
   quick_tour_complete: "Quick Tour completed",
   grading_open: "Sizing (Beta) opened",
   preview_open: "Preview opened",
+  template_open: "Template dialog opened",
+  template_create: "Template created",
   stitch_fiddle_import: "Stitch Fiddle import",
   contact_open: "Contact opened",
   auth_signin: "Sign-in",

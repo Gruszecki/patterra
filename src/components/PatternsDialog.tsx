@@ -1,3 +1,4 @@
+import type { GarmentTemplate } from "@/lib/garment-templates";
 import { useEffect, useMemo, useState } from "react";
 import { FolderOpen, Save, Trash2, Loader2, LogIn, Upload, Lock, Sparkles } from "lucide-react";
 import { renderPatternThumbnail } from "@/lib/pattern-thumbnail";
@@ -41,6 +42,7 @@ interface Props {
   currentGrid: (string | null)[][];
   currentSymbols: (string | null)[][];
   currentGuidelines?: Guideline[];
+  currentTemplate?: GarmentTemplate | null;
   currentId: string | null;
   currentName: string;
   onSaved: (pattern: SavedPattern) => void;
@@ -68,6 +70,7 @@ export function PatternsDialog({
   currentGrid,
   currentSymbols,
   currentGuidelines,
+  currentTemplate,
   currentId,
   currentName,
   onSaved,
@@ -153,6 +156,7 @@ export function PatternsDialog({
         grid: currentGrid,
         symbols: currentSymbols,
         guidelines: currentGuidelines,
+        template: currentTemplate ?? null,
       });
       onSaved(saved);
       onOpenChange(false);
@@ -180,6 +184,7 @@ export function PatternsDialog({
         grid: currentGrid,
         symbols: currentSymbols,
         guidelines: currentGuidelines,
+        template: currentTemplate ?? null,
       });
       onSaved(saved);
       onOpenChange(false);

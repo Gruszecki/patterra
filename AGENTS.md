@@ -5,3 +5,4 @@
 - Persist sweater construction in each template and treat missing construction as legacy set-in; geometry updates must not silently clip previously saved artwork.
 - Keep template piece controls in the workspace navigation and use a versioned browser-local announcement flag independent of canvas content or account age; returning users can discover new templates without losing their work.
 - Let the knitted Preview silhouette be bounded only by its soft edge mask, never by a canvas clip rectangle; a clip cuts the rounded stitch loops back to a hard straight line.
+- Keep the No Stitch storage sentinel hex separate from how the cell is drawn (fill/hatch tokens and one shared cell drawer in `src/lib/palette.ts`, reused by chart, exports and thumbnails); the sentinel is persisted in saved patterns, so restyling must never change it.

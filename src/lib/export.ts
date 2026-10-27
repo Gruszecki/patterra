@@ -530,8 +530,11 @@ function renderTilePage(
       for (let c = tile.c0; c < tile.c1; c++) {
         const v = row[c];
         if (!v) continue;
-        if (isNoStitch(v)) drawNoStitchCell(ctx, chartX + (c - tile.c0) * cellW, chartY + (r - tile.r0) * cellH, cellW, cellH);
-        else ctx.fillStyle = v;
+        if (isNoStitch(v)) {
+          drawNoStitchCell(ctx, chartX + (c - tile.c0) * cellW, chartY + (r - tile.r0) * cellH, cellW, cellH);
+          continue;
+        }
+        ctx.fillStyle = v;
         ctx.fillRect(
           chartX + (c - tile.c0) * cellW,
           chartY + (r - tile.r0) * cellH,

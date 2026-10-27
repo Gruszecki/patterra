@@ -17,3 +17,8 @@
 - [x] Dock piece controls beside Advanced settings.
 - [x] Show the template announcement to returning users who have not seen it.
 - [x] Verify shapes, discovery and piece switching on narrow/wide screens.
+
+# Softer preview edges
+- [x] Round off outer corners, pull the outline inside the cell grid and end each open stitch in a loop.
+- [x] Fade the silhouette and add a blurred fibre halo instead of a hard cut.
+- [x] Verify plain charts, sweater templates and phone screens.

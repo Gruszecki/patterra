@@ -4,7 +4,7 @@ import { Maximize, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { useI18n } from "@/hooks/use-i18n";
-import { createKnitTile, createPhotoKnitTile, createPurlTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange } from "@/lib/knitted-preview";
+import { createKnitEdgeMask, createKnitFuzzLayer, createKnitTile, createPhotoKnitTile, createPurlTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange, type KnitEdgeGeometry } from "@/lib/knitted-preview";
 import stitchSheet from "@/assets/preview/knit-v-sheet.png.asset.json";
 
 export function KnittedPreview({ config, grid, symbols, outside }: { config: CanvasConfig; grid: (string | null)[][]; symbols?: (string | null)[][]; outside?: boolean[][] | null }) {
@@ -56,10 +56,10 @@ export function KnittedPreview({ config, grid, symbols, outside }: { config: Can
       const top = (viewport.height - dimensions.height * scale) / 2 + view.y;
       const rows = knitVisibleRange(top, viewport.height, cellH, config.rows);
       const cols = knitVisibleRange(left, viewport.width, cellW, config.cols);
+      // No clip here: the silhouette mask further down is what bounds the
+      // fabric, so its rounded, scalloped outline is not cut back to a hard
+      // rectangle. The save/restore pair keeps compositing state tidy.
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(left, top, dimensions.width * scale, dimensions.height * scale);
-      ctx.clip();
       const detailed = cellH >= 10;
       for (let r = rows.start; r < rows.end; r++) {
         for (let c = cols.start; c < cols.end; c++) {
@@ -113,6 +113,18 @@ export function KnittedPreview({ config, grid, symbols, outside }: { config: Can
         }
       }
       ctx.restore();
+      // Soften the silhouette: round off outer corners, fade the outline, then
+      // let a few fibres poke past it.
+      const edge: KnitEdgeGeometry = { rows: config.rows, cols: config.cols, grid, outside, background: config.backgroundColor, cellW, cellH, left, top, width: viewport.width, height: viewport.height };
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(createKnitEdgeMask(edge), 0, 0, viewport.width, viewport.height);
+      ctx.restore();
+      if (detailed) {
+        ctx.save();
+        ctx.drawImage(createKnitFuzzLayer(edge), 0, 0, viewport.width, viewport.height);
+        ctx.restore();
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [config, grid, symbols, outside, sheet, viewport, view, scale, dimensions.cellWidth, dimensions.cellHeight, dimensions.width, dimensions.height]);

@@ -16,6 +16,8 @@ import { TemplateBar, TemplateStartCard } from "@/components/TemplateBar";
 import {
   buildMask,
   clipLayer,
+  bakeShape,
+  makeTemplateEditable,
   createSweaterTemplate,
   getSize,
   templateHasPaint,
@@ -362,8 +364,9 @@ function Index() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [template?.size, template?.stitchGauge, template?.rowGauge, mainConfig.stitchGauge, mainConfig.rowGauge],
   );
-  const templateMask = useMemo(() => {
-    if (!template) return null;
+  // Legacy-only locked mask. New templates store the shape as editable No Stitch cells.
+  const legacyMask = useMemo(() => {
+    if (!template || template.editableShape) return null;
     const m = buildMask(getSize(template.size), template.active, template.stitchGauge, template.rowGauge, template.construction ?? "set-in");
     if (m.length !== mainConfig.rows || (m[0]?.length ?? 0) !== mainConfig.cols) return null;
     return m;
@@ -384,16 +387,15 @@ function Index() {
       },
     };
   }, [template, mainConfig.rows, mainConfig.cols, mainHistory.state]);
-  // Keep paint out of the locked area (catches fill, paste, moves, transforms).
+  // Convert legacy locked templates into editable No Stitch paint once.
   useEffect(() => {
-    if (!templateMask) return;
-    const s = mainHistory.state;
-    const colors = clipLayer(s.colors, templateMask);
-    const symbols = clipLayer(s.symbols, templateMask);
-    if (colors !== s.colors || symbols !== s.symbols) {
-      mainHistory.setWithoutHistory((prev) => ({ ...prev, colors: clipLayer(prev.colors, templateMask), symbols: clipLayer(prev.symbols, templateMask) }));
+    if (!template || template.editableShape) return;
+    if (legacyMask) {
+      mainHistory.setWithoutHistory((prev) => ({ ...prev, colors: bakeShape(prev.colors, legacyMask), symbols: clipLayer(prev.symbols, legacyMask) }));
     }
-  }, [templateMask, mainHistory]);
+    setTemplate(makeTemplateEditable(template));
+  }, [template, legacyMask, mainHistory]);
+  const templateMask: boolean[][] | null = null;
 
   // Always duplicate the main chart into the grading workspace on entry,
   // so grading reflects the latest state of the original chart. The main

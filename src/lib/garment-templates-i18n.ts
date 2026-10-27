@@ -1,4 +1,6 @@
-import type { PieceId } from "./garment-templates";
+import type { MeasureKey, TemplateKind } from "./garment-templates";
+
+interface KindStrings { name: string; title: string; description: string; create: string }
 
 type Lang = "en" | "pl" | "de" | "es";
 
@@ -19,7 +21,9 @@ export interface TemplateStrings {
   rebuild: string;
   replaceWarning: string;
   cancel: string;
-  pieces: Record<PieceId, string>;
+  pieces: Record<string, string>;
+  kinds: Record<TemplateKind, KindStrings>;
+  measures: Record<MeasureKey, string>;
   piece: string;
   madeFor: (size: string, gauge: string) => string;
   changeGauge: string;
@@ -27,7 +31,7 @@ export interface TemplateStrings {
   startBody: string;
   startCta: string;
   dismiss: string;
-  created: (size: string) => string;
+  created: (name: string, size: string) => string;
   sweater: string;
 }
 
@@ -48,7 +52,7 @@ const en: TemplateStrings = {
   rebuild: "Rebuild pieces",
   replaceWarning: "This replaces your current pieces and clears what you painted.",
   cancel: "Cancel",
-  pieces: { front: "Front", back: "Back", sleeve: "Sleeve" },
+  pieces: { front: "Front", back: "Back", sleeve: "Sleeve", hat: "Hat", hood: "Hood", hand: "Hand", thumb: "Thumb" },
   piece: "Piece",
   madeFor: (s, g) => `Size ${s} · ${g}`,
   changeGauge: "Change size or gauge",
@@ -56,8 +60,17 @@ const en: TemplateStrings = {
   startBody: "Choose a size and your gauge — you get ready-shaped pieces to fill with colorwork.",
   startCta: "Choose a template",
   dismiss: "Dismiss",
-  created: (s) => `Sweater size ${s} created`,
+  created: (n, s) => `${n} size ${s} created`,
   sweater: "Sweater",
+  kinds: {
+    sweater: { name: "Sweater", title: "Sweater template", description: "Pick a size and enter your gauge. Patterra builds Front, Back and Sleeve charts in the right shape.", create: "Create sweater" },
+    slipover: { name: "Slipover", title: "Slipover template", description: "A sleeveless vest with V-neck and deep armholes. Patterra builds Front and Back charts.", create: "Create slipover" },
+    hat: { name: "Hat", title: "Hat template", description: "A beanie knit in the round with a ribbed brim and rounded crown.", create: "Create hat" },
+    neckWarmer: { name: "Neck warmer", title: "Neck warmer template", description: "A ribbed collar with a longer bib in front. Patterra builds Front and Back charts.", create: "Create neck warmer" },
+    hood: { name: "Hood", title: "Hood template", description: "A hood with a ribbed cowl at the bottom and a rounded top seam.", create: "Create hood" },
+    mittens: { name: "Mittens", title: "Mittens template", description: "Mittens with a ribbed cuff and rounded tip. Patterra builds Hand and Thumb charts.", create: "Create mittens" },
+  },
+  measures: { chest: "Chest", length: "Length", sleeve: "Sleeve", head: "Head", height: "Height", neck: "Neck", hand: "Hand" },
 };
 
 const pl: TemplateStrings = {
@@ -77,7 +90,7 @@ const pl: TemplateStrings = {
   rebuild: "Przebuduj części",
   replaceWarning: "To zastąpi obecne części i usunie to, co namalowano.",
   cancel: "Anuluj",
-  pieces: { front: "Przód", back: "Tył", sleeve: "Rękaw" },
+  pieces: { front: "Przód", back: "Tył", sleeve: "Rękaw", hat: "Czapka", hood: "Kaptur", hand: "Dłoń", thumb: "Kciuk" },
   piece: "Część",
   madeFor: (s, g) => `Rozmiar ${s} · ${g}`,
   changeGauge: "Zmień rozmiar lub próbkę",
@@ -85,8 +98,17 @@ const pl: TemplateStrings = {
   startBody: "Wybierz rozmiar i próbkę — dostaniesz gotowe kształty do wypełnienia wzorem.",
   startCta: "Wybierz szablon",
   dismiss: "Zamknij",
-  created: (s) => `Utworzono sweter w rozmiarze ${s}`,
+  created: (n, s) => `Utworzono: ${n}, rozmiar ${s}`,
   sweater: "Sweter",
+  kinds: {
+    sweater: { name: "Sweter", title: "Szablon swetra", description: "Wybierz rozmiar i podaj swoją próbkę. Patterra utworzy schematy przodu, tyłu i rękawa we właściwym kształcie.", create: "Utwórz sweter" },
+    slipover: { name: "Kamizelka", title: "Szablon kamizelki", description: "Kamizelka bez rękawów z dekoltem w serek i głębokimi podkrojami. Patterra utworzy przód i tył.", create: "Utwórz kamizelkę" },
+    hat: { name: "Czapka", title: "Szablon czapki", description: "Czapka na okrągło ze ściągaczem i zaokrąglonym denkiem.", create: "Utwórz czapkę" },
+    neckWarmer: { name: "Komin", title: "Szablon komina", description: "Golf ze ściągaczem i dłuższym przodem. Patterra utworzy przód i tył.", create: "Utwórz komin" },
+    hood: { name: "Kaptur", title: "Szablon kaptura", description: "Kaptur z kominem ze ściągacza i zaokrąglonym szwem na górze.", create: "Utwórz kaptur" },
+    mittens: { name: "Rękawiczki", title: "Szablon rękawiczek", description: "Rękawiczki z jednym palcem, ściągaczem i zaokrąglonym końcem. Patterra utworzy dłoń i kciuk.", create: "Utwórz rękawiczki" },
+  },
+  measures: { chest: "Obwód klatki", length: "Długość", sleeve: "Rękaw", head: "Obwód głowy", height: "Wysokość", neck: "Obwód szyi", hand: "Obwód dłoni" },
 };
 
 const de: TemplateStrings = {
@@ -106,7 +128,7 @@ const de: TemplateStrings = {
   rebuild: "Teile neu erstellen",
   replaceWarning: "Dies ersetzt die aktuellen Teile und löscht, was du gemalt hast.",
   cancel: "Abbrechen",
-  pieces: { front: "Vorderteil", back: "Rückenteil", sleeve: "Ärmel" },
+  pieces: { front: "Vorderteil", back: "Rückenteil", sleeve: "Ärmel", hat: "Mütze", hood: "Kapuze", hand: "Hand", thumb: "Daumen" },
   piece: "Teil",
   madeFor: (s, g) => `Größe ${s} · ${g}`,
   changeGauge: "Größe oder Maschenprobe ändern",
@@ -114,8 +136,17 @@ const de: TemplateStrings = {
   startBody: "Wähle Größe und Maschenprobe — du bekommst fertig geformte Teile für dein Muster.",
   startCta: "Vorlage wählen",
   dismiss: "Schließen",
-  created: (s) => `Pullover Größe ${s} erstellt`,
+  created: (n, s) => `${n} Größe ${s} erstellt`,
   sweater: "Pullover",
+  kinds: {
+    sweater: { name: "Pullover", title: "Pullover-Vorlage", description: "Wähle eine Größe und gib deine Maschenprobe ein. Patterra erstellt Vorderteil, Rückenteil und Ärmel in der richtigen Form.", create: "Pullover erstellen" },
+    slipover: { name: "Pullunder", title: "Pullunder-Vorlage", description: "Ärmellose Weste mit V-Ausschnitt und tiefen Armausschnitten. Patterra erstellt Vorder- und Rückenteil.", create: "Pullunder erstellen" },
+    hat: { name: "Mütze", title: "Mützen-Vorlage", description: "Rundgestrickte Mütze mit Rippenbündchen und runder Spitze.", create: "Mütze erstellen" },
+    neckWarmer: { name: "Halswärmer", title: "Halswärmer-Vorlage", description: "Gerippter Kragen mit längerem Latz vorne. Patterra erstellt Vorder- und Rückenteil.", create: "Halswärmer erstellen" },
+    hood: { name: "Kapuze", title: "Kapuzen-Vorlage", description: "Kapuze mit geripptem Schlauchschal unten und runder Naht oben.", create: "Kapuze erstellen" },
+    mittens: { name: "Fäustlinge", title: "Fäustlings-Vorlage", description: "Fäustlinge mit Rippenbündchen und runder Spitze. Patterra erstellt Hand und Daumen.", create: "Fäustlinge erstellen" },
+  },
+  measures: { chest: "Brustumfang", length: "Länge", sleeve: "Ärmel", head: "Kopfumfang", height: "Höhe", neck: "Halsumfang", hand: "Handumfang" },
 };
 
 const es: TemplateStrings = {
@@ -135,7 +166,7 @@ const es: TemplateStrings = {
   rebuild: "Reconstruir piezas",
   replaceWarning: "Esto sustituye las piezas actuales y borra lo que hayas pintado.",
   cancel: "Cancelar",
-  pieces: { front: "Delantero", back: "Espalda", sleeve: "Manga" },
+  pieces: { front: "Delantero", back: "Espalda", sleeve: "Manga", hat: "Gorro", hood: "Capucha", hand: "Mano", thumb: "Pulgar" },
   piece: "Pieza",
   madeFor: (s, g) => `Talla ${s} · ${g}`,
   changeGauge: "Cambiar talla o muestra",
@@ -143,8 +174,17 @@ const es: TemplateStrings = {
   startBody: "Elige talla y muestra — tendrás piezas con forma listas para rellenar.",
   startCta: "Elegir plantilla",
   dismiss: "Cerrar",
-  created: (s) => `Jersey talla ${s} creado`,
+  created: (n, s) => `${n} talla ${s} creado`,
   sweater: "Jersey",
+  kinds: {
+    sweater: { name: "Jersey", title: "Plantilla de jersey", description: "Elige una talla e introduce tu muestra. Patterra crea delantero, espalda y manga con la forma correcta.", create: "Crear jersey" },
+    slipover: { name: "Chaleco", title: "Plantilla de chaleco", description: "Chaleco sin mangas con cuello en V y sisas profundas. Patterra crea delantero y espalda.", create: "Crear chaleco" },
+    hat: { name: "Gorro", title: "Plantilla de gorro", description: "Gorro en redondo con borde de punto elástico y copa redondeada.", create: "Crear gorro" },
+    neckWarmer: { name: "Cuello", title: "Plantilla de cuello", description: "Cuello elástico con babero más largo delante. Patterra crea delantero y espalda.", create: "Crear cuello" },
+    hood: { name: "Capucha", title: "Plantilla de capucha", description: "Capucha con cuello elástico abajo y costura redondeada arriba.", create: "Crear capucha" },
+    mittens: { name: "Manoplas", title: "Plantilla de manoplas", description: "Manoplas con puño elástico y punta redondeada. Patterra crea mano y pulgar.", create: "Crear manoplas" },
+  },
+  measures: { chest: "Pecho", length: "Largo", sleeve: "Manga", head: "Cabeza", height: "Alto", neck: "Cuello", hand: "Mano" },
 };
 
 const DICT: Record<Lang, TemplateStrings> = { en, pl, de, es };

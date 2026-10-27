@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange } from "./knitted-preview";
+import { knitCellColor, knitDimensions, knitFabricAt, knitHash, knitStitchKind, knitVisibleRange } from "./knitted-preview";
 
 describe("purl stitches in preview", () => {
   test("only the Purl (dot) symbol renders as purl", () => {
@@ -27,5 +27,23 @@ describe("single-chart knitted preview", () => {
   test("stitch variation is stable and in range", () => {
     expect(knitHash(5, 7)).toBe(knitHash(5, 7));
     for (let i = 0; i < 200; i++) { const h = knitHash(i, i * 3); expect(h >= 0 && h < 1).toBe(true); }
+  });
+});
+
+describe("fabric silhouette for soft edges", () => {
+  test("a loop exists only where the chart actually has one", () => {
+    const f = {
+      rows: 2,
+      cols: 2,
+      grid: [["#3478bd", "#c9c2b8"], [null, "#3478bd"]],
+      outside: [[false, false], [true, false]],
+    };
+    expect(knitFabricAt(f, 0, 0)).toBe(true);
+    expect(knitFabricAt(f, 1, 1)).toBe(true);
+    expect(knitFabricAt(f, 0, 1)).toBe(false); // No stitch
+    expect(knitFabricAt(f, 1, 0)).toBe(false); // outside a template piece
+    expect(knitFabricAt(f, -1, 0)).toBe(false);
+    expect(knitFabricAt(f, 2, 0)).toBe(false);
+    expect(knitFabricAt(f, 0, 2)).toBe(false);
   });
 });

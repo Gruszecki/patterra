@@ -89,6 +89,8 @@ interface Props {
    *  on the canvas. Only region tools and existing region overlay handles stay
    *  interactive. */
   gradingMode?: boolean;
+  /** Cells outside a garment template shape (true = locked). */
+  outsideMask?: boolean[][] | null;
   mode: LayerMode;
   selectedColor: string;
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;
@@ -155,6 +157,7 @@ export function PatternCanvas({
   symbols,
   tool,
   gradingMode = false,
+  outsideMask = null,
   mode,
   selectedColor,
   onCellInteract,
@@ -580,6 +583,30 @@ export function PatternCanvas({
         ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
       }
     }
+    if (outsideMask) {
+      // Locked cells outside the garment shape: muted fill + diagonal hatch.
+      const styles = getComputedStyle(document.documentElement);
+      const muted = styles.getPropertyValue("--muted").trim() || "#e8e2da";
+      const hatch = styles.getPropertyValue("--border").trim() || "#cfc6bb";
+      for (let r = 0; r < rows; r++) {
+        const m = outsideMask[r];
+        if (!m) continue;
+        for (let c = 0; c < cols; c++) {
+          if (!m[c]) continue;
+          const x = c * cellW, y = r * cellH;
+          ctx.fillStyle = muted;
+          ctx.fillRect(x, y, cellW, cellH);
+          if (cellW >= 5) {
+            ctx.strokeStyle = hatch;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x, y + cellH);
+            ctx.lineTo(x + cellW, y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
     // Subtle grid lines (only when cells are big enough to be readable).
     if (cellW >= 6) {
       ctx.strokeStyle = "oklch(0.9 0.018 70 / 0.45)";
@@ -598,7 +625,7 @@ export function PatternCanvas({
       ctx.stroke();
     }
     prevGridRef.current = grid;
-  }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill]);
+  }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill, outsideMask]);
 
   // Resize the backing buffer to match CSS size * DPR, then redraw fully.
   useLayoutEffect(() => {
@@ -620,6 +647,7 @@ export function PatternCanvas({
     const prev = prevGridRef.current;
     // First paint or shape mismatch → full redraw.
     if (
+      outsideMask ||
       !prev ||
       prev.length !== grid.length ||
       (prev[0]?.length ?? 0) !== (grid[0]?.length ?? 0)

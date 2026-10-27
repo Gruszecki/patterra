@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { TopBar } from "@/components/TopBar";
@@ -11,6 +11,19 @@ import { KnittedPreview } from "@/components/KnittedPreview";
 import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
 import { GradingSidebar } from "@/components/GradingSidebar";
 import { FeedbackBanner } from "@/components/FeedbackBanner";
+import { TemplateDialog } from "@/components/TemplateDialog";
+import { TemplateBar, TemplateStartCard } from "@/components/TemplateBar";
+import {
+  buildMask,
+  clipLayer,
+  createSweaterTemplate,
+  getSize,
+  templateHasPaint,
+  type GarmentTemplate,
+  type PieceId,
+  type SweaterSizeId,
+} from "@/lib/garment-templates";
+import { templateStrings } from "@/lib/garment-templates-i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
@@ -226,7 +239,7 @@ function sameGridContent(a: GridState, b: GridState): boolean {
 
 
 function Index() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const isMobile = useIsMobile();
   const { user } = useAuth();
   const { isPremium } = useSubscription();
@@ -338,6 +351,49 @@ function Index() {
   const gradingHistory = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
   const history = workspace === "grading" ? gradingHistory : mainHistory;
   const state = history.state;
+
+  // Garment template (sweater pieces). The active piece lives in the main
+  // chart state; other pieces are parked in `template.pieces`.
+  const [template, setTemplate] = useState<GarmentTemplate | null>(null);
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [templateReplacing, setTemplateReplacing] = useState(false);
+  const templateInitial = useMemo(
+    () => (template ? { size: template.size, stitchGauge: template.stitchGauge, rowGauge: template.rowGauge } : { size: "M" as SweaterSizeId, stitchGauge: mainConfig.stitchGauge, rowGauge: mainConfig.rowGauge }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [template?.size, template?.stitchGauge, template?.rowGauge, mainConfig.stitchGauge, mainConfig.rowGauge],
+  );
+  const templateMask = useMemo(() => {
+    if (!template) return null;
+    const m = buildMask(getSize(template.size), template.active, template.stitchGauge, template.rowGauge);
+    if (m.length !== mainConfig.rows || (m[0]?.length ?? 0) !== mainConfig.cols) return null;
+    return m;
+  }, [template, mainConfig.rows, mainConfig.cols]);
+  const liveTemplate = useMemo<GarmentTemplate | null>(() => {
+    if (!template) return null;
+    return {
+      ...template,
+      pieces: {
+        ...template.pieces,
+        [template.active]: {
+          rows: mainConfig.rows,
+          cols: mainConfig.cols,
+          colors: mainHistory.state.colors,
+          symbols: mainHistory.state.symbols,
+          guidelines: mainHistory.state.guidelines,
+        },
+      },
+    };
+  }, [template, mainConfig.rows, mainConfig.cols, mainHistory.state]);
+  // Keep paint out of the locked area (catches fill, paste, moves, transforms).
+  useEffect(() => {
+    if (!templateMask) return;
+    const s = mainHistory.state;
+    const colors = clipLayer(s.colors, templateMask);
+    const symbols = clipLayer(s.symbols, templateMask);
+    if (colors !== s.colors || symbols !== s.symbols) {
+      mainHistory.setWithoutHistory((prev) => ({ ...prev, colors: clipLayer(prev.colors, templateMask), symbols: clipLayer(prev.symbols, templateMask) }));
+    }
+  }, [templateMask, mainHistory]);
 
   // Always duplicate the main chart into the grading workspace on entry,
   // so grading reflects the latest state of the original chart. The main
@@ -1045,6 +1101,7 @@ function Index() {
       history.reset({ colors, symbols: sym, guidelines: draft.guidelines ?? [], selection: null });
       if (draft.currentId) setCurrentId(draft.currentId);
       if (draft.currentName) setCurrentName(draft.currentName);
+      if (draft.template) setTemplate(draft.template);
     } catch (e) {
       console.error("Failed to restore draft", e);
     }
@@ -1066,10 +1123,11 @@ function Index() {
         guidelines: mainHistory.state.guidelines,
         currentId,
         currentName,
+        template: liveTemplate,
       });
     }, 300);
     return () => clearTimeout(handle);
-  }, [workspace, mainConfig, mainHistory.state, currentId, currentName]);
+  }, [workspace, mainConfig, mainHistory.state, currentId, currentName, liveTemplate]);
   // Update selection without recording history (used for live drag, tool
   // switches, escape, paste-mode, load/import, etc). Operations that mutate
   // cells fold the new selection into their own history.commit instead.
@@ -1181,6 +1239,7 @@ function Index() {
 
   // Mode-aware paint: color mode mutates colors, symbol mode mutates symbols.
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
+    if (workspace === "main" && templateMask?.[row]?.[col]) return;
     const layerKey: "colors" | "symbols" = mode === "color" ? "colors" : "symbols";
 
     // Note: clicking a cell that already contains a custom symbol does NOT load
@@ -1604,6 +1663,7 @@ function Index() {
         grid,
         symbols,
         guidelines,
+        template: workspace === "main" ? liveTemplate : null,
       });
       track("pattern_save");
       setCurrentId(saved.id);
@@ -1614,7 +1674,7 @@ function Index() {
     } catch (e) {
       toast.error((e as Error).message);
     }
-  }, [user, currentId, currentName, config, grid, symbols, guidelines, history, t, checkSaveAllowed]);
+  }, [user, currentId, currentName, config, grid, symbols, guidelines, history, t, checkSaveAllowed, workspace, liveTemplate]);
 
 
   // True when the canvas has any user content. Used to decide whether starting
@@ -1640,8 +1700,65 @@ function Index() {
     setPasteHover(null);
     paletteApi.resetPalette();
     setSelectedColor(YARN_PALETTE[1]);
+    setTemplate(null);
     clearDraft();
   }, [history, paletteApi]);
+
+  // ---- Garment templates ----
+  const loadTemplatePiece = useCallback(
+    (tpl: GarmentTemplate, piece: PieceId) => {
+      const pc = tpl.pieces[piece];
+      setMainConfig((cfg) => ({ ...cfg, rows: pc.rows, cols: pc.cols, stitchGauge: tpl.stitchGauge, rowGauge: tpl.rowGauge }));
+      mainHistory.reset({
+        colors: makeLayer(pc.rows, pc.cols, pc.colors),
+        symbols: makeLayer(pc.rows, pc.cols, pc.symbols),
+        guidelines: pc.guidelines ?? [],
+        selection: null,
+      });
+      setTemplate({ ...tpl, active: piece });
+      setSelectedGuidelineId(null);
+      setTextObject(null);
+      setPasteMode(false);
+      setPasteHover(null);
+    },
+    [mainHistory],
+  );
+
+  const openTemplateDialog = useCallback(
+    (rebuild: boolean) => {
+      track("template_open", rebuild ? "rebuild" : "new");
+      setTemplateReplacing(rebuild ? !!liveTemplate && templateHasPaint(liveTemplate) : !isCanvasEmpty() && history.dirty);
+      setTemplateDialogOpen(true);
+    },
+    [liveTemplate, isCanvasEmpty, history.dirty],
+  );
+
+  const handleCreateTemplate = useCallback(
+    (size: SweaterSizeId, stitchGauge: number, rowGauge: number) => {
+      const rebuilding = !!template;
+      const tpl = createSweaterTemplate(size, stitchGauge, rowGauge);
+      setWorkspace("main");
+      setPreviewOpen(false);
+      loadTemplatePiece(tpl, "front");
+      const s = templateStrings(lang);
+      if (!rebuilding || !currentName) {
+        setCurrentId(null);
+        setCurrentName(`${s.sweater} ${size}`);
+      }
+      setTemplateDialogOpen(false);
+      track("template_create", size);
+      toast.success(s.created(size));
+    },
+    [template, loadTemplatePiece, lang, currentName],
+  );
+
+  const handleSelectPiece = useCallback(
+    (piece: PieceId) => {
+      if (!liveTemplate || piece === liveTemplate.active) return;
+      loadTemplatePiece(liveTemplate, piece);
+    },
+    [liveTemplate, loadTemplatePiece],
+  );
 
   const handleNewPattern = useCallback(() => {
     if (isCanvasEmpty() || !history.dirty) {
@@ -1702,6 +1819,7 @@ function Index() {
         if (replaced) setSelectedColor(used[0]);
       }
       history.reset({ colors, symbols: sym, guidelines: Array.isArray(p.guidelines) ? p.guidelines : [], selection: null });
+      setTemplate(p.template ?? null);
       setSelectedGuidelineId(null);
       setCurrentId(p.id);
       setCurrentName(p.name);
@@ -1745,6 +1863,7 @@ function Index() {
       const colors = r.grid.map((row) => row.slice());
       const symbols = makeLayer(r.rows, r.cols);
       history.reset({ colors, symbols, guidelines: [], selection: null });
+      setTemplate(null);
       setSelectedGuidelineId(null);
       setCurrentId(null);
       setCurrentName(nameFromFile(fileName));
@@ -1904,6 +2023,7 @@ function Index() {
           onSaveAs={openSave}
           onOpenLoad={openLoad}
           onNewPattern={handleNewPattern}
+          onNewFromTemplate={() => openTemplateDialog(false)}
           onSignIn={() => setAuthOpen(true)}
           onExport={() => setExportOpen(true)}
           onImport={() => setImportOpen(true)}
@@ -1957,6 +2077,7 @@ function Index() {
           onSaveAs={openSave}
           onOpenLoad={openLoad}
           onNewPattern={handleNewPattern}
+          onNewFromTemplate={() => openTemplateDialog(false)}
           onSignIn={() => setAuthOpen(true)}
           onExport={() => setExportOpen(true)}
           onImport={() => setImportOpen(true)}
@@ -2012,7 +2133,7 @@ function Index() {
           onToggleAdvanced={() => setAdvancedOpen((v) => !v)}
         />
 
-      {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} symbols={mainHistory.state.symbols} />}
+      {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} symbols={mainHistory.state.symbols} outside={templateMask} />}
       <div className={`flex-1 flex-col overflow-hidden md:flex-row ${previewOpen ? "hidden" : "flex"}`} inert={previewOpen}>
         <div className="hidden md:contents">
           {workspace === "grading" ? (
@@ -2061,7 +2182,14 @@ function Index() {
           )}
         </div>
         <div className="relative flex flex-1 overflow-hidden min-h-0">
+          {workspace === "main" && liveTemplate && (
+            <TemplateBar template={liveTemplate} onSelectPiece={handleSelectPiece} onChangeGauge={() => openTemplateDialog(true)} />
+          )}
+          {workspace === "main" && !liveTemplate && isCanvasEmpty() && (
+            <TemplateStartCard onOpen={() => openTemplateDialog(false)} />
+          )}
           <PatternCanvas
+            outsideMask={workspace === "main" ? templateMask : null}
             config={config}
             onResize={handleCanvasResize}
             grid={grid}
@@ -2236,6 +2364,7 @@ function Index() {
         currentGrid={grid}
         currentSymbols={symbols}
         currentGuidelines={guidelines}
+        currentTemplate={workspace === "main" ? liveTemplate : null}
         currentId={currentId}
         currentName={currentName ?? ""}
         onSaved={handleSaved}
@@ -2331,6 +2460,13 @@ function Index() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <TemplateDialog
+        open={templateDialogOpen}
+        onOpenChange={setTemplateDialogOpen}
+        initial={templateInitial}
+        replacing={templateReplacing}
+        onCreate={handleCreateTemplate}
+      />
       <FeedbackBanner />
     </div>
   );

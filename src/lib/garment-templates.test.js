@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { buildMask, clipLayer, cmToStitches, createSweaterTemplate, getSize, pieceCounts } from "./garment-templates.ts";
+
+// 10 cm at 22 sts/10cm = 22 stitches
+assert.equal(cmToStitches(10, 22), 22);
+// Size M front: 51 cm wide x 62 cm long at 22x30 → 112 sts x 186 rows
+assert.deepEqual(pieceCounts(getSize("M"), "front", 22, 30), { cols: 112, rows: 186 });
+// Sleeve M: 34 cm x (46+13) cm
+assert.deepEqual(pieceCounts(getSize("M"), "sleeve", 22, 30), { cols: 75, rows: 177 });
+// Finer gauge → more stitches for the same size
+assert.ok(pieceCounts(getSize("M"), "front", 28, 36).cols > 112);
+// Bigger size → wider chart
+assert.ok(pieceCounts(getSize("XXL"), "front", 22, 30).cols > pieceCounts(getSize("XS"), "front", 22, 30).cols);
+
+const mask = buildMask(getSize("M"), "front", 22, 30);
+// Bottom row is fully inside
+assert.ok(mask[mask.length - 1].every((v) => v === false));
+// Top row center is neck (outside), top corners are armhole (outside)
+const top = mask[0];
+assert.equal(top[56], true);
+assert.equal(top[0], true);
+// Sleeve cuff is narrower than the chart
+const sl = buildMask(getSize("M"), "sleeve", 22, 30);
+assert.equal(sl[sl.length - 1][0], true);
+assert.equal(sl[sl.length - 1][37], false);
+
+// Paint outside the shape is cleared
+const layer = [["#f00", "#0f0"]];
+assert.deepEqual(clipLayer(layer, [[true, false]]), [[null, "#0f0"]]);
+
+const t = createSweaterTemplate("S", 22, 30);
+assert.equal(t.active, "front");
+assert.equal(t.pieces.back.rows, t.pieces.front.rows);
+console.log("garment template tests passed");

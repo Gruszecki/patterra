@@ -4,6 +4,8 @@ import { useIsAdmin } from "@/hooks/use-is-admin";
 import { LEGAL } from "@/lib/legal";
 import { useUnits } from "@/lib/units";
 import { ScrollText } from "lucide-react";
+import { Shirt } from "lucide-react";
+import { templateStrings } from "@/lib/garment-templates-i18n";
 import { useState } from "react";
 import { ContactDialog } from "@/components/ContactDialog";
 import { QuickTour } from "@/components/QuickTour";
@@ -44,6 +46,7 @@ interface Props {
   onSaveAs: () => void;
   onOpenLoad: () => void;
   onNewPattern: () => void;
+  onNewFromTemplate?: () => void;
   onSignIn: () => void;
   onExport: () => void;
   onImport: () => void;
@@ -67,6 +70,7 @@ export function TopBar({
   onSaveAs,
   onOpenLoad,
   onNewPattern,
+  onNewFromTemplate,
   onSignIn,
   onExport,
   onImport,
@@ -149,6 +153,12 @@ export function TopBar({
               <FilePlus className="mr-2 h-4 w-4" />
               {t.topbar.newPattern}
             </DropdownMenuItem>
+            {onNewFromTemplate && (
+              <DropdownMenuItem onClick={onNewFromTemplate} className={hl}>
+                <Shirt className="mr-2 h-4 w-4" />
+                {templateStrings(lang).menu}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={onSave} className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground">
               <Save className="mr-2 h-4 w-4" />
               <span>{t.topbar.savePattern}</span>

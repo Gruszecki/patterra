@@ -15,6 +15,13 @@
       "when": 1791916070742,
       "tag": "0001_add_pattern_guidelines",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793089944384,
+      "tag": "0002_patterns_template",
+      "breakpoints": true
     }
   ]
 }

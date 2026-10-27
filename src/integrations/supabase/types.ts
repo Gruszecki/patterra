@@ -111,6 +111,7 @@ export type Database = {
           is_editable: boolean
           name: string
           symbols: Json | null
+          template: Json | null
           updated_at: string
           user_id: string
         }
@@ -123,6 +124,7 @@ export type Database = {
           is_editable?: boolean
           name: string
           symbols?: Json | null
+          template?: Json | null
           updated_at?: string
           user_id: string
         }
@@ -135,6 +137,7 @@ export type Database = {
           is_editable?: boolean
           name?: string
           symbols?: Json | null
+          template?: Json | null
           updated_at?: string
           user_id?: string
         }

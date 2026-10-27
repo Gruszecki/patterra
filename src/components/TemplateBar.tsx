@@ -1,0 +1,91 @@
+import { useEffect, useState } from "react";
+import { Shirt, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/hooks/use-i18n";
+import { formatGauge, formatLengthPair, useUnits } from "@/lib/units";
+import { PIECE_IDS, getSize, pieceSizeCm, type GarmentTemplate, type PieceId } from "@/lib/garment-templates";
+import { templateStrings } from "@/lib/garment-templates-i18n";
+
+export function TemplateBar({
+  template,
+  onSelectPiece,
+  onChangeGauge,
+}: {
+  template: GarmentTemplate;
+  onSelectPiece: (p: PieceId) => void;
+  onChangeGauge: () => void;
+}) {
+  const { lang } = useI18n();
+  const s = templateStrings(lang);
+  const { units } = useUnits();
+  const cm = pieceSizeCm(getSize(template.size), template.active);
+  const piece = template.pieces[template.active];
+  return (
+    <div className="pointer-events-auto absolute left-1/2 top-2 z-20 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center gap-2 rounded-full border border-border/60 bg-card/95 px-3 py-1.5 text-sm shadow-[var(--shadow-soft)] backdrop-blur">
+      <Shirt className="h-4 w-4 text-primary" aria-hidden />
+      <span className="sr-only">{s.piece}</span>
+      <div role="tablist" aria-label={s.piece} className="flex gap-1">
+        {PIECE_IDS.map((p) => (
+          <Button
+            key={p}
+            role="tab"
+            aria-selected={p === template.active}
+            size="sm"
+            variant={p === template.active ? "default" : "ghost"}
+            className="h-7 rounded-full px-3"
+            onClick={() => onSelectPiece(p)}
+          >
+            {s.pieces[p]}
+          </Button>
+        ))}
+      </div>
+      <span className="text-muted-foreground">
+        {s.madeFor(template.size, formatGauge(template.stitchGauge, template.rowGauge, units))} · {piece.cols}×{piece.rows} · {formatLengthPair(cm.width, cm.height, units)}
+      </span>
+      <Button size="sm" variant="link" className="h-7 px-1" onClick={onChangeGauge}>
+        {s.changeGauge}
+      </Button>
+    </div>
+  );
+}
+
+const START_KEY = "patterra-template-card-dismissed";
+
+export function TemplateStartCard({ onOpen }: { onOpen: () => void }) {
+  const { lang } = useI18n();
+  const s = templateStrings(lang);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    try {
+      setVisible(window.localStorage.getItem(START_KEY) !== "true");
+    } catch {
+      setVisible(true);
+    }
+  }, []);
+  if (!visible) return null;
+  const dismiss = () => {
+    setVisible(false);
+    try {
+      window.localStorage.setItem(START_KEY, "true");
+    } catch {
+      /* ignore */
+    }
+  };
+  return (
+    <div className="pointer-events-auto absolute left-1/2 top-3 z-20 w-[min(26rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-2xl border border-border/60 bg-card/95 p-4 shadow-[var(--shadow-cozy)] backdrop-blur">
+      <Button variant="ghost" size="icon" onClick={dismiss} aria-label={s.dismiss} className="absolute right-2 top-2 h-7 w-7 rounded-full">
+        <X className="h-4 w-4" />
+      </Button>
+      <div className="flex gap-3 pr-6">
+        <Shirt className="mt-0.5 h-6 w-6 shrink-0 text-primary" aria-hidden />
+        <div>
+          <p className="font-medium text-foreground">{s.startTitle}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{s.startBody}</p>
+          <Button size="sm" className="mt-3 rounded-full" onClick={() => { dismiss(); onOpen(); }}>
+            {s.startCta}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -4,6 +4,8 @@ import { useIsAdmin } from "@/hooks/use-is-admin";
 import { LEGAL } from "@/lib/legal";
 import { useUnits } from "@/lib/units";
 import { ScrollText } from "lucide-react";
+import { Shirt } from "lucide-react";
+import { templateStrings } from "@/lib/garment-templates-i18n";
 import { useState } from "react";
 import { ContactDialog } from "@/components/ContactDialog";
 import { QuickTour } from "@/components/QuickTour";

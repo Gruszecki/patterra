@@ -26,6 +26,8 @@ import {
   ScrollText,
   Ruler,
 } from "lucide-react";
+import { Shirt } from "lucide-react";
+import { templateStrings } from "@/lib/garment-templates-i18n";
 import { LEGAL } from "@/lib/legal";
 import { useUnits } from "@/lib/units";
 import { Link } from "@tanstack/react-router";

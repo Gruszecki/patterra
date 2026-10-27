@@ -49,7 +49,7 @@ export function TemplateBar({
   );
 }
 
-const START_KEY = "patterra-sweater-template-intro-v2";
+const START_KEY = "patterra-templates-intro-v3";
 
 export function TemplateStartCard({ onOpen }: { onOpen: () => void }) {
   const { lang } = useI18n();

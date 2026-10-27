@@ -11,6 +11,8 @@ export type SweaterConstruction = "raglan" | "set-in";
 export const PIECE_IDS: PieceId[] = ["front", "back", "sleeve"];
 export type TemplateKind = "sweater" | "slipover" | "hat" | "neckWarmer" | "hood" | "mittens";
 export const TEMPLATE_KINDS: TemplateKind[] = ["sweater", "slipover", "hat", "neckWarmer", "hood", "mittens"];
+/** Kinds offered in the Templates tab. Round-knit kinds stay loadable for saved patterns but are hidden until Patterra supports knitting in the round. */
+export const GALLERY_TEMPLATE_KINDS: TemplateKind[] = ["sweater", "slipover"];
 
 export interface SweaterSize {
   id: SweaterSizeId;

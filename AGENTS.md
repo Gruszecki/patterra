@@ -6,3 +6,4 @@
 - Keep template piece controls in the workspace navigation and use a versioned browser-local announcement flag independent of canvas content or account age; returning users can discover new templates without losing their work.
 - Let the knitted Preview silhouette be bounded only by its soft edge mask, never by a canvas clip rectangle; a clip cuts the rounded stitch loops back to a hard straight line.
 - Keep the No Stitch storage sentinel hex separate from how the cell is drawn (fill/hatch tokens and one shared cell drawer in `src/lib/palette.ts`, reused by chart, exports and thumbnails); the sentinel is persisted in saved patterns, so restyling must never change it.
+- Garment kinds live in one registry in `src/lib/garment-templates.ts` (pieces, sizes, measurements, cm shape profile per piece) with tile pictures in `src/lib/template-images.ts`; adding a garment means one registry entry, a picture and strings, with no editor changes.

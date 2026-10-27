@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, Plus, X, RotateCcw } from "lucide-react";
 import { PALETTE_MAX, PALETTE_MIN, normalizeHex } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
+import { NO_STITCH, isNoStitch } from "@/lib/palette";
 
 interface Props {
   palette: string[];
@@ -37,7 +38,7 @@ export function YarnPalette({
     <div>
       <div className="flex items-baseline justify-between">
         <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-          {selected.toLowerCase()}
+          {isNoStitch(selected) ? t.palette.noStitch : selected.toLowerCase()}
         </span>
         <button
           type="button"
@@ -53,6 +54,17 @@ export function YarnPalette({
       </div>
 
       <div className="mt-3 grid grid-cols-6 gap-2">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => onSelect(NO_STITCH)}
+            aria-label={t.palette.noStitch}
+            title={t.palette.noStitch}
+            aria-pressed={isNoStitch(selected)}
+            className={`relative h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 shadow-[var(--shadow-soft)] transition-transform hover:scale-110 ${isNoStitch(selected) ? "border-foreground ring-2 ring-primary/40" : "border-card"}`}
+            style={{ background: `repeating-linear-gradient(135deg, ${NO_STITCH} 0 4px, rgba(80,70,60,0.45) 4px 5px)` }}
+          />
+        </div>
         {palette.map((c, i) => {
           const isSelected = c.toLowerCase() === selected.toLowerCase();
           return (

@@ -11,6 +11,7 @@ import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, FILLED_SYMBOLS, drawSpanningSymb
 import { rowSegments } from "@/lib/segments";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { sideForRow } from "@/lib/segments";
+import { getStoredUnits, formatLengthPair } from "@/lib/units";
 
 export interface ExportOptions {
   name: string;
@@ -938,7 +939,9 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
     pdf.setFont(PDF_FONT_NAME, "normal");
     pdf.setFontSize(10);
     pdf.setTextColor(60);
-    const line = `Gauge: ${stitchGauge} sts × ${rowGauge} rows / 10 cm  ·  Pattern: ${cols} sts × ${rows} rows  ·  ${widthCm.toFixed(1)} × ${heightCm.toFixed(1)} cm`;
+    const units = getStoredUnits();
+    const gaugeUnit = units === "in" ? "in" : "10 cm";
+    const line = `Gauge: ${stitchGauge} sts × ${rowGauge} rows / ${gaugeUnit}  ·  Pattern: ${cols} sts × ${rows} rows  ·  ${formatLengthPair(widthCm, heightCm, units)}`;
     pdf.text(line, margin, y);
     y += 16;
     pdf.setTextColor(0);

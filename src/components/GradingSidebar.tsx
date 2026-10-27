@@ -449,15 +449,17 @@ export function GradingSidebar({
                         className="flex items-center justify-center gap-0.5 text-[10px] tabular-nums text-foreground"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <CmInput
+                        <LengthInput
                           value={sz.widthCm}
                           onCommit={(v) => onUpdateSize(sz.id, { widthCm: v })}
+                          units={units}
                           className="w-8 text-right"
                         />
                         <span className="text-muted-foreground">×</span>
-                        <CmInput
+                        <LengthInput
                           value={sz.heightCm}
                           onCommit={(v) => onUpdateSize(sz.id, { heightCm: v })}
+                          units={units}
                           className="w-8 text-left"
                         />
                       </div>
@@ -541,22 +543,25 @@ function Section({
   );
 }
 
-function CmInput({
+function LengthInput({
   value,
   onCommit,
+  units,
   className = "",
 }: {
   value: number;
   onCommit: (v: number) => void;
+  units: Units;
   className?: string;
 }) {
-  const formatCm = (n: number) => n.toFixed(1);
-  const [draft, setDraft] = useState<string>(formatCm(value));
+  const toDisplay = (cm: number) => (units === "in" ? cmToIn(cm) : cm).toFixed(1);
+  const fromDisplay = (n: number) => (units === "in" ? inToCm(n) : n);
+  const [draft, setDraft] = useState<string>(toDisplay(value));
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    if (!focused) setDraft(formatCm(value));
-  }, [value, focused]);
+    if (!focused) setDraft(toDisplay(value));
+  }, [value, focused, units]);
 
   return (
     <input
@@ -573,11 +578,11 @@ function CmInput({
         const normalized = draft.replace(",", ".");
         const n = parseFloat(normalized);
         if (!isFinite(n) || n <= 0) {
-          setDraft(String(value));
+          setDraft(toDisplay(value));
         } else {
           const clamped = Math.max(0.1, n);
-          onCommit(clamped);
-          setDraft(formatCm(clamped));
+          onCommit(fromDisplay(clamped));
+          setDraft(toDisplay(clamped));
         }
       }}
       className={`rounded bg-transparent outline-none focus:bg-background/60 ${className}`}

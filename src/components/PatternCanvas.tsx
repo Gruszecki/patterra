@@ -18,6 +18,7 @@ import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
 import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, defaultAnchorAlignment, defaultRepeatConfig, type AnchorAlignment, type GradingRegion, type RepeatRegionConfig } from "@/lib/grading";
 import { RegionFloatingMenu } from "./RegionFloatingMenu";
+import { useUnits, formatLengthPair } from "@/lib/units";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
 import { RowSegmentCounts } from "./RowSegmentCounts";
@@ -196,6 +197,7 @@ export function PatternCanvas({
   onRegionResize,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
+  const { units } = useUnits();
 
   const stitchW = 10 / stitchGauge;
   const stitchH = 10 / rowGauge;
@@ -2524,7 +2526,7 @@ export function PatternCanvas({
         </div>
 
         <div className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-card/85 px-3 py-1 font-mono text-[11px] text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm">
-          {cols} × {rows} · {(cols * stitchW).toFixed(1)} × {(rows * stitchH).toFixed(1)} cm
+          {cols} × {rows} · {formatLengthPair(cols * stitchW, rows * stitchH, units)}
           {norm && !pasteMode && (
             <>
               {" · sel "}

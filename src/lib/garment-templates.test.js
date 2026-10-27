@@ -43,3 +43,13 @@ assert.equal(t.active, "front");
 assert.equal(t.construction, "raglan");
 assert.equal(t.pieces.back.rows, t.pieces.front.rows);
 console.log("garment template tests passed");
+
+// Editable shapes: new templates store the silhouette as No Stitch paint, which doesn't count as artwork.
+{
+  const { templateHasPaint: hp } = await import("./garment-templates.ts");
+  const t = createSweaterTemplate("M", 22, 30);
+  assert.equal(t.editableShape, true);
+  assert.ok(t.pieces.front.colors.some((r) => r.includes("#c9c2b8")));
+  assert.equal(hp(t), false);
+  console.log("editable shape tests passed");
+}

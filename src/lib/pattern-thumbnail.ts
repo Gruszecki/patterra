@@ -1,4 +1,5 @@
 import type { SavedPattern } from "@/lib/patterns";
+import { isNoStitch, drawNoStitchCell } from "@/lib/palette";
 
 /**
  * Render a small color-only preview of a saved pattern as a PNG data URL.
@@ -57,6 +58,11 @@ export function renderPatternThumbnail(
       const color = row[c];
       if (!color) continue;
       const x = c * cellW;
+      // "No stitch" areas keep their soft hatched look in the Library card.
+      if (isNoStitch(color)) {
+        drawNoStitchCell(ctx, Math.floor(x), Math.floor(y), Math.ceil(cellW) + 1, Math.ceil(cellH) + 1);
+        continue;
+      }
       ctx.fillStyle = color;
       // +1 to avoid hairline gaps between cells from sub-pixel rounding.
       ctx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(cellW) + 1, Math.ceil(cellH) + 1);

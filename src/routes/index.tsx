@@ -395,7 +395,6 @@ function Index() {
     }
     setTemplate(makeTemplateEditable(template));
   }, [template, legacyMask, mainHistory]);
-  const templateMask: boolean[][] | null = null;
 
   // Always duplicate the main chart into the grading workspace on entry,
   // so grading reflects the latest state of the original chart. The main
@@ -1241,7 +1240,6 @@ function Index() {
 
   // Mode-aware paint: color mode mutates colors, symbol mode mutates symbols.
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
-    if (workspace === "main" && templateMask?.[row]?.[col]) return;
     const layerKey: "colors" | "symbols" = mode === "color" ? "colors" : "symbols";
 
     // Note: clicking a cell that already contains a custom symbol does NOT load
@@ -2136,7 +2134,7 @@ function Index() {
           pieceControls={workspace === "main" && liveTemplate ? <TemplateBar template={liveTemplate} onSelectPiece={handleSelectPiece} onChangeGauge={() => openTemplateDialog(true)} /> : undefined}
         />
 
-      {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} symbols={mainHistory.state.symbols} outside={templateMask} />}
+      {previewOpen && <KnittedPreview config={mainConfig} grid={mainHistory.state.colors} symbols={mainHistory.state.symbols} />}
       <div className={`flex-1 flex-col overflow-hidden md:flex-row ${previewOpen ? "hidden" : "flex"}`} inert={previewOpen}>
         <div className="hidden md:contents">
           {workspace === "grading" ? (
@@ -2189,7 +2187,6 @@ function Index() {
             <TemplateStartCard onOpen={() => openTemplateDialog(false)} />
           )}
           <PatternCanvas
-            outsideMask={workspace === "main" ? templateMask : null}
             config={config}
             onResize={handleCanvasResize}
             grid={grid}

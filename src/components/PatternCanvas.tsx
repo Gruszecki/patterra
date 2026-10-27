@@ -197,6 +197,7 @@ export function PatternCanvas({
   onRegionResize,
 }: Props) {
   const { rows, cols, stitchGauge, rowGauge } = config;
+  const { units } = useUnits();
 
   const stitchW = 10 / stitchGauge;
   const stitchH = 10 / rowGauge;

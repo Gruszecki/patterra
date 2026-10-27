@@ -90,7 +90,14 @@ interface UnitsContextValue {
 const UnitsContext = createContext<UnitsContextValue | null>(null);
 
 export function UnitsProvider({ children }: { children: ReactNode }) {
-  const [units, setUnitsState] = useState<Units>(() => getStoredUnits());
+  // Start on the SSR-safe default and adopt the stored choice after mount,
+  // so the first client render matches the server HTML.
+  const [units, setUnitsState] = useState<Units>("cm");
+
+  useEffect(() => {
+    setUnitsState(getStoredUnits());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     try {

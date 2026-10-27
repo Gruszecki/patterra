@@ -267,8 +267,8 @@ export function createKnitEdgeMask(g: KnitEdgeGeometry): HTMLCanvasElement {
   const cw = g.cellW * MASK_SCALE;
   const ch = g.cellH * MASK_SCALE;
   const R = Math.min(cw, ch) * 0.45;
-  const INSET = Math.min(cw, ch) * 0.1;   // the outline sits just inside the cell grid
-  const BUMP = Math.min(cw, ch) * 0.16;   // ...and each open stitch bulges a little past it
+  const INSET = Math.min(cw, ch) * 0.18;  // the outline sits inside the cell grid
+  const BUMP = Math.min(cw, ch) * 0.34;   // ...and each open stitch loops a little past it
   const rows = knitVisibleRange(g.top, g.height, g.cellH, g.rows);
   const cols = knitVisibleRange(g.left, g.width, g.cellW, g.cols);
   ctx.fillStyle = "#fff";
@@ -293,15 +293,15 @@ export function createKnitEdgeMask(g: KnitEdgeGeometry): HTMLCanvasElement {
       // Every exposed side finishes in a loop that bulges outwards, so the
       // outline is a chain of stitches instead of a straight cut.
       ctx.beginPath();
-      if (!lft) ctx.ellipse(x0, y + ch / 2, BUMP, ch * 0.3, 0, 0, Math.PI * 2);
-      if (!rgt) ctx.ellipse(x1, y + ch / 2, BUMP, ch * 0.3, 0, 0, Math.PI * 2);
-      if (!up) ctx.ellipse(x + cw / 2, y0, cw * 0.3, BUMP, 0, 0, Math.PI * 2);
-      if (!down) ctx.ellipse(x + cw / 2, y1, cw * 0.3, BUMP, 0, 0, Math.PI * 2);
+      if (!lft) ctx.ellipse(x0, y + ch / 2, BUMP, ch * 0.42, 0, 0, Math.PI * 2);
+      if (!rgt) ctx.ellipse(x1, y + ch / 2, BUMP, ch * 0.42, 0, 0, Math.PI * 2);
+      if (!up) ctx.ellipse(x + cw / 2, y0, cw * 0.42, BUMP, 0, 0, Math.PI * 2);
+      if (!down) ctx.ellipse(x + cw / 2, y1, cw * 0.42, BUMP, 0, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  const blur = Math.min(4, Math.max(0.5, Math.min(cw, ch) * 0.22));
+  const blur = Math.min(3, Math.max(0.5, Math.min(cw, ch) * 0.16));
   if (typeof octx.filter === "string") {
     octx.filter = `blur(${blur.toFixed(2)}px)`;
     octx.drawImage(src, 0, 0);

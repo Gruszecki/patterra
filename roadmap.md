@@ -11,3 +11,9 @@
 # Knitted preview
 - [x] Add localized Preview tab and isolated V-stitch canvas with zoom, pan, and fit.
 - [x] Verify chart colors, gauge proportions, view switching, and narrow/wide layouts.
+
+# Sweater template updates
+- [x] Match the reference raglan shape while preserving existing templates.
+- [x] Dock piece controls beside Advanced settings.
+- [x] Show the template announcement to returning users who have not seen it.
+- [x] Verify shapes, discovery and piece switching on narrow/wide screens.

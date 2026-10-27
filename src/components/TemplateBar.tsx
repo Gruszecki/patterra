@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Shirt, X } from "lucide-react";
+import { Shirt, X, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/use-i18n";
 import { formatGauge, formatLengthPair, useUnits } from "@/lib/units";
@@ -18,11 +18,10 @@ export function TemplateBar({
   const { lang } = useI18n();
   const s = templateStrings(lang);
   const { units } = useUnits();
-  const cm = pieceSizeCm(getSize(template.size), template.active);
+  const cm = pieceSizeCm(getSize(template.size), template.active, template.construction ?? "set-in");
   const piece = template.pieces[template.active];
   return (
-    <div className="pointer-events-auto absolute left-1/2 top-2 z-20 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center gap-2 rounded-full border border-border/60 bg-card/95 px-3 py-1.5 text-sm shadow-[var(--shadow-soft)] backdrop-blur">
-      <Shirt className="h-4 w-4 text-primary" aria-hidden />
+    <div className="flex min-w-0 items-center gap-1 border-r border-border/60 pr-1 text-xs">
       <span className="sr-only">{s.piece}</span>
       <div role="tablist" aria-label={s.piece} className="flex gap-1">
         {PIECE_IDS.map((p) => (
@@ -32,24 +31,24 @@ export function TemplateBar({
             aria-selected={p === template.active}
             size="sm"
             variant={p === template.active ? "default" : "ghost"}
-            className="h-7 rounded-full px-3"
+            className="h-7 rounded-md px-2 text-xs"
             onClick={() => onSelectPiece(p)}
           >
             {s.pieces[p]}
           </Button>
         ))}
       </div>
-      <span className="text-muted-foreground">
+      <span className="sr-only">
         {s.madeFor(template.size, formatGauge(template.stitchGauge, template.rowGauge, units))} · {piece.cols}×{piece.rows} · {formatLengthPair(cm.width, cm.height, units)}
       </span>
-      <Button size="sm" variant="link" className="h-7 px-1" onClick={onChangeGauge}>
-        {s.changeGauge}
+      <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={onChangeGauge} aria-label={s.changeGauge} title={`${s.changeGauge} · ${s.madeFor(template.size, formatGauge(template.stitchGauge, template.rowGauge, units))} · ${piece.cols}×${piece.rows} · ${formatLengthPair(cm.width, cm.height, units)}`}>
+        <SlidersHorizontal className="h-3.5 w-3.5" />
       </Button>
     </div>
   );
 }
 
-const START_KEY = "patterra-template-card-dismissed";
+const START_KEY = "patterra-sweater-template-intro-v2";
 
 export function TemplateStartCard({ onOpen }: { onOpen: () => void }) {
   const { lang } = useI18n();

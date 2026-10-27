@@ -6,6 +6,7 @@ import type { Guideline } from "@/lib/guidelines";
 
 export type SweaterSizeId = "XS" | "S" | "M" | "L" | "XL" | "XXL";
 export type PieceId = "front" | "back" | "sleeve";
+export type SweaterConstruction = "raglan" | "set-in";
 export const PIECE_IDS: PieceId[] = ["front", "back", "sleeve"];
 
 export interface SweaterSize {
@@ -48,24 +49,28 @@ export function cmToStitches(cm: number, perTenCm: number): number {
 }
 
 /** Finished piece size in cm. */
-export function pieceSizeCm(size: SweaterSize, piece: PieceId): { width: number; height: number } {
-  if (piece === "sleeve") return { width: size.upperArm, height: size.sleeve + size.sleeveCap };
+export function pieceSizeCm(size: SweaterSize, piece: PieceId, construction: SweaterConstruction = "raglan"): { width: number; height: number } {
+  if (piece === "sleeve") return { width: size.upperArm, height: size.sleeve + (construction === "raglan" ? size.armhole : size.sleeveCap) };
   return { width: size.chest / 2, height: size.length };
 }
 
-export function pieceCounts(size: SweaterSize, piece: PieceId, stitchGauge: number, rowGauge: number) {
-  const cm = pieceSizeCm(size, piece);
+export function pieceCounts(size: SweaterSize, piece: PieceId, stitchGauge: number, rowGauge: number, construction: SweaterConstruction = "raglan") {
+  const cm = pieceSizeCm(size, piece, construction);
   return { cols: cmToStitches(cm.width, stitchGauge), rows: cmToStitches(cm.height, rowGauge) };
 }
 
 /** Garment width (cm) at height h (cm from the bottom edge); also returns a neck gap half-width. */
-export function pieceWidthAt(size: SweaterSize, piece: PieceId, h: number): { width: number; neckHalf: number } {
+export function pieceWidthAt(size: SweaterSize, piece: PieceId, h: number, construction: SweaterConstruction = "raglan"): { width: number; neckHalf: number } {
   if (piece === "sleeve") {
     const rise = size.sleeve - RIB;
     if (h <= RIB) return { width: size.cuff, neckHalf: 0 };
     if (h <= size.sleeve) {
       const t = Math.min(1, (h - RIB) / Math.max(1, rise - 3));
       return { width: size.cuff + (size.upperArm - size.cuff) * t, neckHalf: 0 };
+    }
+    if (construction === "raglan") {
+      const t = Math.min(1, Math.max(0, (h - size.sleeve) / size.armhole));
+      return { width: size.upperArm + (CAP_TOP - size.upperArm) * t, neckHalf: 0 };
     }
     const t = Math.min(1, (h - size.sleeve) / size.sleeveCap);
     return { width: CAP_TOP + (size.upperArm - CAP_TOP) * Math.cos((t * Math.PI) / 2), neckHalf: 0 };
@@ -74,8 +79,14 @@ export function pieceWidthAt(size: SweaterSize, piece: PieceId, h: number): { wi
   let width = half;
   const armStart = size.length - size.armhole;
   if (h > armStart) {
-    const inset = Math.max(0, (half - size.shoulders) / 2);
-    width = half - 2 * inset * Math.min(1, (h - armStart) / ARMHOLE_SHAPING);
+    if (construction === "raglan") {
+      // Straight raglan edges, from the full-width underarm to the neckline.
+      const topWidth = size.neckWidth + 4;
+      width = half + (topWidth - half) * Math.min(1, (h - armStart) / size.armhole);
+    } else {
+      const inset = Math.max(0, (half - size.shoulders) / 2);
+      width = half - 2 * inset * Math.min(1, (h - armStart) / ARMHOLE_SHAPING);
+    }
   }
   const depth = piece === "front" ? size.frontNeck : BACK_NECK;
   let neckHalf = 0;
@@ -86,14 +97,14 @@ export function pieceWidthAt(size: SweaterSize, piece: PieceId, h: number): { wi
   return { width, neckHalf };
 }
 
-export function buildMask(size: SweaterSize, piece: PieceId, stitchGauge: number, rowGauge: number): boolean[][] {
-  const { rows, cols } = pieceCounts(size, piece, stitchGauge, rowGauge);
+export function buildMask(size: SweaterSize, piece: PieceId, stitchGauge: number, rowGauge: number, construction: SweaterConstruction = "raglan"): boolean[][] {
+  const { rows, cols } = pieceCounts(size, piece, stitchGauge, rowGauge, construction);
   const stPerCm = stitchGauge / 10;
   const rowPerCm = rowGauge / 10;
   const mask: boolean[][] = [];
   for (let r = 0; r < rows; r++) {
     const h = (rows - r - 0.5) / rowPerCm;
-    const { width, neckHalf } = pieceWidthAt(size, piece, h);
+    const { width, neckHalf } = pieceWidthAt(size, piece, h, construction);
     const halfSts = (width * stPerCm) / 2;
     const neckSts = neckHalf * stPerCm;
     const row: boolean[] = [];
@@ -116,6 +127,8 @@ export interface TemplatePiece {
 
 export interface GarmentTemplate {
   kind: "sweater";
+  /** Missing on saved templates made before raglan support. */
+  construction?: SweaterConstruction;
   size: SweaterSizeId;
   stitchGauge: number;
   rowGauge: number;
@@ -133,7 +146,7 @@ export function createSweaterTemplate(sizeId: SweaterSizeId, stitchGauge: number
     const { rows, cols } = pieceCounts(size, id, stitchGauge, rowGauge);
     pieces[id] = { rows, cols, colors: emptyLayer(rows, cols), symbols: emptyLayer(rows, cols), guidelines: [] };
   }
-  return { kind: "sweater", size: sizeId, stitchGauge, rowGauge, active: "front", pieces };
+  return { kind: "sweater", construction: "raglan", size: sizeId, stitchGauge, rowGauge, active: "front", pieces };
 }
 
 export function isGarmentTemplate(v: unknown): v is GarmentTemplate {

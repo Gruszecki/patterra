@@ -6,7 +6,7 @@ import { useI18n } from "@/hooks/use-i18n";
 import { createKnitTile, createPhotoKnitTile, createPurlTile, KNIT_VARIANTS, knitCellColor, knitDimensions, knitHash, knitStitchKind, knitVisibleRange } from "@/lib/knitted-preview";
 import stitchSheet from "@/assets/preview/knit-v-sheet.png.asset.json";
 
-export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig; grid: (string | null)[][]; symbols?: (string | null)[][] }) {
+export function KnittedPreview({ config, grid, symbols, outside }: { config: CanvasConfig; grid: (string | null)[][]; symbols?: (string | null)[][]; outside?: boolean[][] | null }) {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -62,6 +62,7 @@ export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig
       const detailed = cellH >= 10;
       for (let r = rows.start; r < rows.end; r++) {
         for (let c = cols.start; c < cols.end; c++) {
+          if (outside?.[r]?.[c]) continue;
           const color = knitCellColor(grid, r, c, config.backgroundColor);
           const x = left + c * cellW;
           const y = top + r * cellH;
@@ -76,6 +77,7 @@ export function KnittedPreview({ config, grid, symbols }: { config: CanvasConfig
       // Bottom-to-top so each row's V tops tuck under the row above.
       for (let r = rows.end - 1; r >= rows.start; r--) {
         for (let c = cols.start; c < cols.end; c++) {
+          if (outside?.[r]?.[c]) continue;
           const color = knitCellColor(grid, r, c, config.backgroundColor);
           const kind = knitStitchKind(symbols, r, c);
           const variant = Math.floor(knitHash(r, c) * KNIT_VARIANTS);

@@ -1,3 +1,4 @@
+import { isNoStitch } from "./palette";
 // Detect contiguous color segments in a single row.
 // A "segment" is a run of adjacent cells sharing the same value (including
 // `null`, which represents the canvas background). The result preserves the
@@ -18,6 +19,10 @@ export function rowSegments(
 ): RowSegment[] {
   if (!row || row.length === 0) return [];
   const bg = (background || "#ffffff").toLowerCase();
+  // Strip "No stitch" cells at the edges; they are not knitted.
+  let a = 0, b = row.length;
+  while (a < b && isNoStitch(row[a])) a++;
+  while (b > a && isNoStitch(row[b - 1])) b--;
   row = row.map((v) => (v == null || v.toLowerCase() === bg ? null : v));
   const out: RowSegment[] = [];
   let start = 0;

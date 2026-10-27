@@ -66,10 +66,8 @@ export function TemplateDialog({ open, onOpenChange, kind, initial, replacing, o
 
         <div className="space-y-5">
           <img
-            src={sweaterImg}
+            src={TEMPLATE_IMAGES[kind]}
             alt={k.title}
-            width={1920}
-            height={800}
             loading="lazy"
             className="aspect-[12/5] h-auto max-h-48 w-full rounded-lg border border-border/60 object-contain object-center"
           />

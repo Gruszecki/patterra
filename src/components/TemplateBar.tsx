@@ -77,7 +77,7 @@ export function TemplateStartCard({ onOpen }: { onOpen: () => void }) {
         <X className="h-4 w-4" />
       </Button>
       <div className="flex gap-3 pr-6">
-        <img src={sweaterImg} alt="" aria-hidden loading="lazy" width={1920} height={800} className="mt-0.5 h-12 w-12 shrink-0 rounded-xl border border-border/60 object-contain object-center" />
+        <img src={sweaterImg} alt="" aria-hidden loading="lazy" width={1142} height={713} className="mt-0.5 h-12 w-12 shrink-0 rounded-xl border border-border/60 bg-template-matte object-contain object-center" />
         <div>
           <p className="font-medium text-foreground">{s.startTitle}</p>
           <p className="mt-1 text-sm text-muted-foreground">{s.startBody}</p>

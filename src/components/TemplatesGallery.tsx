@@ -21,8 +21,8 @@ export function TemplatesGallery({ onPick }: Props) {
             onClick={() => onPick(kind)}
             className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card text-left shadow-[var(--shadow-soft)] transition hover:border-primary hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <div className="aspect-square bg-template-matte p-2">
-              <img src={TEMPLATE_IMAGES[kind]} alt={s.kinds[kind].name} loading="lazy" className="h-full w-full object-contain transition group-hover:scale-[1.03]" />
+            <div className="relative aspect-square overflow-hidden bg-template-matte">
+              <img src={TEMPLATE_IMAGES[kind]} alt={s.kinds[kind].name} loading="lazy" className="absolute inset-2 object-contain transition group-hover:scale-[1.03]" />
             </div>
             <div className="border-t border-border px-3 py-2 text-sm font-medium text-foreground">{s.kinds[kind].name}</div>
           </button>

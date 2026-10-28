@@ -69,7 +69,7 @@ export function TemplateDialog({ open, onOpenChange, kind, initial, replacing, o
             src={TEMPLATE_IMAGES[kind]}
             alt={k.title}
             loading="lazy"
-            className="aspect-[12/5] h-auto max-h-48 w-full rounded-lg border border-border/60 object-contain object-center"
+            className="aspect-[8/5] max-h-56 w-full rounded-lg border border-border/60 bg-template-matte object-contain object-center"
           />
           <div>
             <Label className="mb-2 block">{s.size}</Label>

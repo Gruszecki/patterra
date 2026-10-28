@@ -7,3 +7,4 @@
 - Let the knitted Preview silhouette be bounded only by its soft edge mask, never by a canvas clip rectangle; a clip cuts the rounded stitch loops back to a hard straight line.
 - Keep the No Stitch storage sentinel hex separate from how the cell is drawn (fill/hatch tokens and one shared cell drawer in `src/lib/palette.ts`, reused by chart, exports and thumbnails); the sentinel is persisted in saved patterns, so restyling must never change it.
 - Garment kinds live in one registry in `src/lib/garment-templates.ts` (pieces, sizes, measurements, cm shape profile per piece) with tile pictures in `src/lib/template-images.ts`; adding a garment means one registry entry, a picture and strings, with no editor changes.
+- Template pictures are cropped to the drawing's own bounds on one shared paper tone and shown with `object-contain` over the `--template-matte` token; a tile must never crop a garment, so reframe the picture instead of reaching for `object-cover`.

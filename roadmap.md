@@ -27,3 +27,8 @@
 - [x] Replace the heavy grey block with a light warm fill and a faint diagonal weave.
 - [x] Carry the same look to the palette swatch, exports and Library thumbnails without changing the stored value.
 - [x] Verify a template chart and the palette in the preview.
+
+# Template pictures fit their tiles
+- [x] Reframe the sweater and slipover pictures to their drawings on one shared paper tone.
+- [x] Show every tile with the whole garment visible, at a comparable scale, and match the dialog banner.
+- [x] Verify the Templates tab and the size/gauge dialog in the preview.

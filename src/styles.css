@@ -90,7 +90,7 @@
   --accent-foreground: #3E3A36;
 
   /* Paper background of the garment line drawings, so tiles never crop them. */
-  --template-matte: oklch(0.974 0.02 92);
+  --template-matte: oklch(0.9705 0.018 89.4);
 
   --destructive: oklch(0.65 0.18 25);
   --destructive-foreground: oklch(0.99 0.008 75);

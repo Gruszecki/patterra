@@ -32,3 +32,8 @@
 - [x] Reframe the sweater and slipover pictures to their drawings on one shared paper tone.
 - [x] Show every tile with the whole garment visible, at a comparable scale, and match the dialog banner.
 - [x] Verify the Templates tab and the size/gauge dialog in the preview.
+
+# Slipover announcement pop-up
+- [x] Rewrite the "New" pop-up in all four languages to announce the Slipover in the Templates tab.
+- [x] Show the slipover picture in the pop-up and point the button at the Templates tab.
+- [x] Bump the announcement version so returning users see it once more, and verify in the preview.

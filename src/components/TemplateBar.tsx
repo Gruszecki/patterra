@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { X, SlidersHorizontal } from "lucide-react";
-import sweaterImg from "@/assets/sweater-template.jpg";
+import { TEMPLATE_IMAGES } from "@/lib/template-images";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/use-i18n";
 import { formatGauge, formatLengthPair, useUnits } from "@/lib/units";
@@ -49,7 +49,7 @@ export function TemplateBar({
   );
 }
 
-const START_KEY = "patterra-templates-intro-v3";
+const START_KEY = "patterra-templates-intro-v4";
 
 export function TemplateStartCard({ onOpen }: { onOpen: () => void }) {
   const { lang } = useI18n();
@@ -77,7 +77,7 @@ export function TemplateStartCard({ onOpen }: { onOpen: () => void }) {
         <X className="h-4 w-4" />
       </Button>
       <div className="flex gap-3 pr-6">
-        <img src={sweaterImg} alt="" aria-hidden loading="lazy" width={1142} height={713} className="mt-0.5 h-12 w-12 shrink-0 rounded-xl border border-border/60 bg-template-matte object-contain object-center" />
+        <img src={TEMPLATE_IMAGES.slipover} alt="" aria-hidden loading="lazy" width={1046} height={1046} className="mt-0.5 h-12 w-12 shrink-0 rounded-xl border border-border/60 bg-template-matte object-contain object-center" />
         <div>
           <p className="font-medium text-foreground">{s.startTitle}</p>
           <p className="mt-1 text-sm text-muted-foreground">{s.startBody}</p>

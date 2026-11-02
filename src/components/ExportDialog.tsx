@@ -17,6 +17,8 @@ import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import type { Guideline } from "@/lib/guidelines";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { exportPdf, exportPng } from "@/lib/export";
+import { exportLooseLoopPdf } from "@/lib/export-looseloop";
+import { track } from "@/lib/analytics";
 import type { ExportSettings } from "@/components/AdvancedSettingsSidebar";
 
 interface Props {
@@ -51,7 +53,7 @@ export function ExportDialog({
   const { t } = useI18n();
   const [name, setName] = useState(defaultName || "");
   const [subtitle, setSubtitle] = useState("");
-  const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
+  const [busy, setBusy] = useState<"pdf" | "png" | "ll" | null>(null);
 
   const opts = () => ({
     name: name.trim() || defaultName || t.export.defaultName,
@@ -78,6 +80,23 @@ export function ExportDialog({
       setBusy("pdf");
       await new Promise((r) => setTimeout(r, 10));
       await exportPdf(opts());
+      toast.success(t.export.exportedPdf);
+      onOpenChange(false);
+    } catch (e) {
+      console.error(e);
+      toast.error(t.export.exportFailed);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const onLooseLoop = async () => {
+    try {
+      setBusy("ll");
+      await new Promise((r) => setTimeout(r, 10));
+      const o = opts();
+      await exportLooseLoopPdf({ name: o.name, subtitle, config, grid, symbols, colorNames });
+      track("action", "export_looseloop");
       toast.success(t.export.exportedPdf);
       onOpenChange(false);
     } catch (e) {
@@ -138,6 +157,14 @@ export function ExportDialog({
           <p className="rounded-lg border border-border/50 bg-muted/30 p-2 text-[11px] text-muted-foreground">
             Tip: configure what to include (segment counts, stitch counts page, symbol descriptions) in the Advanced panel on the right.
           </p>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 p-3">
+          <p className="text-xs text-muted-foreground">{t.export.looseLoopHint}</p>
+          <Button variant="secondary" onClick={onLooseLoop} disabled={busy !== null} className="shrink-0 rounded-full">
+            {busy === "ll" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
+            {t.export.exportLooseLoop}
+          </Button>
         </div>
 
         <div className="mt-2 flex flex-wrap justify-end gap-2">

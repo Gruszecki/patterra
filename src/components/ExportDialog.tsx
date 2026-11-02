@@ -19,6 +19,7 @@ import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { exportPdf, exportPng } from "@/lib/export";
 import { exportLooseLoopPdf } from "@/lib/export-looseloop";
 import { track } from "@/lib/analytics";
+import { isNoStitch } from "@/lib/palette";
 import type { ExportSettings } from "@/components/AdvancedSettingsSidebar";
 
 interface Props {
@@ -90,7 +91,10 @@ export function ExportDialog({
     }
   };
 
+  const hasNoStitch = grid.some((row) => row.some((c) => !!c && isNoStitch(c)));
+
   const onLooseLoop = async () => {
+    if (hasNoStitch) return;
     try {
       setBusy("ll");
       await new Promise((r) => setTimeout(r, 10));
@@ -160,8 +164,8 @@ export function ExportDialog({
         </div>
 
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 p-3">
-          <p className="text-xs text-muted-foreground">{t.export.looseLoopHint}</p>
-          <Button variant="secondary" onClick={onLooseLoop} disabled={busy !== null} className="shrink-0 rounded-full">
+          <p className="text-xs text-muted-foreground">{hasNoStitch ? t.export.looseLoopNoStitch : t.export.looseLoopHint}</p>
+          <Button variant="secondary" onClick={onLooseLoop} disabled={busy !== null || hasNoStitch} className="shrink-0 rounded-full">
             {busy === "ll" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-4 w-4" />}
             {t.export.exportLooseLoop}
           </Button>

@@ -136,7 +136,9 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
 
   heading("Instructions");
   const firstCount = written[0]?.count ?? cols;
-  para(`Using ${letterFor(bg)}, CO ${firstCount} sts.`);
+  heading("Cast on");
+  para(`Using ${letterFor(bg)}, cast on (CO) ${firstCount} sts.`);
+  heading("Rows");
   y += 4;
   for (const w of written) {
     const lead = `Row ${w.number} (${w.side}): `;
@@ -159,7 +161,10 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
     y += 2;
   }
   y += 4;
-  para("BO all sts. Weave in ends and block to measurements.");
+  heading("Bind off");
+  para(`Bind off (BO) all ${written[written.length - 1]?.count ?? cols} sts.`);
+  heading("Finishing");
+  para("Weave in ends and block to measurements.");
 
   const safe = (opts.name || "pattern").replace(/[^\p{L}\p{N}\-_ ]/gu, "").trim() || "pattern";
   pdf.save(`${safe} - LooseLoop.pdf`);

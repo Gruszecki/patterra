@@ -219,6 +219,7 @@ export type Dict = {
     exportedPdf: string;
     exportLooseLoop: string;
     looseLoopHint: string;
+    looseLoopNoStitch: string;
     exportedPng: string;
     exportFailed: string;
     defaultName: string;
@@ -594,6 +595,7 @@ const en: Dict = {
     exportedPdf: "PDF exported",
     exportLooseLoop: "Written PDF for LooseLoop",
     looseLoopHint: "Row-by-row written instructions that LooseLoop can turn into row counters.",
+    looseLoopNoStitch: "Not available yet for patterns with No Stitch squares.",
     exportedPng: "PNG exported",
     exportFailed: "Export failed",
     defaultName: "Untitled pattern",
@@ -974,6 +976,7 @@ const es: Dict = {
     exportedPdf: "PDF exportado",
     exportLooseLoop: "PDF escrito para LooseLoop",
     looseLoopHint: "Instrucciones fila a fila que LooseLoop convierte en contadores.",
+    looseLoopNoStitch: "Aún no disponible para patrones con casillas Sin punto.",
     exportedPng: "PNG exportado",
     exportFailed: "Error al exportar",
     defaultName: "Patrón sin título",
@@ -1355,6 +1358,7 @@ const de: Dict = {
     exportedPdf: "PDF exportiert",
     exportLooseLoop: "Text-PDF für LooseLoop",
     looseLoopHint: "Reihe-für-Reihe-Anleitung, die LooseLoop in Reihenzähler umwandelt.",
+    looseLoopNoStitch: "Noch nicht verfügbar für Muster mit „Keine Masche“-Feldern.",
     exportedPng: "PNG exportiert",
     exportFailed: "Export fehlgeschlagen",
     defaultName: "Unbenanntes Muster",
@@ -1735,6 +1739,7 @@ const pl: Dict = {
     exportedPdf: "PDF wyeksportowany",
     exportLooseLoop: "PDF z opisem dla LooseLoop",
     looseLoopHint: "Opis rząd po rzędzie, który LooseLoop zamieni na liczniki rzędów.",
+    looseLoopNoStitch: "Jeszcze niedostępne dla wzorów z polami „Brak oczka”.",
     exportedPng: "PNG wyeksportowany",
     exportFailed: "Eksport nie powiódł się",
     defaultName: "Wzór bez nazwy",

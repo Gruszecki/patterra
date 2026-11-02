@@ -217,6 +217,8 @@ export type Dict = {
     exportPdf: string;
     exportPng: string;
     exportedPdf: string;
+    exportLooseLoop: string;
+    looseLoopHint: string;
     exportedPng: string;
     exportFailed: string;
     defaultName: string;
@@ -590,6 +592,8 @@ const en: Dict = {
     exportPdf: "Download PDF",
     exportPng: "Download PNG",
     exportedPdf: "PDF exported",
+    exportLooseLoop: "Written PDF for LooseLoop",
+    looseLoopHint: "Row-by-row written instructions that LooseLoop can turn into row counters.",
     exportedPng: "PNG exported",
     exportFailed: "Export failed",
     defaultName: "Untitled pattern",
@@ -968,6 +972,8 @@ const es: Dict = {
     exportPdf: "Descargar PDF",
     exportPng: "Descargar PNG",
     exportedPdf: "PDF exportado",
+    exportLooseLoop: "PDF escrito para LooseLoop",
+    looseLoopHint: "Instrucciones fila a fila que LooseLoop convierte en contadores.",
     exportedPng: "PNG exportado",
     exportFailed: "Error al exportar",
     defaultName: "Patrón sin título",
@@ -1347,6 +1353,8 @@ const de: Dict = {
     exportPdf: "PDF herunterladen",
     exportPng: "PNG herunterladen",
     exportedPdf: "PDF exportiert",
+    exportLooseLoop: "Text-PDF für LooseLoop",
+    looseLoopHint: "Reihe-für-Reihe-Anleitung, die LooseLoop in Reihenzähler umwandelt.",
     exportedPng: "PNG exportiert",
     exportFailed: "Export fehlgeschlagen",
     defaultName: "Unbenanntes Muster",
@@ -1725,6 +1733,8 @@ const pl: Dict = {
     exportPdf: "Pobierz PDF",
     exportPng: "Pobierz PNG",
     exportedPdf: "PDF wyeksportowany",
+    exportLooseLoop: "PDF z opisem dla LooseLoop",
+    looseLoopHint: "Opis rząd po rzędzie, który LooseLoop zamieni na liczniki rzędów.",
     exportedPng: "PNG wyeksportowany",
     exportFailed: "Eksport nie powiódł się",
     defaultName: "Wzór bez nazwy",

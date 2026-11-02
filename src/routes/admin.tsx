@@ -132,6 +132,7 @@ const DETAIL_LABELS: Record<string, string> = {
   resize_tile: "Resize selection (tile)", copy: "Copy", paste: "Paste",
   delete_selection: "Delete selection", guideline_solid: "Solid line drawn",
   guideline_dashed: "Dashed line drawn",
+  export_looseloop: "LooseLoop PDF exported",
 };
 
 const EVENT_LABELS: Record<string, string> = {

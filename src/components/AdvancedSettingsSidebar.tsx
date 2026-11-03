@@ -182,7 +182,6 @@ export function AdvancedSettingsSidebar({
                         onChange={(e) => setColorName(hex, e.target.value)}
                         placeholder={t.advanced.colorNamePlaceholder}
                         className="h-7 text-xs"
-                        disabled={!exportSettings.includeLegend && !exportSettings.bwPrint}
                       />
                     </li>
                   ))}

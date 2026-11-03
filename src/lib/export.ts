@@ -12,6 +12,8 @@ import { rowSegments } from "@/lib/segments";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { sideForRow } from "@/lib/segments";
 import { isNoStitch, drawNoStitchCell } from "@/lib/palette";
+import { estimateColorName } from "@/lib/color-names";
+import { DICTIONARIES, detectInitialLanguage } from "@/lib/i18n";
 import { getStoredUnits, formatLengthPair } from "@/lib/units";
 
 export interface ExportOptions {
@@ -998,9 +1000,15 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
       const bwMap = opts.bwPrint
         ? buildBwColorGlyphMap(opts.grid, opts.config.backgroundColor, collectUsedSymbolGlyphs(opts.symbols))
         : null;
+      const lang = detectInitialLanguage();
       for (const c of usedColors) {
         const cn = opts.colorNames?.[c.toLowerCase()]?.trim();
-        const label = cn || c.toUpperCase();
+        const label =
+          cn ||
+          (isNoStitch(c)
+            ? DICTIONARIES[lang].palette.noStitch
+            : estimateColorName(c, lang)) ||
+          c.toUpperCase();
         const lines = pdf.splitTextToSize(label, textMaxW) as string[];
         const rowH = Math.max(sw, lines.length * lineH);
         if (y + rowH > pageH - margin) {

@@ -4,6 +4,8 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getSymbol, isCustomSymbol, customSymbolText } from "@/lib/symbols";
+import { estimateColorName } from "@/lib/color-names";
+import { isNoStitch } from "@/lib/palette";
 import { useI18n } from "@/hooks/use-i18n";
 
 import type { SegmentCountMode } from "@/lib/segments";
@@ -75,7 +77,7 @@ export function AdvancedSettingsSidebar({
   colorNames,
   onColorNamesChange,
 }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(true);
   const usedIds = collectUsedSymbolIds(symbols);
   const usedColors = collectUsedColors(grid, backgroundColor);
@@ -180,7 +182,11 @@ export function AdvancedSettingsSidebar({
                       <Input
                         value={colorNames[hex] ?? ""}
                         onChange={(e) => setColorName(hex, e.target.value)}
-                        placeholder={t.advanced.colorNamePlaceholder}
+                        placeholder={
+                          isNoStitch(hex)
+                            ? t.palette.noStitch
+                            : estimateColorName(hex, lang) || t.advanced.colorNamePlaceholder
+                        }
                         className="h-7 text-xs"
                       />
                     </li>

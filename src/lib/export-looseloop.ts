@@ -6,6 +6,8 @@ import { jsPDF } from "jspdf";
 import { registerUnicodeFont, PDF_FONT_NAME } from "@/lib/pdf-font";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
 import { isNoStitch } from "@/lib/palette";
+import { estimateColorName } from "@/lib/color-names";
+import { detectInitialLanguage } from "@/lib/i18n";
 import { getStoredUnits, formatLengthPair } from "@/lib/units";
 
 export interface LooseLoopOptions {
@@ -117,8 +119,9 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   if (opts.subtitle?.trim()) para(opts.subtitle.trim(), 11);
 
   heading("Materials");
+  const lang = detectInitialLanguage();
   for (const [hex, l] of letters) {
-    const name = opts.colorNames?.[hex];
+    const name = opts.colorNames?.[hex] || estimateColorName(hex, lang);
     para(`${l}: ${name ? `${name} (${hex})` : hex}${hex === bg ? " (main color)" : ""}`);
   }
 

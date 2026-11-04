@@ -37,3 +37,8 @@
 - [x] Rewrite the "New" pop-up in all four languages to announce the Slipover in the Templates tab.
 - [x] Show the slipover picture in the pop-up and point the button at the Templates tab.
 - [x] Bump the announcement version so returning users see it once more, and verify in the preview.
+
+# Estimated colour names
+- [x] Name an unnamed colour from its hex with a local nearest-match table and show it as the grey suggestion in the colour-name boxes.
+- [x] Use the same estimate in the PDF legend and the LooseLoop materials list when no name was typed, in the app language.
+- [x] Verify the panel in English and Polish and the colour legend in an exported PDF.

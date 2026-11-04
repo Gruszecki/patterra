@@ -10,7 +10,14 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Language>(() => detectInitialLanguage());
+  // Always start at "en" so the first client render matches SSR; the real
+  // stored/browser language is applied right after mount (avoids hydration
+  // text mismatch warnings for non-English users).
+  const [lang, setLangState] = useState<Language>("en");
+
+  useEffect(() => {
+    setLangState(detectInitialLanguage());
+  }, []);
 
   useEffect(() => {
     try {

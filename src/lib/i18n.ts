@@ -1,11 +1,14 @@
-// Lightweight i18n system — no external deps. English, Spanish, German, Polish.
-export type Language = "en" | "es" | "de" | "pl";
+// Lightweight i18n system — no external deps. English, Spanish, German, Polish, Turkish.
+import { tr } from "./i18n-tr";
+
+export type Language = "en" | "es" | "de" | "pl" | "tr";
 
 export const LANGUAGES: { id: Language; label: string; flag: string; abbr: string }[] = [
   { id: "en", label: "English", flag: "🇬🇧", abbr: "EN" },
   { id: "es", label: "Español", flag: "🇪🇸", abbr: "ES" },
   { id: "de", label: "Deutsch", flag: "🇩🇪", abbr: "DE" },
   { id: "pl", label: "Polski", flag: "🇵🇱", abbr: "PL" },
+  { id: "tr", label: "Türkçe", flag: "🇹🇷", abbr: "TR" },
 ];
 
 export const STORAGE_KEY = "stitchly-language";
@@ -1913,15 +1916,16 @@ const pl: Dict = {
   },
 };
 
-export const DICTIONARIES: Record<Language, Dict> = { en, es, de, pl };
+export const DICTIONARIES: Record<Language, Dict> = { en, es, de, pl, tr };
 
 export function detectInitialLanguage(): Language {
   if (typeof window === "undefined") return "en";
   const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (stored === "en" || stored === "es" || stored === "de" || stored === "pl") return stored;
+  if (stored === "en" || stored === "es" || stored === "de" || stored === "pl" || stored === "tr") return stored;
   const nav = (window.navigator?.language || "en").toLowerCase();
   if (nav.startsWith("es")) return "es";
   if (nav.startsWith("de")) return "de";
   if (nav.startsWith("pl")) return "pl";
+  if (nav.startsWith("tr")) return "tr";
   return "en";
 }

@@ -380,8 +380,6 @@ const NAMES: Record<Language, Record<ColorKey, string>> = {
     charcoal: "antracita",
     black: "negro",
   },
-};
-
   tr: {
     white: "beyaz",
     offWhite: "kırık beyaz",

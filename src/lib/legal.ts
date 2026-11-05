@@ -444,4 +444,109 @@ const es: LegalDoc = {
   ],
 };
 
-export const LEGAL: Record<Language, LegalDoc> = { en, pl, de, es };
+const tr: LegalDoc = {
+  navLabel: "Koşullar",
+  title: "Patterra Kullanım Koşulları ve Gizlilik Bildirimi",
+  subtitle:
+    "Bu koşullar Patterra'nın nasıl çalıştığını, kaydettiğiniz şemalara ne olduğunu ve onları kimlerin görebileceğini açıklar. Giriş yaparak bunları kabul etmiş olursunuz.",
+  updatedLabel: "Son güncelleme",
+  backLabel: "Patterra'ya dön",
+  consentPrefix: "Devam ederek Patterra",
+  consentLinkLabel: "Kullanım Koşulları ve Gizlilik Bildirimi'ni",
+  consentSuffix: " kabul etmiş olursunuz.",
+  sections: [
+    {
+      heading: "1. Patterra'yı kim işletiyor",
+      paragraphs: [
+        `Patterra, ${OPERATOR} ("biz", "işletmeci") tarafından işletilmektedir. Bize istediğiniz zaman ${EMAIL} adresinden veya uygulamadaki iletişim formundan ulaşabilirsiniz.`,
+      ],
+    },
+    {
+      heading: "2. Hizmet",
+      paragraphs: [
+        "Patterra, çevrimiçi bir örgü ve tığ işi şema düzenleyicisidir. Ücretsiz bir plan ve ücretli bir Premium plan sunar.",
+        "Bazı özellikler BETA olarak işaretlenmiştir. Bunlar bildirimde bulunulmaksızın değişebilir, bozulabilir veya kaldırılabilir.",
+      ],
+    },
+    {
+      heading: "3. Hesabınız",
+      paragraphs: [
+        "Tek kullanımlık bir e-posta koduyla veya Google ile giriş yaparsınız. Bir hesap bir kişi içindir.",
+        "Hesabınız üzerinden yapılan her şeyden ve e-posta adresinize erişimi korumaktan siz sorumlusunuz.",
+      ],
+    },
+    {
+      heading: "4. İçeriğiniz",
+      paragraphs: [
+        "Patterra'da oluşturduğunuz şemaların, renklerin, sembollerin ve metinlerin sahibi siz kalırsınız. Tasarımlarınız üzerinde hiçbir hak iddia etmiyoruz ve onları satmıyoruz.",
+      ],
+    },
+    {
+      heading: "5. Kayıtlı çalışmanıza erişim",
+      paragraphs: [
+        "Bu önemli, bu yüzden açıkça belirtiyoruz: bir şema kaydettiğinizde, ızgarası, renkleri, sembolleri, adı, tuval ayarları ve ilgili hesap bilgileri, barındırma ve veritabanı sağlayıcılarımız tarafından Patterra için işletilen sunucularda saklanır.",
+        "İşletmeci, kayıtlı şemalarınıza teknik olarak erişebilir, görüntüleyebilir ve açabilir. Bunu yalnızca şu durumlarda yaparız: hizmeti çalıştırmak ve sürdürmek; destek istediğinizde size yardımcı olmak; kötüye kullanım, dolandırıcılık veya güvenlik olayını araştırmak; hataları ayıklamak; ve özelliklerin nasıl kullanıldığını anlayıp onları geliştirmek.",
+        "Ayrıca anonim kullanım istatistikleri topluyoruz (örneğin hangi araçların ve özelliklerin ne sıklıkta kullanıldığı). Bu istatistikler hesabınızla veya kimliğinizle bağlantılı değildir ve yalnızca uygulamayı geliştirmek için kullanılır.",
+        "Şemalarınızı asla satmayız, asla yayımlamayız ve izniniz olmadan herkese açık olarak veya üçüncü taraflarla kendi amaçları için paylaşmayız. Teknik sağlayıcılarımız (barındırma, veritabanı, e-posta, ödemeler) verileri yalnızca talimatlarımız doğrultusunda işler.",
+        "Çalışmanızın bu şekilde saklanmasını istemiyorsanız, Patterra hesabınıza kaydetmeyin — şemaları dışa aktarıp yerel olarak saklayabilirsiniz.",
+      ],
+    },
+    {
+      heading: "6. Kabul edilebilir kullanım",
+      paragraphs: [
+        "Yasa dışı, başkasının haklarını ihlal eden veya kötü niyetli içerik yüklemeyin veya oluşturmayın. Hizmeti bozmaya, aşırı yüklemeye veya yetkisiz erişim sağlamaya çalışmayın.",
+        "Bu kuralları ihlal eden hesapları askıya alabilir veya kaldırabiliriz.",
+      ],
+    },
+    {
+      heading: "7. Ödemeler",
+      paragraphs: [
+        "Premium, Stripe üzerinden faturalandırılır. Abonelikler iptal edilene kadar otomatik olarak yenilenir; istediğiniz zaman iptal edebilir ve ücretli dönemin sonuna kadar Premium'u kullanmaya devam edebilirsiniz.",
+        "Kart bilgileri Stripe tarafından işlenir — biz onları asla görmeyiz veya saklamayız. Yasal tüketici cayma ve iade hakları etkilenmez.",
+      ],
+    },
+    {
+      heading: "8. Ücretsiz plan sınırları",
+      paragraphs: [
+        "Ücretsiz planda en fazla 3 düzenlenebilir kayıtlı model saklayabilirsiniz. Ek veya daha eski modeller, yükseltme yapana veya bazılarını silene kadar salt okunur olur.",
+      ],
+    },
+    {
+      heading: "9. Veriler ve gizlilik",
+      paragraphs: [
+        "Şunları saklarız: e-posta adresiniz, giriş zaman damgalarınız ve hesap tanımlayıcılarınız; kaydettiğiniz şemalar ve ayarlar; abonelik durumunuz; ve iletişim formu aracılığıyla bize gönderdiğiniz mesajlar.",
+        "Bu verileri hizmeti sağlamak, işlem ve kimlik doğrulama e-postaları göndermek, ödemeleri işlemek ve hizmeti güvende tutmak için kullanırız. Kişisel verileri satmayız.",
+        "Veriler, hesabınız var olduğu sürece saklanır. Hesabınızı silmek, kayıtlı şemalarınızı ve hesap verilerinizi kaldırır; yasaların gerektirdiği durumlarda sınırlı kayıtlar (örneğin ödeme ve e-posta günlükleri) saklanabilir.",
+        `GDPR kapsamında erişim, düzeltme, silme, kısıtlama, taşınabilirlik talep edebilir veya işlemeye itiraz edebilirsiniz. ${EMAIL} adresine yazın, size yanıt verelim.`,
+      ],
+    },
+    {
+      heading: "10. Fesih",
+      paragraphs: [
+        "Hesabınızı istediğiniz zaman hesap menüsünden silebilirsiniz. Bu koşulları veya yasaları ihlal eden hesapları askıya alabilir veya kapatabiliriz.",
+      ],
+    },
+    {
+      heading: "11. Sorumluluk",
+      paragraphs: [
+        "Patterra \"olduğu gibi\" sağlanır. Hizmeti kullanılabilir ve verilerinizi güvende tutmak için elimizden geleni yaparız, ancak özellikle BETA özellikleri için kesintisiz hizmet veya hatasız çıktı garanti edemeyiz.",
+        "Yasanın izin verdiği ölçüde, sorumluluğumuz olaydan önceki 12 ayda bize ödediğiniz tutarla sınırlıdır. Buradaki hiçbir şey, yasayla sınırlandırılamayan sorumluluğu sınırlamaz.",
+        "Şemalarınızı dışa aktararak önemli çalışmalarınızın kendi yedeklerini alın.",
+      ],
+    },
+    {
+      heading: "12. Bu koşullardaki değişiklikler",
+      paragraphs: [
+        "Bu koşulları güncelleyebiliriz. Üstteki tarih her zaman geçerli sürümü gösterir ve önemli değişiklikler uygulamada veya e-postayla duyurulur. Bir değişiklikten sonra Patterra'yı kullanmaya devam etmek, güncellenen koşulları kabul ettiğiniz anlamına gelir.",
+      ],
+    },
+    {
+      heading: "13. Geçerli hukuk ve iletişim",
+      paragraphs: [
+        `Bu koşullar, ikamet ettiğiniz ülkedeki zorunlu tüketici korumalarını sınırlamaksızın Polonya hukukuna tabidir. Sorular: ${EMAIL}.`,
+      ],
+    },
+  ],
+};
+
+export const LEGAL: Record<Language, LegalDoc> = { en, pl, de, es, tr };

@@ -2,7 +2,7 @@ import type { MeasureKey, TemplateKind } from "./garment-templates";
 
 interface KindStrings { name: string; title: string; description: string; create: string }
 
-type Lang = "en" | "pl" | "de" | "es";
+type Lang = "en" | "pl" | "de" | "es" | "tr";
 
 export interface TemplateStrings {
   menu: string;
@@ -187,7 +187,45 @@ const es: TemplateStrings = {
   measures: { chest: "Pecho", length: "Largo", sleeve: "Manga", head: "Cabeza", height: "Alto", neck: "Cuello", hand: "Mano" },
 };
 
-const DICT: Record<Lang, TemplateStrings> = { en, pl, de, es };
+const tr: TemplateStrings = {
+  menu: "Şablondan yeni",
+  title: "Kazak şablonu",
+  description: "Bir beden seçin ve örgü sıklığınızı girin. Patterra Ön, Arka ve Kol şemalarını doğru şekilde oluşturur.",
+  size: "Beden",
+  chest: "Göğüs",
+  length: "Uzunluk",
+  sleeve: "Kol",
+  gauge: "Örgü sıklığınız",
+  stitches: "İlmekler",
+  rows: "Sıralar",
+  gaugeNote: "Şema boyutu örgü sıklığınıza bağlıdır. Önce bir örnek parça örün ve ölçün.",
+  summary: "Şema boyutları",
+  create: "Kazak oluştur",
+  rebuild: "Parçaları yeniden oluştur",
+  replaceWarning: "Bu, mevcut parçalarınızı değiştirir ve boyadıklarınızı siler.",
+  cancel: "İptal",
+  pieces: { front: "Ön", back: "Arka", sleeve: "Kol", hat: "Bere", hood: "Kapüşon", hand: "El", thumb: "Başparmak" },
+  piece: "Parça",
+  madeFor: (s, g) => `Beden ${s} · ${g}`,
+  changeGauge: "Bedeni veya örgü sıklığını değiştir",
+  startTitle: "Yeni: Süveter şablonu",
+  startBody: "Kolsuz yelek Şablonlar sekmesinde sizi bekliyor — bir beden ve örgü sıklığınızı seçin, renk çalışmanız için hazır Ön ve Arka şekilleri elde edin.",
+  startCta: "Şablonları aç",
+  dismiss: "Kapat",
+  created: (n, s) => `${n}, ${s} bedeni oluşturuldu`,
+  sweater: "Kazak",
+  kinds: {
+    sweater: { name: "Kazak", title: "Kazak şablonu", description: "Bir beden seçin ve örgü sıklığınızı girin. Patterra Ön, Arka ve Kol şemalarını doğru şekilde oluşturur.", create: "Kazak oluştur" },
+    slipover: { name: "Süveter", title: "Süveter şablonu", description: "V yakalı ve derin kol oyuntulu kolsuz yelek. Patterra Ön ve Arka şemalarını oluşturur.", create: "Süveter oluştur" },
+    hat: { name: "Bere", title: "Bere şablonu", description: "Lastikli kenar ve yuvarlak tepeli, yuvarlak örülen bere.", create: "Bere oluştur" },
+    neckWarmer: { name: "Boyunluk", title: "Boyunluk şablonu", description: "Önde daha uzun bir önlüğü olan lastikli yaka. Patterra Ön ve Arka şemalarını oluşturur.", create: "Boyunluk oluştur" },
+    hood: { name: "Kapüşon", title: "Kapüşon şablonu", description: "Altta lastikli boyunluk ve üstte yuvarlak dikişli kapüşon.", create: "Kapüşon oluştur" },
+    mittens: { name: "Eldiven", title: "Eldiven şablonu", description: "Lastikli manşet ve yuvarlak uçlu eldivenler. Patterra El ve Başparmak şemalarını oluşturur.", create: "Eldiven oluştur" },
+  },
+  measures: { chest: "Göğüs", length: "Uzunluk", sleeve: "Kol", head: "Baş çevresi", height: "Yükseklik", neck: "Boyun çevresi", hand: "El çevresi" },
+};
+
+const DICT: Record<Lang, TemplateStrings> = { en, pl, de, es, tr };
 
 export function templateStrings(lang: string): TemplateStrings {
   return DICT[(lang as Lang)] ?? en;

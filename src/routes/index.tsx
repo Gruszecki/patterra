@@ -127,7 +127,7 @@ export const Route = createFileRoute("/")({
             operatingSystem: "Web",
             url,
             description,
-            inLanguage: ["en", "pl", "es", "de"],
+            inLanguage: ["en", "pl", "es", "de", "tr"],
             featureList: [
               "Free knitting chart maker",
               "Colorwork, fair isle, intarsia, and lace charts",

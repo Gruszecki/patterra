@@ -67,4 +67,14 @@ export const QUICK_TOUR: Record<Language, TourCopy> = {
       select: { title: "Seleccionar y repetir", description: "Convierte un pequeño motivo en un patrón repetido.", steps: ["En Gráfico, elige Seleccionar y arrastra un rectángulo alrededor del motivo.", "Mantén Ctrl (⌘ en Mac) mientras arrastras un control de tamaño de la selección para repetir el motivo en una zona más grande."] },
     },
   },
+  tr: {
+    title: "Hızlı Tur", intro: "Birkaç ilmek. Sonsuz olasılık.",
+    next: "İleri", back: "Geri", done: "Oluşturmaya başla", pause: "Önizlemeyi duraklat", play: "Önizlemeyi oynat", preview: "Animasyonlu önizleme",
+    tools: {
+      brush: { title: "Fırça", description: "Motifinizi ilmek ilmek oluşturun.", steps: ["Palet'ten bir ip rengi seçin.", "Fırça'yı seçin, ardından ilmekleri boyamak için şema üzerinde tıklayın veya sürükleyin."] },
+      eraser: { title: "Silgi", description: "Yeni bir fikre yer açın.", steps: ["Silgi'yi seçin.", "İlmekleri arka plana döndürmek için üzerlerinde tıklayın veya sürükleyin."] },
+      fill: { title: "Doldur", description: "Bağlı bir alanın tamamını tek tıklamayla değiştirin.", steps: ["Bir ip rengi seçin, ardından Doldur'u seçin.", "Aynı renkteki tüm bağlı ilmekleri değiştirmek için bir alana tıklayın."] },
+      select: { title: "Seç ve tekrarla", description: "Küçük bir motifi tekrarlayan bir modele dönüştürün.", steps: ["Şema'da Seç'i seçin ve motifinizin etrafına bir dikdörtgen sürükleyin.", "Motifi daha geniş bir alana tekrarlamak için seçim boyutlandırma tutamacını sürüklerken Ctrl'ü (Mac'te ⌘) basılı tutun."] },
+    },
+  },
 };

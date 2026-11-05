@@ -68,7 +68,6 @@ function detectDefaultCurrency(): Currency {
   };
   if (region && map[region]) return map[region];
   if (lang.startsWith("pl")) return "pln";
-  if (lang.startsWith("tr")) return "try";
   if (lang.startsWith("de") || lang.startsWith("fr") || lang.startsWith("es") || lang.startsWith("it")) return "eur";
   return "usd";
 }

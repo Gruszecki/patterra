@@ -970,11 +970,16 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
   const usedSymbols = opts.includeLegend ? collectUsedSymbols(opts.symbols) : [];
   const gridColors = opts.includeLegend ? collectUsedColors(opts.grid) : [];
   const bgColor = opts.config.backgroundColor;
-  const usedColors = opts.includeLegend && bgColor
-    ? (gridColors.some((c) => c.toLowerCase() === bgColor.toLowerCase())
-        ? gridColors
-        : [bgColor, ...gridColors])
-    : gridColors;
+  const usedColors = (() => {
+    const list = opts.includeLegend && bgColor ? [bgColor, ...gridColors] : gridColors;
+    const seen = new Set<string>();
+    return list.filter((c) => {
+      const k = c.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  })();
   const needsLegend = usedSymbols.length > 0 || usedColors.length > 0;
 
   if (needsLegend) {
@@ -1001,14 +1006,29 @@ export async function exportPdf(opts: ExportOptions): Promise<void> {
         ? buildBwColorGlyphMap(opts.grid, opts.config.backgroundColor, collectUsedSymbolGlyphs(opts.symbols))
         : null;
       const lang = detectInitialLanguage();
-      for (const c of usedColors) {
+      const baseLabels = usedColors.map((c) => {
         const cn = opts.colorNames?.[c.toLowerCase()]?.trim();
-        const label =
+        return (
           cn ||
           (isNoStitch(c)
             ? DICTIONARIES[lang].palette.noStitch
             : estimateColorName(c, lang)) ||
-          c.toUpperCase();
+          c.toUpperCase()
+        );
+      });
+      const totals = new Map<string, number>();
+      for (const l of baseLabels) totals.set(l.toLowerCase(), (totals.get(l.toLowerCase()) ?? 0) + 1);
+      const counters = new Map<string, number>();
+      const labels = baseLabels.map((l) => {
+        const k = l.toLowerCase();
+        if ((totals.get(k) ?? 0) < 2) return l;
+        const n = (counters.get(k) ?? 0) + 1;
+        counters.set(k, n);
+        return `${l} ${n}`;
+      });
+      for (let ci = 0; ci < usedColors.length; ci++) {
+        const c = usedColors[ci];
+        const label = labels[ci];
         const lines = pdf.splitTextToSize(label, textMaxW) as string[];
         const rowH = Math.max(sw, lines.length * lineH);
         if (y + rowH > pageH - margin) {

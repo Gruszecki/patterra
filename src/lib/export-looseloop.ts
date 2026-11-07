@@ -94,15 +94,24 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   };
 
   const bg = (opts.config.backgroundColor || "#ffffff").toLowerCase();
-  // Assign colour letters in order of first appearance (background first).
-  const letters = new Map<string, string>();
-  const letterFor = (hex: string) => {
-    let l = letters.get(hex);
-    if (!l) { l = `Color ${String.fromCharCode(65 + letters.size)}`; letters.set(hex, l); }
-    return l;
+  const lang = detectInitialLanguage();
+  // Name colours in order of first appearance (background first), using the
+  // user-entered name or a local estimate; never letter labels like "Color B".
+  const names = new Map<string, string>();
+  const usedLabels = new Map<string, number>();
+  const colorFor = (hex: string) => {
+    let n = names.get(hex);
+    if (!n) {
+      const base = (opts.colorNames?.[hex] || estimateColorName(hex, lang) || hex).trim();
+      const seen = usedLabels.get(base.toLowerCase()) ?? 0;
+      usedLabels.set(base.toLowerCase(), seen + 1);
+      n = seen === 0 ? base : `${base} ${seen + 1}`;
+      names.set(hex, n);
+    }
+    return n;
   };
-  letterFor(bg);
-  const written = buildWrittenRows(opts.grid, opts.symbols, bg, letterFor);
+  colorFor(bg);
+  const written = buildWrittenRows(opts.grid, opts.symbols, bg, colorFor);
 
   const { stitchGauge, rowGauge, rows, cols } = opts.config;
   const units = getStoredUnits();

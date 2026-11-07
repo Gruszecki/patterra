@@ -34,7 +34,7 @@ export function buildWrittenRows(
   grid: (string | null)[][],
   symbols: (string | null)[][],
   background: string,
-  letterFor: (hex: string) => string,
+  colorFor: (hex: string) => string,
 ): WrittenRow[] {
   const out: WrittenRow[] = [];
   const rows = grid.length;
@@ -50,7 +50,7 @@ export function buildWrittenRows(
     for (const c of order) {
       const cell = grid[r][c];
       if (cell && isNoStitch(cell)) continue;
-      const color = letterFor((cell ?? background).toLowerCase());
+      const color = colorFor((cell ?? background).toLowerCase());
       const purlOnChart = PURL_SYMBOLS.has(symbols[r]?.[c] ?? "");
       const st = side === "RS" ? (purlOnChart ? "p" : "k") : (purlOnChart ? "k" : "p");
       const last = runs[runs.length - 1];

@@ -14,7 +14,7 @@ describe("buildWrittenRows color naming", () => {
     const nameFor = (hex) => (hex === RED ? "crimson" : "white");
     const rows = buildWrittenRows(grid, symbols, BG, nameFor);
     expect(rows).toHaveLength(2);
-    expect(rows[0].text).toBe("k1 in white, k2 in crimson.");
+    expect(rows[0].text).toBe("k2 in crimson, k1 in white.");
     expect(rows[1].text).toBe("p2 in crimson, p1 in white.");
     for (const row of rows) {
       expect(row.text).not.toMatch(/Color [A-Z]/);

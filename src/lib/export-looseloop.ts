@@ -34,7 +34,7 @@ export function buildWrittenRows(
   grid: (string | null)[][],
   symbols: (string | null)[][],
   background: string,
-  letterFor: (hex: string) => string,
+  colorFor: (hex: string) => string,
 ): WrittenRow[] {
   const out: WrittenRow[] = [];
   const rows = grid.length;
@@ -50,7 +50,7 @@ export function buildWrittenRows(
     for (const c of order) {
       const cell = grid[r][c];
       if (cell && isNoStitch(cell)) continue;
-      const color = letterFor((cell ?? background).toLowerCase());
+      const color = colorFor((cell ?? background).toLowerCase());
       const purlOnChart = PURL_SYMBOLS.has(symbols[r]?.[c] ?? "");
       const st = side === "RS" ? (purlOnChart ? "p" : "k") : (purlOnChart ? "k" : "p");
       const last = runs[runs.length - 1];
@@ -94,15 +94,24 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   };
 
   const bg = (opts.config.backgroundColor || "#ffffff").toLowerCase();
-  // Assign colour letters in order of first appearance (background first).
-  const letters = new Map<string, string>();
-  const letterFor = (hex: string) => {
-    let l = letters.get(hex);
-    if (!l) { l = `Color ${String.fromCharCode(65 + letters.size)}`; letters.set(hex, l); }
-    return l;
+  const lang = detectInitialLanguage();
+  // Name colours in order of first appearance (background first), using the
+  // user-entered name or a local estimate; never letter labels like "Color B".
+  const names = new Map<string, string>();
+  const usedLabels = new Map<string, number>();
+  const colorFor = (hex: string) => {
+    let n = names.get(hex);
+    if (!n) {
+      const base = (opts.colorNames?.[hex] || estimateColorName(hex, lang) || hex).trim();
+      const seen = usedLabels.get(base.toLowerCase()) ?? 0;
+      usedLabels.set(base.toLowerCase(), seen + 1);
+      n = seen === 0 ? base : `${base} ${seen + 1}`;
+      names.set(hex, n);
+    }
+    return n;
   };
-  letterFor(bg);
-  const written = buildWrittenRows(opts.grid, opts.symbols, bg, letterFor);
+  colorFor(bg);
+  const written = buildWrittenRows(opts.grid, opts.symbols, bg, colorFor);
 
   const { stitchGauge, rowGauge, rows, cols } = opts.config;
   const units = getStoredUnits();
@@ -119,10 +128,8 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   if (opts.subtitle?.trim()) para(opts.subtitle.trim(), 11);
 
   heading("Materials");
-  const lang = detectInitialLanguage();
-  for (const [hex, l] of letters) {
-    const name = opts.colorNames?.[hex] || estimateColorName(hex, lang);
-    para(`${l}: ${name ? `${name} (${hex})` : hex}${hex === bg ? " (main color)" : ""}`);
+  for (const [hex, n] of names) {
+    para(`${n} (${hex})${hex === bg ? " (main color)" : ""}`);
   }
 
   heading("Gauge");
@@ -140,7 +147,7 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   heading("Instructions");
   const firstCount = written[0]?.count ?? cols;
   heading("Cast on");
-  para(`Using ${letterFor(bg)}, cast on (CO) ${firstCount} sts.`);
+  para(`Using ${colorFor(bg)}, cast on (CO) ${firstCount} sts.`);
   heading("Rows");
   y += 4;
   for (const w of written) {

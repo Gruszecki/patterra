@@ -128,10 +128,8 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   if (opts.subtitle?.trim()) para(opts.subtitle.trim(), 11);
 
   heading("Materials");
-  const lang = detectInitialLanguage();
-  for (const [hex, l] of letters) {
-    const name = opts.colorNames?.[hex] || estimateColorName(hex, lang);
-    para(`${l}: ${name ? `${name} (${hex})` : hex}${hex === bg ? " (main color)" : ""}`);
+  for (const [hex, n] of names) {
+    para(`${n} (${hex})${hex === bg ? " (main color)" : ""}`);
   }
 
   heading("Gauge");
@@ -149,7 +147,7 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   heading("Instructions");
   const firstCount = written[0]?.count ?? cols;
   heading("Cast on");
-  para(`Using ${letterFor(bg)}, cast on (CO) ${firstCount} sts.`);
+  para(`Using ${colorFor(bg)}, cast on (CO) ${firstCount} sts.`);
   heading("Rows");
   y += 4;
   for (const w of written) {

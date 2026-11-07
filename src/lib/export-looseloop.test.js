@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildWrittenRows } from "./export-looseloop";
 
 const BG = "#ffffff";

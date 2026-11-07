@@ -97,6 +97,46 @@ interface RenderResult {
   cellH: number;
 }
 
+// Draw on the final bitmap, not the scaled chart coordinate system. Rounding
+// before ctx.scale makes identical lines alternate between blurred pixel widths.
+function drawExportGrid(
+  ctx: CanvasRenderingContext2D,
+  scale: number,
+  chart: { x: number; y: number; w: number; h: number },
+  cellW: number,
+  cellH: number,
+  cols: number,
+  rows: number,
+  boldColumn: (c: number) => boolean,
+  boldRow: (r: number) => boolean,
+) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const left = Math.round(chart.x * scale);
+  const top = Math.round(chart.y * scale);
+  const right = Math.round((chart.x + chart.w) * scale);
+  const bottom = Math.round((chart.y + chart.h) * scale);
+  const thin = Math.max(1, Math.round(scale));
+  const thick = Math.max(thin + 1, Math.round(1.5 * scale));
+  for (let c = 0; c <= cols; c++) {
+    const bold = c === 0 || c === cols || boldColumn(c);
+    const width = bold ? thick : thin;
+    const boundary = Math.round((chart.x + c * cellW) * scale);
+    const x = Math.min(right - width, Math.max(left, boundary - Math.floor(width / 2)));
+    ctx.fillStyle = bold ? "rgba(0,0,0,0.85)" : "rgba(0,0,0,0.45)";
+    ctx.fillRect(x, top, width, bottom - top);
+  }
+  for (let r = 0; r <= rows; r++) {
+    const bold = r === 0 || r === rows || boldRow(r);
+    const height = bold ? thick : thin;
+    const boundary = Math.round((chart.y + r * cellH) * scale);
+    const y = Math.min(bottom - height, Math.max(top, boundary - Math.floor(height / 2)));
+    ctx.fillStyle = bold ? "rgba(0,0,0,0.85)" : "rgba(0,0,0,0.45)";
+    ctx.fillRect(left, y, right - left, height);
+  }
+  ctx.restore();
+}
+
 // ------------------- chart canvas -------------------
 
 export function renderChartCanvas(opts: ExportOptions): RenderResult {
@@ -155,7 +195,8 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   const scale = Math.min(1, MAX_PX / Math.max(totalW, totalH));
   canvas.width = Math.max(1, Math.round(totalW * scale));
   canvas.height = Math.max(1, Math.round(totalH * scale));
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas rendering is unavailable");
   ctx.scale(scale, scale);
   ctx.imageSmoothingEnabled = false;
 
@@ -188,39 +229,8 @@ export function renderChartCanvas(opts: ExportOptions): RenderResult {
   }
   const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill, collectUsedSymbolGlyphs(symbols)) : null;
 
-  // Grid lines (high contrast for print).
-  ctx.strokeStyle = "rgba(0,0,0,0.45)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let c = 0; c <= cols; c++) {
-    const x = Math.round(chartX + c * cellW) + 0.5;
-    ctx.moveTo(x, chartY);
-    ctx.lineTo(x, chartY + chartH);
-  }
-  for (let r = 0; r <= rows; r++) {
-    const y = Math.round(chartY + r * cellH) + 0.5;
-    ctx.moveTo(chartX, y);
-    ctx.lineTo(chartX + chartW, y);
-  }
-  ctx.stroke();
-
-  // Bold every-10 lines for readability.
-  ctx.strokeStyle = "rgba(0,0,0,0.85)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  for (let c = 0; c <= cols; c += 10) {
-    const x = Math.round(chartX + c * cellW) + 0.5;
-    ctx.moveTo(x, chartY);
-    ctx.lineTo(x, chartY + chartH);
-  }
-  for (let r = 0; r <= rows; r += 10) {
-    const y = Math.round(chartY + r * cellH) + 0.5;
-    ctx.moveTo(chartX, y);
-    ctx.lineTo(chartX + chartW, y);
-  }
-  // Outer border.
-  ctx.strokeRect(chartX + 0.5, chartY + 0.5, chartW, chartH);
-  ctx.stroke();
+  drawExportGrid(ctx, scale, { x: chartX, y: chartY, w: chartW, h: chartH },
+    cellW, cellH, cols, rows, (c) => c % 10 === 0, (r) => r % 10 === 0);
 
   // Symbols.
   const fontPx = Math.max(8, Math.min(cellW, cellH) * 0.7);
@@ -419,7 +429,8 @@ function stampPngFooter(src: HTMLCanvasElement): HTMLCanvasElement {
   const out = document.createElement("canvas");
   out.width = src.width;
   out.height = src.height + footerH;
-  const ctx = out.getContext("2d")!;
+  const ctx = out.getContext("2d");
+  if (!ctx) throw new Error("Canvas rendering is unavailable");
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, out.width, out.height);
   ctx.drawImage(src, 0, 0);
@@ -511,7 +522,8 @@ function renderTilePage(
   const scale = Math.min(2, MAX_PX / Math.max(totalW, totalH));
   canvas.width = Math.max(1, Math.round(totalW * scale));
   canvas.height = Math.max(1, Math.round(totalH * scale));
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas rendering is unavailable");
   ctx.scale(scale, scale);
   ctx.imageSmoothingEnabled = false;
 
@@ -548,44 +560,11 @@ function renderTilePage(
   }
   const bwMap = opts.bwPrint ? buildBwColorGlyphMap(grid, emptyFill, collectUsedSymbolGlyphs(symbols)) : null;
 
-  // Grid lines.
-  ctx.strokeStyle = "rgba(0,0,0,0.45)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let c = 0; c <= tileCols; c++) {
-    const x = Math.round(chartX + c * cellW) + 0.5;
-    ctx.moveTo(x, chartY);
-    ctx.lineTo(x, chartY + chartH);
-  }
-  for (let r = 0; r <= tileRows; r++) {
-    const y = Math.round(chartY + r * cellH) + 0.5;
-    ctx.moveTo(chartX, y);
-    ctx.lineTo(chartX + chartW, y);
-  }
-  ctx.stroke();
-
-  // Bold every-10 lines (aligned to absolute pattern grid).
-  ctx.strokeStyle = "rgba(0,0,0,0.85)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  for (let c = 0; c <= tileCols; c++) {
-    // Column boundary corresponds to absolute index (tile.c0 + c) counted
-    // from the right. Bold when that absolute boundary is a multiple of 10.
-    const fromRight = totalCols - (tile.c0 + c);
-    if (fromRight % 10 !== 0) continue;
-    const x = Math.round(chartX + c * cellW) + 0.5;
-    ctx.moveTo(x, chartY);
-    ctx.lineTo(x, chartY + chartH);
-  }
-  for (let r = 0; r <= tileRows; r++) {
-    const fromBottom = totalRows - (tile.r0 + r);
-    if (fromBottom % 10 !== 0) continue;
-    const y = Math.round(chartY + r * cellH) + 0.5;
-    ctx.moveTo(chartX, y);
-    ctx.lineTo(chartX + chartW, y);
-  }
-  ctx.stroke();
-  ctx.strokeRect(chartX + 0.5, chartY + 0.5, chartW, chartH);
+  // Align ten-stitch markers with the absolute pattern, including page tiles.
+  drawExportGrid(ctx, scale, { x: chartX, y: chartY, w: chartW, h: chartH },
+    cellW, cellH, tileCols, tileRows,
+    (c) => (totalCols - (tile.c0 + c)) % 10 === 0,
+    (r) => (totalRows - (tile.r0 + r)) % 10 === 0);
 
   // Symbols.
   const fontPx = Math.max(8, Math.min(cellW, cellH) * 0.7);

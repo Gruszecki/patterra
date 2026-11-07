@@ -113,6 +113,21 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   colorFor(bg);
   const written = buildWrittenRows(opts.grid, opts.symbols, bg, colorFor);
 
+  // Cast-on color: the color with the most stitches in row 1 (bottom chart
+  // row), falling back to the background when the row is empty.
+  const firstRow = opts.grid[opts.grid.length - 1] ?? [];
+  const tally = new Map<string, number>();
+  for (const cell of firstRow) {
+    if (cell && isNoStitch(cell)) continue;
+    const hex = (cell ?? bg).toLowerCase();
+    tally.set(hex, (tally.get(hex) ?? 0) + 1);
+  }
+  let castOnColor = bg;
+  let castOnMax = -1;
+  for (const [hex, n] of tally) {
+    if (n > castOnMax) { castOnMax = n; castOnColor = hex; }
+  }
+
   const { stitchGauge, rowGauge, rows, cols } = opts.config;
   const units = getStoredUnits();
   const gaugeUnit = units === "in" ? "1 in" : "10 cm";
@@ -129,7 +144,7 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
 
   heading("Materials");
   for (const [hex, n] of names) {
-    para(`${n} (${hex})${hex === bg ? " (main color)" : ""}`);
+    para(`${n} (${hex})${hex === castOnColor ? " (main color)" : ""}`);
   }
 
   heading("Gauge");
@@ -147,7 +162,7 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   heading("Instructions");
   const firstCount = written[0]?.count ?? cols;
   heading("Cast on");
-  para(`Using ${colorFor(bg)}, cast on (CO) ${firstCount} sts.`);
+  para(`Using ${colorFor(castOnColor)}, cast on (CO) ${firstCount} sts.`);
   heading("Rows");
   y += 4;
   for (const w of written) {

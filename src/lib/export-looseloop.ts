@@ -144,7 +144,7 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
 
   heading("Materials");
   for (const [hex, n] of names) {
-    para(`${n} (${hex})${hex === bg ? " (main color)" : ""}`);
+    para(`${n} (${hex})${hex === castOnColor ? " (main color)" : ""}`);
   }
 
   heading("Gauge");
@@ -162,7 +162,7 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
   heading("Instructions");
   const firstCount = written[0]?.count ?? cols;
   heading("Cast on");
-  para(`Using ${colorFor(bg)}, cast on (CO) ${firstCount} sts.`);
+  para(`Using ${colorFor(castOnColor)}, cast on (CO) ${firstCount} sts.`);
   heading("Rows");
   y += 4;
   for (const w of written) {

@@ -2416,6 +2416,14 @@ function Index() {
           setPatternsOpen(false);
         }}
       />
+      <RemoveColorDialog
+        color={pendingRemove?.color ?? null}
+        count={pendingRemove?.count ?? 0}
+        palette={paletteApi.palette}
+        onCancel={() => setPendingRemove(null)}
+        onKeep={() => finishRemoveColor(null)}
+        onReplace={(hex) => finishRemoveColor(hex)}
+      />
       <UpgradeDialog
         open={upgradeOpen}
         onOpenChange={setUpgradeOpen}

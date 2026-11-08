@@ -88,6 +88,7 @@ import { useI18n } from "@/hooks/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/hooks/use-subscription";
 import { UpgradeDialog } from "@/components/UpgradeDialog";
+import { RemoveColorDialog } from "@/components/RemoveColorDialog";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 
 export const Route = createFileRoute("/")({
@@ -1028,6 +1029,7 @@ function Index() {
   const auxFutureRef = useRef<AuxSnap[]>([]);
   const auxLastRef = useRef<{ kind: string; time: number }>({ kind: "", time: 0 });
   const [auxTick, setAuxTick] = useState(0);
+  const [pendingRemove, setPendingRemove] = useState<{ color: string; count: number } | null>(null);
   const auxSnapshot = useCallback(
     (at: number): AuxSnap => ({
       palette: [...paletteApi.palette],
@@ -1073,9 +1075,33 @@ function Index() {
       return paletteApi.addColor(color);
     },
     removeColor: (color: string) => {
+      const lower = color.toLowerCase();
+      let count = 0;
+      for (const row of history.state.colors) for (const v of row) if (v && v.toLowerCase() === lower) count++;
+      if (count > 0) {
+        setPendingRemove({ color, count });
+        return;
+      }
       recordAux("remove");
       paletteApi.removeColor(color);
     },
+  };
+  const finishRemoveColor = (replacement: string | null) => {
+    const pending = pendingRemove;
+    setPendingRemove(null);
+    if (!pending) return;
+    recordAux("remove");
+    if (replacement) {
+      const newHex = paletteApi.normalizeHex(replacement) || replacement;
+      const oldLower = pending.color.toLowerCase();
+      if (!paletteApi.palette.some((c) => c.toLowerCase() === newHex.toLowerCase())) paletteApi.addColor(newHex);
+      history.setWithoutHistory((prev) => ({
+        ...prev,
+        colors: prev.colors.map((row) => row.map((v) => (v && v.toLowerCase() === oldLower ? newHex : v))),
+      }));
+      setSelectedColor((cur) => (cur.toLowerCase() === oldLower ? newHex : cur));
+    }
+    paletteApi.removeColor(pending.color);
   };
   const handleConfigChange = useCallback(
     (next: CanvasConfig) => {

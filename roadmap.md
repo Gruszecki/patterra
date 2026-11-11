@@ -1,11 +1,15 @@
 # Quick Tour
 - [x] Add localized basic-tool tour with animated previews and recording slots.
-- [x] Add visible entry point beside Sizing and in the mobile top bar.
+- [x] Add a visible desktop entry point beside Sizing.
 - [x] Verify opening, navigation, playback, and closing.
+
+# Simplified mobile canvas
+- [x] Remove Contact, Advanced export settings, Sizing, and Quick Tour from the mobile canvas view.
+- [x] Verify the mobile canvas and unchanged desktop controls.
 
 # Balanced toolbar
 - [x] Group Library and Paste under Pattern, retaining the visible Save button.
-- [x] Move Quick Tour from workspace tabs to the desktop top bar; retain mobile access.
+- [x] Move Quick Tour from workspace tabs to the desktop top bar; mobile access was later removed to simplify the canvas.
 - [x] Verify the toolbar menus and Quick Tour.
 
 # Knitted preview

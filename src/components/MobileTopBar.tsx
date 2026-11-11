@@ -16,12 +16,10 @@ import {
   Moon,
   Sun,
   Globe,
-  Settings2,
   Sparkles,
   CreditCard,
   Trash2,
   Check,
-  Mail,
   Shield,
   ScrollText,
   Ruler,
@@ -62,8 +60,6 @@ import { useTheme } from "@/hooks/use-theme";
 import { useI18n } from "@/hooks/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { LANGUAGES, type Language } from "@/lib/i18n";
-import { ContactDialog } from "@/components/ContactDialog";
-import { QuickTour } from "@/components/QuickTour";
 
 interface Props {
   onUndo: () => void;
@@ -87,7 +83,6 @@ interface Props {
   onUpgrade?: () => void;
   onManageSubscription?: () => void;
   onDeleteAccount?: () => Promise<void> | void;
-  onOpenAdvanced: () => void;
 }
 
 export function MobileTopBar(props: Props) {
@@ -113,7 +108,6 @@ export function MobileTopBar(props: Props) {
     onUpgrade,
     onManageSubscription,
     onDeleteAccount,
-    onOpenAdvanced,
   } = props;
   const { t, lang, setLang } = useI18n();
   const { units, setUnits } = useUnits();
@@ -121,7 +115,6 @@ export function MobileTopBar(props: Props) {
   const { user, signOut } = useAuth();
   const { isAdmin } = useIsAdmin();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -231,14 +224,6 @@ export function MobileTopBar(props: Props) {
                 />
               </MenuSection>
 
-              <MenuSection label={t.workspace.aria}>
-                <MenuItem
-                  icon={Settings2}
-                  label={t.mobile.advancedExport}
-                  onClick={run(onOpenAdvanced)}
-                />
-              </MenuSection>
-
               <MenuSection label={t.topbar.settings}>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -280,16 +265,6 @@ export function MobileTopBar(props: Props) {
                   label={theme === "dark" ? t.topbar.toggleThemeLight : t.topbar.toggleThemeDark}
                   onClick={toggle}
                 />
-                <button
-                  onClick={() => {
-                    close();
-                    setContactOpen(true);
-                  }}
-                  className="flex w-full items-center gap-3 rounded-lg bg-primary/10 px-3 py-2.5 text-left text-sm font-medium text-primary transition-colors hover:bg-primary/20"
-                >
-                  <Mail className="h-4 w-4" />
-                  <span className="flex-1">{t.contact.navLabel}</span>
-                </button>
                 <Link
                   to="/terms"
                   onClick={close}
@@ -355,9 +330,6 @@ export function MobileTopBar(props: Props) {
         </Sheet>
       </div>
 
-      <div className="flex basis-full justify-end border-t border-border/60 pt-2">
-        <QuickTour />
-      </div>
       <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -388,7 +360,6 @@ export function MobileTopBar(props: Props) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <ContactDialog open={contactOpen} onOpenChange={setContactOpen} />
     </header>
   );
 }

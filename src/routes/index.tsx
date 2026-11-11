@@ -2101,7 +2101,6 @@ function Index() {
               toast.error((e as Error).message);
             }
           }}
-          onOpenAdvanced={() => setAdvancedOpen(true)}
         />
       </div>
       <div className="hidden md:contents">
@@ -2514,7 +2513,9 @@ function Index() {
         replacing={templateReplacing}
         onCreate={handleCreateTemplate}
       />
-      <FeedbackBanner />
+      <div className="hidden md:contents">
+        <FeedbackBanner />
+      </div>
     </div>
   );
 }

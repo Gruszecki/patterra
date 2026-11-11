@@ -66,7 +66,7 @@ export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, adv
         type="button"
         aria-selected={!previewOpen && workspace === "grading"}
         onClick={() => onChange("grading")}
-        className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+        className={`hidden items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors md:flex ${
           !previewOpen && workspace === "grading"
             ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
             : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
@@ -88,7 +88,7 @@ export function WorkspaceTabs({ workspace, onChange, previewOpen, onPreview, adv
         type="button"
         aria-pressed={advancedOpen}
         onClick={onToggleAdvanced}
-        className={`flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors sm:px-3 ${
+        className={`hidden items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors sm:px-3 md:flex ${
           advancedOpen
             ? "bg-card text-foreground shadow-[var(--shadow-soft)]"
             : "text-muted-foreground hover:bg-card/60 hover:text-foreground"

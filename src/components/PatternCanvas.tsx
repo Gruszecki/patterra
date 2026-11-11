@@ -20,6 +20,8 @@ import type { LayerMode } from "@/lib/layers";
 import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, defaultAnchorAlignment, defaultRepeatConfig, type AnchorAlignment, type GradingRegion, type RepeatRegionConfig } from "@/lib/grading";
 import { RegionFloatingMenu } from "./RegionFloatingMenu";
 import { useUnits, formatLengthPair } from "@/lib/units";
+import { PanJoystick } from "@/components/PanJoystick";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
 import { RowSegmentCounts } from "./RowSegmentCounts";
@@ -230,6 +232,7 @@ export function PatternCanvas({
 
   // Zoom: 1 = fit-to-container. >1 zooms in (scrollable), <1 zooms out.
   const [zoom, setZoom] = useState(1);
+  const isMobileView = useIsMobile();
   const cellW = Math.max(1, fitCellW * zoom);
   const cellH = cellW / cellAspect;
   const gridW = cellW * cols;
@@ -2606,6 +2609,8 @@ export function PatternCanvas({
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
+
+        {isMobileView && zoom > 1.01 && <PanJoystick targetRef={scrollRef} />}
 
         {pasteMode && (
           <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[11px] font-medium text-primary-foreground shadow-[var(--shadow-soft)]">

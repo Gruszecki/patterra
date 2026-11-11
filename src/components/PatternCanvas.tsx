@@ -2561,7 +2561,7 @@ export function PatternCanvas({
         )}
         </div>
 
-        <div className="pointer-events-none absolute bottom-3 right-4 rounded-full bg-card/85 px-3 py-1 font-mono text-[11px] text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm">
+        <div className="pointer-events-none absolute bottom-3 right-4 hidden rounded-full bg-card/85 px-3 py-1 font-mono text-[11px] text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm md:block">
           {cols} × {rows} · {formatLengthPair(cols * stitchW, rows * stitchH, units)}
           {norm && !pasteMode && (
             <>
@@ -2621,7 +2621,7 @@ export function PatternCanvas({
         {!pasteMode && (
           <div
             aria-live="polite"
-            className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5"
+            className="pointer-events-none absolute bottom-3 left-1/2 hidden -translate-x-1/2 items-center gap-1.5 md:flex"
           >
             <HintPill active={spaceDown} dim={hasZoomed && !spaceDown}>
               <Kbd>Space</Kbd>

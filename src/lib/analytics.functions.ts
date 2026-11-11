@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { USAGE_EVENTS } from "./analytics";
+import { USAGE_EVENTS } from "./analytics-events";
 
 const eventSchema = z.object({
   event: z.enum(USAGE_EVENTS),

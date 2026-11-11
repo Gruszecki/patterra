@@ -4,29 +4,8 @@
 
 import { trackUsageEvents } from "./analytics.functions";
 
-export const USAGE_EVENTS = [
-  // Tools
-  "tool_select",
-  // In-tool actions (detail = action id, e.g. flip_h, guideline_solid)
-  "action",
-  // Editor actions
-  "canvas_resize",
-  "export",
-  "pattern_save",
-  // Features
-  "quick_tour_open",
-  "quick_tour_complete",
-  "grading_open",
-  "preview_open",
-  "template_open",
-  "template_create",
-  "stitch_fiddle_import",
-  "contact_open",
-  "auth_signin",
-  "auth_signup",
-] as const;
-
-export type UsageEvent = (typeof USAGE_EVENTS)[number];
+import { USAGE_EVENTS, type UsageEvent } from "./analytics-events";
+export { USAGE_EVENTS, type UsageEvent };
 
 const FLUSH_INTERVAL_MS = 10_000;
 const MAX_BATCH = 50;

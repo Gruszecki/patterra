@@ -232,7 +232,24 @@ export function PatternCanvas({
 
   // Zoom: 1 = fit-to-container. >1 zooms in (scrollable), <1 zooms out.
   const [zoom, setZoom] = useState(1);
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
   const isMobileView = useIsMobile();
+  const [isPinching, setIsPinching] = useState(false);
+  const pinchRef = useRef<{
+    startDistance: number;
+    startZoom: number;
+    anchorX: number;
+    anchorY: number;
+  } | null>(null);
+  const activeTouchesRef = useRef(new Map<number, { x: number; y: number }>());
+  const suppressTouchesRef = useRef(false);
+  const pinchFrameRef = useRef<number | null>(null);
+  const pinchScrollRef = useRef({ left: 0, top: 0 });
+  const pendingTouchStartRef = useRef<{
+    event: React.PointerEvent<HTMLDivElement>;
+    timer: number;
+  } | null>(null);
   const cellW = Math.max(1, fitCellW * zoom);
   const cellH = cellW / cellAspect;
   const gridW = cellW * cols;

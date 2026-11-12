@@ -247,7 +247,8 @@ export function PatternCanvas({
   const pinchFrameRef = useRef<number | null>(null);
   const pinchScrollRef = useRef({ left: 0, top: 0 });
   const pendingTouchStartRef = useRef<{
-    event: React.PointerEvent<HTMLDivElement>;
+    r: number;
+    c: number;
     timer: number;
   } | null>(null);
   const cellW = Math.max(1, fitCellW * zoom);
@@ -1173,6 +1174,152 @@ export function PatternCanvas({
     rect: { x: number; y: number; width: number; height: number };
   } | null>(null);
 
+  const clearPendingTouchStart = useCallback(() => {
+    const pending = pendingTouchStartRef.current;
+    if (!pending) return;
+    window.clearTimeout(pending.timer);
+    pendingTouchStartRef.current = null;
+  }, []);
+
+  // Cancel any in-flight canvas interaction without committing it. Used when
+  // a second finger arrives and the gesture becomes a pinch zoom.
+  const cancelActiveInteraction = useCallback(() => {
+    clearPendingTouchStart();
+    isPaintingRef.current = false;
+    setIsPainting(false);
+    lastCellRef.current = null;
+    isSelectingRef.current = false;
+    selectAnchorRef.current = null;
+    isMovingRef.current = false;
+    moveAnchorRef.current = null;
+    setMoveOffset(null);
+    selResizeRef.current = null;
+    setSelResizePreview(null);
+    isRegionDraftingRef.current = false;
+    regionDraftAnchorRef.current = null;
+    setRegionDraft(null);
+    regionResizeRef.current = null;
+    setRegionResizePreview(null);
+    resizeRef.current = null;
+    setResizePreview(null);
+    isRulingRef.current = false;
+    setRuler(null);
+    isDrawingGuideRef.current = false;
+    setGuideDraft(null);
+    editGuideRef.current = null;
+    setLiveEdit(null);
+    isPanning && setIsPanning(false);
+    panStartRef.current = null;
+    lastHoverRef.current = null;
+    pendingMoveRef.current = null;
+    setHoverCell(null);
+    if (rafIdRef.current != null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+  }, [clearPendingTouchStart, isPanning]);
+
+  // Two-finger pinch zoom. The content point under the midpoint of the two
+  // fingers stays fixed while the zoom changes; moving both fingers pans.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const applyPinchScroll = () => {
+      pinchFrameRef.current = null;
+      el.scrollLeft = pinchScrollRef.current.left;
+      el.scrollTop = pinchScrollRef.current.top;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return;
+      activeTouchesRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (suppressTouchesRef.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (activeTouchesRef.current.size < 2) return;
+
+      // Second finger: this is a pinch, not a paint/select drag.
+      e.preventDefault();
+      e.stopPropagation();
+      suppressTouchesRef.current = true;
+      cancelActiveInteraction();
+
+      const points = [...activeTouchesRef.current.values()].slice(0, 2);
+      const rect = el.getBoundingClientRect();
+      const centerX = (points[0].x + points[1].x) / 2;
+      const centerY = (points[0].y + points[1].y) / 2;
+      pinchRef.current = {
+        startDistance: Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)),
+        startZoom: zoomRef.current,
+        anchorX: centerX - rect.left + el.scrollLeft,
+        anchorY: centerY - rect.top + el.scrollTop,
+      };
+      setIsPinching(true);
+      setHasZoomed(true);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return;
+      const point = activeTouchesRef.current.get(e.pointerId);
+      if (!point) return;
+      point.x = e.clientX;
+      point.y = e.clientY;
+      if (!suppressTouchesRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const pinch = pinchRef.current;
+      if (!pinch || activeTouchesRef.current.size < 2) return;
+
+      const points = [...activeTouchesRef.current.values()].slice(0, 2);
+      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      const next = clampZoom(pinch.startZoom * (distance / pinch.startDistance));
+      const rect = el.getBoundingClientRect();
+      const centerX = (points[0].x + points[1].x) / 2;
+      const centerY = (points[0].y + points[1].y) / 2;
+      const ratio = next / pinch.startZoom;
+      pinchScrollRef.current = {
+        left: pinch.anchorX * ratio - (centerX - rect.left),
+        top: pinch.anchorY * ratio - (centerY - rect.top),
+      };
+      zoomRef.current = next;
+      setZoom((prev) => (prev === next ? prev : next));
+      if (pinchFrameRef.current == null) {
+        pinchFrameRef.current = requestAnimationFrame(applyPinchScroll);
+      }
+    };
+
+    const onPointerEnd = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return;
+      activeTouchesRef.current.delete(e.pointerId);
+      if (!suppressTouchesRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (activeTouchesRef.current.size < 2) pinchRef.current = null;
+      if (activeTouchesRef.current.size === 0) {
+        suppressTouchesRef.current = false;
+        setIsPinching(false);
+      }
+    };
+
+    el.addEventListener("pointerdown", onPointerDown, { capture: true, passive: false });
+    el.addEventListener("pointermove", onPointerMove, { capture: true, passive: false });
+    el.addEventListener("pointerup", onPointerEnd, { capture: true, passive: false });
+    el.addEventListener("pointercancel", onPointerEnd, { capture: true, passive: false });
+    return () => {
+      el.removeEventListener("pointerdown", onPointerDown, { capture: true });
+      el.removeEventListener("pointermove", onPointerMove, { capture: true });
+      el.removeEventListener("pointerup", onPointerEnd, { capture: true });
+      el.removeEventListener("pointercancel", onPointerEnd, { capture: true });
+      if (pinchFrameRef.current != null) cancelAnimationFrame(pinchFrameRef.current);
+      activeTouchesRef.current.clear();
+      suppressTouchesRef.current = false;
+      pinchRef.current = null;
+    };
+  }, [cancelActiveInteraction]);
+
   const beginRegionResize = useCallback(
     (id: string, handle: RegionHandle) => (e: React.PointerEvent) => {
       if (!gradingRegions) return;
@@ -1272,6 +1419,8 @@ export function PatternCanvas({
             overscrollBehavior: "contain",
             display: "grid",
             placeContent: "safe center",
+            // Custom two-finger pinch zoom owns touch gestures on the canvas.
+            touchAction: "none",
           }}
           onPointerDownCapture={(e) => {
             if (!spaceDown) return;
@@ -1555,6 +1704,25 @@ export function PatternCanvas({
                   onSelectionChange({ r0: r, c0: c, r1: r, c1: c });
                   return;
                 }
+                if (e.pointerType === "touch") {
+                  // Delay touch painting briefly so a second finger can turn
+                  // the gesture into a pinch zoom without leaving a dot.
+                  clearPendingTouchStart();
+                  pendingTouchStartRef.current = {
+                    r,
+                    c,
+                    timer: window.setTimeout(() => {
+                      pendingTouchStartRef.current = null;
+                      if (suppressTouchesRef.current) return;
+                      isPaintingRef.current = true;
+                      setIsPainting(true);
+                      lastCellRef.current = null;
+                      lastHoverRef.current = `${r}:${c}`;
+                      paintFromEvent(r, c, false);
+                    }, 140),
+                  };
+                  return;
+                }
                 isPaintingRef.current = true;
                 setIsPainting(true);
                 lastCellRef.current = null;
@@ -1639,6 +1807,13 @@ export function PatternCanvas({
                 queueMove(cell.r, cell.c);
               }}
               onPointerUp={(e) => {
+                if (e.pointerType === "touch" && pendingTouchStartRef.current) {
+                  // Quick tap: the delay never elapsed — paint the single cell.
+                  const p = pendingTouchStartRef.current;
+                  clearPendingTouchStart();
+                  if (!suppressTouchesRef.current) paintFromEvent(p.r, p.c, false);
+                  return;
+                }
                 if (selResizeRef.current) {
                   endSelResize(e);
                   return;
@@ -2627,7 +2802,7 @@ export function PatternCanvas({
           </button>
         </div>
 
-        {isMobileView && zoom > 1.01 && <PanJoystick targetRef={scrollRef} />}
+        {isMobileView && zoom > 1.01 && !isPinching && <PanJoystick targetRef={scrollRef} />}
 
         {pasteMode && (
           <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[11px] font-medium text-primary-foreground shadow-[var(--shadow-soft)]">

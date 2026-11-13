@@ -2769,7 +2769,7 @@ export function PatternCanvas({
           )}
         </div>
 
-        <div className="absolute bottom-3 left-4 flex items-center gap-1 rounded-full border border-border/60 bg-card/90 p-1 shadow-[var(--shadow-soft)] backdrop-blur-sm">
+        <div className="absolute bottom-3 left-4 hidden items-center gap-1 rounded-full border border-border/60 bg-card/90 p-1 shadow-[var(--shadow-soft)] backdrop-blur-sm md:flex">
           <button
             type="button"
             onClick={zoomOut}
@@ -2799,6 +2799,28 @@ export function PatternCanvas({
             className="flex h-7 w-7 items-center justify-center rounded-full text-card-foreground hover:bg-muted disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {/* Mobile zoom: stacked +/- on the right edge, clear of the joystick. */}
+        <div className="absolute right-3 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-1 rounded-full border border-border/60 bg-card/90 p-1 shadow-[var(--shadow-soft)] backdrop-blur-sm md:hidden">
+          <button
+            type="button"
+            onClick={zoomIn}
+            disabled={zoom >= ZOOM_MAX - 1e-3}
+            aria-label="Zoom in"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-card-foreground active:bg-muted disabled:opacity-40"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={zoomOut}
+            disabled={zoom <= ZOOM_MIN + 1e-3}
+            aria-label="Zoom out"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-card-foreground active:bg-muted disabled:opacity-40"
+          >
+            <Minus className="h-4 w-4" />
           </button>
         </div>
 

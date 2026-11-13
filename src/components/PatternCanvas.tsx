@@ -2802,25 +2802,25 @@ export function PatternCanvas({
           </button>
         </div>
 
-        {/* Mobile zoom: stacked +/- on the right edge, clear of the joystick. */}
-        <div className="absolute right-3 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-1 rounded-full border border-border/60 bg-card/90 p-1 shadow-[var(--shadow-soft)] backdrop-blur-sm md:hidden">
+        {/* Mobile zoom: quiet +/- near the top-right edge; pinch is the primary gesture. */}
+        <div className="absolute right-2 top-10 z-20 flex flex-col gap-0.5 rounded-full bg-card/70 p-1 opacity-80 backdrop-blur-sm md:hidden">
           <button
             type="button"
             onClick={zoomIn}
             disabled={zoom >= ZOOM_MAX - 1e-3}
             aria-label="Zoom in"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-card-foreground active:bg-muted disabled:opacity-40"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground active:bg-muted active:text-card-foreground disabled:opacity-30"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={zoomOut}
             disabled={zoom <= ZOOM_MIN + 1e-3}
             aria-label="Zoom out"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-card-foreground active:bg-muted disabled:opacity-40"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground active:bg-muted active:text-card-foreground disabled:opacity-30"
           >
-            <Minus className="h-4 w-4" />
+            <Minus className="h-3.5 w-3.5" />
           </button>
         </div>
 

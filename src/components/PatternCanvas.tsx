@@ -9,6 +9,7 @@ import {
   Layers,
   Maximize2,
   Minus,
+  Move,
   Plus,
   RotateCw,
   Trash2,
@@ -22,6 +23,8 @@ import { REGION_TYPE_LABEL, REGION_TYPE_STYLE, defaultAnchorAlignment, defaultRe
 import { RegionFloatingMenu } from "./RegionFloatingMenu";
 import { useUnits, formatLengthPair } from "@/lib/units";
 import { PanJoystick } from "@/components/PanJoystick";
+import { Button } from "@/components/ui/button";
+import { isPatternClipped, nextJoystickVisibility } from "@/lib/mobile-canvas-controls";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
 import { drawSpanningSymbol, drawSymbolById, isSpanningDraw } from "@/lib/symbol-paths";
@@ -236,7 +239,8 @@ export function PatternCanvas({
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
   const isMobileView = useIsMobile();
-  const [isPinching, setIsPinching] = useState(false);
+  const [joystickEnabled, setJoystickEnabled] = useState(false);
+  const previouslyClippedRef = useRef<boolean | null>(null);
   const pinchRef = useRef<{
     startDistance: number;
     startZoom: number;
@@ -258,6 +262,22 @@ export function PatternCanvas({
   const gridH = cellH * rows;
 
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !isMobileView) return;
+    const checkFit = () => {
+      if (!el.clientWidth || !el.clientHeight) return;
+      const clipped = isPatternClipped(gridW, gridH, el.clientWidth, el.clientHeight);
+      const previous = previouslyClippedRef.current;
+      previouslyClippedRef.current = clipped;
+      setJoystickEnabled((enabled) => nextJoystickVisibility(enabled, previous, clipped));
+    };
+    checkFit();
+    const observer = new ResizeObserver(checkFit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [gridW, gridH, isMobileView]);
 
   // Pan mode (hold Space).
   const [spaceDown, setSpaceDown] = useState(false);
@@ -1258,7 +1278,6 @@ export function PatternCanvas({
         anchorX: centerX - rect.left + el.scrollLeft,
         anchorY: centerY - rect.top + el.scrollTop,
       };
-      setIsPinching(true);
       setHasZoomed(true);
     };
 
@@ -1301,7 +1320,6 @@ export function PatternCanvas({
       if (activeTouchesRef.current.size < 2) pinchRef.current = null;
       if (activeTouchesRef.current.size === 0) {
         suppressTouchesRef.current = false;
-        setIsPinching(false);
       }
     };
 
@@ -2808,29 +2826,45 @@ export function PatternCanvas({
         {isMobileView &&
           createPortal(
             <div className="fixed right-0 top-1/2 z-50 flex -translate-y-1/2 flex-col gap-1">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 type="button"
                 onClick={zoomIn}
                 disabled={zoom >= ZOOM_MAX - 1e-3}
                 aria-label="Zoom in"
-                className="flex h-20 w-6 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
+                className="h-20 w-6 rounded-l-full rounded-r-none bg-card/80 p-0 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30 [&_svg]:size-3.5"
               >
                 <Plus className="h-3.5 w-3.5" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 type="button"
                 onClick={zoomOut}
                 disabled={zoom <= ZOOM_MIN + 1e-3}
                 aria-label="Zoom out"
-                className="flex h-20 w-6 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
+                className="h-20 w-6 rounded-l-full rounded-r-none bg-card/80 p-0 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30 [&_svg]:size-3.5"
               >
                 <Minus className="h-3.5 w-3.5" />
-              </button>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                type="button"
+                aria-label="Toggle canvas joystick"
+                aria-pressed={joystickEnabled}
+                title={joystickEnabled ? "Hide joystick" : "Show joystick"}
+                onClick={() => setJoystickEnabled((enabled) => !enabled)}
+                className="h-20 w-6 rounded-l-full rounded-r-none bg-card/80 p-0 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground [&_svg]:size-3.5"
+              >
+                <Move className="h-3.5 w-3.5" />
+              </Button>
             </div>,
             document.body,
           )}
 
-        {isMobileView && zoom > 1.01 && !isPinching && <PanJoystick targetRef={scrollRef} />}
+        {isMobileView && joystickEnabled && <PanJoystick targetRef={scrollRef} />}
 
         {pasteMode && (
           <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[11px] font-medium text-primary-foreground shadow-[var(--shadow-soft)]">

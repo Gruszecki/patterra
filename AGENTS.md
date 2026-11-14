@@ -10,3 +10,4 @@
 - Template pictures are cropped to the drawing's own bounds on one shared paper tone and shown with `object-contain` over the `--template-matte` token; a tile must never crop a garment, so reframe the picture instead of reaching for `object-cover`.
 - Estimated colour names come from one browser-safe nearest-match table in `src/lib/color-names.ts` keyed by hex and localized per app language; a name the user typed always wins, so the estimate only fills empty gaps in the panel, legends and exports.
 - Draw export grids through the shared final-bitmap grid drawer after applying output scale; pixel-aligned lines avoid inconsistent thickness in PNG and tiled PDF charts.
+- Mobile joystick auto-visibility follows actual chart/viewport fit transitions, independent of editing and pinch state; this preserves manual toggles until the pattern crosses the fit boundary.

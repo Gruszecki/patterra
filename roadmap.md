@@ -7,6 +7,11 @@
 - [x] Remove Contact, Advanced export settings, Sizing, and Quick Tour from the mobile canvas view.
 - [x] Verify the mobile canvas and unchanged desktop controls.
 
+# Mobile joystick toggle
+- [x] Add a third screen-edge control and preserve manual visibility during editing.
+- [x] Automatically show/hide the joystick when the chart crosses the visible-fit boundary.
+- [ ] Verify manual toggling, painting, zoom transitions, and joystick panning on a phone-sized view.
+
 # Balanced toolbar
 - [x] Group Library and Paste under Pattern, retaining the visible Save button.
 - [x] Move Quick Tour from workspace tabs to the desktop top bar; mobile access was later removed to simplify the canvas.

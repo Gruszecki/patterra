@@ -1,5 +1,6 @@
 import { isNoStitch, drawNoStitchCell, NO_STITCH_FILL } from "@/lib/palette";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Anchor,
   Copy,
@@ -2802,27 +2803,32 @@ export function PatternCanvas({
           </button>
         </div>
 
-        {/* Mobile zoom: half-round tabs flush on the right edge; pinch is the primary gesture. */}
-        <div className="absolute right-0 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-1 md:hidden">
-          <button
-            type="button"
-            onClick={zoomIn}
-            disabled={zoom >= ZOOM_MAX - 1e-3}
-            aria-label="Zoom in"
-            className="flex h-12 w-6 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={zoomOut}
-            disabled={zoom <= ZOOM_MIN + 1e-3}
-            aria-label="Zoom out"
-            className="flex h-12 w-6 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
-          >
-            <Minus className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        {/* Mobile zoom: half-round tabs flush on the screen edge; pinch is the primary gesture.
+            Portalled to <body> so the canvas card's backdrop-filter can't trap fixed positioning. */}
+        {isMobileView &&
+          createPortal(
+            <div className="fixed right-0 top-1/2 z-50 flex -translate-y-1/2 flex-col gap-1">
+              <button
+                type="button"
+                onClick={zoomIn}
+                disabled={zoom >= ZOOM_MAX - 1e-3}
+                aria-label="Zoom in"
+                className="flex h-12 w-6 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={zoomOut}
+                disabled={zoom <= ZOOM_MIN + 1e-3}
+                aria-label="Zoom out"
+                className="flex h-12 w-6 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
+              >
+                <Minus className="h-3.5 w-3.5" />
+              </button>
+            </div>,
+            document.body,
+          )}
 
         {isMobileView && zoom > 1.01 && !isPinching && <PanJoystick targetRef={scrollRef} />}
 

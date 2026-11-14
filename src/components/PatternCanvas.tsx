@@ -2813,18 +2813,18 @@ export function PatternCanvas({
                 onClick={zoomIn}
                 disabled={zoom >= ZOOM_MAX - 1e-3}
                 aria-label="Zoom in"
-                className="flex h-12 w-6 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
+                className="flex h-20 w-10 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-5 w-5" />
               </button>
               <button
                 type="button"
                 onClick={zoomOut}
                 disabled={zoom <= ZOOM_MIN + 1e-3}
                 aria-label="Zoom out"
-                className="flex h-12 w-6 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
+                className="flex h-20 w-10 items-center justify-center rounded-l-full bg-card/80 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30"
               >
-                <Minus className="h-3.5 w-3.5" />
+                <Minus className="h-5 w-5" />
               </button>
             </div>,
             document.body,

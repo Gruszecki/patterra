@@ -10,7 +10,7 @@
 # Mobile joystick toggle
 - [x] Add a third screen-edge control and preserve manual visibility during editing.
 - [x] Automatically show/hide the joystick when the chart crosses the visible-fit boundary.
-- [ ] Verify manual toggling, painting, zoom transitions, and joystick panning on a phone-sized view.
+- [x] Verify manual toggling, painting, zoom transitions, and joystick panning on a phone-sized view.
 
 # Balanced toolbar
 - [x] Group Library and Paste under Pattern, retaining the visible Save button.

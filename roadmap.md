@@ -51,3 +51,6 @@
 - [x] Name an unnamed colour from its hex with a local nearest-match table and show it as the grey suggestion in the colour-name boxes.
 - [x] Use the same estimate in the PDF legend and the LooseLoop materials list when no name was typed, in the app language.
 - [x] Verify the panel in English and Polish and the colour legend in an exported PDF.
+# Remove new-templates pop-up
+- [x] Delete the Templates intro card, its browser-local seen flag and its text in all languages.
+- [x] Verify no tab shows the pop-up and the Templates gallery still opens.

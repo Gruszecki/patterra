@@ -27,10 +27,6 @@ export interface TemplateStrings {
   piece: string;
   madeFor: (size: string, gauge: string) => string;
   changeGauge: string;
-  startTitle: string;
-  startBody: string;
-  startCta: string;
-  dismiss: string;
   created: (name: string, size: string) => string;
   sweater: string;
 }
@@ -56,10 +52,6 @@ const en: TemplateStrings = {
   piece: "Piece",
   madeFor: (s, g) => `Size ${s} · ${g}`,
   changeGauge: "Change size or gauge",
-  startTitle: "New: Slipover template",
-  startBody: "A sleeveless vest is waiting in the Templates tab — pick a size and your gauge to get Front and Back shapes ready for your colorwork.",
-  startCta: "Open Templates",
-  dismiss: "Dismiss",
   created: (n, s) => `${n} size ${s} created`,
   sweater: "Sweater",
   kinds: {
@@ -94,10 +86,6 @@ const pl: TemplateStrings = {
   piece: "Część",
   madeFor: (s, g) => `Rozmiar ${s} · ${g}`,
   changeGauge: "Zmień rozmiar lub próbkę",
-  startTitle: "Nowość: szablon kamizelki",
-  startBody: "Kamizelka bez rękawów czeka w zakładce Szablony — wybierz rozmiar i próbkę, a dostaniesz przód i tył gotowe do wypełnienia wzorem.",
-  startCta: "Otwórz szablony",
-  dismiss: "Zamknij",
   created: (n, s) => `Utworzono: ${n}, rozmiar ${s}`,
   sweater: "Sweter",
   kinds: {
@@ -132,10 +120,6 @@ const de: TemplateStrings = {
   piece: "Teil",
   madeFor: (s, g) => `Größe ${s} · ${g}`,
   changeGauge: "Größe oder Maschenprobe ändern",
-  startTitle: "Neu: Pullunder-Vorlage",
-  startBody: "Die ärmellose Weste wartet im Vorlagen-Tab — wähle Größe und Maschenprobe und erhalte Vorder- und Rückenteil für dein Muster.",
-  startCta: "Vorlagen öffnen",
-  dismiss: "Schließen",
   created: (n, s) => `${n} Größe ${s} erstellt`,
   sweater: "Pullover",
   kinds: {
@@ -170,10 +154,6 @@ const es: TemplateStrings = {
   piece: "Pieza",
   madeFor: (s, g) => `Talla ${s} · ${g}`,
   changeGauge: "Cambiar talla o muestra",
-  startTitle: "Nuevo: plantilla de chaleco",
-  startBody: "El chaleco sin mangas te espera en la pestaña Plantillas — elige talla y muestra y tendrás delantero y espalda listos para rellenar.",
-  startCta: "Abrir plantillas",
-  dismiss: "Cerrar",
   created: (n, s) => `${n} talla ${s} creado`,
   sweater: "Jersey",
   kinds: {
@@ -208,10 +188,6 @@ const tr: TemplateStrings = {
   piece: "Parça",
   madeFor: (s, g) => `Beden ${s} · ${g}`,
   changeGauge: "Bedeni veya örgü sıklığını değiştir",
-  startTitle: "Yeni: Süveter şablonu",
-  startBody: "Kolsuz yelek Şablonlar sekmesinde sizi bekliyor — bir beden ve örgü sıklığınızı seçin, renk çalışmanız için hazır Ön ve Arka şekilleri elde edin.",
-  startCta: "Şablonları aç",
-  dismiss: "Kapat",
   created: (n, s) => `${n}, ${s} bedeni oluşturuldu`,
   sweater: "Kazak",
   kinds: {

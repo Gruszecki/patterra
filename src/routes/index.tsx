@@ -13,7 +13,7 @@ import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
 import { GradingSidebar } from "@/components/GradingSidebar";
 import { FeedbackBanner } from "@/components/FeedbackBanner";
 import { TemplateDialog } from "@/components/TemplateDialog";
-import { TemplateBar, TemplateStartCard } from "@/components/TemplateBar";
+import { TemplateBar } from "@/components/TemplateBar";
 import {
   buildMask,
   clipLayer,
@@ -2223,9 +2223,6 @@ function Index() {
           )}
         </div>
         <div className="relative flex flex-1 overflow-hidden min-h-0">
-          {workspace === "main" && (
-            <TemplateStartCard onOpen={showTemplatesTab} />
-          )}
           <PatternCanvas
             config={config}
             onResize={handleCanvasResize}

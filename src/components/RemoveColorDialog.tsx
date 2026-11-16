@@ -116,10 +116,10 @@ export function RemoveColorDialog({ color, count, palette, onCancel, onKeep, onR
             {s.newColor}
           </label>
         </div>
-        <DialogFooter className="flex-wrap gap-2 sm:space-x-0">
-          <Button variant="ghost" onClick={onCancel}>{s.cancel}</Button>
-          <Button variant="outline" onClick={onKeep}>{s.keep}</Button>
-          <Button onClick={() => target && onReplace(target)}>{s.apply}</Button>
+        <DialogFooter className="flex flex-col gap-2 sm:flex-col sm:space-x-0">
+          <Button className="w-full" onClick={() => target && onReplace(target)}>{s.apply}</Button>
+          <Button className="w-full" variant="outline" onClick={onKeep}>{s.keep}</Button>
+          <Button className="w-full" variant="ghost" onClick={onCancel}>{s.cancel}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

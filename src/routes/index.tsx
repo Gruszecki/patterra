@@ -2020,7 +2020,7 @@ function Index() {
 
 
   return (
-    <div className="relative flex h-screen flex-col">
+    <div className="relative flex h-screen supports-[height:100dvh]:h-dvh flex-col">
       <section className="sr-only" aria-label="About Patterra">
         <h1>Free Knitting Chart Maker</h1>
         <p>

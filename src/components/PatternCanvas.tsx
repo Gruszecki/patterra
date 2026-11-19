@@ -1432,8 +1432,8 @@ export function PatternCanvas({
         <div
           ref={scrollRef}
           className={`h-full w-full overflow-auto rounded-2xl ${
-            isPanning ? "cursor-grabbing" : spaceDown ? "cursor-grab" : ""
-          }`}
+            isMobileView ? "no-scrollbar" : ""
+          } ${isPanning ? "cursor-grabbing" : spaceDown ? "cursor-grab" : ""}`}
           style={{
             overscrollBehavior: "contain",
             display: "grid",

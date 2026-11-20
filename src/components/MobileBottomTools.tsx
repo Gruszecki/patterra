@@ -143,7 +143,7 @@ export function MobileBottomTools(props: Props) {
               <Settings2 className="h-4 w-4" />
             </button>
           </SheetTrigger>
-          <SheetContent side="bottom" className="h-[88vh] overflow-y-auto cozy-scrollbar p-0">
+          <SheetContent side="bottom" className="h-[88vh] supports-[height:100dvh]:h-[88dvh] overflow-y-auto cozy-scrollbar p-0">
             <SheetHeader className="border-b border-border/60 p-4">
               <SheetTitle className="font-display text-base">{t.mobile.moreTools}</SheetTitle>
             </SheetHeader>

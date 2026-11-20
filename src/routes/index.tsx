@@ -2373,7 +2373,7 @@ function Index() {
       </div>
       {isMobile && !previewOpen && (
         <Sheet open={advancedOpen} onOpenChange={setAdvancedOpen}>
-          <SheetContent side="bottom" className="h-[92vh] overflow-hidden p-0">
+          <SheetContent side="bottom" className="h-[92vh] supports-[height:100dvh]:h-[92dvh] overflow-hidden p-0">
             <SheetTitle className="sr-only">Advanced</SheetTitle>
             <AdvancedSettingsSidebar
               symbols={symbols}

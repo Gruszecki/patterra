@@ -334,7 +334,7 @@ function ChartLightbox({ pattern, onClose }: { pattern: AdminPattern | null; onC
           <div className="space-y-3">
             <div className="flex items-center justify-center rounded-lg bg-muted/30 p-4">
               {url ? (
-                <img src={url} alt={pattern.name} className="max-h-[70vh] max-w-full object-contain" />
+                <img src={url} alt={pattern.name} className="max-h-[70vh] supports-[height:100dvh]:max-h-[70dvh] max-w-full object-contain" />
               ) : (
                 <div className="text-sm text-muted-foreground">Preview unavailable</div>
               )}

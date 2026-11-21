@@ -96,6 +96,8 @@ interface Props {
    *  on the canvas. Only region tools and existing region overlay handles stay
    *  interactive. */
   gradingMode?: boolean;
+  /** True while another tab (Preview/Templates) covers the chart; hides screen-edge controls. */
+  covered?: boolean;
   /** Cells outside a garment template shape (true = locked). */
   outsideMask?: boolean[][] | null;
   mode: LayerMode;
@@ -164,6 +166,7 @@ export function PatternCanvas({
   symbols,
   tool,
   gradingMode = false,
+  covered = false,
   outsideMask = null,
   mode,
   selectedColor,
@@ -2823,7 +2826,7 @@ export function PatternCanvas({
 
         {/* Mobile zoom: half-round tabs flush on the screen edge; pinch is the primary gesture.
             Portalled to <body> so the canvas card's backdrop-filter can't trap fixed positioning. */}
-        {isMobileView &&
+        {isMobileView && !covered &&
           createPortal(
             <div className="fixed right-0 top-1/2 z-50 flex -translate-y-1/2 flex-col gap-1">
               <Button
@@ -2864,7 +2867,7 @@ export function PatternCanvas({
             document.body,
           )}
 
-        {isMobileView && joystickEnabled && <PanJoystick targetRef={scrollRef} />}
+        {isMobileView && !covered && joystickEnabled && <PanJoystick targetRef={scrollRef} />}
 
         {pasteMode && (
           <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[11px] font-medium text-primary-foreground shadow-[var(--shadow-soft)]">

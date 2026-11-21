@@ -54,3 +54,4 @@
 # Remove new-templates pop-up
 - [x] Delete the Templates intro card, its browser-local seen flag and its text in all languages.
 - [x] Verify no tab shows the pop-up and the Templates gallery still opens.
+- [x] Preview zoom: pinch + edge buttons (mobile), bottom-left pill + Ctrl+scroll (desktop), top bar removed

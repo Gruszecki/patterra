@@ -2224,6 +2224,7 @@ function Index() {
         </div>
         <div className="relative flex flex-1 overflow-hidden min-h-0">
           <PatternCanvas
+            covered={previewOpen || templatesOpen}
             config={config}
             onResize={handleCanvasResize}
             grid={grid}

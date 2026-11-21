@@ -1,5 +1,6 @@
 import { isNoStitch } from "@/lib/palette";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CanvasConfig } from "@/components/CanvasConfigPanel";
@@ -129,35 +130,97 @@ export function KnittedPreview({ config, grid, symbols, outside }: { config: Can
     return () => cancelAnimationFrame(frame);
   }, [config, grid, symbols, outside, sheet, viewport, view, scale, dimensions.cellWidth, dimensions.cellHeight, dimensions.width, dimensions.height]);
 
-  const zoomBy = (factor: number) => setView((prev) => ({ ...prev, zoom: Math.min(16, Math.max(0.25, prev.zoom * factor)) }));
+  const viewportRef = useRef(viewport);
+  viewportRef.current = viewport;
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ distance: number } | null>(null);
+  const zoomAt = (factor: number, px?: number, py?: number) =>
+    setView((prev) => {
+      const zoom = Math.min(16, Math.max(0.25, prev.zoom * factor));
+      const k = zoom / prev.zoom;
+      const vp = viewportRef.current;
+      const ax = (px ?? vp.width / 2) - vp.width / 2;
+      const ay = (py ?? vp.height / 2) - vp.height / 2;
+      return { zoom, x: ax - (ax - prev.x) * k, y: ay - (ay - prev.y) * k };
+    });
+  const zoomAtRef = useRef(zoomAt);
+  zoomAtRef.current = zoomAt;
+  const zoomBy = (factor: number) => zoomAt(factor);
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+      const rect = el.getBoundingClientRect();
+      zoomAtRef.current(Math.exp(-dy * 0.0015), e.clientX - rect.left, e.clientY - rect.top);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+  const edgeBtn = "h-20 w-6 rounded-l-full rounded-r-none bg-card/80 p-0 text-muted-foreground shadow-[var(--shadow-soft)] backdrop-blur-sm active:bg-muted active:text-card-foreground disabled:opacity-30 [&_svg]:size-3.5";
+  const pillBtn = "flex h-7 w-7 items-center justify-center rounded-full text-card-foreground hover:bg-muted disabled:opacity-40";
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-muted/40" aria-label={t.workspace.preview}>
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/60 px-4">
-        <span className="text-xs text-muted-foreground">{config.cols} × {config.rows}</span>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" aria-label={t.workspace.zoomOut} title={t.workspace.zoomOut} onClick={() => zoomBy(1 / 1.25)} disabled={view.zoom <= 0.25}><Minus className="h-4 w-4" /></Button>
-          <span className="w-14 text-center font-mono text-xs tabular-nums text-foreground">{Math.round(view.zoom * 100)}%</span>
-          <Button variant="ghost" size="icon" aria-label={t.workspace.zoomIn} title={t.workspace.zoomIn} onClick={() => zoomBy(1.25)} disabled={view.zoom >= 16}><Plus className="h-4 w-4" /></Button>
-          <Button variant="ghost" size="icon" aria-label={t.workspace.fitPreview} title={t.workspace.fitPreview} onClick={() => setView({ zoom: 1, x: 0, y: 0 })}><Maximize className="h-4 w-4" /></Button>
-        </div>
-      </div>
       <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden">
         <canvas ref={canvasRef} aria-label={t.workspace.preview} className="absolute inset-0 h-full w-full touch-none cursor-grab active:cursor-grabbing"
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);
-            dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+            pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+            if (pointersRef.current.size === 2) {
+              const [a, b] = [...pointersRef.current.values()];
+              pinchRef.current = { distance: Math.hypot(a!.x - b!.x, a!.y - b!.y) };
+              dragRef.current = null;
+            } else if (pointersRef.current.size === 1) {
+              dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+            }
           }}
           onPointerMove={(event) => {
+            if (!pointersRef.current.has(event.pointerId)) return;
+            pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+            const pinch = pinchRef.current;
+            if (pinch && pointersRef.current.size >= 2) {
+              const [a, b] = [...pointersRef.current.values()];
+              const distance = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+              if (pinch.distance > 0 && distance > 0) {
+                const rect = event.currentTarget.getBoundingClientRect();
+                zoomAt(distance / pinch.distance, (a!.x + b!.x) / 2 - rect.left, (a!.y + b!.y) / 2 - rect.top);
+              }
+              pinch.distance = distance;
+              return;
+            }
             const drag = dragRef.current;
             if (!drag || drag.id !== event.pointerId) return;
             const dx = event.clientX - drag.x; const dy = event.clientY - drag.y;
             dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
             setView((prev) => ({ ...prev, x: prev.x + dx, y: prev.y + dy }));
           }}
-          onPointerUp={() => { dragRef.current = null; }}
-          onPointerCancel={() => { dragRef.current = null; }}
-          onWheel={(event) => { zoomBy(event.deltaY < 0 ? 1.1 : 1 / 1.1); }}
+          onPointerUp={(event) => { pointersRef.current.delete(event.pointerId); pinchRef.current = null; dragRef.current = null; }}
+          onPointerCancel={(event) => { pointersRef.current.delete(event.pointerId); pinchRef.current = null; dragRef.current = null; }}
         />
+        {!isMobile && (
+          <div className="absolute bottom-3 left-4 flex items-center gap-1 rounded-full border border-border/60 bg-card/90 p-1 shadow-[var(--shadow-soft)] backdrop-blur-sm">
+            <button type="button" onClick={() => zoomBy(1 / 1.25)} disabled={view.zoom <= 0.25 + 1e-3} aria-label={t.workspace.zoomOut} title={t.workspace.zoomOut} className={pillBtn}><Minus className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => setView({ zoom: 1, x: 0, y: 0 })} aria-label={t.workspace.fitPreview} title={t.workspace.fitPreview} className="flex min-w-12 items-center justify-center gap-1 rounded-full px-2 py-1 font-mono text-[11px] text-card-foreground hover:bg-muted"><Maximize className="h-3 w-3" />{Math.round(view.zoom * 100)}%</button>
+            <button type="button" onClick={() => zoomBy(1.25)} disabled={view.zoom >= 16 - 1e-3} aria-label={t.workspace.zoomIn} title={t.workspace.zoomIn} className={pillBtn}><Plus className="h-3.5 w-3.5" /></button>
+          </div>
+        )}
+        {isMobile && createPortal(
+          <div className="fixed right-0 top-1/2 z-50 flex -translate-y-1/2 flex-col gap-1">
+            <Button variant="ghost" size="icon" type="button" onClick={() => zoomBy(1.25)} disabled={view.zoom >= 16 - 1e-3} aria-label={t.workspace.zoomIn} className={edgeBtn}><Plus className="h-3.5 w-3.5" /></Button>
+            <Button variant="ghost" size="icon" type="button" onClick={() => zoomBy(1 / 1.25)} disabled={view.zoom <= 0.25 + 1e-3} aria-label={t.workspace.zoomOut} className={edgeBtn}><Minus className="h-3.5 w-3.5" /></Button>
+          </div>,
+          document.body,
+        )}
       </div>
     </section>
   );

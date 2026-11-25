@@ -1257,6 +1257,13 @@ export function PatternCanvas({
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== "touch") return;
+      // A primary touch means no other finger is on the screen: drop any
+      // fingers whose lift we never saw so a stale pinch can't lock zoom.
+      if (e.isPrimary) {
+        activeTouchesRef.current.clear();
+        suppressTouchesRef.current = false;
+        pinchRef.current = null;
+      }
       activeTouchesRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (suppressTouchesRef.current) {
         e.preventDefault();
@@ -1330,7 +1337,19 @@ export function PatternCanvas({
     el.addEventListener("pointermove", onPointerMove, { capture: true, passive: false });
     el.addEventListener("pointerup", onPointerEnd, { capture: true, passive: false });
     el.addEventListener("pointercancel", onPointerEnd, { capture: true, passive: false });
+    // Fingers lifted outside the canvas (or after the touched cell re-rendered)
+    // must still be forgotten.
+    const onWindowEnd = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return;
+      activeTouchesRef.current.delete(e.pointerId);
+      if (activeTouchesRef.current.size < 2) pinchRef.current = null;
+      if (activeTouchesRef.current.size === 0) suppressTouchesRef.current = false;
+    };
+    window.addEventListener("pointerup", onWindowEnd, true);
+    window.addEventListener("pointercancel", onWindowEnd, true);
     return () => {
+      window.removeEventListener("pointerup", onWindowEnd, true);
+      window.removeEventListener("pointercancel", onWindowEnd, true);
       el.removeEventListener("pointerdown", onPointerDown, { capture: true });
       el.removeEventListener("pointermove", onPointerMove, { capture: true });
       el.removeEventListener("pointerup", onPointerEnd, { capture: true });

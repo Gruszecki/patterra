@@ -175,6 +175,10 @@ export function KnittedPreview({ config, grid, symbols, outside }: { config: Can
         <canvas ref={canvasRef} aria-label={t.workspace.preview} className="absolute inset-0 h-full w-full touch-none cursor-grab active:cursor-grabbing"
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);
+            if (event.isPrimary) {
+              pointersRef.current.clear();
+              pinchRef.current = null;
+            }
             pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
             if (pointersRef.current.size === 2) {
               const [a, b] = [...pointersRef.current.values()];

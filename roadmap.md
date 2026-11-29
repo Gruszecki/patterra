@@ -55,3 +55,8 @@
 - [x] Delete the Templates intro card, its browser-local seen flag and its text in all languages.
 - [x] Verify no tab shows the pop-up and the Templates gallery still opens.
 - [x] Preview zoom: pinch + edge buttons (mobile), bottom-left pill + Ctrl+scroll (desktop), top bar removed
+
+# Sequential undo
+- [x] Replace replay-sensitive stack mutations and unify chart/colour history.
+- [x] Ignore unchanged gestures and prevent colour-picker grouping across other edits.
+- [ ] Run regression tests and verify step-by-step undo/redo in the editor.

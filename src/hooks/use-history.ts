@@ -1,114 +1,40 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useSyncExternalStore } from "react";
+import { HistoryStore, historyEqual, type HistoryContext } from "@/lib/history-store";
 
-const MAX_HISTORY = 50;
-
-// Structural equality good enough for our serializable GridState.
-function jsonEq<T>(a: T, b: T) {
-  if (Object.is(a, b)) return true;
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
-    return false;
+export function useHistory<T, C = undefined>(initial: T, context?: HistoryContext<C>) {
+  const contextRef = useRef(context);
+  contextRef.current = context;
+  const storeRef = useRef<HistoryStore<T, C> | null>(null);
+  if (!storeRef.current) {
+    storeRef.current = new HistoryStore(initial, context ? {
+      capture: () => {
+        const current = contextRef.current;
+        if (!current) throw new Error("Missing history context");
+        return current.capture();
+      },
+      restore: (value) => contextRef.current?.restore(value),
+    } : undefined);
   }
-}
-
-export function useHistory<T>(initial: T) {
-  const [present, setPresent] = useState<T>(initial);
-  const pastRef = useRef<T[]>([]);
-  const futureRef = useRef<T[]>([]);
-  // Snapshot of the last "clean" state (after load / save / reset).
-  // `dirty` is derived by comparing `present` to this baseline so that
-  // undoing back to the baseline state clears the dirty flag.
-  const [baseline, setBaseline] = useState<T>(initial);
-  const [, force] = useState(0);
-  const tick = () => force((n) => n + 1);
-
-  // Commit a new state as a single undoable step.
-  const commit = useCallback((next: T | ((prev: T) => T)) => {
-    setPresent((prev) => {
-      const value = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
-      if (Object.is(value, prev)) return prev;
-      pastRef.current = [...pastRef.current, prev].slice(-MAX_HISTORY);
-      futureRef.current = [];
-      tick();
-      return value;
-    });
-  }, []);
-
-  // Replace present without recording history (used for in-progress strokes).
-  const setWithoutHistory = useCallback((next: T | ((prev: T) => T)) => {
-    setPresent((prev) => {
-      const value = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
-      return value;
-    });
-  }, []);
-
-  // Snapshot current state into past (call at the start of a stroke).
-  const beginStep = useCallback(() => {
-    setPresent((prev) => {
-      pastRef.current = [...pastRef.current, prev].slice(-MAX_HISTORY);
-      futureRef.current = [];
-      tick();
-      return prev;
-    });
-  }, []);
-
-  const undo = useCallback(() => {
-    setPresent((prev) => {
-      const past = pastRef.current;
-      if (past.length === 0) return prev;
-      const previous = past[past.length - 1];
-      pastRef.current = past.slice(0, -1);
-      futureRef.current = [...futureRef.current, prev];
-      tick();
-      return previous;
-    });
-  }, []);
-
-  const redo = useCallback(() => {
-    setPresent((prev) => {
-      const future = futureRef.current;
-      if (future.length === 0) return prev;
-      const next = future[future.length - 1];
-      futureRef.current = future.slice(0, -1);
-      pastRef.current = [...pastRef.current, prev].slice(-MAX_HISTORY);
-      tick();
-      return next;
-    });
-  }, []);
-
-  // Reset history with a new baseline (no undo across reset).
-  const reset = useCallback((value: T) => {
-    pastRef.current = [];
-    futureRef.current = [];
-    setBaseline(value);
-    setPresent(value);
-    tick();
-  }, []);
-
-  // Mark current state as the clean baseline (e.g. after saving).
-  const markClean = useCallback(() => {
-    setPresent((prev) => {
-      setBaseline(prev);
-      return prev;
-    });
-  }, []);
-
-  const dirty = useMemo(() => !jsonEq(present, baseline), [present, baseline]);
-
+  const store = storeRef.current;
+  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const dirty = useMemo(() => !historyEqual(snapshot.state, snapshot.baseline), [snapshot.state, snapshot.baseline]);
   return {
-    state: present,
-    commit,
-    setWithoutHistory,
-    beginStep,
-    undo,
-    redo,
-    reset,
-    markClean,
+    state: snapshot.state,
     dirty,
-    getPastLength: () => pastRef.current.length,
-    getFutureLength: () => futureRef.current.length,
-    canUndo: pastRef.current.length > 0,
-    canRedo: futureRef.current.length > 0,
+    canUndo: snapshot.canUndo,
+    canRedo: snapshot.canRedo,
+    commit: store.commit,
+    setWithoutHistory: store.setWithoutHistory,
+    beginStep: store.beginStep,
+    endStep: store.endStep,
+    recordExternalStep: store.recordExternalStep,
+    undo: store.undo,
+    redo: store.redo,
+    reset: store.reset,
+    markClean: store.markClean,
+    getState: store.getState,
+    getPastLength: store.getPastLength,
+    getFutureLength: store.getFutureLength,
+    getChangeId: store.getChangeId,
   };
 }

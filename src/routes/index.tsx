@@ -83,7 +83,7 @@ import {
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
 import type { Guideline } from "@/lib/guidelines";
 import { useHistory } from "@/hooks/use-history";
-import { usePalette } from "@/hooks/use-palette";
+import { usePalette, PALETTE_MAX, PALETTE_MIN } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/hooks/use-subscription";
@@ -353,8 +353,16 @@ function Index() {
     );
   }, [segmentMode]);
 
-  const mainHistory = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
-  const gradingHistory = useHistory<GridState>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols));
+  type Appearance = { palette: string[]; bg: string };
+  const appearance = (cfg: CanvasConfig, setCfg: typeof setMainConfig) => ({
+    capture: (): Appearance => ({ palette: [...paletteApi.palette], bg: cfg.backgroundColor || "#ffffff" }),
+    restore: (value: Appearance) => {
+      paletteApi.replacePalette(value.palette);
+      setCfg((previous) => ({ ...previous, backgroundColor: value.bg }));
+    },
+  });
+  const mainHistory = useHistory<GridState, Appearance>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols), appearance(mainConfig, setMainConfig));
+  const gradingHistory = useHistory<GridState, Appearance>(makeState(DEFAULT_CONFIG.rows, DEFAULT_CONFIG.cols), appearance(gradingConfig, setGradingConfig));
   const history = workspace === "grading" ? gradingHistory : mainHistory;
   const state = history.state;
 
@@ -1021,61 +1029,41 @@ function Index() {
     },
     [paletteApi, history],
   );
-  // Undo/redo for palette + background colour changes. These live outside
-  // the grid history, so each snapshot records the grid history depth at the
-  // time it was taken; undo/redo pick whichever stack holds the latest step.
-  type AuxSnap = { palette: string[]; bg: string; colors: GridState["colors"]; ws: WorkspaceTab; at: number };
-  const auxPastRef = useRef<AuxSnap[]>([]);
-  const auxFutureRef = useRef<AuxSnap[]>([]);
-  const auxLastRef = useRef<{ kind: string; time: number }>({ kind: "", time: 0 });
-  const [auxTick, setAuxTick] = useState(0);
+  // Colour changes and chart gestures share one chronological history.
+  const auxLastRef = useRef<{ kind: string; time: number; changeId: number; ws: WorkspaceTab } | null>(null);
   const [pendingRemove, setPendingRemove] = useState<{ color: string; count: number } | null>(null);
-  const auxSnapshot = useCallback(
-    (at: number): AuxSnap => ({
-      palette: [...paletteApi.palette],
-      bg: config.backgroundColor || "#ffffff",
-      colors: history.state.colors,
-      ws: workspace,
-      at,
-    }),
-    [paletteApi.palette, config.backgroundColor, history.state.colors, workspace],
-  );
   const recordAux = useCallback(
     (kind: string) => {
       const now = Date.now();
       const last = auxLastRef.current;
-      auxLastRef.current = { kind, time: now };
-      // Coalesce continuous colour-picker drags into one step.
-      if (last.kind === kind && now - last.time < 800 && auxPastRef.current.length) return;
-      auxPastRef.current = [...auxPastRef.current, auxSnapshot(history.getPastLength())].slice(-50);
-      auxFutureRef.current = [];
-      setAuxTick((n) => n + 1);
+      // Only coalesce a continuous picker change, never across another edit,
+      // undo/redo, reset, workspace switch, or the 50-entry history limit.
+      const coalesce = (kind === "bg" || kind.startsWith("pal-")) &&
+        last?.kind === kind && last.ws === workspace && now - last.time < 800 &&
+        last.changeId === history.getChangeId();
+      if (!coalesce) history.recordExternalStep();
+      auxLastRef.current = { kind, time: now, changeId: history.getChangeId(), ws: workspace };
     },
-    [auxSnapshot, history],
-  );
-  const applyAux = useCallback(
-    (snap: AuxSnap) => {
-      paletteApi.replacePalette(snap.palette);
-      const setCfg = snap.ws === "grading" ? setGradingConfig : setMainConfig;
-      setCfg((cfg) => ({ ...cfg, backgroundColor: snap.bg }));
-      history.setWithoutHistory((prev) => ({ ...prev, colors: snap.colors }));
-      auxLastRef.current = { kind: "", time: 0 };
-      setAuxTick((n) => n + 1);
-    },
-    [paletteApi, history],
+    [history, workspace],
   );
   const wrappedPaletteApi = {
     ...paletteApi,
     updateColor: (index: number, color: string) => {
+      const hex = paletteApi.normalizeHex(color);
+      if (!hex || !paletteApi.palette[index] || paletteApi.palette[index]?.toLowerCase() === hex ||
+        paletteApi.palette.some((value, i) => i !== index && value.toLowerCase() === hex)) return;
       recordAux(`pal-${index}`);
       updatePaletteColor(index, color);
     },
     addColor: (color: string) => {
+      const hex = paletteApi.normalizeHex(color);
+      if (!hex || paletteApi.palette.length >= PALETTE_MAX || paletteApi.palette.some((value) => value.toLowerCase() === hex)) return false;
       recordAux("add");
       return paletteApi.addColor(color);
     },
     removeColor: (color: string) => {
       const lower = color.toLowerCase();
+      if (paletteApi.palette.length <= PALETTE_MIN || !paletteApi.palette.some((value) => value.toLowerCase() === lower)) return;
       let count = 0;
       for (const row of history.state.colors) for (const v of row) if (v && v.toLowerCase() === lower) count++;
       if (count > 0) {
@@ -1297,14 +1285,7 @@ function Index() {
       return;
     }
 
-    const currentLayer = state[layerKey];
-
     if (!isDrag) {
-      if (currentLayer[row]?.[col] === nextValue) {
-        strokeActiveRef.current = true;
-        history.beginStep();
-        return;
-      }
       history.beginStep();
       strokeActiveRef.current = true;
       history.setWithoutHistory((prev) => {
@@ -1330,6 +1311,7 @@ function Index() {
   useEffect(() => {
     const stop = () => {
       strokeActiveRef.current = false;
+      history.endStep();
     };
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
@@ -1337,31 +1319,18 @@ function Index() {
       window.removeEventListener("pointerup", stop);
       window.removeEventListener("pointercancel", stop);
     };
-  }, []);
+  }, [history.endStep]);
 
   const undo = useCallback(() => {
-    const top = auxPastRef.current[auxPastRef.current.length - 1];
-    if (top && top.at >= history.getPastLength()) {
-      auxPastRef.current = auxPastRef.current.slice(0, -1);
-      auxFutureRef.current = [...auxFutureRef.current, auxSnapshot(history.getPastLength())];
-      applyAux(top);
-      return;
-    }
+    auxLastRef.current = null;
     history.undo();
-  }, [history, auxSnapshot, applyAux]);
+  }, [history.undo]);
   const redo = useCallback(() => {
-    const top = auxFutureRef.current[auxFutureRef.current.length - 1];
-    if (top && top.at === history.getPastLength()) {
-      auxFutureRef.current = auxFutureRef.current.slice(0, -1);
-      auxPastRef.current = [...auxPastRef.current, auxSnapshot(history.getPastLength())];
-      applyAux(top);
-      return;
-    }
+    auxLastRef.current = null;
     history.redo();
-  }, [history, auxSnapshot, applyAux]);
-  void auxTick;
-  const canUndoAll = history.canUndo || auxPastRef.current.length > 0;
-  const canRedoAll = history.canRedo || auxFutureRef.current.length > 0;
+  }, [history.redo]);
+  const canUndoAll = history.canUndo;
+  const canRedoAll = history.canRedo;
 
   // Clear selection when switching away from the select tool.
   useEffect(() => {

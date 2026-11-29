@@ -11,3 +11,4 @@
 - Estimated colour names come from one browser-safe nearest-match table in `src/lib/color-names.ts` keyed by hex and localized per app language; a name the user typed always wins, so the estimate only fills empty gaps in the panel, legends and exports.
 - Draw export grids through the shared final-bitmap grid drawer after applying output scale; pixel-aligned lines avoid inconsistent thickness in PNG and tiled PDF charts.
 - Mobile joystick auto-visibility follows actual chart/viewport fit transitions, independent of editing and pinch state; this preserves manual toggles until the pattern crosses the fit boundary.
+- Keep chart gestures and palette/background edits in one chronological, replay-safe history store per workspace; mutate stacks outside React updaters and record a gesture only when it changes content, so undo consumes exactly one action.

@@ -1,0 +1,87 @@
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { GripVertical } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+/** UI-only positioning; dragging the bar must never enter chart history. */
+export function MovableSelectionBar({ left, top, hidden, children }: {
+  left: number;
+  top: number;
+  hidden: boolean;
+  children: ReactNode;
+}) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<{
+    pointerId: number;
+    x: number;
+    y: number;
+    offset: { x: number; y: number };
+    rect: DOMRect;
+  } | null>(null);
+
+  // Keep the initial bar reachable even when selecting along a screen edge.
+  useLayoutEffect(() => {
+    const keepVisible = () => {
+      const bar = barRef.current;
+      if (!bar || hidden || dragRef.current) return;
+      const rect = bar.getBoundingClientRect();
+      const dx = Math.max(8 - rect.left, Math.min(0, window.innerWidth - 8 - rect.right));
+      const dy = Math.max(8 - rect.top, Math.min(0, window.innerHeight - 8 - rect.bottom));
+      if (dx || dy) setOffset((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
+    };
+    keepVisible();
+    window.addEventListener("resize", keepVisible);
+    return () => window.removeEventListener("resize", keepVisible);
+  }, [left, top, hidden]);
+
+  return (
+    <div
+      ref={barRef}
+      role="toolbar"
+      aria-label="Selection attributes"
+      className="absolute z-30 flex max-w-[calc(100vw-1rem)] -translate-y-full items-center gap-1 rounded-full border border-border/60 bg-card/95 p-1 shadow-[var(--shadow-cozy)] backdrop-blur-sm"
+      style={{ left: left + offset.x, top: top + offset.y, visibility: hidden ? "hidden" : "visible" }}
+    >
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Move selection bar"
+        title="Drag to move selection bar"
+        className={`h-7 w-6 shrink-0 touch-none rounded-full text-muted-foreground ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        onPointerDown={(event) => {
+          if (event.button !== 0 || dragRef.current) return;
+          const bar = barRef.current;
+          if (!bar) return;
+          event.preventDefault();
+          event.stopPropagation();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          dragRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, offset, rect: bar.getBoundingClientRect() };
+          setDragging(true);
+        }}
+        onPointerMove={(event) => {
+          const drag = dragRef.current;
+          if (!drag || drag.pointerId !== event.pointerId) return;
+          event.stopPropagation();
+          const dx = Math.max(8 - drag.rect.left, Math.min(event.clientX - drag.x, window.innerWidth - 8 - drag.rect.right));
+          const dy = Math.max(8 - drag.rect.top, Math.min(event.clientY - drag.y, window.innerHeight - 8 - drag.rect.bottom));
+          setOffset({ x: drag.offset.x + dx, y: drag.offset.y + dy });
+        }}
+        onPointerUp={(event) => {
+          if (dragRef.current?.pointerId !== event.pointerId) return;
+          event.stopPropagation();
+          dragRef.current = null;
+          setDragging(false);
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+        }}
+        onPointerCancel={() => { dragRef.current = null; setDragging(false); }}
+        onLostPointerCapture={() => { dragRef.current = null; setDragging(false); }}
+      >
+        <GripVertical aria-hidden="true" />
+      </Button>
+      <span className="mx-0.5 h-4 w-px shrink-0 bg-border/70" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}

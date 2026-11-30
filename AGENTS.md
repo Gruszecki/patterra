@@ -12,3 +12,4 @@
 - Draw export grids through the shared final-bitmap grid drawer after applying output scale; pixel-aligned lines avoid inconsistent thickness in PNG and tiled PDF charts.
 - Mobile joystick auto-visibility follows actual chart/viewport fit transitions, independent of editing and pinch state; this preserves manual toggles until the pattern crosses the fit boundary.
 - Keep chart gestures and palette/background edits in one chronological, replay-safe history store per workspace; mutate stacks outside React updaters and record a gesture only when it changes content, so undo consumes exactly one action.
+- Keep selection-bar dragging in a UI-only wrapper with pointer capture and screen-edge bounds; moving controls must not edit the chart or enter undo history.

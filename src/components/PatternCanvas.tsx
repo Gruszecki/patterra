@@ -24,6 +24,7 @@ import { RegionFloatingMenu } from "./RegionFloatingMenu";
 import { useUnits, formatLengthPair } from "@/lib/units";
 import { PanJoystick } from "@/components/PanJoystick";
 import { Button } from "@/components/ui/button";
+import { MovableSelectionBar } from "@/components/MovableSelectionBar";
 import { isPatternClipped, nextJoystickVisibility } from "@/lib/mobile-canvas-controls";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { findSpanningRuns, getSymbol, readableInk } from "@/lib/symbols";
@@ -2521,13 +2522,10 @@ export function PatternCanvas({
                       </div>
                     );
                   })()}
-                  {!moving && (
-                    <div
-                      className="absolute z-10 flex -translate-y-full items-center gap-1 rounded-full border border-border/60 bg-card/95 p-1 shadow-[var(--shadow-cozy)] backdrop-blur-sm"
-                      style={{
-                        left: norm.c0 * cellW,
-                        top: norm.r0 * cellH - 8,
-                      }}
+                    <MovableSelectionBar
+                      left={norm.c0 * cellW}
+                      top={norm.r0 * cellH - 8}
+                      hidden={moving}
                     >
                       <button
                         type="button"
@@ -2595,8 +2593,7 @@ export function PatternCanvas({
                       >
                         Clear
                       </button>
-                    </div>
-                  )}
+                    </MovableSelectionBar>
                 </>
               );
             })()}

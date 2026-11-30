@@ -59,4 +59,4 @@
 # Sequential undo
 - [x] Replace replay-sensitive stack mutations and unify chart/colour history.
 - [x] Ignore unchanged gestures and prevent colour-picker grouping across other edits.
-- [ ] Run regression tests and verify step-by-step undo/redo in the editor.
+- [x] Run regression tests and verify step-by-step undo/redo in the editor (35 tests pass; desktop buttons/shortcuts, palette/background edits, and phone touch strokes verified).

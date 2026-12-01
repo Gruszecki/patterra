@@ -1454,6 +1454,7 @@ export function PatternCanvas({
       >
         <div
           ref={scrollRef}
+          data-selection-bar-bounds
           className={`h-full w-full overflow-auto rounded-2xl ${
             isMobileView ? "no-scrollbar" : ""
           } ${isPanning ? "cursor-grabbing" : spaceDown ? "cursor-grab" : ""}`}

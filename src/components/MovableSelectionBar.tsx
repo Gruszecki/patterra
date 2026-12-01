@@ -18,7 +18,17 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
     y: number;
     offset: { x: number; y: number };
     rect: DOMRect;
+    bounds: { left: number; top: number; right: number; bottom: number };
   } | null>(null);
+  const boundsFor = (bar: HTMLElement) => {
+    const area = bar.closest("[data-selection-bar-bounds]")?.getBoundingClientRect();
+    return {
+      left: Math.max(0, area?.left ?? 0) + 8,
+      top: Math.max(0, area?.top ?? 0) + 8,
+      right: Math.min(window.innerWidth, area?.right ?? window.innerWidth) - 8,
+      bottom: Math.min(window.innerHeight, area?.bottom ?? window.innerHeight) - 8,
+    };
+  };
 
   // Keep the initial bar reachable even when selecting along a screen edge.
   useLayoutEffect(() => {
@@ -26,13 +36,18 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
       const bar = barRef.current;
       if (!bar || hidden || dragRef.current) return;
       const rect = bar.getBoundingClientRect();
-      const dx = Math.max(8 - rect.left, Math.min(0, window.innerWidth - 8 - rect.right));
-      const dy = Math.max(8 - rect.top, Math.min(0, window.innerHeight - 8 - rect.bottom));
+      const b = boundsFor(bar);
+      const dx = Math.max(b.left - rect.left, Math.min(0, b.right - rect.right));
+      const dy = Math.max(b.top - rect.top, Math.min(0, b.bottom - rect.bottom));
       if (dx || dy) setOffset((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
     };
     keepVisible();
+    const frame = requestAnimationFrame(keepVisible);
     window.addEventListener("resize", keepVisible);
-    return () => window.removeEventListener("resize", keepVisible);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", keepVisible);
+    };
   }, [left, top, hidden]);
 
   return (
@@ -56,16 +71,17 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
           if (!bar) return;
           event.preventDefault();
           event.stopPropagation();
-          event.currentTarget.setPointerCapture(event.pointerId);
-          dragRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, offset, rect: bar.getBoundingClientRect() };
+          try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* pointer already gone */ }
+          dragRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, offset, rect: bar.getBoundingClientRect(), bounds: boundsFor(bar) };
           setDragging(true);
         }}
         onPointerMove={(event) => {
           const drag = dragRef.current;
           if (!drag || drag.pointerId !== event.pointerId) return;
           event.stopPropagation();
-          const dx = Math.max(8 - drag.rect.left, Math.min(event.clientX - drag.x, window.innerWidth - 8 - drag.rect.right));
-          const dy = Math.max(8 - drag.rect.top, Math.min(event.clientY - drag.y, window.innerHeight - 8 - drag.rect.bottom));
+          const b = drag.bounds;
+          const dx = Math.max(b.left - drag.rect.left, Math.min(event.clientX - drag.x, b.right - drag.rect.right));
+          const dy = Math.max(b.top - drag.rect.top, Math.min(event.clientY - drag.y, b.bottom - drag.rect.bottom));
           setOffset({ x: drag.offset.x + dx, y: drag.offset.y + dy });
         }}
         onPointerUp={(event) => {

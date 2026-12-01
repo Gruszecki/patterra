@@ -55,7 +55,7 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
       ref={barRef}
       role="toolbar"
       aria-label="Selection attributes"
-      className="absolute z-30 flex max-w-[calc(100vw-1rem)] -translate-y-full items-center gap-1 rounded-full border border-border/60 bg-card/95 p-1 shadow-[var(--shadow-cozy)] backdrop-blur-sm"
+      className="absolute z-30 flex w-max max-w-[calc(100vw-7rem)] -translate-y-full items-center gap-1 rounded-full border border-border/60 bg-card/95 p-1 shadow-[var(--shadow-cozy)] backdrop-blur-sm md:max-w-[calc(100vw-1rem)]"
       style={{ left: left + offset.x, top: top + offset.y, visibility: hidden ? "hidden" : "visible" }}
     >
       <Button
@@ -97,7 +97,14 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
         <GripVertical aria-hidden="true" />
       </Button>
       <span className="mx-0.5 h-4 w-px shrink-0 bg-border/70" aria-hidden="true" />
-      {children}
+      <div
+        className="no-scrollbar min-w-0 overflow-x-auto overscroll-x-contain touch-pan-x rounded-r-full"
+        data-selection-bar-scroll
+      >
+        <div className="flex w-max items-center gap-1 whitespace-nowrap pr-4 [&>*]:shrink-0">
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

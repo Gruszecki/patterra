@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
 }) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [scrollEdges, setScrollEdges] = useState({ start: false, end: false });
   const [portalReady, setPortalReady] = useState(false);
   useEffect(() => setPortalReady(true), []);
   // The first selection in each tool session supplies the default position.
@@ -39,6 +41,44 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
     const rect = anchorRef.current?.getBoundingClientRect();
     if (rect) setHome({ x: rect.left, y: rect.top });
   }, [left, top, hidden, home]);
+
+  const updateScrollEdges = useCallback(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    const next = {
+      start: scroller.scrollLeft > 1,
+      end: scroller.scrollLeft < maxScroll - 1,
+    };
+    setScrollEdges((previous) => (
+      previous.start === next.start && previous.end === next.end ? previous : next
+    ));
+  }, []);
+
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller || hidden) return;
+    const content = scroller.firstElementChild;
+    const observer = new ResizeObserver(updateScrollEdges);
+    observer.observe(scroller);
+    if (content) observer.observe(content);
+    const frame = requestAnimationFrame(updateScrollEdges);
+    window.addEventListener("resize", updateScrollEdges);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", updateScrollEdges);
+    };
+  }, [children, hidden, updateScrollEdges]);
+
+  const scrollControls = (direction: -1 | 1) => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    scroller.scrollBy({
+      left: direction * Math.max(80, scroller.clientWidth * 0.75),
+      behavior: "smooth",
+    });
+  };
 
   // Keep the bar reachable without tying it to the canvas or selection bounds.
   useLayoutEffect(() => {
@@ -125,17 +165,43 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
           >
             <GripVertical aria-hidden="true" />
           </Button>
-          <ChevronLeft className="pointer-events-none h-4 w-4 shrink-0 text-muted-foreground md:hidden" aria-hidden="true" />
+          {scrollEdges.start && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Scroll selection controls left"
+              title="Scroll selection controls left"
+              className="h-7 w-5 shrink-0 rounded-full text-muted-foreground md:hidden"
+              onClick={() => scrollControls(-1)}
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          )}
           <span className="mx-0.5 h-4 w-px shrink-0 bg-border/70" aria-hidden="true" />
           <div
+            ref={scrollRef}
             className="no-scrollbar min-w-0 overflow-x-auto overscroll-x-contain touch-pan-x rounded-r-full"
             data-selection-bar-scroll
+            onScroll={updateScrollEdges}
           >
             <div className="flex w-max items-center gap-1 whitespace-nowrap pr-4 [&>*]:shrink-0">
               {children}
             </div>
           </div>
-          <ChevronRight className="pointer-events-none h-4 w-4 shrink-0 text-muted-foreground md:hidden" aria-hidden="true" />
+          {scrollEdges.end && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Scroll selection controls right"
+              title="Scroll selection controls right"
+              className="h-7 w-5 shrink-0 rounded-full text-muted-foreground md:hidden"
+              onClick={() => scrollControls(1)}
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          )}
         </div>,
         document.body,
       )}

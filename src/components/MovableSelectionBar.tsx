@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { GripVertical } from "lucide-react";
+import { ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** UI-only positioning; dragging the bar must never enter chart history. */
@@ -125,6 +125,7 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
           >
             <GripVertical aria-hidden="true" />
           </Button>
+          <ChevronLeft className="pointer-events-none h-4 w-4 shrink-0 text-muted-foreground md:hidden" aria-hidden="true" />
           <span className="mx-0.5 h-4 w-px shrink-0 bg-border/70" aria-hidden="true" />
           <div
             className="no-scrollbar min-w-0 overflow-x-auto overscroll-x-contain touch-pan-x rounded-r-full"
@@ -134,6 +135,7 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
               {children}
             </div>
           </div>
+          <ChevronRight className="pointer-events-none h-4 w-4 shrink-0 text-muted-foreground md:hidden" aria-hidden="true" />
         </div>,
         document.body,
       )}

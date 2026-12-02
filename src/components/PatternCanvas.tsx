@@ -1454,7 +1454,6 @@ export function PatternCanvas({
       >
         <div
           ref={scrollRef}
-          data-selection-bar-bounds
           className={`h-full w-full overflow-auto rounded-2xl ${
             isMobileView ? "no-scrollbar" : ""
           } ${isPanning ? "cursor-grabbing" : spaceDown ? "cursor-grab" : ""}`}
@@ -2523,81 +2522,83 @@ export function PatternCanvas({
                       </div>
                     );
                   })()}
-                    <MovableSelectionBar
-                      left={norm.c0 * cellW}
-                      top={norm.r0 * cellH - 8}
-                      hidden={moving}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => onIncludeBackgroundChange(!includeBackground)}
-                        aria-pressed={includeBackground}
-                        className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium hover:bg-muted ${includeBackground ? "text-card-foreground" : "text-muted-foreground"}`}
-                        title={includeBackground ? "Background included — click to exclude background color" : "Background excluded — click to include background color"}
-                      >
-                        <Layers className="h-3.5 w-3.5" />
-                        {includeBackground ? "BG: on" : "BG: off"}
-                      </button>
-                      <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
-                      <button
-                        type="button"
-                        onClick={onCopySelection}
-                        className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-card-foreground hover:bg-muted"
-                        title="Copy selection (Ctrl/Cmd+C)"
-                      >
-                        <Copy className="h-3.5 w-3.5" />
-                        Copy
-                      </button>
-                      <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
-                      <button
-                        type="button"
-                        onClick={() => onTransformSelection("flipH")}
-                        className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
-                        title="Flip horizontal"
-                        aria-label="Flip selection horizontally"
-                      >
-                        <FlipHorizontal className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onTransformSelection("flipV")}
-                        className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
-                        title="Flip vertical"
-                        aria-label="Flip selection vertically"
-                      >
-                        <FlipVertical className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onTransformSelection("rotateCW")}
-                        className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
-                        title="Rotate 90° clockwise"
-                        aria-label="Rotate selection 90 degrees clockwise"
-                      >
-                        <RotateCw className="h-3.5 w-3.5" />
-                      </button>
-                      <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
-                      <button
-                        type="button"
-                        onClick={onDeleteSelection}
-                        className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
-                        title="Delete selection"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onSelectionChange(null)}
-                        className="rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
-                        title="Clear selection"
-                      >
-                        Clear
-                      </button>
-                    </MovableSelectionBar>
                 </>
               );
             })()}
+
+            <MovableSelectionBar
+              key={tool}
+              left={(norm?.c0 ?? 0) * cellW}
+              top={(norm?.r0 ?? 0) * cellH - 8}
+              hidden={!norm || tool !== "select" || pasteMode || moveOffset != null}
+            >
+              <button
+                type="button"
+                onClick={() => onIncludeBackgroundChange(!includeBackground)}
+                aria-pressed={includeBackground}
+                className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium hover:bg-muted ${includeBackground ? "text-card-foreground" : "text-muted-foreground"}`}
+                title={includeBackground ? "Background included — click to exclude background color" : "Background excluded — click to include background color"}
+              >
+                <Layers className="h-3.5 w-3.5" />
+                {includeBackground ? "BG: on" : "BG: off"}
+              </button>
+              <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+              <button
+                type="button"
+                onClick={onCopySelection}
+                className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-card-foreground hover:bg-muted"
+                title="Copy selection (Ctrl/Cmd+C)"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                Copy
+              </button>
+              <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+              <button
+                type="button"
+                onClick={() => onTransformSelection("flipH")}
+                className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                title="Flip horizontal"
+                aria-label="Flip selection horizontally"
+              >
+                <FlipHorizontal className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onTransformSelection("flipV")}
+                className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                title="Flip vertical"
+                aria-label="Flip selection vertically"
+              >
+                <FlipVertical className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onTransformSelection("rotateCW")}
+                className="flex items-center justify-center rounded-full p-1.5 text-card-foreground hover:bg-muted"
+                title="Rotate 90° clockwise"
+                aria-label="Rotate selection 90 degrees clockwise"
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+              </button>
+              <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+              <button
+                type="button"
+                onClick={onDeleteSelection}
+                className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
+                title="Delete selection"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectionChange(null)}
+                className="rounded-full px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
+                title="Clear selection"
+              >
+                Clear
+              </button>
+            </MovableSelectionBar>
 
             {/* Resize handles — drag any edge or corner to expand/shrink the canvas.
                 Hidden in select tool so they don't intercept selection-edge drags. */}

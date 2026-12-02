@@ -60,3 +60,7 @@
 - [x] Replace replay-sensitive stack mutations and unify chart/colour history.
 - [x] Ignore unchanged gestures and prevent colour-picker grouping across other edits.
 - [x] Run regression tests and verify step-by-step undo/redo in the editor (35 tests pass; desktop buttons/shortcuts, palette/background edits, and phone touch strokes verified).
+
+# Stable selection controls
+- [x] Keep the controls fixed while selections move or are replaced within one Select-tool session.
+- [x] Allow dragging beyond the canvas, reset after a tool change, and verify desktop and mobile behavior.

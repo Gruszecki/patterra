@@ -13,6 +13,7 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
   const anchorRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const touchScrollRef = useRef<{ x: number; y: number } | null>(null);
   const [scrollEdges, setScrollEdges] = useState({ start: false, end: false });
   const [portalReady, setPortalReady] = useState(false);
   useEffect(() => setPortalReady(true), []);
@@ -71,13 +72,27 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
     };
   }, [children, hidden, updateScrollEdges]);
 
-  const scrollControls = (direction: -1 | 1) => {
+  const scrollToEdge = useCallback((direction: -1 | 1) => {
     const scroller = scrollRef.current;
     if (!scroller) return;
-    scroller.scrollBy({
-      left: direction * Math.max(80, scroller.clientWidth * 0.75),
-      behavior: "smooth",
+    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scroller.scrollTo({
+      left: direction === 1 ? maxScroll : 0,
+      behavior: reduceMotion ? "auto" : "smooth",
     });
+  }, []);
+
+  const finishTouchScroll = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchScrollRef.current;
+    touchScrollRef.current = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    // A deliberate leftward swipe reveals everything remaining on the right.
+    if (dx < -3 && Math.abs(dx) > Math.abs(dy)) scrollToEdge(1);
   };
 
   // Keep the bar reachable without tying it to the canvas or selection bounds.
@@ -165,43 +180,57 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
           >
             <GripVertical aria-hidden="true" />
           </Button>
-          {scrollEdges.start && (
+          <span
+            className={`flex w-5 shrink-0 items-center overflow-hidden transition-all duration-200 ease-out md:hidden ${scrollEdges.start ? "translate-x-0 opacity-100" : "pointer-events-none -translate-x-1 opacity-0"}`}
+            aria-hidden={!scrollEdges.start}
+          >
             <Button
               type="button"
               variant="ghost"
               size="icon"
               aria-label="Scroll selection controls left"
               title="Scroll selection controls left"
-              className="h-7 w-5 shrink-0 rounded-full text-muted-foreground md:hidden"
-              onClick={() => scrollControls(-1)}
+              tabIndex={scrollEdges.start ? 0 : -1}
+              className="h-7 w-5 shrink-0 rounded-full text-muted-foreground"
+              onClick={() => scrollToEdge(-1)}
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
-          )}
+          </span>
           <span className="mx-0.5 h-4 w-px shrink-0 bg-border/70" aria-hidden="true" />
           <div
             ref={scrollRef}
             className="no-scrollbar min-w-0 overflow-x-auto overscroll-x-contain touch-pan-x rounded-r-full"
             data-selection-bar-scroll
             onScroll={updateScrollEdges}
+            onTouchStart={(event) => {
+              const touch = event.touches[0];
+              touchScrollRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+            }}
+            onTouchEnd={finishTouchScroll}
+            onTouchCancel={() => { touchScrollRef.current = null; }}
           >
             <div className="flex w-max items-center gap-1 whitespace-nowrap pr-4 [&>*]:shrink-0">
               {children}
             </div>
           </div>
-          {scrollEdges.end && (
+          <span
+            className={`flex w-5 shrink-0 items-center overflow-hidden transition-all duration-200 ease-out md:hidden ${scrollEdges.end ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-1 opacity-0"}`}
+            aria-hidden={!scrollEdges.end}
+          >
             <Button
               type="button"
               variant="ghost"
               size="icon"
               aria-label="Scroll selection controls right"
               title="Scroll selection controls right"
-              className="h-7 w-5 shrink-0 rounded-full text-muted-foreground md:hidden"
-              onClick={() => scrollControls(1)}
+              tabIndex={scrollEdges.end ? 0 : -1}
+              className="h-7 w-5 shrink-0 rounded-full text-muted-foreground"
+              onClick={() => scrollToEdge(1)}
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-          )}
+          </span>
         </div>,
         document.body,
       )}

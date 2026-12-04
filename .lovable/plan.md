@@ -1,18 +1,16 @@
-# Preview zoom like Chart
+# Selection bar: content follows the finger, then glides to an end
 
-## Phone
-- Remove the zoom buttons and % from Preview's top bar.
-- Add the same slim half-round **+** / **−** tabs flush on the right screen edge, same look and position as on Chart.
-- Two-finger pinch zooms around the point between the fingers; one finger still drags the preview.
-
-## Desktop
-- Remove the zoom buttons from Preview's top bar (the size label stays).
-- Add the same bottom-left zoom pill as Chart (−, %, +, fit).
-- Zoom only with Ctrl/⌘ + scroll, anchored at the cursor; plain scroll no longer zooms (matches Chart).
-
-## Unchanged
-- Preview still never touches chart editing, history or tools; no Preview interactions are tracked.
+## What changes (phone)
+- While the finger is down, the controls move 1:1 with the finger, live, clamped at both ends (no overshoot).
+- On release, the controls glide smoothly to the end in the direction of the last finger movement:
+  - last motion leftward -> slide to the end (rightmost controls visible)
+  - last motion rightward -> slide back to the start
+  - a tap or near-zero motion -> snap to whichever end is closer (taps on buttons still work)
+- A mostly vertical gesture is ignored so the page/bar is not dragged sideways by accident.
+- Desktop and reduced-motion behavior stay as today (reduced motion: instant jump to the end).
 
 ## Technical details
-- All changes in `src/components/KnittedPreview.tsx`: native non-passive wheel listener (ctrl/meta only, zoom toward cursor by adjusting view x/y), pointer map for two-pointer pinch with midpoint anchoring, mobile edge tabs and desktop pill copied from `PatternCanvas.tsx` classes. Zoom limits stay 0.25–16.
-- Verify with Playwright at 424x749 (pinch via touch events, edge tabs) and desktop (pill, Ctrl+wheel).
+- `MovableSelectionBar.tsx`: on touchstart record start x/y and start `scrollLeft`; on touchmove (once horizontal intent is detected) set `scrollLeft = startScroll - dx`, tracking the last few samples for direction; on touchend call the settle with that direction. Keep `touch-pan-y` so native momentum never leaves the bar between ends.
+- `selection-scroll.ts`: settle target uses the release direction (with a small threshold), falling back to the nearest end; update `selection-scroll.test.js` (left release -> end, right release -> start, tiny motion -> nearest end).
+- Suppress the click if the finger moved more than a few px, so a swipe started on a button doesn't trigger it.
+- Verify on a phone viewport with Playwright: mid-drag position follows touch, release animates to the correct end.

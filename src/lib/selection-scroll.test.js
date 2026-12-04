@@ -16,3 +16,11 @@ describe("selection controls endpoint scrolling", () => {
     expect(selectionScrollTarget(-14, 0, 0)).toBe(0);
   });
 });
+describe("release direction after following the finger", () => {
+  it("glides to the end when the last motion was leftward, even mid-way", () => {
+    expect(selectionScrollTarget(-10, 60, 240)).toBe(240);
+  });
+  it("glides back to the start when the last motion was rightward, even near the end", () => {
+    expect(selectionScrollTarget(10, 200, 240)).toBe(0);
+  });
+});

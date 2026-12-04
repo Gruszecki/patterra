@@ -14,7 +14,8 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
   const anchorRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const touchScrollRef = useRef<{ x: number; y: number } | null>(null);
+  const touchScrollRef = useRef<{ x: number; y: number; scroll: number; lastX: number; run: number; axis: "x" | "y" | null } | null>(null);
+  const suppressClickRef = useRef(false);
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [portalReady, setPortalReady] = useState(false);
   useEffect(() => setPortalReady(true), []);
@@ -80,16 +81,32 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
     };
   }, [children, hidden, scheduleSettle]);
 
-  const finishTouchScroll = (event: React.TouchEvent<HTMLDivElement>) => {
-    const start = touchScrollRef.current;
+  const moveTouchScroll = (event: React.TouchEvent<HTMLDivElement>) => {
+    const state = touchScrollRef.current;
+    const scroller = scrollRef.current;
+    const touch = event.touches[0];
+    if (!state || !scroller || !touch) return;
+    const dx = touch.clientX - state.x;
+    const dy = touch.clientY - state.y;
+    if (!state.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 6) {
+      state.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+    if (state.axis !== "x") return;
+    suppressClickRef.current = true;
+    const step = touch.clientX - state.lastX;
+    // Direction of the latest motion: reset the run whenever the finger reverses.
+    if (step !== 0) state.run = Math.sign(step) === Math.sign(state.run) ? state.run + step : step;
+    state.lastX = touch.clientX;
+    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    scroller.scrollLeft = Math.min(maxScroll, Math.max(0, state.scroll - dx));
+  };
+
+  const finishTouchScroll = () => {
+    const state = touchScrollRef.current;
     touchScrollRef.current = null;
-    if (!start) return;
-    const touch = event.changedTouches[0];
-    if (!touch) return;
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (Math.abs(dx) > Math.abs(dy)) settleScroll(dx);
-    else settleScroll();
+    if (!state) return;
+    settleScroll(state.axis === "x" ? state.run : 0);
+    if (suppressClickRef.current) setTimeout(() => { suppressClickRef.current = false; }, 0);
   };
 
   // Keep the bar reachable without tying it to the canvas or selection bounds.
@@ -185,9 +202,20 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
             onScroll={scheduleSettle}
             onTouchStart={(event) => {
               const touch = event.touches[0];
-              touchScrollRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+              const scroller = scrollRef.current;
+              suppressClickRef.current = false;
+              touchScrollRef.current = touch && scroller
+                ? { x: touch.clientX, y: touch.clientY, scroll: scroller.scrollLeft, lastX: touch.clientX, run: 0, axis: null }
+                : null;
             }}
+            onTouchMove={moveTouchScroll}
             onTouchEnd={finishTouchScroll}
+            onClickCapture={(event) => {
+              if (!suppressClickRef.current) return;
+              suppressClickRef.current = false;
+              event.preventDefault();
+              event.stopPropagation();
+            }}
             onTouchCancel={() => { touchScrollRef.current = null; settleScroll(); }}
           >
             <div className="flex w-max items-center gap-1 whitespace-nowrap pr-4 [&>*]:shrink-0">

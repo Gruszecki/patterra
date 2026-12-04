@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { GripVertical } from "lucide-react";
+import { ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { selectionScrollTarget } from "@/lib/selection-scroll";
 
@@ -17,6 +17,22 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
   const touchScrollRef = useRef<{ x: number; y: number; scroll: number; lastX: number; run: number; axis: "x" | "y" | null } | null>(null);
   const suppressClickRef = useRef(false);
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const updateEdges = useCallback(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    const next = { left: scroller.scrollLeft > 1, right: scroller.scrollLeft < max - 1 };
+    setEdges((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
+  }, []);
+  const glideTo = (end: "start" | "end") => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    scroller.scrollTo({
+      left: end === "start" ? 0 : scroller.scrollWidth - scroller.clientWidth,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
   const [portalReady, setPortalReady] = useState(false);
   useEffect(() => setPortalReady(true), []);
   // The first selection in each tool session supplies the default position.
@@ -68,18 +84,19 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
     const scroller = scrollRef.current;
     if (!scroller || hidden) return;
     const content = scroller.firstElementChild;
-    const observer = new ResizeObserver(scheduleSettle);
+    const onResize = () => { updateEdges(); scheduleSettle(); };
+    const observer = new ResizeObserver(onResize);
     observer.observe(scroller);
     if (content) observer.observe(content);
-    const frame = requestAnimationFrame(scheduleSettle);
-    window.addEventListener("resize", scheduleSettle);
+    const frame = requestAnimationFrame(onResize);
+    window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener("resize", scheduleSettle);
+      window.removeEventListener("resize", onResize);
       if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
     };
-  }, [children, hidden, scheduleSettle]);
+  }, [children, hidden, scheduleSettle, updateEdges]);
 
   const moveTouchScroll = (event: React.TouchEvent<HTMLDivElement>) => {
     const state = touchScrollRef.current;
@@ -195,11 +212,12 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
             <GripVertical aria-hidden="true" />
           </Button>
           <span className="mx-0.5 h-4 w-px shrink-0 bg-border/70" aria-hidden="true" />
+          <div className="relative min-w-0">
           <div
             ref={scrollRef}
             className="no-scrollbar min-w-0 overflow-x-auto overscroll-x-contain touch-pan-y rounded-r-full"
             data-selection-bar-scroll
-            onScroll={scheduleSettle}
+            onScroll={() => { updateEdges(); scheduleSettle(); }}
             onTouchStart={(event) => {
               const touch = event.touches[0];
               const scroller = scrollRef.current;
@@ -221,6 +239,27 @@ export function MovableSelectionBar({ left, top, hidden, children }: {
             <div className="flex w-max items-center gap-1 whitespace-nowrap pr-4 [&>*]:shrink-0">
               {children}
             </div>
+          </div>
+            <button
+              type="button"
+              aria-label="Scroll selection controls to start"
+              aria-hidden={!edges.left}
+              tabIndex={edges.left ? 0 : -1}
+              onClick={() => glideTo("start")}
+              className={`absolute inset-y-0 left-0 rounded-l-md z-10 flex w-7 items-center justify-center bg-gradient-to-r from-card via-card/90 to-transparent text-muted-foreground transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none md:hidden ${edges.left ? "opacity-100 translate-x-0" : "pointer-events-none opacity-0 -translate-x-1"}`}
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Scroll selection controls to end"
+              aria-hidden={!edges.right}
+              tabIndex={edges.right ? 0 : -1}
+              onClick={() => glideTo("end")}
+              className={`absolute inset-y-0 right-0 rounded-r-full z-10 flex w-7 items-center justify-center bg-gradient-to-l from-card via-card/90 to-transparent text-muted-foreground transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none md:hidden ${edges.right ? "opacity-100 translate-x-0" : "pointer-events-none opacity-0 translate-x-1"}`}
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
         </div>,
         document.body,

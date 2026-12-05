@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import {
   Anchor,
   Copy,
+  CopyPlus,
   FlipHorizontal,
   FlipVertical,
   Layers,
@@ -111,6 +112,7 @@ interface Props {
   onBeginSelectionStep: () => void;
   onDeleteSelection: () => void;
   onCopySelection: () => void;
+  onDuplicateSelection: () => void;
   onTransformSelection: (kind: "flipH" | "flipV" | "rotateCW") => void;
   onMoveSelection: (dRow: number, dCol: number) => void;
   onResizeSelection: (newSel: Selection, mode?: "scale" | "tile") => void;
@@ -177,6 +179,7 @@ export function PatternCanvas({
   onBeginSelectionStep,
   onDeleteSelection,
   onCopySelection,
+  onDuplicateSelection,
   onTransformSelection,
   onMoveSelection,
   onResizeSelection,
@@ -2543,15 +2546,17 @@ export function PatternCanvas({
                 {includeBackground ? "BG: on" : "BG: off"}
               </button>
               <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
-              <button
+              <Button
                 type="button"
-                onClick={onCopySelection}
-                className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-card-foreground hover:bg-muted"
-                title="Copy selection (Ctrl/Cmd+C)"
+                variant="ghost"
+                size="sm"
+                onClick={onDuplicateSelection}
+                className="h-auto flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-card-foreground hover:bg-muted"
+                title="Duplicate selection"
               >
-                <Copy className="h-3.5 w-3.5" />
-                Copy
-              </button>
+                <CopyPlus className="h-3.5 w-3.5" />
+                Duplicate
+              </Button>
               <span className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
               <button
                 type="button"

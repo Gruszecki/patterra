@@ -81,6 +81,7 @@ import {
   type Tool,
 } from "@/lib/tools";
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
+import { createDuplicate, renderDuplicate, moveDuplicate, transformDuplicate, resizeDuplicate, type DuplicateSelection } from "@/lib/selection-duplicate";
 import type { Guideline } from "@/lib/guidelines";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette, PALETTE_MAX, PALETTE_MIN } from "@/hooks/use-palette";
@@ -207,6 +208,7 @@ interface GridState {
   // Selection rectangle is part of history so undo/redo restores it after
   // operations that mutate selected cells (rotate, flip, move, resize).
   selection: Selection | null;
+  duplicate?: DuplicateSelection | null;
 }
 
 function makeLayer(rows: number, cols: number, prev?: CellLayer): CellLayer {
@@ -1156,7 +1158,7 @@ function Index() {
       history.setWithoutHistory((prev) => {
         const value = typeof next === "function" ? (next as (p: Selection | null) => Selection | null)(prev.selection) : next;
         if (Object.is(value, prev.selection)) return prev;
-        return { ...prev, selection: value };
+        return { ...prev, selection: value, duplicate: null };
       });
     },
     [history],
@@ -1427,15 +1429,32 @@ function Index() {
     track("action", "delete_selection");
     history.commit((prev) => ({
       ...prev,
-      colors: clearSelectionCells(prev.colors, selection),
-      symbols: clearSelectionCells(prev.symbols, selection),
+      colors: prev.duplicate?.base.colors ?? clearSelectionCells(prev.colors, selection),
+      symbols: prev.duplicate?.base.symbols ?? clearSelectionCells(prev.symbols, selection),
+      duplicate: null,
     }));
   }, [selection, history]);
+
+  const handleDuplicateSelection = useCallback(() => {
+    if (!selection) return;
+    const duplicate = createDuplicate(grid, symbols, selection, config.backgroundColor || "#ffffff", includeBackground);
+    setClipboard(duplicate.stamp);
+    setPasteMode(false);
+    setPasteHover(null);
+    track("action", "copy");
+    track("action", "paste");
+    history.commit(prev => ({ ...prev, ...renderDuplicate(duplicate) }));
+  }, [selection, grid, symbols, config.backgroundColor, includeBackground, history]);
 
   const handleTransformSelection = useCallback(
     (kind: "flipH" | "flipV" | "rotateCW") => {
       if (!selection) return;
       track("action", kind === "flipH" ? "flip_h" : kind === "flipV" ? "flip_v" : "rotate");
+      if (state.duplicate) {
+        const duplicate = transformDuplicate(state.duplicate, kind, colorOpts);
+        history.commit(prev => ({ ...prev, ...renderDuplicate(duplicate) }));
+        return;
+      }
       const c = transformSelection(state.colors, selection, kind, colorOpts);
       const s = transformSelection(state.symbols, selection, kind);
       history.commit((prev) => ({
@@ -1445,13 +1464,18 @@ function Index() {
         selection: c.selection,
       }));
     },
-    [selection, state.colors, state.symbols, history, bgExcludeColor],
+    [selection, state.colors, state.symbols, state.duplicate, history, bgExcludeColor],
   );
 
   const handleMoveSelection = useCallback(
     (dRow: number, dCol: number) => {
       if (!selection) return;
       track("action", "move_selection", 3000);
+      if (state.duplicate) {
+        const duplicate = moveDuplicate(state.duplicate, dRow, dCol);
+        history.commit(prev => ({ ...prev, ...renderDuplicate(duplicate) }));
+        return;
+      }
       const c = moveSelection(state.colors, selection, dRow, dCol, colorOpts);
       const s = moveSelection(state.symbols, selection, dRow, dCol);
       history.commit((prev) => ({
@@ -1461,13 +1485,18 @@ function Index() {
         selection: c.selection,
       }));
     },
-    [selection, state.colors, state.symbols, history, bgExcludeColor],
+    [selection, state.colors, state.symbols, state.duplicate, history, bgExcludeColor],
   );
 
   const handleResizeSelection = useCallback(
     (newSel: Selection, mode: "scale" | "tile" = "scale") => {
       if (!selection) return;
       track("action", mode === "tile" ? "resize_tile" : "resize_scale", 3000);
+      if (state.duplicate) {
+        const duplicate = resizeDuplicate(state.duplicate, newSel, mode);
+        history.commit(prev => ({ ...prev, ...renderDuplicate(duplicate) }));
+        return;
+      }
       const c = resizeSelection(state.colors, selection, newSel, mode, colorOpts);
       const s = resizeSelection(state.symbols, selection, newSel, mode);
       history.commit((prev) => ({
@@ -1477,7 +1506,7 @@ function Index() {
         selection: c.selection,
       }));
     },
-    [selection, state.colors, state.symbols, history, bgExcludeColor],
+    [selection, state.colors, state.symbols, state.duplicate, history, bgExcludeColor],
   );
 
   // includeBackground persists across selections and background-color changes.
@@ -2207,6 +2236,7 @@ function Index() {
             onSelectionChange={setSelection}
             onBeginSelectionStep={beginSelectionStep}
             onCopySelection={handleCopySelection}
+            onDuplicateSelection={handleDuplicateSelection}
             onDeleteSelection={handleDeleteSelection}
             onTransformSelection={handleTransformSelection}
             onMoveSelection={handleMoveSelection}

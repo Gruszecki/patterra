@@ -233,7 +233,7 @@
 
 @layer utilities {
   .duplicate-selection-border {
-    animation: duplicate-selection-pulse 1.4s ease-in-out infinite;
+    animation: duplicate-selection-pulse 1s ease-in-out infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {

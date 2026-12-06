@@ -2539,7 +2539,7 @@ export function PatternCanvas({
               key={tool}
               left={(norm?.c0 ?? 0) * cellW}
               top={(norm?.r0 ?? 0) * cellH - 8}
-              hidden={!norm || tool !== "select" || pasteMode || moveOffset != null}
+              hidden={!norm || tool !== "select" || pasteMode || moveOffset != null || covered}
             >
               <button
                 type="button"

@@ -232,6 +232,17 @@
 }
 
 @layer utilities {
+  .duplicate-selection-border {
+    animation: duplicate-selection-pulse 1.4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .duplicate-selection-border {
+      animation: none;
+      border-style: solid;
+    }
+  }
+
   /* Cozy scrollbar — only visible when content overflows. */
   .cozy-scrollbar {
     scrollbar-width: thin;
@@ -268,5 +279,10 @@
     height: 0;
     display: none;
   }
+}
+
+@keyframes duplicate-selection-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
 }
 

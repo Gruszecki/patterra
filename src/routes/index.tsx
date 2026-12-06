@@ -2233,6 +2233,7 @@ function Index() {
             selectedColor={selectedColor}
             onCellInteract={handleCellInteract}
             selection={selection}
+            duplicatedSelection={Boolean(state.duplicate)}
             onSelectionChange={setSelection}
             onBeginSelectionStep={beginSelectionStep}
             onCopySelection={handleCopySelection}

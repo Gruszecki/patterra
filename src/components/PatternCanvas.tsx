@@ -106,6 +106,7 @@ interface Props {
   selectedColor: string;
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;
   selection: Selection | null;
+  duplicatedSelection?: boolean;
   onSelectionChange: (sel: Selection | null) => void;
   /** Snapshot the current state into history before a live selection drag
    * begins so undo can return to the pre-drag selection rectangle. */
@@ -175,6 +176,7 @@ export function PatternCanvas({
   selectedColor,
   onCellInteract,
   selection,
+  duplicatedSelection = false,
   onSelectionChange,
   onBeginSelectionStep,
   onDeleteSelection,
@@ -2309,7 +2311,7 @@ export function PatternCanvas({
                   )}
                   {/* Selection rectangle — translates with drag while moving */}
                   <div
-                    className="pointer-events-none absolute rounded-[2px] border-2 border-dashed border-primary bg-primary/10 shadow-[0_0_0_1px_var(--card)]"
+                    className={`pointer-events-none absolute rounded-[2px] bg-primary/10 shadow-[0_0_0_1px_var(--card)] ${duplicatedSelection ? "" : "border-2 border-dashed border-primary"}`}
                     style={{
                       left: norm.c0 * cellW,
                       top: norm.r0 * cellH,
@@ -2317,7 +2319,11 @@ export function PatternCanvas({
                       height: selH,
                       transform: moving ? `translate(${dc * cellW}px, ${dr * cellH}px)` : undefined,
                     }}
-                  />
+                  >
+                    {duplicatedSelection && (
+                      <div className="duplicate-selection-border absolute inset-0 rounded-[2px] border-2 border-dashed border-primary" />
+                    )}
+                  </div>
                   {/* Selection-resize preview: outline only when adjusting bounds (Shift-drag); scaled ghost when scaling via handles. */}
                   {selResizePreview && !moving && (() => {
                     const p = selResizePreview.sel;

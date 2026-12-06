@@ -81,7 +81,7 @@ import {
   type Tool,
 } from "@/lib/tools";
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
-import { createDuplicate, renderDuplicate, moveDuplicate, transformDuplicate, resizeDuplicate, type DuplicateSelection } from "@/lib/selection-duplicate";
+import { createDuplicate, renderDuplicate, moveDuplicate, markDuplicateMoved, transformDuplicate, resizeDuplicate, type DuplicateSelection } from "@/lib/selection-duplicate";
 import type { Guideline } from "@/lib/guidelines";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette, PALETTE_MAX, PALETTE_MIN } from "@/hooks/use-palette";
@@ -1472,7 +1472,7 @@ function Index() {
       if (!selection) return;
       track("action", "move_selection", 3000);
       if (state.duplicate) {
-        const duplicate = moveDuplicate(state.duplicate, dRow, dCol);
+        const duplicate = markDuplicateMoved(moveDuplicate(state.duplicate, dRow, dCol));
         history.commit(prev => ({ ...prev, ...renderDuplicate(duplicate) }));
         return;
       }
@@ -2233,7 +2233,7 @@ function Index() {
             selectedColor={selectedColor}
             onCellInteract={handleCellInteract}
             selection={selection}
-            duplicatedSelection={Boolean(state.duplicate)}
+            duplicatedSelection={Boolean(state.duplicate && !state.duplicate.moved)}
             onSelectionChange={setSelection}
             onBeginSelectionStep={beginSelectionStep}
             onCopySelection={handleCopySelection}

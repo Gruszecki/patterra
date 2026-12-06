@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { createDuplicate, renderDuplicate, moveDuplicate, transformDuplicate } from "./selection-duplicate";
+import { createDuplicate, renderDuplicate, moveDuplicate, markDuplicateMoved, transformDuplicate } from "./selection-duplicate";
 import { HistoryStore } from "./history-store";
 
 describe("selection Duplicate", () => {
@@ -36,6 +36,17 @@ describe("selection Duplicate", () => {
     const layer = [[null, "white", null, null]];
     expect(renderDuplicate(moveDuplicate(createDuplicate(layer, [Array(4).fill(null)], selection, "white", true), 0, 2)).colors).toEqual([[null, "white", "white", "white"]]);
     expect(renderDuplicate(moveDuplicate(createDuplicate(layer, [Array(4).fill(null)], selection, "white", false), 0, 2)).colors).toEqual(layer);
+  });
+
+  it("stops the ready-to-move hint once the copy has been moved", () => {
+    const duplicate = createDuplicate(colors, symbols, selection, "white", false);
+    expect(duplicate.moved).toBeUndefined();
+    const moved = markDuplicateMoved(moveDuplicate(duplicate, 0, 3));
+    expect(moved.moved).toBe(true);
+    expect(moved.selection).toEqual({ r0: 0, c0: 3, r1: 0, c1: 4 });
+    expect(moved.stamp).toEqual(duplicate.stamp);
+    expect(renderDuplicate(moved).duplicate.moved).toBe(true);
+    expect(markDuplicateMoved(moved)).toBe(moved);
   });
 
   it("flips the copy without changing the original", () => {

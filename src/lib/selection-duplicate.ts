@@ -5,6 +5,9 @@ export interface DuplicateSelection {
   base: { colors: Layer; symbols: Layer };
   stamp: { colors: Layer; symbols: Layer };
   selection: Selection;
+  // True once the user has moved the copy. The pulsing outline is a
+  // "ready to move" hint, so it stops as soon as the copy is moved.
+  moved?: boolean;
 }
 
 export function createDuplicate(colors: Layer, symbols: Layer, selection: Selection, background: string, includeBackground: boolean): DuplicateSelection {
@@ -27,6 +30,10 @@ export function renderDuplicate(duplicate: DuplicateSelection) {
     selection,
     duplicate,
   };
+}
+
+export function markDuplicateMoved(duplicate: DuplicateSelection): DuplicateSelection {
+  return duplicate.moved ? duplicate : { ...duplicate, moved: true };
 }
 
 export function moveDuplicate(duplicate: DuplicateSelection, dr: number, dc: number): DuplicateSelection {

@@ -2747,6 +2747,9 @@ export function PatternCanvas({
               <ContextMenuItem onSelect={() => onCopySelection()}>
                 <Copy className="mr-2 h-3.5 w-3.5" /> Copy
               </ContextMenuItem>
+              <ContextMenuItem onSelect={() => onDuplicateSelection()}>
+                <CopyPlus className="mr-2 h-3.5 w-3.5" /> Duplicate
+              </ContextMenuItem>
               <ContextMenuItem onSelect={() => onTransformSelection("flipH")}>
                 <FlipHorizontal className="mr-2 h-3.5 w-3.5" /> Flip horizontal
               </ContextMenuItem>

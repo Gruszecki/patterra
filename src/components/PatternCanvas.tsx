@@ -3,7 +3,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import {
   Anchor,
-  Copy,
   CopyPlus,
   FlipHorizontal,
   FlipVertical,
@@ -2744,9 +2743,6 @@ export function PatternCanvas({
                 Include background color
               </ContextMenuCheckboxItem>
               <ContextMenuSeparator />
-              <ContextMenuItem onSelect={() => onCopySelection()}>
-                <Copy className="mr-2 h-3.5 w-3.5" /> Copy
-              </ContextMenuItem>
               <ContextMenuItem onSelect={() => onDuplicateSelection()}>
                 <CopyPlus className="mr-2 h-3.5 w-3.5" /> Duplicate
               </ContextMenuItem>

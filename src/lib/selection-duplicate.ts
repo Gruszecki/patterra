@@ -71,3 +71,6 @@ export function resizeDuplicate(duplicate: DuplicateSelection, selection: Select
     },
   };
 }
+export function isDuplicateShortcut(event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey">, hasSelection: boolean, isEditable: boolean): boolean {
+  return hasSelection && !isEditable && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "d";
+}

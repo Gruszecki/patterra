@@ -81,7 +81,7 @@ import {
   type Tool,
 } from "@/lib/tools";
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
-import { createDuplicate, renderDuplicate, moveDuplicate, markDuplicateMoved, transformDuplicate, resizeDuplicate, type DuplicateSelection } from "@/lib/selection-duplicate";
+import { isDuplicateShortcut, createDuplicate, renderDuplicate, moveDuplicate, markDuplicateMoved, transformDuplicate, resizeDuplicate, type DuplicateSelection } from "@/lib/selection-duplicate";
 import type { Guideline } from "@/lib/guidelines";
 import { useHistory } from "@/hooks/use-history";
 import { usePalette, PALETTE_MAX, PALETTE_MIN } from "@/hooks/use-palette";
@@ -1554,7 +1554,7 @@ function Index() {
   // Keyboard shortcuts: undo/redo, Delete clears selection cells, Ctrl/Cmd+C copies.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (previewOpen) return;
+      if (previewOpen || templatesOpen) return;
       const mod = e.ctrlKey || e.metaKey;
       const target = e.target as HTMLElement | null;
       const isEditable =
@@ -1569,6 +1569,9 @@ function Index() {
         } else if (key === "y") {
           e.preventDefault();
           redo();
+        } else if (isDuplicateShortcut(e, Boolean(selection), isEditable)) {
+          e.preventDefault();
+          if (!e.repeat) handleDuplicateSelection();
         } else if (key === "c" && selection && !isEditable) {
           e.preventDefault();
           handleCopySelection();
@@ -1616,6 +1619,7 @@ function Index() {
     selectedGuidelineId,
     handleDeleteSelectedGuideline,
     handleCopySelection,
+    handleDuplicateSelection,
     handleDeleteSelection,
     startPaste,
     cancelPaste,
@@ -1623,6 +1627,7 @@ function Index() {
     activeRegionId,
     handleDeleteActiveRegion,
     previewOpen,
+    templatesOpen,
   ]);
 
   const stampSize = clipboard ? { rows: clipboard.colors.length, cols: clipboard.colors[0]?.length ?? 0 } : null;
@@ -2063,9 +2068,6 @@ function Index() {
           onExport={() => setExportOpen(true)}
           onImport={() => setImportOpen(true)}
           currentName={currentName}
-          canPaste={!!clipboard}
-          pasteActive={pasteMode}
-          onTogglePaste={pasteMode ? cancelPaste : startPaste}
           savedFlash={savedFlash}
           isPremium={isPremium}
           onUpgrade={() => {
@@ -2116,9 +2118,6 @@ function Index() {
           onExport={() => setExportOpen(true)}
           onImport={() => setImportOpen(true)}
           currentName={currentName}
-          canPaste={!!clipboard}
-          pasteActive={pasteMode}
-          onTogglePaste={pasteMode ? cancelPaste : startPaste}
           savedFlash={savedFlash}
           isPremium={isPremium}
           onUpgrade={() => {

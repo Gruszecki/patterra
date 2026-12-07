@@ -1,4 +1,4 @@
-import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, Clipboard, X, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail, Shield, Ruler } from "lucide-react";
+import { Download, Upload, FolderOpen, Save, Undo2, Redo2, Moon, Sun, LogIn, LogOut, User as UserIcon, Settings, Check, Globe, FilePlus, ChevronDown, Sparkles, CreditCard, Trash2, Mail, Shield, Ruler } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { LEGAL } from "@/lib/legal";
@@ -51,9 +51,6 @@ interface Props {
   onExport: () => void;
   onImport: () => void;
   currentName: string | null;
-  canPaste: boolean;
-  pasteActive: boolean;
-  onTogglePaste: () => void;
   savedFlash?: boolean;
   isPremium?: boolean;
   onUpgrade?: () => void;
@@ -75,9 +72,6 @@ export function TopBar({
   onExport,
   onImport,
   currentName,
-  canPaste,
-  pasteActive,
-  onTogglePaste,
   savedFlash = false,
   isPremium = false,
   onUpgrade,
@@ -171,11 +165,6 @@ export function TopBar({
             <DropdownMenuItem onClick={onOpenLoad} className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground">
               <FolderOpen className="mr-2 h-4 w-4" />
               {t.topbar.openLibrary}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onTogglePaste} disabled={!canPaste && !pasteActive} className={hl}>
-              {pasteActive ? <X className="mr-2 h-4 w-4" /> : <Clipboard className="mr-2 h-4 w-4" />}
-              {pasteActive ? t.topbar.cancelPaste : t.tools.paste}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onImport} className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground">

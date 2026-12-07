@@ -64,3 +64,7 @@
 # Stable selection controls
 - [x] Keep the controls fixed while selections move or are replaced within one Select-tool session.
 - [x] Allow dragging beyond the canvas, reset after a tool change, and verify desktop and mobile behavior.
+
+# Duplicate shortcut and menus
+- [x] Remove Paste from desktop/mobile menus; right-click menu already has no Paste.
+- [x] Verify Ctrl+D duplicates the active selection and preserves movement/undo.

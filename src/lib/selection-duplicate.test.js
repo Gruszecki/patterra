@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { createDuplicate, renderDuplicate, moveDuplicate, markDuplicateMoved, transformDuplicate } from "./selection-duplicate";
+import { isDuplicateShortcut, createDuplicate, renderDuplicate, moveDuplicate, markDuplicateMoved, transformDuplicate } from "./selection-duplicate";
 import { HistoryStore } from "./history-store";
 
 describe("selection Duplicate", () => {
@@ -66,5 +66,18 @@ describe("selection Duplicate", () => {
     history.redo();
     history.redo();
     expect(history.getState().colors).toEqual([["red", "blue", null, "red", "blue"]]);
+  });
+});
+describe("Duplicate keyboard shortcut", () => {
+  const event = { key: "d", ctrlKey: true, metaKey: false, altKey: false, shiftKey: false };
+  it("duplicates an active selection with Ctrl+D or Cmd+D", () => {
+    expect(isDuplicateShortcut(event, true, false)).toBe(true);
+    expect(isDuplicateShortcut({ ...event, ctrlKey: false, metaKey: true }, true, false)).toBe(true);
+  });
+  it("does not duplicate without selection or while typing", () => {
+    expect(isDuplicateShortcut(event, false, false)).toBe(false);
+    expect(isDuplicateShortcut(event, true, true)).toBe(false);
+    expect(isDuplicateShortcut({ ...event, ctrlKey: false }, true, false)).toBe(false);
+    expect(isDuplicateShortcut({ ...event, key: "c" }, true, false)).toBe(false);
   });
 });

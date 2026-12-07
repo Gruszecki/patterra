@@ -8,8 +8,6 @@ import {
   Upload,
   Undo2,
   Redo2,
-  Clipboard,
-  X,
   LogIn,
   LogOut,
   User as UserIcon,
@@ -75,9 +73,6 @@ interface Props {
   onExport: () => void;
   onImport: () => void;
   currentName: string | null;
-  canPaste: boolean;
-  pasteActive: boolean;
-  onTogglePaste: () => void;
   savedFlash?: boolean;
   isPremium?: boolean;
   onUpgrade?: () => void;
@@ -100,9 +95,6 @@ export function MobileTopBar(props: Props) {
     onExport,
     onImport,
     currentName,
-    canPaste,
-    pasteActive,
-    onTogglePaste,
     savedFlash = false,
     isPremium = false,
     onUpgrade,
@@ -213,15 +205,6 @@ export function MobileTopBar(props: Props) {
                 <MenuItem icon={FolderOpen} label={t.topbar.openLibrary} onClick={run(onOpenLoad)} />
                 <MenuItem icon={Upload} label={t.import.button} onClick={run(onImport)} />
                 <MenuItem icon={Download} label={t.export.button} onClick={run(onExport)} />
-              </MenuSection>
-
-              <MenuSection label={t.tools.title}>
-                <MenuItem
-                  icon={pasteActive ? X : Clipboard}
-                  label={pasteActive ? t.topbar.cancelPaste : t.tools.paste}
-                  onClick={run(onTogglePaste)}
-                  disabled={!canPaste && !pasteActive}
-                />
               </MenuSection>
 
               <MenuSection label={t.topbar.settings}>

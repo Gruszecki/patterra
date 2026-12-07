@@ -2320,7 +2320,14 @@ export function PatternCanvas({
                     }}
                   >
                     {duplicatedSelection && (
-                      <div className="duplicate-selection-border absolute inset-0 rounded-[2px] border-2 border-dashed border-primary" />
+                      <>
+                        <div className="duplicate-selection-glow absolute inset-0 rounded-[2px] bg-primary/20" />
+                        <div className="duplicate-selection-border absolute -inset-px rounded-[2px]" />
+                        <div className="absolute -left-1 -top-6 flex h-5 items-center gap-1 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground shadow-md">
+                          <Move className="h-3 w-3" />
+                          <span aria-hidden>+</span>
+                        </div>
+                      </>
                     )}
                   </div>
                   {/* Selection-resize preview: outline only when adjusting bounds (Shift-drag); scaled ghost when scaling via handles. */}

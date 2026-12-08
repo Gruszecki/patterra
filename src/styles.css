@@ -232,14 +232,16 @@
 }
 
 @layer utilities {
+  /* Duplicated copy: a marching dashed outline drawn like the normal
+     selection border (2px, primary, browser dash rhythm 6/4). */
   .duplicate-selection-border {
-    --ant: var(--primary);
-    background:
-      repeating-linear-gradient(90deg, var(--ant) 0 6px, var(--card) 6px 12px) 0 0 / 24px 3px repeat-x,
-      repeating-linear-gradient(90deg, var(--ant) 0 6px, var(--card) 6px 12px) 0 100% / 24px 3px repeat-x,
-      repeating-linear-gradient(0deg, var(--ant) 0 6px, var(--card) 6px 12px) 0 0 / 3px 24px repeat-y,
-      repeating-linear-gradient(0deg, var(--ant) 0 6px, var(--card) 6px 12px) 100% 0 / 3px 24px repeat-y;
-    animation: duplicate-selection-march 1.8s linear infinite;
+    overflow: visible;
+  }
+  .duplicate-selection-border rect {
+    stroke: var(--primary);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+    animation: duplicate-selection-march 0.75s linear infinite;
   }
   .duplicate-selection-glow {
     box-shadow:
@@ -248,8 +250,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .duplicate-selection-border {
+    .duplicate-selection-border rect {
       animation: none;
+      stroke-dasharray: none;
     }
   }
 
@@ -292,6 +295,6 @@
 }
 
 @keyframes duplicate-selection-march {
-  to { background-position: 24px 0, -24px 100%, 0 -24px, 100% 24px; }
+  to { stroke-dashoffset: -10; }
 }
 

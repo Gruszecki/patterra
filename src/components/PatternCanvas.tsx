@@ -2322,7 +2322,22 @@ export function PatternCanvas({
                     {duplicatedSelection && (
                       <>
                         <div className="duplicate-selection-glow absolute inset-0 rounded-[2px] bg-primary/20" />
-                        <div className="duplicate-selection-border absolute -inset-px rounded-[2px]" />
+                        <svg
+                          className="duplicate-selection-border pointer-events-none absolute inset-0"
+                          width={selW}
+                          height={selH}
+                          viewBox={`0 0 ${selW} ${selH}`}
+                          aria-hidden
+                        >
+                          <rect
+                            x="1"
+                            y="1"
+                            width={Math.max(0, selW - 2)}
+                            height={Math.max(0, selH - 2)}
+                            rx="1.5"
+                            fill="none"
+                          />
+                        </svg>
                         <div className="absolute -left-1 -top-6 flex h-5 items-center gap-1 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground shadow-md">
                           <Move className="h-3 w-3" />
                           <span aria-hidden>+</span>

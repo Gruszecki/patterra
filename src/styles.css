@@ -239,19 +239,17 @@
       repeating-linear-gradient(90deg, var(--ant) 0 6px, var(--card) 6px 12px) 0 100% / 24px 3px repeat-x,
       repeating-linear-gradient(0deg, var(--ant) 0 6px, var(--card) 6px 12px) 0 0 / 3px 24px repeat-y,
       repeating-linear-gradient(0deg, var(--ant) 0 6px, var(--card) 6px 12px) 100% 0 / 3px 24px repeat-y;
-    animation: duplicate-selection-march 0.6s linear infinite;
+    animation: duplicate-selection-march 1.8s linear infinite;
   }
   .duplicate-selection-glow {
-    animation: duplicate-selection-glow 1s ease-in-out infinite;
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--primary) 45%, transparent),
+      0 0 14px 4px color-mix(in oklab, var(--primary) 45%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .duplicate-selection-border,
-    .duplicate-selection-glow {
+    .duplicate-selection-border {
       animation: none;
-    }
-    .duplicate-selection-glow {
-      box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 45%, transparent);
     }
   }
 
@@ -295,9 +293,5 @@
 
 @keyframes duplicate-selection-march {
   to { background-position: 24px 0, -24px 100%, 0 -24px, 100% 24px; }
-}
-@keyframes duplicate-selection-glow {
-  0%, 100% { box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 35%, transparent), 0 0 10px 2px color-mix(in oklab, var(--primary) 35%, transparent); opacity: 0.6; }
-  50% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 55%, transparent), 0 0 18px 6px color-mix(in oklab, var(--primary) 50%, transparent); opacity: 1; }
 }
 

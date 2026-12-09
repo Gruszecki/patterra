@@ -243,12 +243,6 @@
     stroke-dasharray: 6 4;
     animation: duplicate-selection-march 0.75s linear infinite;
   }
-  /* A soft blurred halo only — a hard spread ring would read as a solid
-     line concentric with the marching dashed outline. */
-  .duplicate-selection-glow {
-    box-shadow: 0 0 14px 5px color-mix(in oklab, var(--primary) 40%, transparent);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .duplicate-selection-border rect {
       animation: none;

@@ -2310,7 +2310,7 @@ export function PatternCanvas({
                   )}
                   {/* Selection rectangle — translates with drag while moving */}
                   <div
-                    className={`pointer-events-none absolute rounded-[2px] bg-primary/10 shadow-[0_0_0_1px_var(--card)] ${duplicatedSelection ? "" : "border-2 border-dashed border-primary"}`}
+                    className={`pointer-events-none absolute rounded-[2px] shadow-[0_0_0_1px_var(--card)] ${duplicatedSelection ? "" : "bg-primary/10 border-2 border-dashed border-primary"}`}
                     style={{
                       left: norm.c0 * cellW,
                       top: norm.r0 * cellH,
@@ -2320,25 +2320,22 @@ export function PatternCanvas({
                     }}
                   >
                     {duplicatedSelection && (
-                      <>
-                        <div className="duplicate-selection-glow absolute inset-0 rounded-[2px] bg-primary/20" />
-                        <svg
-                          className="duplicate-selection-border pointer-events-none absolute inset-0"
-                          width={selW}
-                          height={selH}
-                          viewBox={`0 0 ${selW} ${selH}`}
-                          aria-hidden
-                        >
-                          <rect
-                            x="1"
-                            y="1"
-                            width={Math.max(0, selW - 2)}
-                            height={Math.max(0, selH - 2)}
-                            rx="1.5"
-                            fill="none"
-                          />
-                        </svg>
-                      </>
+                      <svg
+                        className="duplicate-selection-border pointer-events-none absolute inset-0"
+                        width={selW}
+                        height={selH}
+                        viewBox={`0 0 ${selW} ${selH}`}
+                        aria-hidden
+                      >
+                        <rect
+                          x="1"
+                          y="1"
+                          width={Math.max(0, selW - 2)}
+                          height={Math.max(0, selH - 2)}
+                          rx="1.5"
+                          fill="none"
+                        />
+                      </svg>
                     )}
                   </div>
                   {/* Selection-resize preview: outline only when adjusting bounds (Shift-drag); scaled ghost when scaling via handles. */}

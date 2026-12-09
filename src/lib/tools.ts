@@ -2,6 +2,7 @@ export type Tool =
   | "brush"
   | "eraser"
   | "fill"
+  | "rectangle"
   | "select"
   | "text"
   | "ruler"

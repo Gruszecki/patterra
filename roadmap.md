@@ -68,3 +68,8 @@
 # Duplicate shortcut and menus
 - [x] Remove Paste from desktop/mobile menus; right-click menu already has no Paste.
 - [x] Verify Ctrl+D duplicates the active selection and preserves movement/undo.
+
+# Rectangle tool
+- [x] Add a palette-colored filled rectangle and post-placement fill/outline controls.
+- [x] Add movement, resizing, Alt ratio lock and chronological undo.
+- [ ] Verify desktop and phone drawing, controls, history and saved chart data.

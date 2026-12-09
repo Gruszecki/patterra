@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import type { CanvasConfig } from "./CanvasConfigPanel";
 import { isCellSelected, isRegionTool, normalizeSelection, regionTypeFromTool, scaleStamp, tileStamp, type Selection, type Tool } from "@/lib/tools";
+import { RectangleOverlay } from "./RectangleOverlay";
+import type { Rectangle } from "@/lib/rectangle";
 import { TextOverlay } from "./TextOverlay";
 import type { TextObject } from "@/lib/text-rasterize";
 import type { LayerMode } from "@/lib/layers";
@@ -88,6 +90,10 @@ function hoverTintFromColor(color: string): { bg: string; ring: string } {
 }
 
 interface Props {
+  rectangle: Rectangle | null;
+  onRectangleCommit: (shape: Rectangle, fresh: boolean) => void;
+  onRectangleFinish: () => void;
+  onRectangleRemove: () => void;
   config: CanvasConfig;
   onResize: (nextRows: number, nextCols: number, dRowOffset: number, dColOffset: number) => void;
   grid: (string | null)[][];
@@ -163,6 +169,7 @@ interface Props {
 }
 
 export function PatternCanvas({
+  rectangle, onRectangleCommit, onRectangleFinish, onRectangleRemove,
   config,
   onResize,
   grid,
@@ -1950,6 +1957,11 @@ export function PatternCanvas({
                 setHoverCell(null);
               }}
             />
+
+            {tool === "rectangle" && !gradingMode && !covered && <RectangleOverlay
+              shape={rectangle} cols={cols} rows={rows} cellW={cellW} cellH={cellH} color={selectedColor}
+              onCommit={onRectangleCommit} onFinish={onRectangleFinish} onRemove={onRectangleRemove}
+            />}
 
             {/* Hover indicator — tinted from selected color, glides between cells */}
             {(() => {

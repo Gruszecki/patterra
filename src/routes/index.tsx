@@ -6,6 +6,7 @@ import { MobileTopBar } from "@/components/MobileTopBar";
 import { MobileBottomTools } from "@/components/MobileBottomTools";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/AdvancedSettingsSidebar";
+import { paintRectangle, type ActiveRectangle, type Rectangle } from "@/lib/rectangle";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { KnittedPreview } from "@/components/KnittedPreview";
 import { TemplatesGallery } from "@/components/TemplatesGallery";
@@ -209,6 +210,7 @@ interface GridState {
   // operations that mutate selected cells (rotate, flip, move, resize).
   selection: Selection | null;
   duplicate?: DuplicateSelection | null;
+  rectangle?: ActiveRectangle | null;
 }
 
 function makeLayer(rows: number, cols: number, prev?: CellLayer): CellLayer {
@@ -1100,6 +1102,19 @@ function Index() {
     },
     [config.backgroundColor, recordAux, setConfig],
   );
+  const handleRectangleCommit = useCallback((shape: Rectangle, fresh: boolean) => {
+    history.commit(prev => {
+      const base = fresh || !prev.rectangle ? prev.colors : prev.rectangle.base;
+      if (!fresh && prev.rectangle && JSON.stringify(prev.rectangle.shape) === JSON.stringify(shape)) return prev;
+      return { ...prev, colors: paintRectangle(base, shape), rectangle: { shape, base }, selection: null, duplicate: null };
+    });
+  }, [history]);
+  const finishRectangle = useCallback(() => {
+    history.setWithoutHistory(prev => prev.rectangle ? { ...prev, rectangle: null } : prev);
+  }, [history]);
+  const removeRectangle = useCallback(() => {
+    history.commit(prev => prev.rectangle ? { ...prev, colors: prev.rectangle.base, rectangle: null } : prev);
+  }, [history]);
   const grid = state.colors;
   const symbols = state.symbols;
   const guidelines = state.guidelines;
@@ -1338,6 +1353,7 @@ function Index() {
   useEffect(() => {
     if (tool !== "select") setSelection(null);
     if (!isGuidelineTool(tool)) setSelectedGuidelineId(null);
+    if (tool !== "rectangle") finishRectangle();
   }, [tool]);
 
   // Discard pending text object when switching away from the text tool.
@@ -1347,7 +1363,7 @@ function Index() {
 
   // Symbol mode never paints text — bounce off text tool.
   useEffect(() => {
-    if (mode === "symbol" && tool === "text") setTool("brush");
+    if (mode === "symbol" && (tool === "text" || tool === "rectangle")) setTool("brush");
   }, [mode, tool]);
 
   // Reset selection if grid is resized.
@@ -1951,6 +1967,7 @@ function Index() {
         b: "brush",
         e: "eraser",
         f: "fill",
+        u: "rectangle",
         s: "select",
         t: "text",
         r: "ruler",
@@ -1959,7 +1976,7 @@ function Index() {
       };
       const next = map[e.key.toLowerCase()];
       if (!next) return;
-      if (mode === "symbol" && next === "text") return;
+      if (mode === "symbol" && (next === "text" || next === "rectangle")) return;
       // In grading, only brush/eraser/ruler are exposed — ignore the rest
       // so hidden tools can't be activated via shortcut.
       if (workspace === "grading" && next !== "brush" && next !== "eraser" && next !== "ruler") {
@@ -2221,6 +2238,10 @@ function Index() {
         </div>
         <div className="relative flex flex-1 overflow-hidden min-h-0">
           <PatternCanvas
+            rectangle={state.rectangle?.shape ?? null}
+            onRectangleCommit={handleRectangleCommit}
+            onRectangleFinish={finishRectangle}
+            onRectangleRemove={removeRectangle}
             covered={previewOpen || templatesOpen}
             config={config}
             onResize={handleCanvasResize}

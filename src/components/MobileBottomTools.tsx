@@ -1,8 +1,11 @@
+import { Button } from "@/components/ui/button";
+import { rectangleLabels } from "@/lib/rectangle";
 import { useState } from "react";
 import {
   Brush,
   Eraser,
   PaintBucket,
+  RectangleHorizontal,
   BoxSelect,
   Type,
   Ruler,
@@ -47,6 +50,7 @@ const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }> }
   { id: "brush", icon: Brush },
   { id: "eraser", icon: Eraser },
   { id: "fill", icon: PaintBucket },
+  { id: "rectangle", icon: RectangleHorizontal },
   { id: "guideline-solid", icon: SolidLineIcon },
   { id: "guideline-dashed", icon: DashedLineIcon },
   { id: "text", icon: Type },
@@ -104,7 +108,7 @@ export function MobileBottomTools(props: Props) {
     segmentSide,
     onSegmentSwitchSide,
   } = props;
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [moreOpen, setMoreOpen] = useState(false);
 
   return (
@@ -114,9 +118,11 @@ export function MobileBottomTools(props: Props) {
         <div className="flex flex-1 gap-1.5 overflow-x-auto cozy-scrollbar pb-1">
           {TOOL_DEFS.map(({ id, icon: Icon }) => {
             const active = tool === id;
-            const disabled = mode === "symbol" && id === "text";
+            const disabled = mode === "symbol" && (id === "text" || id === "rectangle");
             return (
-              <button
+              <Button variant="ghost"
+                aria-label={id === "rectangle" ? rectangleLabels(lang).rectangle : id}
+                title={id === "rectangle" ? rectangleLabels(lang).rectangle : id}
                 key={id}
                 type="button"
                 aria-pressed={active}
@@ -129,7 +135,7 @@ export function MobileBottomTools(props: Props) {
                 }`}
               >
                 <Icon className="h-4 w-4" />
-              </button>
+              </Button>
             );
           })}
         </div>

@@ -16,3 +16,5 @@
 - Keep active duplicated selections as a stamp plus underlying layers in editor history until deselection; moving or transforming an overlapping copy must preserve the original and undo/redo must retain that distinction. The copy's pulsing outline is only a ready-to-move hint: it stops as soon as the copy is moved.
 
 - Keep duplicate shortcut matching with the browser-safe selection duplicate helpers, and dispatch through the same handler as the Duplicate button; this keeps typing guards and move-ready history behavior consistent.
+
+- Keep the active rectangle and its underlying color layer in editor history; rasterize each committed edit into chart colors so saving and exporting need no separate shape format, and restore the underlying layer when moving, resizing or removing the shape.

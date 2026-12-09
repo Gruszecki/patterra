@@ -1,4 +1,4 @@
-import { Brush, Eraser, PaintBucket, BoxSelect, Type, Ruler } from "lucide-react";
+import { Brush, Eraser, PaintBucket, BoxSelect, Type, Ruler, RectangleHorizontal } from "lucide-react";
 
 // Custom icons drawing an actual solid/dashed diagonal line.
 const SolidLineIcon = ({ className }: { className?: string }) => (
@@ -41,6 +41,8 @@ import { SegmentCountsPanel } from "./SegmentCountsPanel";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { useI18n } from "@/hooks/use-i18n";
 
+import { Button } from "@/components/ui/button";
+import { rectangleLabels } from "@/lib/rectangle";
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
 import type { StitchSymbol } from "@/lib/symbols";
@@ -57,6 +59,7 @@ const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }>; 
   { id: "brush", icon: Brush, shortcut: "B" },
   { id: "eraser", icon: Eraser, shortcut: "E" },
   { id: "fill", icon: PaintBucket, shortcut: "F" },
+  { id: "rectangle", icon: RectangleHorizontal, shortcut: "U" },
   { id: "guideline-solid", icon: SolidLineIcon, shortcut: "L" },
   { id: "guideline-dashed", icon: DashedLineIcon, shortcut: "D" },
   { id: "text", icon: Type, shortcut: "T" },
@@ -117,11 +120,12 @@ export function ToolsSidebar({
   onSegmentSwitchSide,
   variant = "chart",
 }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const toolLabel: Record<Tool, string> = {
     brush: t.tools.brush,
     eraser: t.tools.eraser,
     fill: t.tools.fill,
+    rectangle: rectangleLabels(lang).rectangle,
     select: t.tools.select,
     text: t.tools.text,
     ruler: t.tools.ruler,
@@ -153,9 +157,9 @@ export function ToolsSidebar({
           const active = tool === id;
           const label = toolLabel[id];
           // Text tool only paints colors, hide it in symbol mode for clarity.
-          const disabled = mode === "symbol" && id === "text";
+          const disabled = mode === "symbol" && (id === "text" || id === "rectangle");
           return (
-            <button
+            <Button variant="ghost"
               key={id}
               type="button"
               aria-pressed={active}
@@ -182,7 +186,7 @@ export function ToolsSidebar({
                 }`}
               />
               <span className="text-[10px] font-medium">{label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>

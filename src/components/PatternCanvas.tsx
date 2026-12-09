@@ -2338,10 +2338,6 @@ export function PatternCanvas({
                             fill="none"
                           />
                         </svg>
-                        <div className="absolute -left-1 -top-6 flex h-5 items-center gap-1 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground shadow-md">
-                          <Move className="h-3 w-3" />
-                          <span aria-hidden>+</span>
-                        </div>
                       </>
                     )}
                   </div>

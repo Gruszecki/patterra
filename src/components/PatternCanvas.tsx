@@ -2954,6 +2954,12 @@ export function PatternCanvas({
                 <span>to snap angle 45°</span>
               </HintPill>
             )}
+            {tool === "rectangle" && (
+              <HintPill active={altDown}>
+                <Kbd>Alt</Kbd>
+                <span>to keep ratio</span>
+              </HintPill>
+            )}
             {tool === "select" && selection && (
               <SelectionHints
                 shiftDown={shiftDown}

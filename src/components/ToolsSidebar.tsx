@@ -41,7 +41,6 @@ import { SegmentCountsPanel } from "./SegmentCountsPanel";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { useI18n } from "@/hooks/use-i18n";
 
-import { Button } from "@/components/ui/button";
 import { rectangleLabels } from "@/lib/rectangle";
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
@@ -159,7 +158,7 @@ export function ToolsSidebar({
           // Text tool only paints colors, hide it in symbol mode for clarity.
           const disabled = mode === "symbol" && (id === "text" || id === "rectangle");
           return (
-            <Button variant="ghost"
+            <button
               key={id}
               type="button"
               aria-pressed={active}
@@ -186,7 +185,7 @@ export function ToolsSidebar({
                 }`}
               />
               <span className="text-[10px] font-medium">{label}</span>
-            </Button>
+            </button>
           );
         })}
       </div>

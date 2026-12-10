@@ -23,6 +23,13 @@ export function RectangleOverlay({shape, cols, rows, cellW, cellH, color, onComm
   const gesture = useRef<{id:number; x:number; y:number; original:Rectangle | null; handle:RectangleHandle | null; fresh:boolean; latest:Rectangle} | null>(null);
   const [draft, setDraft] = useState<Rectangle | null>(null);
   const live = draft ?? shape;
+  const controlTop = live
+    ? live.y * cellH >= 62
+      ? live.y * cellH - 62
+      : (live.y + live.height) * cellH + 62 <= rows * cellH + 40
+        ? (live.y + live.height) * cellH + 16
+        : live.y * cellH - 62
+    : 0;
   const point = (event: PointerEvent<HTMLDivElement>) => {
     const bounds = surface.current?.getBoundingClientRect();
     return {x:Math.max(0,Math.min(cols-1,Math.floor((event.clientX-(bounds?.left ?? 0))/cellW))), y:Math.max(0,Math.min(rows-1,Math.floor((event.clientY-(bounds?.top ?? 0))/cellH)))};
@@ -66,7 +73,7 @@ export function RectangleOverlay({shape, cols, rows, cellW, cellH, color, onComm
         {draft && <div className="absolute inset-0 opacity-60" style={live.filled ? {backgroundColor:live.color} : {borderColor:live.color,borderWidth:`${cellH}px ${cellW}px`,borderStyle:"solid"}} />}
         {handles.map(handle => <Button key={handle.id} variant="outline" size="icon" data-rectangle-handle={handle.id} aria-label={`${text.resize} ${handle.id}`} title={`${text.resize} (Alt)`} className="pointer-events-auto absolute h-4 w-4 rounded-sm border-primary bg-card p-0" style={{left:`${handle.x*100}%`,top:`${handle.y*100}%`,transform:"translate(-50%, -50%)",cursor:`${handle.id}-resize`}} />)}
       </div>
-      {!draft && <div data-rectangle-controls className="absolute z-10 flex items-center gap-1 rounded-md border border-border bg-card p-1 shadow-sm cursor-default" style={{left:Math.max(0,Math.min(live.x*cellW,cols*cellW-168)),top:Math.max(0,live.y*cellH-42)}} onPointerDown={event=>event.stopPropagation()}>
+      {!draft && <div data-rectangle-controls className="absolute z-10 flex items-center gap-1 rounded-md border border-border bg-card p-1 shadow-sm cursor-default" style={{left:Math.max(0,Math.min(live.x*cellW,cols*cellW-168)),top:controlTop}} onPointerDown={event=>event.stopPropagation()}>
         <Button size="icon" variant={live.filled ? "secondary":"ghost"} aria-label={text.filled} title={text.filled} aria-pressed={live.filled} onClick={()=>onCommit({...live,filled:true},false)}><Square /></Button>
         <Button size="icon" variant={!live.filled ? "secondary":"ghost"} aria-label={text.outline} title={text.outline} aria-pressed={!live.filled} onClick={()=>onCommit({...live,filled:false},false)}><SquareDashed /></Button>
         <Button size="icon" variant="ghost" aria-label={text.remove} title={text.remove} onClick={onRemove}><Trash2 /></Button>

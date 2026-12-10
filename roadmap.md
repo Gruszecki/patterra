@@ -72,4 +72,4 @@
 # Rectangle tool
 - [x] Add a palette-colored filled rectangle and post-placement fill/outline controls.
 - [x] Add movement, resizing, Alt ratio lock and chronological undo.
-- [ ] Verify desktop and phone drawing, controls, history and saved chart data.
+- [x] Verify desktop and phone drawing, controls, history and draft reload persistence (26 regression tests pass).

@@ -3,6 +3,7 @@ import { Check, Plus, X, RotateCcw } from "lucide-react";
 import { PALETTE_MAX, PALETTE_MIN, normalizeHex } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
 import { NO_STITCH, isNoStitch, NO_STITCH_FILL, NO_STITCH_HATCH } from "@/lib/palette";
+import { InstantColorButton } from "./InstantColorButton";
 
 interface Props {
   palette: string[];
@@ -12,6 +13,7 @@ interface Props {
   onRemoveColor: (color: string) => void;
   onUpdateColor: (index: number, color: string) => void;
   onReset: () => void;
+  instantAddColor?: boolean;
 }
 
 export function YarnPalette({
@@ -22,6 +24,7 @@ export function YarnPalette({
   onRemoveColor,
   onUpdateColor,
   onReset,
+  instantAddColor = false,
 }: Props) {
   const { t } = useI18n();
   const [editMode, setEditMode] = useState(false);
@@ -117,11 +120,19 @@ export function YarnPalette({
             </div>
           );
         })}
+        {instantAddColor && (
+          <InstantColorButton
+            palette={palette}
+            selected={selected}
+            onAdd={onAddColor}
+            onSelect={onSelect}
+          />
+        )}
       </div>
 
       {editMode && (
         <div className="mt-3 space-y-2 rounded-xl border border-border/60 bg-card/60 p-2">
-          <div className="flex flex-wrap items-center gap-2">
+          {!instantAddColor && <div className="flex flex-wrap items-center gap-2">
             <label
               className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-card shadow-[var(--shadow-soft)]"
               style={{ background: draftColor }}
@@ -152,7 +163,7 @@ export function YarnPalette({
               <Plus className="h-3 w-3" strokeWidth={3} />
               {t.palette.add}
             </button>
-          </div>
+          </div>}
           <div className="flex items-center justify-between text-[10px] text-muted-foreground">
             <span>{t.palette.countOf(palette.length, PALETTE_MAX)}</span>
             <button

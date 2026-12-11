@@ -81,3 +81,7 @@
 # Direct custom mobile color picker
 - [x] Replace the browser-owned suggestions screen with a custom color field, hue slider and hex input.
 - [x] Verify touch-based custom picking, add/select, dismiss without adding, undo/redo and mobile fit (14 regression tests pass).
+
+# More Settings color adding
+- [x] Use the same direct custom picker in the mobile settings palette without requiring Edit mode; leave desktop unchanged.
+- [x] Verify adding, selecting and dismissing from More Settings on a phone-sized screen (14 regression tests pass).

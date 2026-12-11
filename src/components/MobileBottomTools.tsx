@@ -162,6 +162,7 @@ export function MobileBottomTools(props: Props) {
               <section className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-[var(--shadow-soft)]">
                 {mode === "color" ? (
                   <YarnPalette
+                    instantAddColor
                     palette={paletteApi.palette}
                     selected={selectedColor}
                     onSelect={onSelectColor}

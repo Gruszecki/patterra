@@ -18,4 +18,4 @@
 - Keep duplicate shortcut matching with the browser-safe selection duplicate helpers, and dispatch through the same handler as the Duplicate button; this keeps typing guards and move-ready history behavior consistent.
 
 - Keep the active rectangle and its underlying color layer in editor history; rasterize each committed edit into chart colors so saving and exporting need no separate shape format, and restore the underlying layer when moving, resizing or removing the shape.
-- Mobile instant color adding uses a native picker change event and the existing palette history adapter; this avoids adding live-preview shades and keeps add-and-select independent of deferred React state updates.
+- Mobile color adding uses a controlled react-colorful picker and commits through the existing palette history adapter only on confirmation; this avoids browser-owned preset screens, live-preview palette entries and dependence on deferred React state updates.

@@ -77,3 +77,7 @@
 # Instant mobile color adding
 - [x] Open the native color picker directly from the mobile palette + button and add/select the chosen color without duplicating existing shades.
 - [x] Verify color selection, painting and draft read-back, undo/redo, mobile layout and unchanged desktop behavior (14 tests pass; browser-native picker UI still needs a physical-phone check).
+
+# Direct custom mobile color picker
+- [x] Replace the browser-owned suggestions screen with a custom color field, hue slider and hex input.
+- [x] Verify touch-based custom picking, add/select, dismiss without adding, undo/redo and mobile fit (14 regression tests pass).

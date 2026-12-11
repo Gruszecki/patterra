@@ -73,3 +73,7 @@
 - [x] Add a palette-colored filled rectangle and post-placement fill/outline controls.
 - [x] Add movement, resizing, Alt ratio lock and chronological undo.
 - [x] Verify desktop and phone drawing, controls, history and draft reload persistence (26 regression tests pass).
+
+# Instant mobile color adding
+- [x] Open the native color picker directly from the mobile palette + button and add/select the chosen color without duplicating existing shades.
+- [x] Verify color selection, painting and draft read-back, undo/redo, mobile layout and unchanged desktop behavior (14 tests pass; browser-native picker UI still needs a physical-phone check).

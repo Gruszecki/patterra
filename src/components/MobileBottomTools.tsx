@@ -22,10 +22,10 @@ import {
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
+import { InstantColorButton } from "./InstantColorButton";
 import { NO_STITCH, isNoStitch, NO_STITCH_FILL, NO_STITCH_HATCH } from "@/lib/palette";
 import { SymbolPalette } from "./SymbolPalette";
 import { SegmentCountsPanel } from "./SegmentCountsPanel";
-import { PALETTE_MAX } from "@/hooks/use-palette";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { useI18n } from "@/hooks/use-i18n";
 import type { Tool } from "@/lib/tools";
@@ -268,15 +268,23 @@ export function MobileBottomTools(props: Props) {
                   </button>
                 );
               })}
-          <button
+          {mode === "color" ? (
+            <InstantColorButton
+              palette={paletteApi.palette}
+              selected={selectedColor}
+              onAdd={paletteApi.addColor}
+              onSelect={onSelectColor}
+            />
+          ) : (
+          <Button variant="ghost" size="icon"
             type="button"
             onClick={() => setMoreOpen(true)}
-            aria-label={mode === "color" ? t.palette.add : "Add symbol"}
+            aria-label="Add symbol"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-border bg-card/40 text-muted-foreground"
-            disabled={mode === "color" && paletteApi.palette.length >= PALETTE_MAX}
           >
             <Plus className="h-4 w-4" />
-          </button>
+          </Button>
+          )}
         </div>
       </div>
     </div>

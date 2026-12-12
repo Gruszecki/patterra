@@ -19,3 +19,5 @@
 
 - Keep the active rectangle and its underlying color layer in editor history; rasterize each committed edit into chart colors so saving and exporting need no separate shape format, and restore the underlying layer when moving, resizing or removing the shape.
 - Mobile color adding in both the bottom palette and More Settings uses the same controlled react-colorful picker and commits through the existing palette history adapter only on confirmation; this avoids inconsistent entry points, browser-owned preset screens and live-preview palette entries.
+
+- Open the mobile symbol library as a nested centred dialog with a bounded scrolling list and fixed title/close controls; desktop remains a sidebar-anchored popover so touch scrolling stays inside the active modal.

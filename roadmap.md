@@ -85,3 +85,7 @@
 # More Settings color adding
 - [x] Use the same direct custom picker in the mobile settings palette without requiring Edit mode; leave desktop unchanged.
 - [x] Verify adding, selecting and dismissing from More Settings on a phone-sized screen (14 regression tests pass).
+
+# Mobile symbol library window
+- [x] Centre the mobile library with a fixed title and close control and an independently scrolling list.
+- [x] Verify touch scrolling, adding symbols and returning to the settings sheet.

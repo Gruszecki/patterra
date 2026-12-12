@@ -13,6 +13,8 @@ import {
 } from "@/lib/symbols";
 import { SPANNING_SYMBOL_DRAWERS, SYMBOL_PATHS, isSpanningDraw, isFilledSymbol } from "@/lib/symbol-paths";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   Popover,
   PopoverAnchor,
@@ -27,10 +29,7 @@ interface Props {
   activeSymbols: StitchSymbol[];
   onAddSymbol: (id: string) => void;
   onRemoveSymbol: (id: string) => void;
-  // The library window is anchored to the tile grid. On desktop the grid sits in
-  // the left sidebar, so it opens sideways into the canvas. On mobile the grid
-  // already spans the whole sheet width, so a sideways window lands off-screen
-  // and only its border is visible — there it opens above the grid instead.
+  // The mobile entry point uses a centred modal; desktop stays anchored to the sidebar.
   popoverSide?: "right" | "top";
 }
 
@@ -155,6 +154,56 @@ export function SymbolPalette({
   const tileBase =
     "group flex h-16 w-full flex-col items-center justify-center gap-1 rounded-xl border bg-card/70 px-1.5 py-1.5 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-cozy)] overflow-hidden";
 
+  const mobileLibrary = popoverSide === "top";
+  const libraryGroups = (
+            <div className="flex flex-col gap-3">
+              {SYMBOL_LIBRARY.map((group) => (
+                <div key={group.id}>
+                  <h4 className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                    {groupLabel(group.id)}
+                  </h4>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {group.symbols.map((sym) => {
+                      const added = activeIds.has(sym.id);
+                      const locked = added && REMOVABLE_NEVER.has(sym.id);
+                      const handleClick = () => {
+                        if (locked) return;
+                        if (added) onRemoveSymbol(sym.id);
+                        else onAddSymbol(sym.id);
+                      };
+                      return (
+                        <button
+                          key={sym.id}
+                          type="button"
+                          disabled={locked}
+                          onClick={handleClick}
+                          title={
+                            added
+                              ? t.symbols.removeTitle(sym.name)
+                              : sym.name
+                          }
+                          className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1.5 py-1.5 text-card-foreground transition-all overflow-hidden ${
+                            added
+                              ? "border-primary/60 bg-primary/10 text-primary"
+                              : "border-border/60 bg-card/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5"
+                          } ${locked ? "cursor-not-allowed opacity-60" : ""}`}
+                        >
+                          {added && (
+                            <Check className="absolute right-0.5 top-0.5 h-2.5 w-2.5 text-primary" />
+                          )}
+                          <GlyphDisplay glyph={sym.glyph} draw={sym.draw} size="sm" />
+                          <span className="max-w-full truncate text-[9px] font-medium leading-tight">
+                            {sym.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+  );
+
   return (
     <div className="mx-[0px] my-[4px] py-[0px] px-[4px]">
       <div className="flex items-baseline justify-between">
@@ -163,7 +212,7 @@ export function SymbolPalette({
         </span>
       </div>
 
-      <Popover open={libraryOpen} onOpenChange={setLibraryOpen}>
+      <Popover open={!mobileLibrary && libraryOpen} onOpenChange={setLibraryOpen}>
         <PopoverAnchor asChild>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {activeSymbols.map((s) => {
@@ -213,17 +262,32 @@ export function SymbolPalette({
             </button>
 
             {/* Add/Remove tile — always last. Opens library popover with toggle behavior. */}
-            <PopoverTrigger asChild>
-              <button
+            {mobileLibrary ? (
+              <Button
                 type="button"
+                variant="ghost"
                 title={t.symbols.addTitle}
                 aria-label={t.symbols.addTitle}
-                className={`${tileBase} border-dashed border-border/60 bg-card/40 text-muted-foreground hover:border-primary/40 hover:text-primary`}
+                onClick={() => setLibraryOpen(true)}
+                className={`${tileBase} h-16 whitespace-normal border-dashed border-border/60 bg-card/40 text-muted-foreground hover:border-primary/40 hover:text-primary`}
               >
                 <span className="font-mono text-base font-bold leading-none">+/−</span>
                 <span className="text-[10px] font-medium">{t.symbols.addLabel}</span>
-              </button>
-            </PopoverTrigger>
+              </Button>
+            ) : (
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  title={t.symbols.addTitle}
+                  aria-label={t.symbols.addTitle}
+                  className={`${tileBase} h-16 whitespace-normal border-dashed border-border/60 bg-card/40 text-muted-foreground hover:border-primary/40 hover:text-primary`}
+                >
+                  <span className="font-mono text-base font-bold leading-none">+/−</span>
+                  <span className="text-[10px] font-medium">{t.symbols.addLabel}</span>
+                </Button>
+              </PopoverTrigger>
+            )}
           </div>
         </PopoverAnchor>
         <PopoverContent
@@ -243,54 +307,22 @@ export function SymbolPalette({
                 {t.symbols.librarySubtitle}
               </p>
             </div>
-            <div className="flex flex-col gap-3">
-              {SYMBOL_LIBRARY.map((group) => (
-                <div key={group.id}>
-                  <h4 className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {groupLabel(group.id)}
-                  </h4>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {group.symbols.map((sym) => {
-                      const added = activeIds.has(sym.id);
-                      const locked = added && REMOVABLE_NEVER.has(sym.id);
-                      const handleClick = () => {
-                        if (locked) return;
-                        if (added) onRemoveSymbol(sym.id);
-                        else onAddSymbol(sym.id);
-                      };
-                      return (
-                        <button
-                          key={sym.id}
-                          type="button"
-                          disabled={locked}
-                          onClick={handleClick}
-                          title={
-                            added
-                              ? t.symbols.removeTitle(sym.name)
-                              : sym.name
-                          }
-                          className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-1.5 py-1.5 text-card-foreground transition-all overflow-hidden ${
-                            added
-                              ? "border-primary/60 bg-primary/10 text-primary"
-                              : "border-border/60 bg-card/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5"
-                          } ${locked ? "cursor-not-allowed opacity-60" : ""}`}
-                        >
-                          {added && (
-                            <Check className="absolute right-0.5 top-0.5 h-2.5 w-2.5 text-primary" />
-                          )}
-                          <GlyphDisplay glyph={sym.glyph} draw={sym.draw} size="sm" />
-                          <span className="max-w-full truncate text-[9px] font-medium leading-tight">
-                            {sym.label}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
+            {libraryGroups}
         </PopoverContent>
       </Popover>
+      {mobileLibrary && (
+        <Dialog open={libraryOpen} onOpenChange={setLibraryOpen}>
+          <DialogContent className="flex w-[calc(100vw-24px)] max-w-sm max-h-[80vh] supports-[height:100dvh]:max-h-[80dvh] flex-col gap-3 overflow-hidden rounded-lg p-4">
+            <div className="shrink-0 pr-8">
+              <DialogTitle className="font-display text-sm">{t.symbols.libraryTitle}</DialogTitle>
+              <DialogDescription className="mt-1 text-[11px]">{t.symbols.librarySubtitle}</DialogDescription>
+            </div>
+            <div className="min-h-0 overflow-y-auto overscroll-contain touch-pan-y cozy-scrollbar pr-1">
+              {libraryGroups}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
 
 

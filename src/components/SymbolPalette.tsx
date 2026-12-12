@@ -27,6 +27,11 @@ interface Props {
   activeSymbols: StitchSymbol[];
   onAddSymbol: (id: string) => void;
   onRemoveSymbol: (id: string) => void;
+  // The library window is anchored to the tile grid. On desktop the grid sits in
+  // the left sidebar, so it opens sideways into the canvas. On mobile the grid
+  // already spans the whole sheet width, so a sideways window lands off-screen
+  // and only its border is visible — there it opens above the grid instead.
+  popoverSide?: "right" | "top";
 }
 
 // Render the glyph at a size that fits a tile uniformly. Multi-character
@@ -115,6 +120,7 @@ export function SymbolPalette({
   activeSymbols,
   onAddSymbol,
   onRemoveSymbol,
+  popoverSide = "right",
 }: Props) {
   const { t } = useI18n();
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -221,13 +227,13 @@ export function SymbolPalette({
           </div>
         </PopoverAnchor>
         <PopoverContent
-          side="right"
-          align="start"
+          side={popoverSide}
+          align={popoverSide === "top" ? "center" : "start"}
           sideOffset={8}
-          collisionPadding={8}
+          collisionPadding={12}
           // Anchor to the fixed palette grid, not the moving Add/Remove tile,
           // so the library window doesn't shift as toggles change the tile order.
-          className="w-80 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-3 [scrollbar-gutter:stable]"
+          className="w-80 max-w-[calc(100vw-24px)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-3 [scrollbar-gutter:stable]"
         >
             <div className="mb-2">
               <h3 className="font-display text-sm font-semibold">

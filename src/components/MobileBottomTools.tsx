@@ -173,6 +173,7 @@ export function MobileBottomTools(props: Props) {
                   />
                 ) : (
                   <SymbolPalette
+                    popoverSide="top"
                     selected={selectedSymbol}
                     onSelect={onSelectSymbol}
                     activeSymbols={activeSymbols}

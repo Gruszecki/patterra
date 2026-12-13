@@ -58,13 +58,13 @@ const en: LegalDoc = {
     {
       heading: "4. Your content",
       paragraphs: [
-        "You keep ownership of the charts, colours, symbols and text you create in Patterra. We do not claim any rights to your designs and we do not sell them.",
+        "You keep ownership of the charts, colors, symbols and text you create in Patterra. We do not claim any rights to your designs and we do not sell them.",
       ],
     },
     {
       heading: "5. Access to your saved work",
       paragraphs: [
-        "This is important, so we state it plainly: when you save a chart, its grid, colours, symbols, name, canvas settings and related account metadata are stored on servers operated for Patterra by our hosting and database providers.",
+        "This is important, so we state it plainly: when you save a chart, its grid, colors, symbols, name, canvas settings and related account metadata are stored on servers operated for Patterra by our hosting and database providers.",
         "The operator can technically access, view and open your saved charts. We do so only where it is needed to: run and maintain the service; help you when you ask for support; investigate abuse, fraud or a security incident; debug faults; and understand how features are used so we can improve them.",
         "We also collect anonymous usage statistics (for example which tools and features are used and how often). These statistics are not linked to your account or identity and are used only to improve the app.",
         "We never sell your charts, never publish them, and never share them publicly or with third parties for their own purposes without your consent. Our technical providers (hosting, database, email, payments) process data only on our instructions.",
@@ -74,14 +74,14 @@ const en: LegalDoc = {
     {
       heading: "6. Acceptable use",
       paragraphs: [
-        "Do not upload or create content that is illegal, infringes someone else's rights, or is abusive. Do not attempt to break, overload, or gain unauthorised access to the service.",
+        "Do not upload or create content that is illegal, infringes someone else's rights, or is abusive. Do not attempt to break, overload, or gain unauthorized access to the service.",
         "We may suspend or remove accounts that break these rules.",
       ],
     },
     {
       heading: "7. Payments",
       paragraphs: [
-        "Premium is billed through Stripe. Subscriptions renew automatically until cancelled; you can cancel at any time and keep Premium until the end of the paid period.",
+        "Premium is billed through Stripe. Subscriptions renew automatically until canceled; you can cancel at any time and keep Premium until the end of the paid period.",
         "Card details are handled by Stripe — we never see or store them. Statutory consumer withdrawal and refund rights are unaffected.",
       ],
     },

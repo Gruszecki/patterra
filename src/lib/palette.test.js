@@ -42,7 +42,7 @@ describe("no stitch cell", () => {
     expect(isNoStitch(null)).toBe(false);
   });
 
-  test("is drawn lighter and with a gentler line than the old grey block", () => {
+  test("is drawn lighter and with a gentler line than the old gray block", () => {
     expect(luminance(NO_STITCH_FILL)).toBeGreaterThan(luminance(NO_STITCH) + 30);
     const alpha = Number(/([\d.]+)\)$/.exec(NO_STITCH_HATCH)[1]);
     expect(alpha).toBeLessThan(0.5);

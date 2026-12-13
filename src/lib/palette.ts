@@ -19,7 +19,7 @@ export const YARN_PALETTE: string[] = [
 // garment outlines). Stored as a literal hex so unaware code still renders
 // something sensible; aware renderers draw it as a hatched cell and skip it.
 //
-// This hex is a STORAGE TOKEN, not a colour: saved patterns and template
+// This hex is a STORAGE TOKEN, not a color: saved patterns and template
 // shapes contain it literally, so it must never be changed. How the cell
 // looks is a separate concern — see NO_STITCH_FILL / NO_STITCH_HATCH below.
 export const NO_STITCH = "#c9c2b8";
@@ -28,7 +28,7 @@ export const isNoStitch = (v: string | null | undefined): boolean =>
 
 // How a "no stitch" cell is drawn: a light, warm paper fill with a faint
 // diagonal weave. Deliberately much softer than the storage token above so
-// shaping areas read as "nothing here" instead of a heavy grey block.
+// shaping areas read as "nothing here" instead of a heavy gray block.
 export const NO_STITCH_FILL = "#efe8dd";
 export const NO_STITCH_HATCH = "rgba(150, 131, 110, 0.42)";
 

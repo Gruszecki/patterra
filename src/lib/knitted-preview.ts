@@ -24,10 +24,10 @@ export function knitHash(row: number, col: number, salt = 0) {
 
 export const KNIT_VARIANTS = 4;
 
-/** Photo sprite sheet: KNIT_VARIANTS greyscale cut-out V stitches (transparent background) side by side. */
+/** Photo sprite sheet: KNIT_VARIANTS grayscale cut-out V stitches (transparent background) side by side. */
 export const PHOTO_TILE_W = 160, PHOTO_TILE_H = 200;
 
-/** Tint one cut-out V with the chart colour, keeping its transparent background. */
+/** Tint one cut-out V with the chart color, keeping its transparent background. */
 export function createPhotoKnitTile(sheet: CanvasImageSource, color: string, variant: number): HTMLCanvasElement {
   const tile = document.createElement("canvas");
   tile.width = PHOTO_TILE_W; tile.height = PHOTO_TILE_H;

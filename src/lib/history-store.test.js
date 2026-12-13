@@ -70,7 +70,7 @@ describe("sequential editor undo", () => {
     expect(history.getState()).toBe(0);
   });
 
-  it("interleaves paint, palette recolouring, a guideline and background edits in one timeline", () => {
+  it("interleaves paint, palette recoloring, a guideline and background edits in one timeline", () => {
     let appearance = { palette: ["red", "blue"], bg: "white" };
     const history = new HistoryStore({ colors: [], lines: [] }, {
       capture: () => structuredClone(appearance),
@@ -100,7 +100,7 @@ describe("sequential editor undo", () => {
     }
   });
 
-  it("clears both chart and colour redo when a new edit follows undo", () => {
+  it("clears both chart and color redo when a new edit follows undo", () => {
     let bg = "white";
     const history = new HistoryStore(0, { capture: () => bg, restore: (value) => { bg = value; } });
     history.commit(1);

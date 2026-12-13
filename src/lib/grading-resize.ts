@@ -149,7 +149,7 @@ function placeAxis(
   for (const r of sorted) {
     const srcEnd = r.srcStart + r.srcLength;
     const last = clusters[clusters.length - 1];
-    // Repeat regions form singleton clusters — never merge with neighbours.
+    // Repeat regions form singleton clusters — never merge with neighbors.
     const canMerge =
       last && r.srcStart < last.srcEnd && !r.repeatOnAxis && !last.hasRepeat;
     if (canMerge) {

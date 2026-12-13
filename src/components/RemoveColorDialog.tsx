@@ -16,10 +16,10 @@ type Strings = {
 
 const STRINGS: Record<string, Strings> = {
   en: {
-    title: "This colour is used in your pattern",
-    desc: (n) => `${n} stitches use this colour. Repaint them with another colour?`,
-    pick: "Choose a colour from the palette",
-    newColor: "or pick a new colour",
+    title: "This color is used in your pattern",
+    desc: (n) => `${n} stitches use this color. Repaint them with another color?`,
+    pick: "Choose a color from the palette",
+    newColor: "or pick a new color",
     keep: "Remove, keep stitches",
     cancel: "Cancel",
     apply: "Repaint and remove",

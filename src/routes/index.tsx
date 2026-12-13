@@ -1033,7 +1033,7 @@ function Index() {
     },
     [paletteApi, history],
   );
-  // Colour changes and chart gestures share one chronological history.
+  // Color changes and chart gestures share one chronological history.
   const auxLastRef = useRef<{ kind: string; time: number; changeId: number; ws: WorkspaceTab } | null>(null);
   const [pendingRemove, setPendingRemove] = useState<{ color: string; count: number } | null>(null);
   const recordAux = useCallback(

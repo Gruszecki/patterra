@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
-/** Touch joystick that scrolls a container while the knob is held off-centre. */
+/** Touch joystick that scrolls a container while the knob is held off-center. */
 export function PanJoystick({ targetRef }: { targetRef: RefObject<HTMLDivElement | null> }) {
   const RADIUS = 34;
   const baseRef = useRef<HTMLDivElement>(null);

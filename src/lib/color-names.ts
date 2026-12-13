@@ -1,8 +1,8 @@
-// Estimated colour names for yarn colours the user hasn't named yet.
+// Estimated color names for yarn colors the user hasn't named yet.
 //
-// Every colour in a chart is a hex value, so a plain-language name can be
+// Every color in a chart is a hex value, so a plain-language name can be
 // derived from it locally: match the hex against a table of named yarn
-// colours and return that name. No AI, no network, no cost, and it works
+// colors and return that name. No AI, no network, no cost, and it works
 // offline. A name the user typed always wins — this only fills the gap.
 //
 // Names follow the app language (en / es / de / pl). The tables are plain
@@ -10,7 +10,7 @@
 
 import type { Language } from "@/lib/i18n";
 
-/** Named colour families. Each entry is one row in REFERENCE below. */
+/** Named color families. Each entry is one row in REFERENCE below. */
 export type ColorKey =
   | "white"
   | "offWhite"
@@ -72,7 +72,7 @@ export type ColorKey =
   | "charcoal"
   | "black";
 
-/** Representative hex for each named colour. Nearest match wins. */
+/** Representative hex for each named color. Nearest match wins. */
 const REFERENCE: Record<ColorKey, string> = {
   white: "#ffffff",
   offWhite: "#faf7f2",
@@ -191,9 +191,9 @@ const NAMES: Record<Language, Record<ColorKey, string>> = {
     purple: "purple",
     violet: "violet",
     plum: "plum",
-    grey: "grey",
-    lightGrey: "light grey",
-    darkGrey: "dark grey",
+    grey: "gray",
+    lightGrey: "light gray",
+    darkGrey: "dark gray",
     charcoal: "charcoal",
     black: "black",
   },
@@ -445,7 +445,7 @@ const NAMES: Record<Language, Record<ColorKey, string>> = {
 
 const KEYS = Object.keys(REFERENCE) as ColorKey[];
 
-/** "rgb(1, 2, 3)" and 3-digit hex are both accepted by the colour picker. */
+/** "rgb(1, 2, 3)" and 3-digit hex are both accepted by the color picker. */
 function parseHex(hex: string): [number, number, number] | null {
   let h = (hex || "").trim().replace(/^#/, "");
   if (h.length === 3) h = h.split("").map((c) => c + c).join("");
@@ -456,7 +456,7 @@ function parseHex(hex: string): [number, number, number] | null {
 
 /**
  * Perceptual-ish RGB distance ("redmean"): cheaper than converting to Lab
- * and good enough to pick the nearest named colour.
+ * and good enough to pick the nearest named color.
  */
 function distance(a: [number, number, number], b: [number, number, number]): number {
   const rmean = (a[0] + b[0]) / 2;
@@ -473,7 +473,7 @@ const PRECOMPUTED = KEYS.map((key) => ({
   rgb: parseHex(REFERENCE[key]) as [number, number, number],
 }));
 
-/** The named colour closest to `hex`, or null when `hex` isn't a colour. */
+/** The named color closest to `hex`, or null when `hex` isn't a color. */
 export function nearestColorKey(hex: string): ColorKey | null {
   const rgb = parseHex(hex);
   if (!rgb) return null;
@@ -490,8 +490,8 @@ export function nearestColorKey(hex: string): ColorKey | null {
 }
 
 /**
- * Estimated plain-language name for a hex colour, in `lang`.
- * Returns "" for anything that isn't a hex colour so callers can fall back
+ * Estimated plain-language name for a hex color, in `lang`.
+ * Returns "" for anything that isn't a hex color so callers can fall back
  * to showing the hex itself.
  */
 export function estimateColorName(hex: string, lang: Language): string {

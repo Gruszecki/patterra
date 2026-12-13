@@ -33,7 +33,7 @@
 - [x] Verify plain charts, sweater templates and phone screens.
 
 # Softer no stitch look
-- [x] Replace the heavy grey block with a light warm fill and a faint diagonal weave.
+- [x] Replace the heavy gray block with a light warm fill and a faint diagonal weave.
 - [x] Carry the same look to the palette swatch, exports and Library thumbnails without changing the stored value.
 - [x] Verify a template chart and the palette in the preview.
 
@@ -47,18 +47,18 @@
 - [x] Show the slipover picture in the pop-up and point the button at the Templates tab.
 - [x] Bump the announcement version so returning users see it once more, and verify in the preview.
 
-# Estimated colour names
-- [x] Name an unnamed colour from its hex with a local nearest-match table and show it as the grey suggestion in the colour-name boxes.
+# Estimated color names
+- [x] Name an unnamed color from its hex with a local nearest-match table and show it as the gray suggestion in the color-name boxes.
 - [x] Use the same estimate in the PDF legend and the LooseLoop materials list when no name was typed, in the app language.
-- [x] Verify the panel in English and Polish and the colour legend in an exported PDF.
+- [x] Verify the panel in English and Polish and the color legend in an exported PDF.
 # Remove new-templates pop-up
 - [x] Delete the Templates intro card, its browser-local seen flag and its text in all languages.
 - [x] Verify no tab shows the pop-up and the Templates gallery still opens.
 - [x] Preview zoom: pinch + edge buttons (mobile), bottom-left pill + Ctrl+scroll (desktop), top bar removed
 
 # Sequential undo
-- [x] Replace replay-sensitive stack mutations and unify chart/colour history.
-- [x] Ignore unchanged gestures and prevent colour-picker grouping across other edits.
+- [x] Replace replay-sensitive stack mutations and unify chart/color history.
+- [x] Ignore unchanged gestures and prevent color-picker grouping across other edits.
 - [x] Run regression tests and verify step-by-step undo/redo in the editor (35 tests pass; desktop buttons/shortcuts, palette/background edits, and phone touch strokes verified).
 
 # Stable selection controls
@@ -87,9 +87,9 @@
 - [x] Verify adding, selecting and dismissing from More Settings on a phone-sized screen (14 regression tests pass).
 
 # Mobile symbol library window
-- [x] Centre the mobile library with a fixed title and close control and an independently scrolling list.
+- [x] Center the mobile library with a fixed title and close control and an independently scrolling list.
 - [x] Verify touch scrolling, adding symbols and returning to the settings sheet.
 
-# Desktop colour palette
+# Desktop color palette
 - [x] Replace Edit mode with + picker, double-click to change, hover × to remove.
 - [x] Show a "double-click to edit" hint under the swatches.

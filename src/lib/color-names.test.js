@@ -17,18 +17,18 @@ const PALETTE_EXPECT = {
   "#FAF7F2": "off-white",
 };
 
-describe("estimated colour names", () => {
+describe("estimated color names", () => {
   test("names the shipped yarn palette with yarn-shop words", () => {
     for (const [hex, want] of Object.entries(PALETTE_EXPECT)) {
       expect(estimateColorName(hex, "en")).toBe(want);
     }
   });
 
-  test("names obvious colours outside the palette", () => {
+  test("names obvious colors outside the palette", () => {
     expect(estimateColorName("#1a2f4a", "en")).toBe("navy");
     expect(estimateColorName("#7c1f1f", "en")).toBe("burgundy");
     expect(estimateColorName("#0f7a52", "en")).toBe("emerald");
-    expect(estimateColorName("#c2c2c2", "en")).toBe("grey");
+    expect(estimateColorName("#c2c2c2", "en")).toBe("gray");
     expect(estimateColorName("#ffffff", "en")).toBe("white");
     expect(estimateColorName("#000000", "en")).toBe("black");
   });
@@ -39,14 +39,14 @@ describe("estimated colour names", () => {
     expect(estimateColorName("1a2f4a", "en")).toBe("navy");
   });
 
-  test("returns nothing for values that are not colours", () => {
+  test("returns nothing for values that are not colors", () => {
     expect(estimateColorName("", "en")).toBe("");
-    expect(estimateColorName("not-a-colour", "en")).toBe("");
+    expect(estimateColorName("not-a-color", "en")).toBe("");
     expect(estimateColorName("rgb(1,2,3)", "en")).toBe("");
     expect(nearestColorKey("zzzzzz")).toBe(null);
   });
 
-  test("every named colour has a name in all four languages", () => {
+  test("every named color has a name in all four languages", () => {
     const probes = Object.keys(PALETTE_EXPECT).concat(["#228b22", "#6e1423", "#d4af37"]);
     for (const lang of ["en", "pl", "de", "es"]) {
       const seen = new Set();

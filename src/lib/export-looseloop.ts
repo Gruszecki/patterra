@@ -1,5 +1,5 @@
 // Written, row-by-row pattern PDF designed for AI pattern parsers such as
-// LooseLoop: plain text, one numbered row per line, explicit colours,
+// LooseLoop: plain text, one numbered row per line, explicit colors,
 // stitch totals, and no reliance on reading the chart image.
 
 import { jsPDF } from "jspdf";
@@ -95,7 +95,7 @@ export async function exportLooseLoopPdf(opts: LooseLoopOptions): Promise<void> 
 
   const bg = (opts.config.backgroundColor || "#ffffff").toLowerCase();
   const lang = detectInitialLanguage();
-  // Name colours in order of first appearance (background first), using the
+  // Name colors in order of first appearance (background first), using the
   // user-entered name or a local estimate; never letter labels like "Color B".
   const names = new Map<string, string>();
   const usedLabels = new Map<string, number>();

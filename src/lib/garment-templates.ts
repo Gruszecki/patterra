@@ -227,7 +227,7 @@ export type MeasureKey = "chest" | "length" | "sleeve" | "head" | "height" | "ne
 interface ShapeDef {
   /** Piece bounding box in cm. */
   cm: { width: number; height: number };
-  /** x = cm from the vertical centre line, h = cm from the bottom edge. */
+  /** x = cm from the vertical center line, h = cm from the bottom edge. */
   inside: (x: number, h: number) => boolean;
   /** Rib band depth (cm) and which edge it sits on. */
   rib?: { cm: number; edge: "bottom" | "top" };

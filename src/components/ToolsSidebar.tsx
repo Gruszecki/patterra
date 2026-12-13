@@ -242,6 +242,7 @@ export function ToolsSidebar({
             onRemoveColor={paletteApi.removeColor}
             onUpdateColor={paletteApi.updateColor}
             onReset={paletteApi.resetPalette}
+            instantAddColor
           />
         ) : (
           <SymbolPalette

@@ -89,3 +89,7 @@
 # Mobile symbol library window
 - [x] Centre the mobile library with a fixed title and close control and an independently scrolling list.
 - [x] Verify touch scrolling, adding symbols and returning to the settings sheet.
+
+# Desktop colour palette
+- [x] Replace Edit mode with + picker, double-click to change, hover × to remove.
+- [x] Show a "double-click to edit" hint under the swatches.

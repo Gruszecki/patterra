@@ -97,6 +97,8 @@ export const tr: Dict = {
     selectYarn: (c) => `${c} ip rengini seç`,
     noStitch: "İlmek yok",
     editColor: (c) => `${c} rengini düzenle`,
+    editHint: "Değiştirmek için bir renge çift tıklayın",
+    saveColor: "Kaydet",
     removeColor: (c) => `${c} rengini kaldır`,
   },
   symbols: {

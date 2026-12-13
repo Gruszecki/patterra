@@ -112,6 +112,8 @@ export type Dict = {
     selectYarn: (c: string) => string;
     noStitch: string;
     editColor: (c: string) => string;
+    editHint: string;
+    saveColor: string;
     removeColor: (c: string) => string;
   };
   symbols: {
@@ -487,6 +489,8 @@ const en: Dict = {
     selectYarn: (c) => `Select yarn color ${c}`,
     noStitch: "No stitch",
     editColor: (c) => `Edit color ${c}`,
+    editHint: "Double-click a colour to change it",
+    saveColor: "Save",
     removeColor: (c) => `Remove color ${c}`,
   },
   symbols: {
@@ -868,6 +872,8 @@ const es: Dict = {
     selectYarn: (c) => `Seleccionar color de hilo ${c}`,
     noStitch: "Sin punto",
     editColor: (c) => `Editar color ${c}`,
+    editHint: "Haz doble clic en un color para cambiarlo",
+    saveColor: "Guardar",
     removeColor: (c) => `Quitar color ${c}`,
   },
   symbols: {
@@ -1249,6 +1255,8 @@ const de: Dict = {
     selectYarn: (c) => `Garnfarbe ${c} auswählen`,
     noStitch: "Keine Masche",
     editColor: (c) => `Farbe ${c} bearbeiten`,
+    editHint: "Doppelklicke auf eine Farbe, um sie zu ändern",
+    saveColor: "Speichern",
     removeColor: (c) => `Farbe ${c} entfernen`,
   },
   symbols: {
@@ -1631,6 +1639,8 @@ const pl: Dict = {
     selectYarn: (c) => `Wybierz kolor włóczki ${c}`,
     noStitch: "Brak oczka",
     editColor: (c) => `Edytuj kolor ${c}`,
+    editHint: "Kliknij dwukrotnie kolor, aby go zmienić",
+    saveColor: "Zapisz",
     removeColor: (c) => `Usuń kolor ${c}`,
   },
   symbols: {

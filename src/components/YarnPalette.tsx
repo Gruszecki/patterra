@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { Check, Plus, X, RotateCcw } from "lucide-react";
+import { Check, X, RotateCcw } from "lucide-react";
+import { HexColorPicker } from "react-colorful";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { PALETTE_MAX, PALETTE_MIN, normalizeHex } from "@/hooks/use-palette";
 import { useI18n } from "@/hooks/use-i18n";
 import { NO_STITCH, isNoStitch, NO_STITCH_FILL, NO_STITCH_HATCH } from "@/lib/palette";
@@ -24,17 +28,27 @@ export function YarnPalette({
   onRemoveColor,
   onUpdateColor,
   onReset,
-  instantAddColor = false,
 }: Props) {
   const { t } = useI18n();
-  const [editMode, setEditMode] = useState(false);
-  const [draftColor, setDraftColor] = useState("#cba27a");
-  const canAdd = palette.length < PALETTE_MAX;
+  const [editing, setEditing] = useState<number | null>(null);
+  const [draft, setDraft] = useState("#000000");
+  const [hexInput, setHexInput] = useState("#000000");
   const canRemove = palette.length > PALETTE_MIN;
 
-  const handleAdd = () => {
-    const ok = onAddColor(draftColor);
-    if (ok) onSelect(normalizeHex(draftColor) ?? draftColor);
+  const openEditor = (index: number) => {
+    const c = normalizeHex(palette[index] ?? "") ?? "#000000";
+    setDraft(c);
+    setHexInput(c);
+    setEditing(index);
+  };
+
+  const saveEdit = () => {
+    const hex = normalizeHex(hexInput);
+    if (editing === null || !hex) return;
+    const old = palette[editing];
+    onUpdateColor(editing, hex);
+    if (old && old.toLowerCase() === selected.toLowerCase()) onSelect(hex);
+    setEditing(null);
   };
 
   return (
@@ -43,17 +57,7 @@ export function YarnPalette({
         <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
           {isNoStitch(selected) ? t.palette.noStitch : selected.toLowerCase()}
         </span>
-        <button
-          type="button"
-          onClick={() => setEditMode((v) => !v)}
-          className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider transition-colors ${
-            editMode
-              ? "bg-primary/20 text-primary"
-              : "bg-card/60 text-muted-foreground hover:bg-card"
-          }`}
-        >
-          {editMode ? t.palette.done : t.palette.edit}
-        </button>
+        <span className="text-[10px] text-muted-foreground">{t.palette.countOf(palette.length, PALETTE_MAX)}</span>
       </div>
 
       <div className="mt-3 grid grid-cols-6 gap-2">
@@ -71,113 +75,73 @@ export function YarnPalette({
         {palette.map((c, i) => {
           const isSelected = c.toLowerCase() === selected.toLowerCase();
           return (
-            <div key={i} className="relative">
-              {editMode ? (
-                <label
-                  className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-card shadow-[var(--shadow-soft)]"
-                  style={{ background: c }}
-                  title={t.palette.editColor(c)}
-                >
-                  <input
-                    type="color"
-                    value={c}
-                    onChange={(e) => onUpdateColor(i, e.target.value)}
-                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                    aria-label={t.palette.editColor(c)}
-                  />
-                </label>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onSelect(c)}
-                  aria-label={t.palette.selectYarn(c)}
-                  aria-pressed={isSelected}
-                  className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-[var(--shadow-soft)] transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
-                    isSelected ? "border-foreground" : "border-card"
-                  }`}
-                  style={{ background: c }}
-                >
-                  {isSelected && (
-                    <Check
-                      className="h-3.5 w-3.5"
-                      style={{ color: getReadableInk(c) }}
-                      strokeWidth={3}
-                    />
+            <Popover key={i} open={editing === i} onOpenChange={(o) => (o ? openEditor(i) : setEditing(null))}>
+              <PopoverAnchor asChild>
+                <div className="group relative">
+                  <button
+                    type="button"
+                    onClick={() => onSelect(c)}
+                    onDoubleClick={() => openEditor(i)}
+                    onKeyDown={(e) => { if (e.key === "F2") { e.preventDefault(); openEditor(i); } }}
+                    aria-label={t.palette.selectYarn(c)}
+                    title={`${t.palette.selectYarn(c)} — ${t.palette.editHint}`}
+                    aria-pressed={isSelected}
+                    className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-[var(--shadow-soft)] transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
+                      isSelected ? "border-foreground" : "border-card"
+                    }`}
+                    style={{ background: c }}
+                  >
+                    {isSelected && (
+                      <Check className="h-3.5 w-3.5" style={{ color: getReadableInk(c) }} strokeWidth={3} />
+                    )}
+                  </button>
+                  {canRemove && (
+                    <button
+                      type="button"
+                      onClick={() => onRemoveColor(c)}
+                      className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-card bg-destructive text-destructive-foreground opacity-0 shadow-sm transition-opacity hover:scale-110 focus-visible:opacity-100 group-hover:opacity-100"
+                      aria-label={t.palette.removeColor(c)}
+                      title={t.palette.removeColor(c)}
+                    >
+                      <X className="h-2.5 w-2.5" strokeWidth={3} />
+                    </button>
                   )}
-                </button>
-              )}
-              {editMode && canRemove && (
-                <button
-                  type="button"
-                  onClick={() => onRemoveColor(c)}
-                  className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-card bg-destructive text-destructive-foreground shadow-sm hover:scale-110"
-                  aria-label={t.palette.removeColor(c)}
-                  title={t.palette.removeColor(c)}
-                >
-                  <X className="h-2.5 w-2.5" strokeWidth={3} />
-                </button>
-              )}
-            </div>
+                </div>
+              </PopoverAnchor>
+              <PopoverContent side="right" align="start" sideOffset={10} collisionPadding={12} aria-label={t.palette.editColor(c)} onOpenAutoFocus={(e) => e.preventDefault()} className="w-72 max-w-[calc(100vw-24px)] rounded-lg p-4">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold">{t.palette.editColor(c)}</span>
+                  <Button type="button" variant="ghost" size="icon" aria-label={t.palette.done} onClick={() => setEditing(null)} className="h-7 w-7"><X className="h-4 w-4" /></Button>
+                </div>
+                <form onSubmit={(e) => { e.preventDefault(); saveEdit(); }}>
+                  <div className="[&_.react-colorful]:h-48! [&_.react-colorful]:w-full! [&_.react-colorful__saturation]:rounded-t-md [&_.react-colorful__last-control]:rounded-b-md">
+                    <HexColorPicker color={draft} onChange={(n) => { setDraft(n); setHexInput(n); }} />
+                  </div>
+                  <div className="mt-4 flex items-center gap-2">
+                    <span aria-hidden="true" className="h-9 w-9 shrink-0 rounded-md border border-border" style={{ backgroundColor: draft }} />
+                    <Input aria-label="Hex" value={hexInput} onChange={(e) => { setHexInput(e.target.value); const h = normalizeHex(e.target.value); if (h) setDraft(h); }} autoComplete="off" spellCheck={false} maxLength={7} className="min-w-0 flex-1 font-mono" />
+                    <Button type="submit" disabled={!normalizeHex(hexInput)}>{t.palette.saveColor}</Button>
+                  </div>
+                </form>
+              </PopoverContent>
+            </Popover>
           );
         })}
-        {instantAddColor && (
-          <InstantColorButton
-            palette={palette}
-            selected={selected}
-            onAdd={onAddColor}
-            onSelect={onSelect}
-          />
-        )}
+        <InstantColorButton palette={palette} selected={selected} onAdd={onAddColor} onSelect={onSelect} />
       </div>
 
-      {editMode && (
-        <div className="mt-3 space-y-2 rounded-xl border border-border/60 bg-card/60 p-2">
-          {!instantAddColor && <div className="flex flex-wrap items-center gap-2">
-            <label
-              className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-card shadow-[var(--shadow-soft)]"
-              style={{ background: draftColor }}
-              title={t.palette.pickColor}
-            >
-              <input
-                type="color"
-                value={draftColor}
-                onChange={(e) => setDraftColor(e.target.value)}
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                aria-label={t.palette.pickNewColor}
-              />
-            </label>
-            <input
-              type="text"
-              value={draftColor}
-              onChange={(e) => setDraftColor(e.target.value)}
-              placeholder="#aabbcc"
-              className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 font-mono text-xs text-foreground outline-none focus:border-primary/60"
-            />
-            <button
-              type="button"
-              onClick={handleAdd}
-              disabled={!canAdd}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-              title={canAdd ? t.palette.addColorTitle(PALETTE_MAX) : t.palette.maxColorsTitle(PALETTE_MAX)}
-            >
-              <Plus className="h-3 w-3" strokeWidth={3} />
-              {t.palette.add}
-            </button>
-          </div>}
-          <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-            <span>{t.palette.countOf(palette.length, PALETTE_MAX)}</span>
-            <button
-              type="button"
-              onClick={onReset}
-              className="flex items-center gap-1 rounded-full px-2 py-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-              title={t.palette.resetTitle}
-            >
-              <RotateCcw className="h-3 w-3" />
-              {t.palette.reset}
-            </button>
-          </div>
-        </div>
-      )}
+      <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+        <span>{t.palette.editHint}</span>
+        <button
+          type="button"
+          onClick={onReset}
+          className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 hover:bg-muted hover:text-foreground"
+          title={t.palette.resetTitle}
+        >
+          <RotateCcw className="h-3 w-3" />
+          {t.palette.reset}
+        </button>
+      </div>
     </div>
   );
 }

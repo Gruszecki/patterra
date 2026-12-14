@@ -93,3 +93,7 @@
 # Desktop color palette
 - [x] Replace Edit mode with + picker, double-click to change, hover × to remove.
 - [x] Show a "double-click to edit" hint under the swatches.
+
+# Continuous drawing
+- [x] Connect skipped brush/eraser cells and retain coalesced pointer samples with efficient row updates.
+- [x] Verify fast mouse/touch strokes, release endpoints and one-step undo/redo (37 regression tests pass; desktop and mobile brush/eraser strokes, undo/redo and draft reload verified).

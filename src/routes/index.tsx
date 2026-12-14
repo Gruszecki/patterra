@@ -8,6 +8,7 @@ import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/AdvancedSettingsSidebar";
 import { paintRectangle, type ActiveRectangle, type Rectangle } from "@/lib/rectangle";
 import { PatternCanvas } from "@/components/PatternCanvas";
+import { paintStroke, type StrokeCell } from "@/lib/brush-stroke";
 import { KnittedPreview } from "@/components/KnittedPreview";
 import { TemplatesGallery } from "@/components/TemplatesGallery";
 import { WorkspaceTabs, type WorkspaceTab } from "@/components/WorkspaceTabs";
@@ -1273,6 +1274,20 @@ function Index() {
   // Track an in-progress brush/eraser stroke so it collapses to one history step.
   const strokeActiveRef = useRef(false);
 
+  const handleStrokeInteract = (cells: StrokeCell[], isDrag: boolean) => {
+    if (mode === "symbol" && selectedSymbol === CUSTOM_SYMBOL_ID) return;
+    const layerKey = mode === "color" ? "colors" : "symbols";
+    const value = tool === "eraser" ? null : mode === "color" ? selectedColor : selectedSymbol === "empty" ? null : selectedSymbol;
+    if (!isDrag) {
+      history.beginStep();
+      strokeActiveRef.current = true;
+    }
+    history.setWithoutHistory(prev => {
+      const layer = paintStroke(prev[layerKey], cells, value);
+      return layer === prev[layerKey] ? prev : { ...prev, [layerKey]: layer };
+    });
+  };
+
   // Mode-aware paint: color mode mutates colors, symbol mode mutates symbols.
   const handleCellInteract = (row: number, col: number, isDrag: boolean) => {
     const layerKey: "colors" | "symbols" = mode === "color" ? "colors" : "symbols";
@@ -2252,6 +2267,7 @@ function Index() {
             mode={mode}
             selectedColor={selectedColor}
             onCellInteract={handleCellInteract}
+            onStrokeInteract={handleStrokeInteract}
             selection={selection}
             duplicatedSelection={Boolean(state.duplicate && !state.duplicate.moved)}
             onSelectionChange={setSelection}

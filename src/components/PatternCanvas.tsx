@@ -1,4 +1,5 @@
 import { isNoStitch, drawNoStitchCell, NO_STITCH_FILL } from "@/lib/palette";
+import { strokeCells, type StrokeCell } from "@/lib/brush-stroke";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -110,6 +111,7 @@ interface Props {
   mode: LayerMode;
   selectedColor: string;
   onCellInteract: (row: number, col: number, isDrag: boolean) => void;
+  onStrokeInteract: (cells: StrokeCell[], isDrag: boolean) => void;
   selection: Selection | null;
   duplicatedSelection?: boolean;
   onSelectionChange: (sel: Selection | null) => void;
@@ -181,6 +183,7 @@ export function PatternCanvas({
   mode,
   selectedColor,
   onCellInteract,
+  onStrokeInteract,
   selection,
   duplicatedSelection = false,
   onSelectionChange,
@@ -425,7 +428,7 @@ export function PatternCanvas({
   // Drag-paint state.
   const isPaintingRef = useRef(false);
   const [isPainting, setIsPainting] = useState(false);
-  const lastCellRef = useRef<string | null>(null);
+  const lastCellRef = useRef<StrokeCell | null>(null);
 
   // Selection drag state.
   const isSelectingRef = useRef(false);
@@ -588,12 +591,16 @@ export function PatternCanvas({
 
   const paintFromEvent = useCallback(
     (r: number, c: number, isDrag: boolean) => {
-      const key = `${r}:${c}`;
-      if (isDrag && lastCellRef.current === key) return;
-      lastCellRef.current = key;
-      onCellInteract(r, c, isDrag);
+      if (tool === "fill") {
+        if (!isDrag) onCellInteract(r, c, false);
+        return;
+      }
+      const cell = { r, c };
+      const cells = strokeCells(isDrag ? lastCellRef.current : null, cell);
+      lastCellRef.current = cell;
+      if (cells.length) onStrokeInteract(cells, isDrag);
     },
-    [onCellInteract],
+    [onCellInteract, onStrokeInteract, tool],
   );
 
   const norm = selection ? normalizeSelection(selection) : null;
@@ -931,6 +938,27 @@ export function PatternCanvas({
     },
     [cellW, cellH, rows, cols],
   );
+
+  // Preserve coalesced samples and commit before pointer-up closes history.
+  // Brush strokes must not use the latest-position-only animation-frame queue.
+  const paintPointerSamples = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const native = e.nativeEvent;
+    const samples = native.getCoalescedEvents?.() ?? [];
+    const cells: StrokeCell[] = [];
+    for (const sample of [...samples, native]) {
+      const r = Math.floor((sample.clientY - rect.top) / cellH);
+      const c = Math.floor((sample.clientX - rect.left) / cellW);
+      if (r < 0 || r >= rows || c < 0 || c >= cols) {
+        lastCellRef.current = null;
+        continue;
+      }
+      const cell = { r, c };
+      cells.push(...strokeCells(lastCellRef.current, cell));
+      lastCellRef.current = cell;
+    }
+    if (cells.length) onStrokeInteract(cells, true);
+  };
 
   // Flush a pending pointer-move to the appropriate handler.
   const flushPendingMove = useCallback(() => {
@@ -1639,6 +1667,7 @@ export function PatternCanvas({
               className={`absolute inset-0 select-none ${cursorClass}`}
               style={{ touchAction: "none" }}
               onPointerDown={(e) => {
+                if (e.button !== 0) return;
                 if (spaceDown) return; // pan mode owns the gesture
                 // In grading, only the dedicated region tools may interact with
                 // the canvas. Existing region overlays (and their resize handles)
@@ -1761,6 +1790,7 @@ export function PatternCanvas({
                   // Delay touch painting briefly so a second finger can turn
                   // the gesture into a pinch zoom without leaving a dot.
                   clearPendingTouchStart();
+                  e.currentTarget.setPointerCapture(e.pointerId);
                   pendingTouchStartRef.current = {
                     r,
                     c,
@@ -1777,12 +1807,30 @@ export function PatternCanvas({
                   return;
                 }
                 isPaintingRef.current = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
                 setIsPainting(true);
                 lastCellRef.current = null;
                 lastHoverRef.current = `${r}:${c}`;
                 paintFromEvent(r, c, false);
               }}
               onPointerMove={(e) => {
+                const pending = pendingTouchStartRef.current;
+                if (pending && !suppressTouchesRef.current && tool !== "fill") {
+                  const cell = cellFromEvent(e);
+                  if (cell && (cell.r !== pending.r || cell.c !== pending.c)) {
+                    clearPendingTouchStart();
+                    isPaintingRef.current = true;
+                    setIsPainting(true);
+                    lastCellRef.current = null;
+                    paintFromEvent(pending.r, pending.c, false);
+                  }
+                }
+                if (isPaintingRef.current && tool !== "fill") {
+                  paintPointerSamples(e);
+                  const cell = cellFromEvent(e);
+                  setHoverCell(cell);
+                  return;
+                }
                 if (selResizeRef.current) {
                   onSelResizeMove(e);
                   return;
@@ -1860,6 +1908,7 @@ export function PatternCanvas({
                 queueMove(cell.r, cell.c);
               }}
               onPointerUp={(e) => {
+                if (isPaintingRef.current && tool !== "fill") paintPointerSamples(e);
                 if (e.pointerType === "touch" && pendingTouchStartRef.current) {
                   // Quick tap: the delay never elapsed — paint the single cell.
                   const p = pendingTouchStartRef.current;

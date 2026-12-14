@@ -1,4 +1,5 @@
 # Architecture rules
+- Connect brush/eraser pointer samples through the shared browser-safe stroke helper, batch changed rows per event, and commit the release endpoint before ending history; fast mouse/touch strokes stay continuous and undo as one gesture.
 - Keep Quick Tour content and recording URLs in a dedicated browser-safe module, with its dialog owned by the top bar; this keeps localization and future media replacement isolated from chart editing state.
 - Keep knitted Preview visibility separate from the editing workspace, reading only the main chart through a dedicated cached canvas renderer; this preserves sizing caches, editing history, and tool state.
 - Garment templates keep the active piece in the main chart state and park other pieces (plus size/gauge) in a template object saved to patterns.template; template shapes are stored as editable No Stitch paint (legacy masked templates are converted once on load), so users can reshape garments with normal tools.

@@ -1,8 +1,16 @@
 import { describe, expect, it } from "bun:test";
-import { paintStroke, strokeCells } from "./brush-stroke";
+import { paintStroke, strokeCells, touchStrokeStarted } from "./brush-stroke";
 import { HistoryStore } from "./history-store";
 
 describe("continuous fast strokes", () => {
+  it("starts a moving touch after four pixels even within the same stitch", () => {
+    expect(touchStrokeStarted({ x: 10, y: 10 }, { x: 14, y: 10 })).toBe(true);
+    expect(touchStrokeStarted({ x: 10, y: 10 }, { x: 10, y: 14 })).toBe(true);
+  });
+  it("leaves stationary touch jitter available for a second finger to pinch", () => {
+    expect(touchStrokeStarted({ x: 10, y: 10 }, { x: 10, y: 10 })).toBe(false);
+    expect(touchStrokeStarted({ x: 10, y: 10 }, { x: 12, y: 12 })).toBe(false);
+  });
   it("fills every skipped horizontal cell", () => {
     expect(strokeCells({ r: 2, c: 1 }, { r: 2, c: 7 })).toEqual(
       Array.from({ length: 6 }, (_, i) => ({ r: 2, c: i + 2 })),

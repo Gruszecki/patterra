@@ -1,5 +1,5 @@
 import { isNoStitch, drawNoStitchCell, NO_STITCH_FILL } from "@/lib/palette";
-import { strokeCells, type StrokeCell } from "@/lib/brush-stroke";
+import { strokeCells, touchStrokeStarted, type StrokeCell } from "@/lib/brush-stroke";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -272,6 +272,8 @@ export function PatternCanvas({
   const pendingTouchStartRef = useRef<{
     r: number;
     c: number;
+    x: number;
+    y: number;
     timer: number;
   } | null>(null);
   const cellW = Math.max(1, fitCellW * zoom);
@@ -621,8 +623,17 @@ export function PatternCanvas({
   // ---- Canvas-based grid rendering ----
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const symbolCanvasRef = useRef<HTMLCanvasElement>(null);
+  const prevSymbolRenderRef = useRef<{
+    grid: Props["grid"]; symbols: Props["symbols"];
+    gridW: number; gridH: number; cellW: number; cellH: number;
+    rows: number; cols: number; emptyFill: string; dpr: number;
+  } | null>(null);
   const pastePreviewSymbolCanvasRef = useRef<HTMLCanvasElement>(null);
   const prevGridRef = useRef<(string | null)[][] | null>(null);
+  const prevCanvasAppearanceRef = useRef<{
+    gridW: number; gridH: number; rows: number; cols: number;
+    emptyFill: string; outsideMask: Props["outsideMask"];
+  } | null>(null);
   const dprRef = useRef<number>(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
 
   // Empty cells render with the user-chosen background color.
@@ -693,26 +704,30 @@ export function PatternCanvas({
     prevGridRef.current = grid;
   }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill, outsideMask]);
 
-  // Resize the backing buffer to match CSS size * DPR, then redraw fully.
+  // Resize only for geometry changes; ordinary strokes retain the backing buffer.
+  // Draw before browser paint so touch input does not wait for a passive effect.
   useLayoutEffect(() => {
     const cv = canvasRef.current;
     if (!cv) return;
     const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(1, Math.round(gridW * dpr));
+    const height = Math.max(1, Math.round(gridH * dpr));
+    const resized = cv.width !== width || cv.height !== height || dprRef.current !== dpr;
     dprRef.current = dpr;
-    cv.width = Math.max(1, Math.round(gridW * dpr));
-    cv.height = Math.max(1, Math.round(gridH * dpr));
-    drawAll();
-  }, [gridW, gridH, drawAll]);
-
-  // Incremental redraw: only repaint cells whose color changed.
-  useEffect(() => {
-    const cv = canvasRef.current;
-    if (!cv) return;
+    if (cv.width !== width) cv.width = width;
+    if (cv.height !== height) cv.height = height;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     const prev = prevGridRef.current;
-    // First paint or shape mismatch → full redraw.
+    const appearance = prevCanvasAppearanceRef.current;
+    prevCanvasAppearanceRef.current = { gridW, gridH, rows, cols, emptyFill, outsideMask };
+    // Geometry, appearance or locked-mask changes need a full redraw.
     if (
+      resized ||
+      !appearance ||
+      appearance.gridW !== gridW || appearance.gridH !== gridH ||
+      appearance.rows !== rows || appearance.cols !== cols ||
+      appearance.emptyFill !== emptyFill || appearance.outsideMask !== outsideMask ||
       outsideMask ||
       !prev ||
       prev.length !== grid.length ||
@@ -721,13 +736,12 @@ export function PatternCanvas({
       drawAll();
       return;
     }
-    const dpr = dprRef.current;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let changed = 0;
     for (let r = 0; r < rows; r++) {
       const row = grid[r];
       const pRow = prev[r];
-      if (!row || !pRow) continue;
+      if (!row || !pRow || row === pRow) continue;
       for (let c = 0; c < cols; c++) {
         if (row[c] === pRow[c]) continue;
         const v = row[c];
@@ -758,21 +772,30 @@ export function PatternCanvas({
       ctx.stroke();
     }
     prevGridRef.current = grid;
-  }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill, drawAll]);
+  }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill, outsideMask, drawAll]);
 
-  // Resize symbol overlay canvas + redraw whenever symbols/colors/zoom change.
+  // Keep the symbol buffer too; rebuild only rows whose symbols or ink changed.
   // Symbols are drawn centered in each cell with a contrast-aware ink color
   // derived from the cell's background color (or canvas background when null).
   useLayoutEffect(() => {
     const cv = symbolCanvasRef.current;
     if (!cv) return;
     const dpr = window.devicePixelRatio || 1;
-    cv.width = Math.max(1, Math.round(gridW * dpr));
-    cv.height = Math.max(1, Math.round(gridH * dpr));
+    const width = Math.max(1, Math.round(gridW * dpr));
+    const height = Math.max(1, Math.round(gridH * dpr));
+    const prev = prevSymbolRenderRef.current;
+    const full = !prev || cv.width !== width || cv.height !== height ||
+      prev.gridW !== gridW || prev.gridH !== gridH ||
+      prev.cellW !== cellW || prev.cellH !== cellH ||
+      prev.rows !== rows || prev.cols !== cols ||
+      prev.emptyFill !== emptyFill || prev.dpr !== dpr;
+    if (cv.width !== width) cv.width = width;
+    if (cv.height !== height) cv.height = height;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
+    prevSymbolRenderRef.current = { grid, symbols, gridW, gridH, cellW, cellH, rows, cols, emptyFill, dpr };
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, gridW, gridH);
+    if (full) ctx.clearRect(0, 0, gridW, gridH);
     if (cellW < 4 || cellH < 4) return; // too small to read
     const baseFontPx = Math.max(8, Math.min(cellW, cellH) * 0.7);
     const monoFamily = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -781,6 +804,8 @@ export function PatternCanvas({
     for (let r = 0; r < rows; r++) {
       const sRow = symbols[r];
       const cRow = grid[r];
+      if (!full && prev?.symbols[r] === sRow && prev?.grid[r] === cRow) continue;
+      if (!full) ctx.clearRect(0, r * cellH, gridW, cellH);
       if (!sRow) continue;
       // Find spanning runs (cables) and render them as one stretched shape.
       const runs = findSpanningRuns(sRow, isSpanningDraw);
@@ -1794,6 +1819,8 @@ export function PatternCanvas({
                   pendingTouchStartRef.current = {
                     r,
                     c,
+                    x: e.clientX,
+                    y: e.clientY,
                     timer: window.setTimeout(() => {
                       pendingTouchStartRef.current = null;
                       if (suppressTouchesRef.current) return;
@@ -1816,8 +1843,7 @@ export function PatternCanvas({
               onPointerMove={(e) => {
                 const pending = pendingTouchStartRef.current;
                 if (pending && !suppressTouchesRef.current && tool !== "fill") {
-                  const cell = cellFromEvent(e);
-                  if (cell && (cell.r !== pending.r || cell.c !== pending.c)) {
+                  if (touchStrokeStarted(pending, { x: e.clientX, y: e.clientY })) {
                     clearPendingTouchStart();
                     isPaintingRef.current = true;
                     setIsPainting(true);
@@ -1827,8 +1853,10 @@ export function PatternCanvas({
                 }
                 if (isPaintingRef.current && tool !== "fill") {
                   paintPointerSamples(e);
-                  const cell = cellFromEvent(e);
-                  setHoverCell(cell);
+                  if (e.pointerType !== "touch") {
+                    const cell = cellFromEvent(e);
+                    setHoverCell((prev) => prev?.r === cell?.r && prev?.c === cell?.c ? prev : cell);
+                  }
                   return;
                 }
                 if (selResizeRef.current) {

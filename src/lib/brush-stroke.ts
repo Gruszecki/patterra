@@ -1,5 +1,10 @@
 export interface StrokeCell { r: number; c: number }
 
+/** Movement, not crossing a whole stitch, distinguishes drawing from a pinch start. */
+export function touchStrokeStarted(from: { x: number; y: number }, to: { x: number; y: number }): boolean {
+  return Math.hypot(to.x - from.x, to.y - from.y) >= 4;
+}
+
 /** Connect sampled cells with an eight-connected, one-cell-wide grid line. */
 export function strokeCells(from: StrokeCell | null, to: StrokeCell): StrokeCell[] {
   if (!from) return [to];

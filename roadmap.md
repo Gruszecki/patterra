@@ -97,3 +97,7 @@
 # Continuous drawing
 - [x] Connect skipped brush/eraser cells and retain coalesced pointer samples with efficient row updates.
 - [x] Verify fast mouse/touch strokes, release endpoints and one-step undo/redo (37 regression tests pass; desktop and mobile brush/eraser strokes, undo/redo and draft reload verified).
+
+# Mobile drawing response
+- [x] Start finger strokes on small movement and remove unnecessary full-chart buffer resets.
+- [ ] Verify live touch response, pinch protection, continuous strokes and undo/redo; retain desktop behavior.

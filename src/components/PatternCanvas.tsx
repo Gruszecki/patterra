@@ -623,6 +623,11 @@ export function PatternCanvas({
   // ---- Canvas-based grid rendering ----
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const symbolCanvasRef = useRef<HTMLCanvasElement>(null);
+  const gridCanvasRef = useRef<HTMLCanvasElement>(null);
+  const prevGridLinesRef = useRef<{
+    gridW: number; gridH: number; rows: number; cols: number;
+    cellW: number; cellH: number; dpr: number;
+  } | null>(null);
   const prevSymbolRenderRef = useRef<{
     grid: Props["grid"]; symbols: Props["symbols"];
     gridW: number; gridH: number; cellW: number; cellH: number;
@@ -684,23 +689,6 @@ export function PatternCanvas({
         }
       }
     }
-    // Subtle grid lines (only when cells are big enough to be readable).
-    if (cellW >= 6) {
-      ctx.strokeStyle = "oklch(0.9 0.018 70 / 0.45)";
-      ctx.lineWidth = 1 / dpr;
-      ctx.beginPath();
-      for (let c = 0; c <= cols; c++) {
-        const x = Math.round(c * cellW) + 0.5 / dpr;
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, gridH);
-      }
-      for (let r = 0; r <= rows; r++) {
-        const y = Math.round(r * cellH) + 0.5 / dpr;
-        ctx.moveTo(0, y);
-        ctx.lineTo(gridW, y);
-      }
-      ctx.stroke();
-    }
     prevGridRef.current = grid;
   }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill, outsideMask]);
 
@@ -737,7 +725,6 @@ export function PatternCanvas({
       return;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    let changed = 0;
     for (let r = 0; r < rows; r++) {
       const row = grid[r];
       const pRow = prev[r];
@@ -750,29 +737,53 @@ export function PatternCanvas({
           ctx.fillStyle = v ?? emptyFill;
           ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
         }
-        changed++;
       }
-    }
-    // Re-stroke gridlines only over the dirty area would be complex; if many
-    // cells changed (e.g. fill/paste) just redo them across the whole canvas.
-    if (changed > 0 && cellW >= 6) {
-      ctx.strokeStyle = "oklch(0.9 0.018 70 / 0.45)";
-      ctx.lineWidth = 1 / dpr;
-      ctx.beginPath();
-      for (let c = 0; c <= cols; c++) {
-        const x = Math.round(c * cellW) + 0.5 / dpr;
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, gridH);
-      }
-      for (let r = 0; r <= rows; r++) {
-        const y = Math.round(r * cellH) + 0.5 / dpr;
-        ctx.moveTo(0, y);
-        ctx.lineTo(gridW, y);
-      }
-      ctx.stroke();
     }
     prevGridRef.current = grid;
   }, [grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill, outsideMask, drawAll]);
+
+  // Grid lines live on their own layer, painted once per geometry change.
+  // Re-stroking a semi-transparent line on top of the one already sitting in
+  // the canvas buffer is what made the grid look bolder while drawing.
+  useLayoutEffect(() => {
+    const cv = gridCanvasRef.current;
+    if (!cv) return;
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(1, Math.round(gridW * dpr));
+    const height = Math.max(1, Math.round(gridH * dpr));
+    const prev = prevGridLinesRef.current;
+    if (
+      prev &&
+      prev.gridW === gridW && prev.gridH === gridH &&
+      prev.rows === rows && prev.cols === cols &&
+      prev.cellW === cellW && prev.cellH === cellH &&
+      prev.dpr === dpr && cv.width === width && cv.height === height
+    ) {
+      return;
+    }
+    cv.width = width;
+    cv.height = height;
+    prevGridLinesRef.current = { gridW, gridH, rows, cols, cellW, cellH, dpr };
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, gridW, gridH);
+    if (cellW < 6) return;
+    ctx.strokeStyle = "oklch(0.9 0.018 70 / 0.45)";
+    ctx.lineWidth = 1 / dpr;
+    ctx.beginPath();
+    for (let c = 0; c <= cols; c++) {
+      const x = Math.round(c * cellW) + 0.5 / dpr;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, gridH);
+    }
+    for (let r = 0; r <= rows; r++) {
+      const y = Math.round(r * cellH) + 0.5 / dpr;
+      ctx.moveTo(0, y);
+      ctx.lineTo(gridW, y);
+    }
+    ctx.stroke();
+  }, [gridW, gridH, rows, cols, cellW, cellH]);
 
   // Keep the symbol buffer too; rebuild only rows whose symbols or ink changed.
   // Symbols are drawn centered in each cell with a contrast-aware ink color
@@ -1612,6 +1623,12 @@ export function PatternCanvas({
                 height: gridH,
                 imageRendering: "pixelated",
               }}
+            />
+            <canvas
+              ref={gridCanvasRef}
+              aria-hidden
+              className="pointer-events-none absolute inset-0 block h-full w-full select-none rounded-lg"
+              style={{ width: gridW, height: gridH }}
             />
             <canvas
               ref={symbolCanvasRef}

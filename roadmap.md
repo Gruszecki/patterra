@@ -101,3 +101,7 @@
 # Mobile drawing response
 - [x] Start finger strokes on small movement and remove unnecessary full-chart buffer resets.
 - [ ] Verify live touch response, pinch protection, continuous strokes and undo/redo; retain desktop behavior.
+
+# Grid lines stay steady while drawing
+- [x] Move chart grid lines to their own canvas layer so a stroke never re-paints them.
+- [x] Verify untouched chart areas keep identical grid darkness on desktop and phone-sized views.

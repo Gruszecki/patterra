@@ -23,3 +23,4 @@
 - Mobile color adding in both the bottom palette and More Settings uses the same controlled react-colorful picker and commits through the existing palette history adapter only on confirmation; this avoids inconsistent entry points, browser-owned preset screens and live-preview palette entries.
 
 - Open the mobile symbol library as a nested centred dialog with a bounded scrolling list and fixed title/close controls; desktop remains a sidebar-anchored popover so touch scrolling stays inside the active modal.
+- Keep chart grid lines on their own canvas layer, painted once per geometry change and never re-stroked while cells are edited; re-compositing a semi-transparent line over the one already in the buffer is what makes the grid look bolder during a stroke.

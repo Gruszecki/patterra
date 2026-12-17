@@ -16,6 +16,8 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as KnittingChartMakerRouteImport } from './routes/knitting-chart-maker'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as LangIndexRouteImport } from './routes/$lang.index'
+import { Route as LangKnittingChartMakerRouteImport } from './routes/$lang.knitting-chart-maker'
 import { Route as ApiContactRouteImport } from './routes/api/contact'
 import { Route as BillingReturnRouteImport } from './routes/billing.return'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -63,6 +65,16 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangIndexRoute = LangIndexRouteImport.update({
+  id: '/$lang/',
+  path: '/$lang/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangKnittingChartMakerRoute = LangKnittingChartMakerRouteImport.update({
+  id: '/$lang/knitting-chart-maker',
+  path: '/$lang/knitting-chart-maker',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiContactRoute = ApiContactRouteImport.update({
@@ -143,11 +155,13 @@ export interface FileRoutesByFullPath {
   '/knitting-chart-maker': typeof KnittingChartMakerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/$lang/knitting-chart-maker': typeof LangKnittingChartMakerRoute
   '/api/contact': typeof ApiContactRoute
   '/billing/return': typeof BillingReturnRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/vs/stitch-fiddle': typeof VsStitchFiddleRoute
+  '/$lang/': typeof LangIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -164,11 +178,13 @@ export interface FileRoutesByTo {
   '/knitting-chart-maker': typeof KnittingChartMakerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/$lang/knitting-chart-maker': typeof LangKnittingChartMakerRoute
   '/api/contact': typeof ApiContactRoute
   '/billing/return': typeof BillingReturnRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/vs/stitch-fiddle': typeof VsStitchFiddleRoute
+  '/$lang': typeof LangIndexRoute
   '/blog': typeof BlogIndexRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -187,11 +203,13 @@ export interface FileRoutesById {
   '/knitting-chart-maker': typeof KnittingChartMakerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/$lang/knitting-chart-maker': typeof LangKnittingChartMakerRoute
   '/api/contact': typeof ApiContactRoute
   '/billing/return': typeof BillingReturnRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/vs/stitch-fiddle': typeof VsStitchFiddleRoute
+  '/$lang/': typeof LangIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -211,11 +229,13 @@ export interface FileRouteTypes {
     | '/knitting-chart-maker'
     | '/sitemap.xml'
     | '/terms'
+    | '/$lang/knitting-chart-maker'
     | '/api/contact'
     | '/billing/return'
     | '/blog/$slug'
     | '/email/unsubscribe'
     | '/vs/stitch-fiddle'
+    | '/$lang/'
     | '/blog/'
     | '/lovable/email/suppression'
     | '/api/public/payments/webhook'
@@ -232,11 +252,13 @@ export interface FileRouteTypes {
     | '/knitting-chart-maker'
     | '/sitemap.xml'
     | '/terms'
+    | '/$lang/knitting-chart-maker'
     | '/api/contact'
     | '/billing/return'
     | '/blog/$slug'
     | '/email/unsubscribe'
     | '/vs/stitch-fiddle'
+    | '/$lang'
     | '/blog'
     | '/lovable/email/suppression'
     | '/api/public/payments/webhook'
@@ -254,11 +276,13 @@ export interface FileRouteTypes {
     | '/knitting-chart-maker'
     | '/sitemap.xml'
     | '/terms'
+    | '/$lang/knitting-chart-maker'
     | '/api/contact'
     | '/billing/return'
     | '/blog/$slug'
     | '/email/unsubscribe'
     | '/vs/stitch-fiddle'
+    | '/$lang/'
     | '/blog/'
     | '/lovable/email/suppression'
     | '/api/public/payments/webhook'
@@ -277,10 +301,12 @@ export interface RootRouteChildren {
   KnittingChartMakerRoute: typeof KnittingChartMakerRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  LangKnittingChartMakerRoute: typeof LangKnittingChartMakerRoute
   ApiContactRoute: typeof ApiContactRoute
   BillingReturnRoute: typeof BillingReturnRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   VsStitchFiddleRoute: typeof VsStitchFiddleRoute
+  LangIndexRoute: typeof LangIndexRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -339,6 +365,20 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/': {
+      id: '/$lang/'
+      path: '/$lang'
+      fullPath: '/$lang/'
+      preLoaderRoute: typeof LangIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/knitting-chart-maker': {
+      id: '/$lang/knitting-chart-maker'
+      path: '/$lang/knitting-chart-maker'
+      fullPath: '/$lang/knitting-chart-maker'
+      preLoaderRoute: typeof LangKnittingChartMakerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/contact': {
@@ -455,10 +495,12 @@ const rootRouteChildren: RootRouteChildren = {
   KnittingChartMakerRoute: KnittingChartMakerRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  LangKnittingChartMakerRoute: LangKnittingChartMakerRoute,
   ApiContactRoute: ApiContactRoute,
   BillingReturnRoute: BillingReturnRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   VsStitchFiddleRoute: VsStitchFiddleRoute,
+  LangIndexRoute: LangIndexRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

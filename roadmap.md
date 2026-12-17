@@ -105,3 +105,6 @@
 # Grid lines stay steady while drawing
 - [x] Move chart grid lines to their own canvas layer so a stroke never re-paints them.
 - [x] Verify untouched chart areas keep identical grid darkness on desktop and phone-sized views.
+
+# Multilingual SEO
+- [x] Localized addresses (/pl, /de, /es, /tr) for the editor and the chart-maker landing page, with hreflang and sitemap alternates.

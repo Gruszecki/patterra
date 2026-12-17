@@ -1,30 +1,16 @@
-import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { Outlet, createRootRoute, HeadContent, Scripts, useParams } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
 import { I18nProvider } from "@/hooks/use-i18n";
 import { UnitsProvider } from "@/lib/units";
 import { AuthProvider } from "@/hooks/use-auth";
+import { NotFoundPage } from "@/components/NotFoundPage";
+import { isLocalizedLang } from "@/lib/seo-i18n";
 
-function NotFoundComponent() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+// The language named by the address (/pl, /de, ...), if any.
+function useUrlLang() {
+  const params = useParams({ strict: false });
+  return isLocalizedLang(params.lang) ? params.lang : undefined;
 }
 
 export const Route = createRootRoute({
@@ -39,6 +25,7 @@ export const Route = createRootRoute({
       { property: "og:locale:alternate", content: "pl_PL" },
       { property: "og:locale:alternate", content: "de_DE" },
       { property: "og:locale:alternate", content: "es_ES" },
+      { property: "og:locale:alternate", content: "tr_TR" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
     ],
@@ -74,13 +61,14 @@ export const Route = createRootRoute({
   }),
   shellComponent: RootShell,
   component: RootComponent,
-  notFoundComponent: NotFoundComponent,
+  notFoundComponent: NotFoundPage,
 });
 
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const urlLang = useUrlLang();
   return (
-    <html lang="en">
+    <html lang={urlLang ?? "en"} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -93,8 +81,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  const urlLang = useUrlLang();
   return (
-    <I18nProvider>
+    <I18nProvider urlLang={urlLang}>
       <UnitsProvider>
         <AuthProvider>
           <Outlet />

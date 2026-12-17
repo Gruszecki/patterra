@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
+import { SEO_LANGS, localizedUrl, type LocalizedPath } from "@/lib/seo-i18n";
+
 const BASE_URL = "https://patterra.app";
 
 interface SitemapEntry {
@@ -8,15 +10,35 @@ interface SitemapEntry {
   lastmod?: string;
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: string;
+  /** Set for pages that exist in every language; lists each as an alternate. */
+  localized?: LocalizedPath;
+}
+
+function alternates(path: LocalizedPath): string[] {
+  return [
+    ...SEO_LANGS.map(
+      (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${localizedUrl(l, path)}"/>`,
+    ),
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${localizedUrl("en", path)}"/>`,
+  ];
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
+        const localized = (path: LocalizedPath, changefreq: "weekly" | "monthly", priority: string) =>
+          SEO_LANGS.map(
+            (l): SitemapEntry => ({
+              path: localizedUrl(l, path).slice(BASE_URL.length),
+              changefreq,
+              priority,
+              localized: path,
+            }),
+          );
         const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "weekly", priority: "1.0" },
-          { path: "/knitting-chart-maker", changefreq: "monthly", priority: "0.9" },
+          ...localized("/", "weekly", "1.0"),
+          ...localized("/knitting-chart-maker", "monthly", "0.9"),
           { path: "/vs/stitch-fiddle", changefreq: "monthly", priority: "0.8" },
           { path: "/blog", changefreq: "weekly", priority: "0.7" },
           { path: "/blog/how-to-count-rows-in-knitting", changefreq: "monthly", priority: "0.6" },
@@ -34,6 +56,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
             e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
             e.priority ? `    <priority>${e.priority}</priority>` : null,
+            ...(e.localized ? alternates(e.localized) : []),
             `  </url>`,
           ]
             .filter(Boolean)
@@ -42,7 +65,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         const xml = [
           `<?xml version="1.0" encoding="UTF-8"?>`,
-          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
           ...urls,
           `</urlset>`,
         ].join("\n");

@@ -24,3 +24,4 @@
 
 - Open the mobile symbol library as a nested centred dialog with a bounded scrolling list and fixed title/close controls; desktop remains a sidebar-anchored popover so touch scrolling stays inside the active modal.
 - Keep chart grid lines on their own canvas layer, painted once per geometry change and never re-stroked while cells are edited; re-compositing a semi-transparent line over the one already in the buffer is what makes the grid look bolder during a stroke.
+- Languages with their own address live under `/$lang/...` (English stays unprefixed), with search-facing copy and hreflang helpers in `src/lib/seo-i18n.ts` and head builders in `src/lib/seo-head.ts`; the editor page is `src/components/EditorPage.tsx` so both `/` and `/$lang` render it, and the address language is passed to `I18nProvider` so the server renders it.

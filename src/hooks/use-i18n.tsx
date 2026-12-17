@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "@tanstack/react-router";
 import { DICTIONARIES, STORAGE_KEY, detectInitialLanguage, type Dict, type Language } from "@/lib/i18n";
 
 interface I18nContextValue {
@@ -9,15 +10,21 @@ interface I18nContextValue {
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  // Always start at "en" so the first client render matches SSR; the real
-  // stored/browser language is applied right after mount (avoids hydration
-  // text mismatch warnings for non-English users).
-  const [lang, setLangState] = useState<Language>("en");
+/**
+ * `urlLang` is the language named by the address (/pl, /de, ...). It wins over
+ * the stored choice and is rendered on the server, so search engines read each
+ * language at its own address.
+ */
+export function I18nProvider({ children, urlLang }: { children: ReactNode; urlLang?: Language | undefined }) {
+  const router = useRouter();
+  // Without a language in the address, start at "en" so the first client
+  // render matches SSR; the stored/browser language is applied after mount.
+  const [stored, setStored] = useState<Language>("en");
+  const lang = urlLang ?? stored;
 
   useEffect(() => {
-    setLangState(detectInitialLanguage());
-  }, []);
+    if (!urlLang) setStored(detectInitialLanguage());
+  }, [urlLang]);
 
   useEffect(() => {
     try {
@@ -25,12 +32,28 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = lang;
-    }
+    document.documentElement.lang = lang;
   }, [lang]);
 
-  const setLang = useCallback((l: Language) => setLangState(l), []);
+  const setLang = useCallback(
+    (l: Language) => {
+      setStored(l);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, l);
+      } catch {
+        // ignore
+      }
+      if (urlLang && l !== urlLang) {
+        // Keep the address in step with the chosen language.
+        const { pathname } = router.state.location;
+        const prefix = `/${urlLang}`;
+        const rest = pathname === prefix ? "" : pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) : pathname;
+        const target = `${l === "en" ? "" : `/${l}`}${rest}` || "/";
+        router.history.push(target);
+      }
+    },
+    [router, urlLang],
+  );
 
   const value = useMemo<I18nContextValue>(
     () => ({ lang, setLang, t: DICTIONARIES[lang] }),

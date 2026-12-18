@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { LOCALIZED_PATHS, localizedPath, type LocalizedPath } from "@/lib/seo-i18n";
 import { DICTIONARIES, STORAGE_KEY, detectInitialLanguage, type Dict, type Language } from "@/lib/i18n";
 
 interface I18nContextValue {
@@ -43,13 +44,14 @@ export function I18nProvider({ children, urlLang }: { children: ReactNode; urlLa
       } catch {
         // ignore
       }
-      if (urlLang && l !== urlLang) {
-        // Keep the address in step with the chosen language.
-        const { pathname } = router.state.location;
-        const prefix = `/${urlLang}`;
-        const rest = pathname === prefix ? "" : pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) : pathname;
-        const target = `${l === "en" ? "" : `/${l}`}${rest}` || "/";
-        router.history.push(target);
+      // Keep public, translated pages at the address for the chosen language.
+      const { pathname, searchStr, hash } = router.state.location;
+      const prefix = urlLang ? `/${urlLang}` : "";
+      const rest = prefix && pathname.startsWith(prefix) ? pathname.slice(prefix.length) : pathname;
+      const base = rest === "" || rest === "/" ? "/" : rest.replace(/\/$/, "");
+      if ((LOCALIZED_PATHS as readonly string[]).includes(base)) {
+        const target = localizedPath(l, base as LocalizedPath);
+        if (pathname !== target) router.history.push(`${target}${searchStr}${hash ? `#${hash}` : ""}`);
       }
     },
     [router, urlLang],

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import type { Language } from "@/lib/i18n";
+import { LANGUAGES, type Language } from "@/lib/i18n";
 import { LANDING_SEO } from "@/lib/seo-i18n";
 
 function HomeLink({ lang, className, children }: { lang: Language; className: string; children: ReactNode }) {
@@ -23,10 +23,17 @@ export function ChartMakerLanding({ lang }: { lang: Language }) {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-3xl px-6 py-16">
-        <nav className="mb-10 text-sm">
+        <nav className="mb-10 flex flex-wrap items-center justify-between gap-4 text-sm">
           <HomeLink lang={lang} className="text-primary hover:underline">
             ← Patterra
           </HomeLink>
+          <div className="flex flex-wrap gap-3">
+            {LANGUAGES.map((l) => l.id === "en" ? (
+              <Link key={l.id} to="/knitting-chart-maker" hrefLang={l.id} aria-current={lang === l.id ? "page" : undefined} className="text-primary hover:underline">{l.label}</Link>
+            ) : (
+              <Link key={l.id} to="/$lang/knitting-chart-maker" params={{ lang: l.id }} hrefLang={l.id} aria-current={lang === l.id ? "page" : undefined} className="text-primary hover:underline">{l.label}</Link>
+            ))}
+          </div>
         </nav>
 
         <h1 className="font-serif text-4xl font-semibold tracking-tight md:text-5xl">{c.h1}</h1>

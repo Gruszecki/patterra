@@ -6,7 +6,7 @@
 
 Patterra helps knitters create colorwork charts, experiment with garment shapes, preview their designs as knitted fabric, and export patterns they can actually use. It works on desktop and mobile without requiring an installed application.
 
-**Built with AI using [Lovable](https://lovable.dev), an AI-powered platform for creating web applications.**
+**[Patterra](https://patterra.app) was built with AI assistance.**
 
 ## Features
 

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/vs/stitch-fiddle")({
 
 const ROWS: { feature: string; patterra: string; sf: string }[] = [
   { feature: "Knitting chart editor", patterra: "Yes — modern, fast canvas", sf: "Yes — older UI" },
-  { feature: "Colorwork & fair isle", patterra: "Yes, with yarn-style palette", sf: "Yes" },
+  { feature: "Colorwork & fair isle", patterra: "Yes, with a custom color palette", sf: "Yes" },
   { feature: "Pattern grading across sizes", patterra: "Yes (Sizing workspace)", sf: "Limited" },
   { feature: "PDF export with legend", patterra: "Yes, print-ready", sf: "Yes" },
   { feature: "Import Stitch Fiddle patterns", patterra: "Yes", sf: "—" },

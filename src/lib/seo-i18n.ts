@@ -297,7 +297,7 @@ export const LANDING_SEO: Record<Language, LandingSeo> = {
     whatTitle: "What you can do",
     features: [
       { title: "Draw stitch by stitch", body: "Brush, fill, and symbol tools made for grid-based knitting charts." },
-      { title: "Colorwork & fair isle", body: "Full color palette with yarn-style swatches and quick recoloring." },
+      { title: "Colorwork & fair isle", body: "Custom color palette with quick recoloring." },
       { title: "Grade across sizes", body: "Scale a pattern to XS–XXL while keeping stitch ratios correct." },
       { title: "Export to PDF", body: "Print-ready charts with row counts, legend, and stitch totals." },
     ],
@@ -324,7 +324,7 @@ export const LANDING_SEO: Record<Language, LandingSeo> = {
     whatTitle: "Co możesz zrobić",
     features: [
       { title: "Rysuj oczko po oczku", body: "Pędzel, wypełnienie i symbole stworzone do schematów dziewiarskich na siatce." },
-      { title: "Żakard i fair isle", body: "Pełna paleta kolorów z próbkami włóczek i szybką zamianą kolorów." },
+      { title: "Żakard i fair isle", body: "Własna paleta kolorów z szybką zamianą kolorów." },
       { title: "Przeliczaj na rozmiary", body: "Skaluj wzór od XS do XXL z zachowaniem proporcji oczek." },
       { title: "Eksport do PDF", body: "Schematy gotowe do druku, z numeracją rzędów, legendą i sumą oczek." },
     ],
@@ -351,7 +351,7 @@ export const LANDING_SEO: Record<Language, LandingSeo> = {
     whatTitle: "Das kannst du machen",
     features: [
       { title: "Masche für Masche zeichnen", body: "Pinsel, Füllen und Symbole – gemacht für Strickschriften im Raster." },
-      { title: "Colorwork & Fair Isle", body: "Volle Farbpalette mit Garnmustern und schnellem Umfärben." },
+      { title: "Colorwork & Fair Isle", body: "Eigene Farbpalette mit schnellem Umfärben." },
       { title: "Auf Größen umrechnen", body: "Skaliere ein Muster von XS bis XXL und behalte die Maschenverhältnisse bei." },
       { title: "Als PDF exportieren", body: "Druckfertige Muster mit Reihenzählung, Legende und Maschensummen." },
     ],
@@ -378,7 +378,7 @@ export const LANDING_SEO: Record<Language, LandingSeo> = {
     whatTitle: "Qué puedes hacer",
     features: [
       { title: "Dibuja punto a punto", body: "Pincel, relleno y símbolos pensados para gráficos de punto en cuadrícula." },
-      { title: "Jacquard y fair isle", body: "Paleta de colores completa con muestras de lana y cambio rápido de color." },
+      { title: "Jacquard y fair isle", body: "Paleta de colores personalizada con cambio rápido de color." },
       { title: "Adapta a varias tallas", body: "Escala un patrón de XS a XXL manteniendo las proporciones de los puntos." },
       { title: "Exporta a PDF", body: "Gráficos listos para imprimir, con número de vueltas, leyenda y total de puntos." },
     ],
@@ -405,7 +405,7 @@ export const LANDING_SEO: Record<Language, LandingSeo> = {
     whatTitle: "Neler yapabilirsin",
     features: [
       { title: "İlmek ilmek çiz", body: "Kareli örgü şemaları için tasarlanmış fırça, doldurma ve sembol araçları." },
-      { title: "Renkli örgü ve fair isle", body: "İplik örnekleriyle tam renk paleti ve hızlı renk değiştirme." },
+      { title: "Renkli örgü ve fair isle", body: "Özel renk paleti ve hızlı renk değiştirme." },
       { title: "Bedenlere uyarla", body: "İlmek oranlarını koruyarak deseni XS–XXL arasında ölçekle." },
       { title: "PDF olarak dışa aktar", body: "Sıra sayıları, açıklama tablosu ve ilmek toplamlarıyla baskıya hazır şemalar." },
     ],

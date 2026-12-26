@@ -108,3 +108,7 @@
 
 # Multilingual SEO
 - [x] Localized addresses (/pl, /de, /es, /tr) for the editor and the chart-maker landing page, with hreflang and sitemap alternates.
+
+# Phone color removal
+- [x] Add long-press swatches in the bottom palette and More Settings, with confirmation for unused and used colors.
+- [x] Verify taps, holds, scrolling cancellation, confirmation, and undo on a phone-sized screen; desktop controls remain unchanged (gesture/history tests and browser checks passed).

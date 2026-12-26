@@ -23,6 +23,8 @@ import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
 import { InstantColorButton } from "./InstantColorButton";
+import { MobileColorSwatch } from "./MobileColorSwatch";
+import { PALETTE_MIN } from "@/hooks/use-palette";
 import { NO_STITCH, isNoStitch, NO_STITCH_FILL, NO_STITCH_HATCH } from "@/lib/palette";
 import { SymbolPalette } from "./SymbolPalette";
 import { SegmentCountsPanel } from "./SegmentCountsPanel";
@@ -61,7 +63,7 @@ const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }> }
 interface PaletteApi {
   palette: string[];
   addColor: (color: string) => boolean;
-  removeColor: (color: string) => void;
+  removeColor: (color: string, confirmUnused?: boolean) => void;
   updateColor: (index: number, color: string) => void;
   resetPalette: () => void;
 }
@@ -163,11 +165,15 @@ export function MobileBottomTools(props: Props) {
                 {mode === "color" ? (
                   <YarnPalette
                     instantAddColor
+                    mobileRemoval
                     palette={paletteApi.palette}
                     selected={selectedColor}
                     onSelect={onSelectColor}
                     onAddColor={paletteApi.addColor}
-                    onRemoveColor={paletteApi.removeColor}
+                    onRemoveColor={(color) => {
+                      setMoreOpen(false);
+                      paletteApi.removeColor(color, true);
+                    }}
                     onUpdateColor={paletteApi.updateColor}
                     onReset={paletteApi.resetPalette}
                   />
@@ -237,9 +243,11 @@ export function MobileBottomTools(props: Props) {
             ? paletteApi.palette.map((c) => {
                 const isSel = c.toLowerCase() === selectedColor.toLowerCase();
                 return (
-                  <button
+                  <MobileColorSwatch
                     key={c}
                     type="button"
+                    canRemove={paletteApi.palette.length > PALETTE_MIN}
+                    onHold={() => paletteApi.removeColor(c, true)}
                     onClick={() => onSelectColor(c)}
                     aria-pressed={isSel}
                     aria-label={c}

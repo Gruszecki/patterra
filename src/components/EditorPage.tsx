@@ -969,12 +969,12 @@ export function EditorPage() {
       recordAux("add");
       return paletteApi.addColor(color);
     },
-    removeColor: (color: string) => {
+    removeColor: (color: string, confirmUnused = false) => {
       const lower = color.toLowerCase();
       if (paletteApi.palette.length <= PALETTE_MIN || !paletteApi.palette.some((value) => value.toLowerCase() === lower)) return;
       let count = 0;
       for (const row of history.state.colors) for (const v of row) if (v && v.toLowerCase() === lower) count++;
-      if (count > 0) {
+      if (count > 0 || confirmUnused) {
         setPendingRemove({ color, count });
         return;
       }

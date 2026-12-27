@@ -36,9 +36,9 @@ export function createColorLongPress(onHold: () => void) {
 }
 
 export const colorHoldHints: Record<string, string> = {
-  en: "Touch and hold a color to remove it",
-  pl: "Przytrzymaj kolor, aby go usunąć",
-  de: "Farbe gedrückt halten, um sie zu entfernen",
-  es: "Mantén pulsado un color para quitarlo",
-  tr: "Kaldırmak için bir renge basılı tutun",
+  en: "Double-tap to edit · Touch and hold to remove",
+  pl: "Dotknij dwa razy, aby edytować · Przytrzymaj, aby usunąć",
+  de: "Zum Bearbeiten doppelt tippen · Zum Entfernen gedrückt halten",
+  es: "Toca dos veces para editar · Mantén pulsado para quitar",
+  tr: "Düzenlemek için iki kez dokunun · Kaldırmak için basılı tutun",
 };

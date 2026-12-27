@@ -1,5 +1,6 @@
 import { isNoStitch, drawNoStitchCell, NO_STITCH_FILL } from "@/lib/palette";
 import { strokeCells, touchStrokeStarted, type StrokeCell } from "@/lib/brush-stroke";
+import { canvasPixelBounds } from "@/lib/canvas-pixel-bounds";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -660,9 +661,10 @@ export function PatternCanvas({
       for (let c = 0; c < cols; c++) {
         const v = row[c];
         if (!v) continue;
-        if (isNoStitch(v)) { drawNoStitchCell(ctx, c * cellW, r * cellH, cellW, cellH); continue; }
+        const b = canvasPixelBounds(c * cellW, r * cellH, cellW, cellH, dpr);
+        if (isNoStitch(v)) { drawNoStitchCell(ctx, b.x, b.y, b.width, b.height); continue; }
         ctx.fillStyle = v;
-        ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+        ctx.fillRect(b.x, b.y, b.width, b.height);
       }
     }
     if (outsideMask) {
@@ -732,10 +734,11 @@ export function PatternCanvas({
       for (let c = 0; c < cols; c++) {
         if (row[c] === pRow[c]) continue;
         const v = row[c];
-        if (isNoStitch(v)) drawNoStitchCell(ctx, c * cellW, r * cellH, cellW, cellH);
+        const b = canvasPixelBounds(c * cellW, r * cellH, cellW, cellH, dpr);
+        if (isNoStitch(v)) drawNoStitchCell(ctx, b.x, b.y, b.width, b.height);
         else {
           ctx.fillStyle = v ?? emptyFill;
-          ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+          ctx.fillRect(b.x, b.y, b.width, b.height);
         }
       }
     }
@@ -816,8 +819,13 @@ export function PatternCanvas({
       const sRow = symbols[r];
       const cRow = grid[r];
       if (!full && prev?.symbols[r] === sRow && prev?.grid[r] === cRow) continue;
-      if (!full) ctx.clearRect(0, r * cellH, gridW, cellH);
+      const b = canvasPixelBounds(0, r * cellH, gridW, cellH, dpr);
+      if (!full) ctx.clearRect(b.x, b.y, b.width, b.height);
       if (!sRow) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(b.x, b.y, b.width, b.height);
+      ctx.clip();
       // Find spanning runs (cables) and render them as one stretched shape.
       const runs = findSpanningRuns(sRow, isSpanningDraw);
       const spanned = new Set<number>();
@@ -873,6 +881,7 @@ export function PatternCanvas({
         }
         ctx.fillText(sym.glyph, cx, cy + 1);
       }
+      ctx.restore();
     }
   }, [symbols, grid, rows, cols, cellW, cellH, gridW, gridH, emptyFill]);
 

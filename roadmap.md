@@ -116,3 +116,7 @@
 # Phone color editing and persistent More tools
 - [x] Keep double-click/double-tap editing alongside long-press removal in both phone palettes.
 - [x] Verify More tools remains open after confirming or canceling color removal (phone browser checks and 19 palette/gesture/history tests passed).
+
+# Selection shadow cleanup
+- [x] Reproduce leftover color pixels when moving selections and align cell painting/clearing to physical pixels.
+- [ ] Verify movement, resizing, symbols and undo/redo on desktop and phone-sized charts.

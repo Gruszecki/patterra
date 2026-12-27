@@ -112,3 +112,7 @@
 # Phone color removal
 - [x] Add long-press swatches in the bottom palette and More Settings, with confirmation for unused and used colors.
 - [x] Verify taps, holds, scrolling cancellation, confirmation, and undo on a phone-sized screen; desktop controls remain unchanged (gesture/history tests and browser checks passed).
+
+# Phone color editing and persistent More tools
+- [x] Keep double-click/double-tap editing alongside long-press removal in both phone palettes.
+- [x] Verify More tools remains open after confirming or canceling color removal (phone browser checks and 19 palette/gesture/history tests passed).

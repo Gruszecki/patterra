@@ -24,6 +24,7 @@ import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
 import { InstantColorButton } from "./InstantColorButton";
 import { MobileColorSwatch } from "./MobileColorSwatch";
+import { MobileColorEditor } from "./MobileColorEditor";
 import { PALETTE_MIN } from "@/hooks/use-palette";
 import { NO_STITCH, isNoStitch, NO_STITCH_FILL, NO_STITCH_HATCH } from "@/lib/palette";
 import { SymbolPalette } from "./SymbolPalette";
@@ -112,6 +113,7 @@ export function MobileBottomTools(props: Props) {
   } = props;
   const { t, lang } = useI18n();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [editingColor, setEditingColor] = useState<string | null>(null);
 
   return (
     <div className="shrink-0 border-t border-border/60 bg-sidebar/90 backdrop-blur-md">
@@ -171,7 +173,6 @@ export function MobileBottomTools(props: Props) {
                     onSelect={onSelectColor}
                     onAddColor={paletteApi.addColor}
                     onRemoveColor={(color) => {
-                      setMoreOpen(false);
                       paletteApi.removeColor(color, true);
                     }}
                     onUpdateColor={paletteApi.updateColor}
@@ -249,6 +250,7 @@ export function MobileBottomTools(props: Props) {
                     canRemove={paletteApi.palette.length > PALETTE_MIN}
                     onHold={() => paletteApi.removeColor(c, true)}
                     onClick={() => onSelectColor(c)}
+                    onDoubleClick={() => setEditingColor(c)}
                     aria-pressed={isSel}
                     aria-label={c}
                     style={{ background: c }}
@@ -297,6 +299,13 @@ export function MobileBottomTools(props: Props) {
           )}
         </div>
       </div>
+      {editingColor && (
+        <MobileColorEditor key={editingColor} color={editingColor} onSave={(hex) => {
+          const index = paletteApi.palette.findIndex((c) => c.toLowerCase() === editingColor.toLowerCase());
+          if (index >= 0) paletteApi.updateColor(index, hex);
+          if (selectedColor.toLowerCase() === editingColor.toLowerCase()) onSelectColor(hex);
+        }} onClose={() => setEditingColor(null)} />
+      )}
     </div>
   );
 }

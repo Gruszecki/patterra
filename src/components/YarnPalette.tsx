@@ -9,6 +9,7 @@ import { useI18n } from "@/hooks/use-i18n";
 import { NO_STITCH, isNoStitch, NO_STITCH_FILL, NO_STITCH_HATCH } from "@/lib/palette";
 import { InstantColorButton } from "./InstantColorButton";
 import { MobileColorSwatch } from "./MobileColorSwatch";
+import { MobileColorEditor } from "./MobileColorEditor";
 import { colorHoldHints } from "@/lib/color-long-press";
 
 interface Props {
@@ -85,6 +86,7 @@ export function YarnPalette({
               canRemove={canRemove}
               onHold={() => onRemoveColor(c)}
               onClick={() => onSelect(c)}
+              onDoubleClick={() => openEditor(i)}
               aria-label={t.palette.selectYarn(c)}
               aria-pressed={isSelected}
               className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-[var(--shadow-soft)] ${isSelected ? "border-foreground" : "border-card"}`}
@@ -148,6 +150,13 @@ export function YarnPalette({
         })}
         <InstantColorButton palette={palette} selected={selected} onAdd={onAddColor} onSelect={onSelect} />
       </div>
+
+      {mobileRemoval && editing !== null && palette[editing] && (
+        <MobileColorEditor key={palette[editing]} color={palette[editing]} onSave={(hex) => {
+          onUpdateColor(editing, hex);
+          if (palette[editing]?.toLowerCase() === selected.toLowerCase()) onSelect(hex);
+        }} onClose={() => setEditing(null)} />
+      )}
 
       <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
         <span>{mobileRemoval ? (colorHoldHints[lang] ?? colorHoldHints.en) : t.palette.editHint}</span>

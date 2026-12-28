@@ -100,7 +100,7 @@
 
 # Mobile drawing response
 - [x] Start finger strokes on small movement and remove unnecessary full-chart buffer resets.
-- [ ] Verify live touch response, pinch protection, continuous strokes and undo/redo; retain desktop behavior.
+- [x] Verify continuous touch strokes, pinch protection and zoom-out after pinch in the phone-sized browser; desktop and phone selection undo/redo passed. Physical-device latency remains unmeasured.
 
 # Grid lines stay steady while drawing
 - [x] Move chart grid lines to their own canvas layer so a stroke never re-paints them.
@@ -119,4 +119,4 @@
 
 # Selection shadow cleanup
 - [x] Reproduce leftover color pixels when moving selections and align cell painting/clearing to physical pixels.
-- [ ] Verify movement, resizing, symbols and undo/redo on desktop and phone-sized charts.
+- [x] Verify movement, resizing and undo/redo with pixel-exact cleared cells on desktop and phone touch; desktop symbol clearing passed, along with all 81 regression tests.

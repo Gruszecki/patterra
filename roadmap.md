@@ -120,3 +120,8 @@
 # Selection shadow cleanup
 - [x] Reproduce leftover color pixels when moving selections and align cell painting/clearing to physical pixels.
 - [x] Verify movement, resizing and undo/redo with pixel-exact cleared cells on desktop and phone touch; desktop symbol clearing passed, along with all 81 regression tests.
+
+# Shapes tool
+- [ ] Group Rectangle and Circle in one Shapes tile on desktop and phone, with a chooser and remembered U shortcut.
+- [ ] Share shape editing, ellipse rasterization, Alt constraints, and underlying-artwork history.
+- [ ] Verify shape rules, desktop/phone interactions, persistence, exports, Preview, and regression checks.

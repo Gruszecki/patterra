@@ -3,6 +3,7 @@ export type Tool =
   | "eraser"
   | "fill"
   | "rectangle"
+  | "circle"
   | "select"
   | "text"
   | "ruler"
@@ -11,6 +12,10 @@ export type Tool =
   | "region-anchor"
   | "region-repeat"
   | "region-growth";
+
+export function isShapeTool(tool: Tool): tool is "rectangle" | "circle" {
+  return tool === "rectangle" || tool === "circle";
+}
 
 // Helper: is the active tool any guideline tool?
 export function isGuidelineTool(tool: Tool): boolean {

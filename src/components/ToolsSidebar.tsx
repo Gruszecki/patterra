@@ -41,7 +41,8 @@ import { SegmentCountsPanel } from "./SegmentCountsPanel";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { useI18n } from "@/hooks/use-i18n";
 
-import { rectangleLabels } from "@/lib/rectangle";
+import { ShapesTool } from "./ShapesTool";
+import { rectangleLabels, shapeLabels, type ShapeKind } from "@/lib/rectangle";
 import type { Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
 import type { StitchSymbol } from "@/lib/symbols";
@@ -83,6 +84,8 @@ interface Props {
   onRemoveSymbol: (id: string) => void;
   mode: LayerMode;
   onModeChange: (mode: LayerMode) => void;
+  chosenShape: ShapeKind;
+  onChooseShape: (shape: ShapeKind) => void;
   tool: Tool;
   onSelectTool: (tool: Tool) => void;
   paletteApi: PaletteApi;
@@ -111,6 +114,8 @@ export function ToolsSidebar({
   mode,
   onModeChange,
   tool,
+  chosenShape,
+  onChooseShape,
   onSelectTool,
   paletteApi,
   segmentMode,
@@ -125,6 +130,7 @@ export function ToolsSidebar({
     eraser: t.tools.eraser,
     fill: t.tools.fill,
     rectangle: rectangleLabels(lang).rectangle,
+    circle: shapeLabels(lang).circle,
     select: t.tools.select,
     text: t.tools.text,
     ruler: t.tools.ruler,
@@ -153,10 +159,11 @@ export function ToolsSidebar({
 
       <div className="grid grid-cols-3 gap-2">
         {visibleTools.map(({ id, icon: Icon, shortcut }) => {
+          if (id === "rectangle") return <ShapesTool key={id} chosen={chosenShape} active={tool === "rectangle" || tool === "circle"} disabled={mode === "symbol"} onChoose={onChooseShape} />;
           const active = tool === id;
           const label = toolLabel[id];
           // Text tool only paints colors, hide it in symbol mode for clarity.
-          const disabled = mode === "symbol" && (id === "text" || id === "rectangle");
+          const disabled = mode === "symbol" && id === "text";
           return (
             <button
               key={id}

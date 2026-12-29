@@ -125,7 +125,7 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 
 const DETAIL_LABELS: Record<string, string> = {
   brush: "Brush", eraser: "Eraser", fill: "Fill", select: "Selection", text: "Text",
-  ruler: "Ruler", "guideline-solid": "Solid line tool", "guideline-dashed": "Dashed line tool",
+  rectangle: "Rectangle", circle: "Circle", ruler: "Ruler", "guideline-solid": "Solid line tool", "guideline-dashed": "Dashed line tool",
   "region-anchor": "Anchor region", "region-repeat": "Repeat region", "region-growth": "Growth region",
   flip_h: "Flip horizontal", flip_v: "Flip vertical", rotate: "Rotate",
   move_selection: "Move selection", resize_scale: "Resize selection (scale)",

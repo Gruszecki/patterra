@@ -1,0 +1,35 @@
+import { Circle, RectangleHorizontal } from "lucide-react";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem } from "@/components/ui/dropdown-menu";
+import { useI18n } from "@/hooks/use-i18n";
+import { shapeLabels, type ShapeKind } from "@/lib/rectangle";
+
+interface Props {
+  chosen: ShapeKind;
+  active: boolean;
+  disabled: boolean;
+  mobile?: boolean;
+  onChoose: (shape: ShapeKind) => void;
+}
+export function ShapesTool({ chosen, active, disabled, mobile = false, onChoose }: Props) {
+  const { lang, t } = useI18n();
+  const text = shapeLabels(lang);
+  const Icon = chosen === "circle" ? Circle : RectangleHorizontal;
+  return <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <button type="button" disabled={disabled} aria-label={text.shapes} aria-pressed={active} aria-keyshortcuts="U"
+        data-shape-kind={chosen} title={disabled ? `${text.shapes} — ${t.tools.colorOnlyHint}` : `${text.shapes} (${chosen === "circle" ? text.circle : text.rectangle}) — U`}
+        className={`group relative flex shrink-0 flex-col items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${mobile ? "h-10 w-14 gap-0.5" : "aspect-square gap-1.5 p-2 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-cozy)]"} ${active ? "border-primary/60 bg-primary/15 text-primary" : "border-border/60 bg-card/60 text-muted-foreground hover:border-primary/40 hover:bg-card"}`}>
+        {!mobile && <span className="absolute right-2 top-2 text-[8px] font-semibold text-muted-foreground">U</span>}
+        <Icon className="h-4 w-4" />
+        <span className={mobile ? "text-[8px] font-medium" : "text-[10px] font-medium"}>{text.shapes}</span>
+        <svg data-shapes-indicator aria-hidden="true" viewBox="0 0 8 8" className="absolute bottom-1 right-1 h-1.5 w-1.5 fill-current"><path d="M1 7h6V1z" /></svg>
+      </button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent side={mobile ? "top" : "right"} align="start" collisionPadding={8} aria-label={text.shapes}>
+      <DropdownMenuRadioGroup value={chosen} onValueChange={value => { if (value === "rectangle" || value === "circle") onChoose(value); }}>
+        <DropdownMenuRadioItem value="rectangle"><RectangleHorizontal />{text.rectangle}</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="circle"><Circle />{text.circle}</DropdownMenuRadioItem>
+      </DropdownMenuRadioGroup>
+    </DropdownMenuContent>
+  </DropdownMenu>;
+}

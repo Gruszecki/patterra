@@ -2061,8 +2061,8 @@ export function PatternCanvas({
               }}
             />
 
-            {tool === "rectangle" && !gradingMode && !covered && <RectangleOverlay
-              shape={rectangle} cols={cols} rows={rows} cellW={cellW} cellH={cellH} color={selectedColor}
+            {(tool === "rectangle" || tool === "circle") && !gradingMode && !covered && <RectangleOverlay
+              kind={tool === "circle" ? "circle" : "rectangle"} shape={rectangle} cols={cols} rows={rows} cellW={cellW} cellH={cellH} color={selectedColor}
               onCommit={onRectangleCommit} onFinish={onRectangleFinish} onRemove={onRectangleRemove}
             />}
 
@@ -3057,7 +3057,7 @@ export function PatternCanvas({
                 <span>to snap angle 45°</span>
               </HintPill>
             )}
-            {tool === "rectangle" && (
+            {(tool === "rectangle" || tool === "circle") && (
               <HintPill active={altDown}>
                 <Kbd>Alt</Kbd>
                 <span>to keep ratio</span>

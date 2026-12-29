@@ -6,7 +6,7 @@ import { MobileTopBar } from "@/components/MobileTopBar";
 import { MobileBottomTools } from "@/components/MobileBottomTools";
 import { ToolsSidebar } from "@/components/ToolsSidebar";
 import { AdvancedSettingsSidebar, type ExportSettings } from "@/components/AdvancedSettingsSidebar";
-import { paintRectangle, type ActiveRectangle, type Rectangle } from "@/lib/rectangle";
+import { paintRectangle, type ShapeKind, type ActiveRectangle, type Rectangle } from "@/lib/rectangle";
 import { PatternCanvas } from "@/components/PatternCanvas";
 import { paintStroke, type StrokeCell } from "@/lib/brush-stroke";
 import { KnittedPreview } from "@/components/KnittedPreview";
@@ -216,6 +216,7 @@ export function EditorPage() {
   );
   const [mode, setMode] = useState<LayerMode>("color");
   const [tool, setTool] = useState<Tool>("brush");
+  const [chosenShape, setChosenShape] = useState<ShapeKind>("rectangle");
   // Selection lives inside history (see GridState). Live drag updates use
   // setSelection (no history); operations that mutate cells fold the new
   // selection into the same history.commit so undo restores both.
@@ -1016,6 +1017,11 @@ export function EditorPage() {
   const finishRectangle = useCallback(() => {
     history.setWithoutHistory(prev => prev.rectangle ? { ...prev, rectangle: null } : prev);
   }, [history]);
+  const chooseShape = useCallback((kind: ShapeKind) => {
+    if (kind !== tool) finishRectangle();
+    setChosenShape(kind);
+    setTool(kind);
+  }, [tool, finishRectangle]);
   const removeRectangle = useCallback(() => {
     history.commit(prev => prev.rectangle ? { ...prev, colors: prev.rectangle.base, rectangle: null } : prev);
   }, [history]);
@@ -1271,7 +1277,7 @@ export function EditorPage() {
   useEffect(() => {
     if (tool !== "select") setSelection(null);
     if (!isGuidelineTool(tool)) setSelectedGuidelineId(null);
-    if (tool !== "rectangle") finishRectangle();
+    if (tool !== "rectangle" && tool !== "circle") finishRectangle();
   }, [tool]);
 
   // Discard pending text object when switching away from the text tool.
@@ -1281,7 +1287,7 @@ export function EditorPage() {
 
   // Symbol mode never paints text — bounce off text tool.
   useEffect(() => {
-    if (mode === "symbol" && (tool === "text" || tool === "rectangle")) setTool("brush");
+    if (mode === "symbol" && (tool === "text" || tool === "rectangle" || tool === "circle")) setTool("brush");
   }, [mode, tool]);
 
   // Reset selection if grid is resized.
@@ -1872,7 +1878,8 @@ export function EditorPage() {
   // Tool selection shortcuts (B/E/F/S/T). Disabled while typing or editing text.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (previewOpen) return;
+      if (previewOpen || templatesOpen) return;
+      if ((e.target as HTMLElement | null)?.closest('[role="menu"]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const isEditable =
@@ -1885,7 +1892,7 @@ export function EditorPage() {
         b: "brush",
         e: "eraser",
         f: "fill",
-        u: "rectangle",
+        u: chosenShape,
         s: "select",
         t: "text",
         r: "ruler",
@@ -1894,7 +1901,7 @@ export function EditorPage() {
       };
       const next = map[e.key.toLowerCase()];
       if (!next) return;
-      if (mode === "symbol" && (next === "text" || next === "rectangle")) return;
+      if (mode === "symbol" && (next === "text" || next === "rectangle" || next === "circle")) return;
       // In grading, only brush/eraser/ruler are exposed — ignore the rest
       // so hidden tools can't be activated via shortcut.
       if (workspace === "grading" && next !== "brush" && next !== "eraser" && next !== "ruler") {
@@ -1905,7 +1912,7 @@ export function EditorPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [textObject, mode, workspace, previewOpen]);
+  }, [textObject, mode, workspace, previewOpen, templatesOpen, chosenShape]);
 
   // Anonymous usage analytics: which tool is active, and when export opens.
   // Skip the initial default tool so page loads don't inflate counts.
@@ -2098,6 +2105,8 @@ export function EditorPage() {
               mode={mode}
               onModeChange={setMode}
               tool={tool}
+              chosenShape={chosenShape}
+              onChooseShape={chooseShape}
               onSelectTool={setTool}
               paletteApi={wrappedPaletteApi}
               segmentMode={segmentMode}
@@ -2119,6 +2128,8 @@ export function EditorPage() {
               mode={mode}
               onModeChange={setMode}
               tool={tool}
+              chosenShape={chosenShape}
+              onChooseShape={chooseShape}
               onSelectTool={setTool}
               paletteApi={wrappedPaletteApi}
               segmentMode={segmentMode}
@@ -2259,6 +2270,8 @@ export function EditorPage() {
             mode={mode}
             onModeChange={setMode}
             tool={tool}
+            chosenShape={chosenShape}
+            onChooseShape={chooseShape}
             onSelectTool={setTool}
             paletteApi={wrappedPaletteApi}
             segmentMode={segmentMode}

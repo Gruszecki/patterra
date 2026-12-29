@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { rectangleLabels } from "@/lib/rectangle";
+import { ShapesTool } from "./ShapesTool";
+import { type ShapeKind } from "@/lib/rectangle";
 import { useState } from "react";
 import {
   Brush,
@@ -81,6 +82,8 @@ interface Props {
   onRemoveSymbol: (id: string) => void;
   mode: LayerMode;
   onModeChange: (mode: LayerMode) => void;
+  chosenShape: ShapeKind;
+  onChooseShape: (shape: ShapeKind) => void;
   tool: Tool;
   onSelectTool: (tool: Tool) => void;
   paletteApi: PaletteApi;
@@ -104,6 +107,8 @@ export function MobileBottomTools(props: Props) {
     mode,
     onModeChange,
     tool,
+    chosenShape,
+    onChooseShape,
     onSelectTool,
     paletteApi,
     segmentMode,
@@ -121,12 +126,13 @@ export function MobileBottomTools(props: Props) {
       <div className="flex items-center gap-2 px-2 pt-2">
         <div className="flex flex-1 gap-1.5 overflow-x-auto cozy-scrollbar pb-1">
           {TOOL_DEFS.map(({ id, icon: Icon }) => {
+            if (id === "rectangle") return <ShapesTool key={id} mobile chosen={chosenShape} active={tool === "rectangle" || tool === "circle"} disabled={mode === "symbol"} onChoose={onChooseShape} />;
             const active = tool === id;
-            const disabled = mode === "symbol" && (id === "text" || id === "rectangle");
+            const disabled = mode === "symbol" && id === "text";
             return (
               <Button variant="ghost"
-                aria-label={id === "rectangle" ? rectangleLabels(lang).rectangle : id}
-                title={id === "rectangle" ? rectangleLabels(lang).rectangle : id}
+                aria-label={id}
+                title={id}
                 key={id}
                 type="button"
                 aria-pressed={active}

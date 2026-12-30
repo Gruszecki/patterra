@@ -41,6 +41,19 @@ describe('Circle and oval shapes', () => {
     expect(grid[6][6]).toBe('#0000ff');expect(grid[2][6]).toBe('#ff0000');
     expect(shapePaints(outline,6,6)).toBe(false);
   });
+  it('keeps a one-cell outline connected around circles and ovals', () => {
+    for (const [width,height] of [[9,9],[10,10],[20,9],[2,20]]) {
+      const shape={...circle,width,height,filled:false};
+      const cells=new Set();
+      for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(shapePaints(shape,x+2,y+2))cells.add(`${x},${y}`);
+      expect(cells.size).toBeGreaterThan(0);
+      const visited=new Set();const pending=[cells.values().next().value];
+      while(pending.length){const key=pending.pop();if(visited.has(key))continue;visited.add(key);const [x,y]=key.split(',').map(Number);
+        for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const next=`${x+dx},${y+dy}`;if(cells.has(next)&&!visited.has(next))pending.push(next);}}
+      expect(visited.size).toBe(cells.size);
+      if(width>2&&height>2)expect(shapePaints(shape,2+Math.floor(width/2),2+Math.floor(height/2))).toBe(false);
+    }
+  });
   it('moves and shrinks using the original underlying layer without remnants', () => {
     const underlying=base.map(r=>r.slice());underlying[6][6]='#0000ff';
     const moved=moveRectangle(circle,15,10,30,24);

@@ -29,14 +29,16 @@ export function ShapesTool({ chosen, active, disabled, mobile = false, onChoose 
     </DropdownMenuTrigger> : <div data-testid="desktop-shapes-tile" className={`group relative flex aspect-square min-w-0 flex-col overflow-hidden rounded-lg border shadow-[var(--shadow-soft)] transition-colors hover:shadow-[var(--shadow-cozy)] ${tileColors} ${disabled ? "opacity-40" : ""}`}>
       <button type="button" disabled={disabled} aria-label={text.shapes} aria-pressed={active} aria-keyshortcuts="U" data-shape-kind={chosen} title={title}
         onClick={() => onChoose(chosen)}
-        className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-2 pt-1 transition-colors hover:bg-primary/5 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed">
+        className="flex min-h-0 flex-1 transition-colors hover:bg-primary/5 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed">
         <span className={`absolute right-2 top-2 text-[8px] font-semibold leading-none ${active ? "text-primary/70" : "text-muted-foreground/60"}`}>U</span>
-        <Icon className="h-4 w-4" aria-hidden="true" />
-        <span className="text-[10px] font-medium">{text.shapes}</span>
+        <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5">
+          <Icon className="h-4 w-4" aria-hidden="true" />
+          <span className="text-[10px] font-medium">{text.shapes}</span>
+        </span>
       </button>
       <DropdownMenuTrigger asChild>
         <button type="button" disabled={disabled} aria-label={`${text.shapes}: ${text.rectangle} / ${text.circle}`} title={`${text.rectangle} / ${text.circle}`}
-          className="flex h-4 shrink-0 items-center justify-center border-t border-dashed border-border/60 transition-colors hover:bg-primary/10 data-[state=open]:bg-primary/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed">
+          className="relative flex h-4 shrink-0 items-center justify-center border-t border-dashed border-border/60 transition-colors hover:bg-primary/10 data-[state=open]:bg-primary/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed">
           <ChevronDown className="h-3 w-3" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>

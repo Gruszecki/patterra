@@ -20,8 +20,12 @@ export function ShapesTool({ chosen, active, disabled, mobile = false, onChoose 
         data-shape-kind={chosen} title={disabled ? `${text.shapes} — ${t.tools.colorOnlyHint}` : `${text.shapes} (${chosen === "circle" ? text.circle : text.rectangle}) — U`}
         className={`group relative flex shrink-0 flex-col items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${mobile ? "h-10 w-10 gap-0.5" : "aspect-square gap-1.5 p-2 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-cozy)]"} ${active ? "border-primary/60 bg-primary/15 text-primary" : "border-border/60 bg-card/60 text-muted-foreground hover:border-primary/40 hover:bg-card"}`}>
         {!mobile && <span className="absolute right-2 top-2 text-[8px] font-semibold text-muted-foreground">U</span>}
-        <Icon className="h-4 w-4" />
-        <span className={mobile ? "text-[8px] font-medium" : "text-[10px] font-medium"}>{text.shapes}</span>
+        {mobile ? <svg data-testid="mobile-shapes-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+          <path d="M14 4H5a1 1 0 0 0-1 1v13" />
+          <path d="M18 8a7.07 7.07 0 0 1-10 10" />
+          <path d="M3 21 21 3" />
+        </svg> : <Icon className="h-4 w-4" />}
+        {!mobile && <span className="text-[10px] font-medium">{text.shapes}</span>}
         {!mobile && <svg data-shapes-indicator aria-hidden="true" viewBox="0 0 8 8" className="absolute bottom-1 right-1 h-1.5 w-1.5 fill-current"><path d="M1 7h6V1z" /></svg>}
       </button>
     </DropdownMenuTrigger>

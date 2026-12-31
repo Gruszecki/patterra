@@ -27,8 +27,8 @@ export function ShapesTool({ chosen, active, disabled, mobile = false, onChoose 
     </DropdownMenuTrigger>
     <DropdownMenuContent side={mobile ? "top" : "right"} align="start" collisionPadding={8} aria-label={text.shapes}>
       <DropdownMenuRadioGroup value={chosen} onValueChange={value => { if (value === "rectangle" || value === "circle") onChoose(value); }}>
-        <DropdownMenuRadioItem value="rectangle"><RectangleHorizontal />{text.rectangle}</DropdownMenuRadioItem>
-        <DropdownMenuRadioItem value="circle"><Circle />{text.circle}</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="rectangle" className="gap-2.5"><RectangleHorizontal className="h-4 w-4 shrink-0" />{text.rectangle}</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="circle" className="gap-2.5"><Circle className="h-4 w-4 shrink-0" />{text.circle}</DropdownMenuRadioItem>
       </DropdownMenuRadioGroup>
     </DropdownMenuContent>
   </DropdownMenu>;

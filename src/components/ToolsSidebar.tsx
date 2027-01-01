@@ -17,22 +17,6 @@ const SolidLineIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const DashedLineIcon = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeDasharray="4 3"
-    className={className}
-    aria-hidden="true"
-  >
-    <line x1="4" y1="20" x2="20" y2="4" />
-  </svg>
-);
 import { CanvasConfigPanel, type CanvasConfig } from "./CanvasConfigPanel";
 import { BackgroundColorButton } from "./BackgroundColorButton";
 import { YarnPalette } from "./YarnPalette";
@@ -42,8 +26,9 @@ import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { useI18n } from "@/hooks/use-i18n";
 
 import { ShapesTool } from "./ShapesTool";
+import { LinesTool } from "./LinesTool";
 import { rectangleLabels, shapeLabels, type ShapeKind } from "@/lib/rectangle";
-import type { Tool } from "@/lib/tools";
+import type { LineKind, Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
 import type { StitchSymbol } from "@/lib/symbols";
 
@@ -61,7 +46,6 @@ const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }>; 
   { id: "fill", icon: PaintBucket, shortcut: "F" },
   { id: "rectangle", icon: RectangleHorizontal, shortcut: "U" },
   { id: "guideline-solid", icon: SolidLineIcon, shortcut: "L" },
-  { id: "guideline-dashed", icon: DashedLineIcon, shortcut: "D" },
   { id: "text", icon: Type, shortcut: "T" },
   { id: "select", icon: BoxSelect, shortcut: "S" },
   { id: "ruler", icon: Ruler, shortcut: "R" },
@@ -86,6 +70,8 @@ interface Props {
   onModeChange: (mode: LayerMode) => void;
   chosenShape: ShapeKind;
   onChooseShape: (shape: ShapeKind) => void;
+  chosenLine: LineKind;
+  onChooseLine: (kind: LineKind) => void;
   tool: Tool;
   onSelectTool: (tool: Tool) => void;
   paletteApi: PaletteApi;
@@ -116,6 +102,8 @@ export function ToolsSidebar({
   tool,
   chosenShape,
   onChooseShape,
+  chosenLine,
+  onChooseLine,
   onSelectTool,
   paletteApi,
   segmentMode,
@@ -160,6 +148,7 @@ export function ToolsSidebar({
       <div className="grid grid-cols-3 gap-2">
         {visibleTools.map(({ id, icon: Icon, shortcut }) => {
           if (id === "rectangle") return <ShapesTool key={id} chosen={chosenShape} active={tool === "rectangle" || tool === "circle"} disabled={mode === "symbol"} onChoose={onChooseShape} />;
+          if (id === "guideline-solid") return <LinesTool key={id} chosen={chosenLine} active={tool === "guideline-solid" || tool === "guideline-dashed"} onChoose={onChooseLine} />;
           const active = tool === id;
           const label = toolLabel[id];
           // Text tool only paints colors, hide it in symbol mode for clarity.

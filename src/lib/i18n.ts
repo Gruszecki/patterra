@@ -54,6 +54,7 @@ export type Dict = {
     ruler: string;
     guidelineSolid: string;
     guidelineDashed: string;
+    lines: string;
     copy: string;
     paste: string;
     cancelPaste: string;
@@ -431,6 +432,7 @@ const en: Dict = {
     ruler: "Ruler",
     guidelineSolid: "Line",
     guidelineDashed: "Dashed",
+    lines: "Lines",
     copy: "Copy",
     paste: "Paste",
     cancelPaste: "Cancel",
@@ -814,6 +816,7 @@ const es: Dict = {
     ruler: "Regla",
     guidelineSolid: "Línea",
     guidelineDashed: "Discontinua",
+    lines: "L\u00edneas",
     copy: "Copiar",
     paste: "Pegar",
     cancelPaste: "Cancelar",
@@ -1197,6 +1200,7 @@ const de: Dict = {
     ruler: "Lineal",
     guidelineSolid: "Linie",
     guidelineDashed: "Gestrichelt",
+    lines: "Linien",
     copy: "Kopieren",
     paste: "Einfügen",
     cancelPaste: "Abbrechen",
@@ -1581,6 +1585,7 @@ const pl: Dict = {
     ruler: "Linijka",
     guidelineSolid: "Linia",
     guidelineDashed: "Przerywana",
+    lines: "Linie",
     copy: "Kopiuj",
     paste: "Wklej",
     cancelPaste: "Anuluj",

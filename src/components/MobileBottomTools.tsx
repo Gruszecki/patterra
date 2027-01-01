@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ShapesTool } from "./ShapesTool";
+import { LinesTool } from "./LinesTool";
 import { type ShapeKind } from "@/lib/rectangle";
 import { useState } from "react";
 import {
@@ -32,7 +33,7 @@ import { SymbolPalette } from "./SymbolPalette";
 import { SegmentCountsPanel } from "./SegmentCountsPanel";
 import type { SegmentCountMode, SegmentSide } from "@/lib/segments";
 import { useI18n } from "@/hooks/use-i18n";
-import type { Tool } from "@/lib/tools";
+import type { LineKind, Tool } from "@/lib/tools";
 import type { LayerMode } from "@/lib/layers";
 import type { StitchSymbol } from "@/lib/symbols";
 import { getSymbol } from "@/lib/symbols";
@@ -43,12 +44,6 @@ const SolidLineIcon = ({ className }: { className?: string }) => (
     <line x1="4" y1="20" x2="20" y2="4" />
   </svg>
 );
-const DashedLineIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
-    strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 3" className={className} aria-hidden="true">
-    <line x1="4" y1="20" x2="20" y2="4" />
-  </svg>
-);
 
 const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "brush", icon: Brush },
@@ -56,7 +51,6 @@ const TOOL_DEFS: { id: Tool; icon: React.ComponentType<{ className?: string }> }
   { id: "fill", icon: PaintBucket },
   { id: "rectangle", icon: RectangleHorizontal },
   { id: "guideline-solid", icon: SolidLineIcon },
-  { id: "guideline-dashed", icon: DashedLineIcon },
   { id: "text", icon: Type },
   { id: "select", icon: BoxSelect },
   { id: "ruler", icon: Ruler },
@@ -84,6 +78,8 @@ interface Props {
   onModeChange: (mode: LayerMode) => void;
   chosenShape: ShapeKind;
   onChooseShape: (shape: ShapeKind) => void;
+  chosenLine: LineKind;
+  onChooseLine: (kind: LineKind) => void;
   tool: Tool;
   onSelectTool: (tool: Tool) => void;
   paletteApi: PaletteApi;
@@ -109,6 +105,8 @@ export function MobileBottomTools(props: Props) {
     tool,
     chosenShape,
     onChooseShape,
+    chosenLine,
+    onChooseLine,
     onSelectTool,
     paletteApi,
     segmentMode,
@@ -127,6 +125,7 @@ export function MobileBottomTools(props: Props) {
         <div className="flex flex-1 gap-1.5 overflow-x-auto cozy-scrollbar pb-1">
           {TOOL_DEFS.map(({ id, icon: Icon }) => {
             if (id === "rectangle") return <ShapesTool key={id} mobile chosen={chosenShape} active={tool === "rectangle" || tool === "circle"} disabled={mode === "symbol"} onChoose={onChooseShape} />;
+            if (id === "guideline-solid") return <LinesTool key={id} mobile chosen={chosenLine} active={tool === "guideline-solid" || tool === "guideline-dashed"} onChoose={onChooseLine} />;
             const active = tool === id;
             const disabled = mode === "symbol" && id === "text";
             return (

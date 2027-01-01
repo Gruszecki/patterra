@@ -81,6 +81,7 @@ import {
   transformSelection,
   type Selection,
   type Tool,
+  type LineKind,
 } from "@/lib/tools";
 import { rasterizeText, type TextObject } from "@/lib/text-rasterize";
 import { isDuplicateShortcut, createDuplicate, renderDuplicate, moveDuplicate, markDuplicateMoved, transformDuplicate, resizeDuplicate, type DuplicateSelection } from "@/lib/selection-duplicate";
@@ -217,6 +218,7 @@ export function EditorPage() {
   const [mode, setMode] = useState<LayerMode>("color");
   const [tool, setTool] = useState<Tool>("brush");
   const [chosenShape, setChosenShape] = useState<ShapeKind>("rectangle");
+  const [chosenLine, setChosenLine] = useState<LineKind>("guideline-solid");
   // Selection lives inside history (see GridState). Live drag updates use
   // setSelection (no history); operations that mutate cells fold the new
   // selection into the same history.commit so undo restores both.
@@ -1020,6 +1022,11 @@ export function EditorPage() {
   const chooseShape = useCallback((kind: ShapeKind) => {
     if (kind !== tool) finishRectangle();
     setChosenShape(kind);
+    setTool(kind);
+  }, [tool, finishRectangle]);
+  const chooseLine = useCallback((kind: LineKind) => {
+    if (kind !== tool) finishRectangle();
+    setChosenLine(kind);
     setTool(kind);
   }, [tool, finishRectangle]);
   const removeRectangle = useCallback(() => {
@@ -1896,7 +1903,7 @@ export function EditorPage() {
         s: "select",
         t: "text",
         r: "ruler",
-        l: "guideline-solid",
+        l: chosenLine,
         d: "guideline-dashed",
       };
       const next = map[e.key.toLowerCase()];
@@ -1912,7 +1919,7 @@ export function EditorPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [textObject, mode, workspace, previewOpen, templatesOpen, chosenShape]);
+  }, [textObject, mode, workspace, previewOpen, templatesOpen, chosenShape, chosenLine]);
 
   // Anonymous usage analytics: which tool is active, and when export opens.
   // Skip the initial default tool so page loads don't inflate counts.
@@ -2107,6 +2114,8 @@ export function EditorPage() {
               tool={tool}
               chosenShape={chosenShape}
               onChooseShape={chooseShape}
+              chosenLine={chosenLine}
+              onChooseLine={chooseLine}
               onSelectTool={setTool}
               paletteApi={wrappedPaletteApi}
               segmentMode={segmentMode}
@@ -2130,6 +2139,8 @@ export function EditorPage() {
               tool={tool}
               chosenShape={chosenShape}
               onChooseShape={chooseShape}
+              chosenLine={chosenLine}
+              onChooseLine={chooseLine}
               onSelectTool={setTool}
               paletteApi={wrappedPaletteApi}
               segmentMode={segmentMode}
@@ -2272,6 +2283,8 @@ export function EditorPage() {
             tool={tool}
             chosenShape={chosenShape}
             onChooseShape={chooseShape}
+            chosenLine={chosenLine}
+            onChooseLine={chooseLine}
             onSelectTool={setTool}
             paletteApi={wrappedPaletteApi}
             segmentMode={segmentMode}

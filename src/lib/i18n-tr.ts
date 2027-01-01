@@ -39,6 +39,7 @@ export const tr: Dict = {
     ruler: "Cetvel",
     guidelineSolid: "Çizgi",
     guidelineDashed: "Kesikli",
+    lines: "\u00c7izgiler",
     copy: "Kopyala",
     paste: "Yapıştır",
     cancelPaste: "İptal",

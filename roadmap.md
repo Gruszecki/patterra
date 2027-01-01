@@ -125,3 +125,7 @@
 - [x] Group Rectangle and Circle in one Shapes tile on desktop and phone, with a chooser and remembered U shortcut.
 - [x] Share shape editing, ellipse rasterization, Alt constraints, and underlying-artwork history (shape and outline regression tests pass).
 - [x] Verify shape rules and desktop/phone-touch drawing, editing, cleanup, undo/redo, chooser, U, Rectangle, draft reload, and workspace restrictions; PNG/PDF downloads and Preview passed, as did all 89 tests and the build. Library save/reopen and physical-device checks remain unexercised.
+
+# Joined Lines tile
+- [x] Group Line and Dashed under one tile with a chooser arrow and the L shortcut.
+- [x] Verify desktop and phone tile behavior.

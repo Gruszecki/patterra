@@ -17,6 +17,13 @@ export function isShapeTool(tool: Tool): tool is "rectangle" | "circle" {
   return tool === "rectangle" || tool === "circle";
 }
 
+export type LineKind = "guideline-solid" | "guideline-dashed";
+
+// Helper: is the active tool one of the two line tools joined under one tile?
+export function isLineTool(tool: Tool): tool is LineKind {
+  return tool === "guideline-solid" || tool === "guideline-dashed";
+}
+
 // Helper: is the active tool any guideline tool?
 export function isGuidelineTool(tool: Tool): boolean {
   return tool === "guideline-solid" || tool === "guideline-dashed";
